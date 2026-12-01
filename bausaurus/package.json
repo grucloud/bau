@@ -1,7 +1,6 @@
 {
   "name": "@grucloud/bausaurus",
   "version": "0.201.0",
-  "private": true,
   "description": "Static Site Generation (SSG) built with Bau",
   "homepage": "https://grucloud.github.io/bau/bausaurus",
   "type": "module",
