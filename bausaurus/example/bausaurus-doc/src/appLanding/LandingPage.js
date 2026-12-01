@@ -3,47 +3,71 @@ import features from "./Features";
 
 export default function (context) {
   const { bau, css } = context;
-  const { div, span, a } = bau.tags;
+  const { main, span, a, code } = bau.tags;
   const Hero = hero(context);
   const Features = features(context);
 
   const className = css`
     grid-area: main;
+    min-width: 0;
   `;
 
   const featuresContent = [
     {
-      title: "SSG",
+      icon: "markdown",
+      title: "Markdown in, HTML out",
       Content: () =>
-        "Static Site Generation: build a static website from markdown content.",
+        "Write your pages in Markdown. Each one is generated as a static HTML page at build time.",
     },
     {
-      title: "Flexible",
+      icon: "navigation",
+      title: "Navigation built in",
       Content: () =>
-        "Customize everything: header, footer, navigation tree etc...",
+        "A navigation tree, breadcrumbs, a table of contents and previous / next links around every page.",
     },
     {
-      title: "Bau",
+      icon: "customize",
+      title: "Customize everything",
+      Content: () =>
+        "The header, the footer, the navigation tree and the styles are your own components.",
+    },
+    {
+      icon: "landing",
+      title: "A landing page",
+      Content: () =>
+        "A client side rendered app for the home page of your site, like this one.",
+    },
+    {
+      icon: "dev",
+      title: "Instant feedback",
       Content: () =>
         span(
-          "Built with ",
+          code("npm run dev"),
+          " refreshes the page on every change, ",
+          code("npm run build"),
+          " writes the site."
+        ),
+    },
+    {
+      icon: "bau",
+      title: "Built with Bau",
+      Content: () =>
+        span(
           a({ href: "https://github.com/grucloud/bau" }, "Bau"),
-          ", a lean library to build web interface."
+          ", a lean library to build web interfaces."
         ),
     },
   ];
 
-  return function Main({}) {
-    return div(
-      {
-        class: className,
-      },
+  return function LandingPage({}) {
+    return main(
+      { class: className },
       Hero({
         name: "Bausaurus",
-        text: "Static Site Generation",
-        tagLine: "Build a static web site from your markdown documentation",
+        tagLine:
+          "Turn a folder of Markdown files into a fast, static documentation site.",
       }),
-      Features({ featuresContent })
+      Features({ title: "Everything a documentation site needs", featuresContent })
     );
   };
 }

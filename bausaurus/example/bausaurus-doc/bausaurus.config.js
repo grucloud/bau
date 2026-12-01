@@ -6,6 +6,10 @@ export default ({ rootDir }) => {
     viteConfig: {
       base: "/bau/bausaurus/",
       build: { outDir: "../../../dist/bausaurus" },
+      // The e2e tests start the dev server on their own port
+      ...(process.env.E2E_PORT && {
+        server: { port: Number(process.env.E2E_PORT), strictPort: true },
+      }),
     },
     site: {
       rootDir,
@@ -13,7 +17,7 @@ export default ({ rootDir }) => {
       baseDoc: "docs/",
       outDir: "../../../dist/bausaurus/docs",
       srcDir: "docs",
-      title: "Bausarus",
+      title: "Bausaurus",
       description: "SSG built with Bau",
       keywords: ["SSG", "Static Site Generation"],
       lang: "en",
