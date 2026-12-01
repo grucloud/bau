@@ -78,6 +78,7 @@ describe("BauRouter", () => {
       [{ href: "https://example.com/about" }],
       [{ href: "mailto:someone@example.com" }],
       [{ href: "blob:https://example.com/123" }],
+      [{ href: "//example.com/about" }],
       // Opened elsewhere
       [{ href: "/about", target: "_blank" }],
       [{ href: "/about", download: "" }],
@@ -105,8 +106,10 @@ describe("BauRouter", () => {
     expect(resolved).toEqual([]);
   });
 
-  it("an absolute link to the same origin is handled", () => {
-    expect(click(link({ href: `${window.location.origin}/about` }))).toBe(true);
-    expect(resolved).toEqual(["about"]);
+  it("an absolute link, even to the same origin, is left to the browser", () => {
+    // Like a social login, served by the server: /api/v1/auth/github
+    expect(click(link({ href: `${window.location.origin}/about` }))).toBe(false);
+    expect(window.location.pathname).toBe("/");
+    expect(resolved).toEqual([]);
   });
 });

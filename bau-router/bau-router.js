@@ -47,7 +47,10 @@ const LeanRouter = ({ routes = [], notFoundRoute }) => {
 // - a click already handled (preventDefault), not with the main button, or
 //   with a modifier key (open in a new tab or window, download)
 // - a link with a target other than _self, or a download attribute
-// - a link to another origin, or with another scheme: mailto:, blob:...
+// - an absolute url, even to the same origin: http://, mailto:, blob:...
+//   The app gives one for a page served by the server, like a social login
+//   at /api/v1/auth/github
+// - a link to another origin: //example.com
 // - a link to an anchor of the current page
 export const isRouterLink = (event, anchor) => {
   if (event.defaultPrevented || event.button !== 0) return false;
@@ -55,7 +58,7 @@ export const isRouterLink = (event, anchor) => {
   const target = anchor.getAttribute("target");
   if ((target && target !== "_self") || anchor.hasAttribute("download")) return false;
   const href = anchor.getAttribute("href");
-  if (!href) return false;
+  if (!href || /^[a-z][a-z\d+.-]*:/i.test(href)) return false;
   let url;
   try {
     url = new URL(href, window.location.href);
