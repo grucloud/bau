@@ -107,6 +107,17 @@ pnpm test:all            # both
 
 To work on one example, run its own scripts: `cd examples/feed-reader && npm run dev`, or `npm run test:e2e`.
 
+## Releasing
+
+Bump the version of all the packages, then push the tag:
+
+```sh
+npx lerna version 0.202.0 --no-push --yes --force-publish -m "v%s"
+git push origin main --follow-tags
+```
+
+The [Publish workflow](./.github/workflows/publish.yml) then builds, tests and publishes to npm the packages whose version is not on npm yet, with npm trusted publishing: no npm token or one-time password.
+
 ## Benchmark
 
 Bau has been measured with [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark), see the [preliminary results](https://github.com/krausest/js-framework-benchmark/pull/1271).
