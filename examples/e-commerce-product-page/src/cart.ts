@@ -136,7 +136,7 @@ export default function (
                       onclick: removeFromCart(item),
                     },
                     img({
-                      src: "./assets/images/icon-delete.svg",
+                      src: `${import.meta.env.BASE_URL}assets/images/icon-delete.svg`,
                       alt: "",
                     })
                   )

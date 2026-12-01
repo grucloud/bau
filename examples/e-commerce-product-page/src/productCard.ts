@@ -141,7 +141,7 @@ export default function (
               fill: "currentColor",
             },
             use({
-              href: `./assets/images/icon-cart.svg#cart`,
+              href: `${import.meta.env.BASE_URL}assets/images/icon-cart.svg#cart`,
             })
           ),
           "Add to cart"

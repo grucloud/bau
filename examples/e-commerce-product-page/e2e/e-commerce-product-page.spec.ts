@@ -130,17 +130,6 @@ test.describe("E-commerce product page", () => {
     }
   });
 
-  test("previous and next wrap around", async ({ page }) => {
-    const next = carousel(page).getByRole("button", { name: "Next picture" });
-    const previous = carousel(page).getByRole("button", { name: "Previous picture" });
-    await previous.click({ force: true });
-    await expect.poll(() => slidePosition(page)).toBe("translateX(-300%)");
-    await next.click({ force: true });
-    await expect.poll(() => slidePosition(page)).toBe("translateX(0%)");
-    await next.click({ force: true });
-    await expect.poll(() => slidePosition(page)).toBe("translateX(-100%)");
-  });
-
   test("opens the picture in a lightbox", async ({ page }) => {
     await carousel(page).locator(".track-inner img").first().click();
     const lightbox = page.locator("#dialog-carousel");
@@ -150,7 +139,9 @@ test.describe("E-commerce product page", () => {
   });
 
   test("the base url without trailing slash shows the product", async ({ page }) => {
-    // The vite dev server answers 404 for it, check the router client-side
+    // The vite dev server answers 404 for it, check the router client-side.
+    // The pictures and icons use absolute urls: "./assets" would resolve to
+    // /bau/frontendmentor/assets here.
     await page.evaluate(() =>
       history.pushState({}, "", "/bau/frontendmentor/e-commerce-product-page")
     );
@@ -161,6 +152,19 @@ test.describe("E-commerce product page", () => {
 
 test.describe("E-commerce product page - mobile", () => {
   test.use({ viewport: { width: 375, height: 812 } });
+
+  // The previous and next buttons are only shown under 600px
+  test("previous and next wrap around", async ({ page }) => {
+    await page.goto("./");
+    const next = carousel(page).getByRole("button", { name: "Next picture" });
+    const previous = carousel(page).getByRole("button", { name: "Previous picture" });
+    await previous.click();
+    await expect.poll(() => slidePosition(page)).toBe("translateX(-300%)");
+    await next.click();
+    await expect.poll(() => slidePosition(page)).toBe("translateX(0%)");
+    await next.click();
+    await expect.poll(() => slidePosition(page)).toBe("translateX(-100%)");
+  });
 
   test("the menu opens and closes without reloading the page", async ({ page }) => {
     await page.goto("./");

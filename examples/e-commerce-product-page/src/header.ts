@@ -178,7 +178,7 @@ export const header = (
             onclick: toogleDialog(drawerId),
           },
           img({
-            src: "./assets/images/icon-menu.svg",
+            src: `${import.meta.env.BASE_URL}assets/images/icon-menu.svg`,
             alt: "Menu",
             width: 15,
             height: 15,
@@ -186,7 +186,7 @@ export const header = (
         ),
         img({
           class: "logo",
-          src: "./assets/images/logo.svg",
+          src: `${import.meta.env.BASE_URL}assets/images/logo.svg`,
           alt: "sneakers",
           width: 138,
           height: 20,
@@ -205,7 +205,7 @@ export const header = (
               fill: "currentColor",
             },
             use({
-              href: `./assets/images/icon-cart.svg#cart`,
+              href: `${import.meta.env.BASE_URL}assets/images/icon-cart.svg#cart`,
             })
           ),
           () =>
@@ -214,7 +214,7 @@ export const header = (
         button(
           img({
             class: "avatar",
-            src: "./assets/images/image-avatar.png",
+            src: `${import.meta.env.BASE_URL}assets/images/image-avatar.png`,
             alt: "Your profile",
             width: 55,
             height: 55,
