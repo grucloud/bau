@@ -3,11 +3,10 @@
 // "Open your front page" call to action instead of sign up / guest.
 
 import type { App } from "../app";
-import { href } from "../router";
 
 export default function createLanding(app: App) {
   const { Icon } = app;
-  const { bau, css } = app.context;
+  const { bau, css, config } = app.context;
   const { div, header, main, footer, section, h1, h2, h3, p, a, span, ul, li } = bau.tags;
 
   const className = css`
@@ -268,13 +267,12 @@ export default function createLanding(app: App) {
   ];
 
   return function Landing() {
-    document.title = "Frontpage · Your front page for tech content";
     return div(
       { class: className },
       header(
         { class: "landing-header" },
-        a({ class: "logo", href: href({ name: "landing" }) }, span({ class: "mark" }, Icon("rss", { size: 16 })), "Frontpage"),
-        a({ class: "btn", href: href({ name: "all" }) }, "Open the app"),
+        a({ class: "logo", href: `${config.base}/` }, span({ class: "mark" }, Icon("rss", { size: 16 })), "Frontpage"),
+        a({ class: "btn", href: `${config.base}/all` }, "Open the app"),
       ),
       main(
         section(
@@ -288,8 +286,8 @@ export default function createLanding(app: App) {
             ),
             div(
               { class: "cta" },
-              a({ class: "btn btn-primary", href: href({ name: "all" }) }, "Open your front page", Icon("right", { size: 18 })),
-              a({ class: "btn", href: href({ name: "feeds" }) }, Icon("upload", { size: 16 }), "Import OPML"),
+              a({ class: "btn btn-primary", href: `${config.base}/all` }, "Open your front page", Icon("right", { size: 18 })),
+              a({ class: "btn", href: `${config.base}/feeds` }, Icon("upload", { size: 16 }), "Import OPML"),
             ),
             p({ class: "note" }, "Starts with 19 curated feeds. No account: everything stays in this browser."),
           ),

@@ -1,7 +1,6 @@
 // The list views: all items, a category, a feed, saved items, search, digest
 
 import type { App } from "../app";
-import { href } from "../router";
 import { feedTitle, itemTime } from "../store";
 import type { Item } from "../types";
 import { fullDate, plural, relativeTime, searchTerms } from "./format";
@@ -11,7 +10,7 @@ const byTime = (a: Item, b: Item) => itemTime(b) - itemTime(a);
 
 export default function createViews(app: App) {
   const { store, Icon } = app;
-  const { bau, css } = app.context;
+  const { bau, css, config } = app.context;
   const { div, p, a, label, input, select, option, span, section, h1, h2, header, ul, li } = bau.tags;
   const { ItemList, listClass } = createItemList(app);
   const Empty = createEmpty(app);
@@ -25,7 +24,7 @@ export default function createViews(app: App) {
       "rss",
       "No feeds yet",
       "Add the feeds of the blogs and newsletters you follow, or start with a curated pack.",
-      a({ class: "btn btn-primary", href: href({ name: "feeds" }) }, Icon("plus", { size: 16 }), "Add feeds"),
+      a({ class: "btn btn-primary", href: `${config.base}/feeds` }, Icon("plus", { size: 16 }), "Add feeds"),
     );
 
   const AllItems = () =>
@@ -52,7 +51,7 @@ export default function createViews(app: App) {
           "folder",
           feedIds().length ? (store.prefs.unreadOnly ? "All caught up" : "No items yet") : "No feeds in this category",
           feedIds().length ? "Nothing to read here for now." : "Assign feeds to this category from the feeds page.",
-          a({ class: "btn", href: href({ name: "feeds" }) }, "Manage feeds"),
+          a({ class: "btn", href: `${config.base}/feeds` }, "Manage feeds"),
         ),
     });
   };
@@ -242,7 +241,7 @@ export default function createViews(app: App) {
                     ul(
                       { role: "list" },
                       store.prefs.recentSearches.map((recent) =>
-                        li(a({ href: href({ name: "search", query: recent }) }, recent)),
+                        li(a({ href: `${config.base}/search/${encodeURIComponent(recent)}` }, recent)),
                       ),
                     ),
                   )
@@ -334,7 +333,7 @@ export default function createViews(app: App) {
                   header(
                     h2(category || "Uncategorized", " ", span({ class: "count" }, `· ${fresh.length} new`)),
                     a(
-                      { class: "more-link", href: href(category ? { name: "category", category } : { name: "all" }) },
+                      { class: "more-link", href: category ? `${config.base}/category/${encodeURIComponent(category)}` : `${config.base}/all` },
                       `See all in ${category || "Uncategorized"}`,
                     ),
                   ),
@@ -347,7 +346,7 @@ export default function createViews(app: App) {
                   ),
                 ),
               )
-            : Empty("ok", "You're all caught up", "Come back later, or browse all items.", a({ class: "btn", href: href({ name: "all" }) }, "All items")),
+            : Empty("ok", "You're all caught up", "Come back later, or browse all items.", a({ class: "btn", href: `${config.base}/all` }, "All items")),
         );
       },
     );
@@ -357,7 +356,7 @@ export default function createViews(app: App) {
     section(
       { "aria-labelledby": "view-title" },
       header({ class: "plain-header" }, h1({ id: "view-title", tabindex: "-1" }, "Not found")),
-      Empty("alert", "Nothing here", message, a({ class: "btn", href: href({ name: "all" }) }, "Back to all items")),
+      Empty("alert", "Nothing here", message, a({ class: "btn", href: `${config.base}/all` }, "Back to all items")),
     );
 
   return { AllItems, Category, FeedView, Saved, Search, Digest, NotFound };

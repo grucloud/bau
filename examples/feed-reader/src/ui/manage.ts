@@ -4,7 +4,6 @@
 import type { App } from "../app";
 import { exportOpml, parseOpml } from "../feeds/opml";
 import { fetchAndParse } from "../feeds/refresh";
-import { href } from "../router";
 import { feedIdOf, feedTitle, normalizeUrl, sampleCategories, sampleFeeds } from "../store";
 import type { Feed } from "../types";
 import { plural, relativeTime } from "./format";
@@ -39,7 +38,7 @@ const pool = async <T>(tasks: (() => Promise<T>)[], limit = 4) => {
 
 export default function createManage(app: App) {
   const { store, refresher, Icon } = app;
-  const { bau, css } = app.context;
+  const { bau, css, config } = app.context;
   const {
     section,
     header,
@@ -484,7 +483,7 @@ export default function createManage(app: App) {
           div(
             strong(feedTitle(feed)),
             feed.description ? p(feed.description) : undefined,
-            a({ href: href({ name: "feed", feedId: feed.id }) }, `Read ${plural(store.feedItems(feed.id).length, "item")}`),
+            a({ href: `${config.base}/feed/${encodeURIComponent(feed.id)}` }, `Read ${plural(store.feedItems(feed.id).length, "item")}`),
           ),
         );
       },
@@ -754,7 +753,7 @@ export default function createManage(app: App) {
       { class: "feed-row", "data-feed": feed.id },
       Monogram(feed, "md"),
       div(
-        a({ class: "name", href: href({ name: "feed", feedId: feed.id }) }, () => {
+        a({ class: "name", href: `${config.base}/feed/${encodeURIComponent(feed.id)}` }, () => {
           store.feedsRev.val;
           const current = store.getFeed(feed.id);
           return current ? feedTitle(current) : "";

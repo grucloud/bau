@@ -1,24 +1,30 @@
+import BauRouter from "@grucloud/bau-router";
 import { createContext } from "@grucloud/bau-ui/context";
 import { createApp } from "./app";
-import createLanding from "./ui/landing";
+import { onLocationChange } from "./onLocationChange";
+import { createNotFoundRoute, createRoutes } from "./routes";
 import createShell from "./ui/shell";
 
 import "./tokens.css";
 import "./style.css";
 
-const context = createContext();
+const config = {
+  // "/bau/frontendmentor/feed-reader", without the trailing slash
+  base: import.meta.env.BASE_URL.replace(/\/$/, ""),
+};
+
+const context = createContext({ config });
 const app = createApp(context);
-const { bau } = context;
+context.stores = { app };
 
-const Landing = createLanding(app);
-const Shell = createShell(app);
+const LayoutLanding = ({ componentState }: { componentState: { val: HTMLElement | undefined } }) =>
+  context.bau.tags.div(() => componentState.val ?? "");
 
-// The app is rebuilt only when going from the landing page to the app
-const onLanding = bau.derive(() => app.router.route.val.name == "landing");
-
-document.getElementById("app")?.replaceChildren(
-  bau.tags.div(() => (onLanding.val ? Landing() : Shell())),
-);
+BauRouter({
+  routes: createRoutes({ context, LayoutLanding }),
+  notFoundRoute: createNotFoundRoute({ context }),
+  onLocationChange: onLocationChange({ context, LayoutDefault: createShell(app) }),
+});
 
 // Save before leaving
 window.addEventListener("pagehide", () => app.store.saveNow());

@@ -2,8 +2,8 @@
 
 import type { Context } from "@grucloud/bau-ui/context";
 import { createRefresher } from "./feeds/refresh";
-import { createRouter, type Route } from "./router";
 import { createStore } from "./store";
+import routerStore from "./stores/routerStore";
 import createIcon from "./ui/icons";
 
 export type Toast = { message: string; actionLabel?: string; action?: () => void };
@@ -12,7 +12,7 @@ export const createApp = (context: Context) => {
   const { bau } = context;
   const store = createStore(context);
   const refresher = createRefresher(store);
-  const router = createRouter(context);
+  const router = routerStore(context);
   const Icon = createIcon(context);
 
   // Screen reader announcements: cleared first, so that the same message
@@ -36,7 +36,8 @@ export const createApp = (context: Context) => {
   };
 
   // The last list shown, for the reader's previous / next and back link
-  const lastList: { route: Route; ids: string[] } = { route: { name: "all" }, ids: [] };
+  // href: the url of the list, title: its title
+  const lastList = { href: `${context.config.base}/all`, title: "All items", ids: [] as string[] };
 
   // Mobile navigation drawer
   const navOpen = bau.state(false);

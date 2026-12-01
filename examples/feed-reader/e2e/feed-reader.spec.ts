@@ -16,7 +16,7 @@ const CSS_TRICKS = "https://css-tricks.com/feed/";
 
 const open = async (
   page: Page,
-  { path = "./#/all", state, ...options }: MockOptions & { path?: string; state?: object } = {},
+  { path = "./all", state, ...options }: MockOptions & { path?: string; state?: object } = {},
 ) => {
   if (state) await seedStorage(page, state);
   const requested = await mockFeeds(page, options);
@@ -47,14 +47,14 @@ const screenshot = (page: Page, name: string) =>
 test.describe("Landing page", () => {
   test("presents the product and opens the app", async ({ page }) => {
     const requested = await open(page, { path: "./" });
-    await expect(page).toHaveTitle("Frontpage · Your front page for tech content");
+    await expect(page).toHaveTitle("Your front page for tech content · Frontpage");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your personalized front page for tech content");
     await expect(page.getByRole("heading", { level: 3 })).toHaveCount(4);
     // No feed is fetched on the landing page
     expect(requested).toEqual([]);
     await screenshot(page, "landing");
     await page.getByRole("link", { name: "Open your front page" }).click();
-    await expect(page).toHaveURL(/#\/all$/);
+    await expect(page).toHaveURL(/\/all$/);
     await loaded(page);
   });
 });
@@ -95,7 +95,7 @@ test.describe("Reading", () => {
     await open(page);
     await loaded(page);
     await navLink(page, /^Design/).click();
-    await expect(page).toHaveURL(/#\/category\/Design$/);
+    await expect(page).toHaveURL(/\/category\/Design$/);
     await expect(heading(page)).toContainText("Design");
     await expect(heading(page)).toBeFocused();
     await expect(page).toHaveTitle("Design · Frontpage");
@@ -109,11 +109,32 @@ test.describe("Reading", () => {
     await expect(main(page).locator(".feed-intro")).toContainText("Updated just now");
   });
 
+  test("clean urls: deep links, back and forward", async ({ page }) => {
+    await open(page, { path: "./category/Backend%20%26%20DevOps" });
+    await expect(heading(page)).toContainText("Backend & DevOps");
+    await itemLinks(page).first().click();
+    await expect(page).toHaveURL(/\/feed-reader\/item\/[^/]+$/);
+    const title = await heading(page).textContent();
+    // The reader view survives a reload
+    await page.reload();
+    await expect(heading(page)).toHaveText(title!);
+    await page.goBack();
+    await expect(heading(page)).toContainText("Backend & DevOps");
+    await page.goForward();
+    await expect(heading(page)).toHaveText(title!);
+    // The base url without its trailing slash is the landing page. The vite
+    // dev server answers 404 for it: check the router client-side
+    await page.evaluate(() => history.pushState({}, "", "/bau/frontendmentor/feed-reader"));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your personalized front page for tech content");
+    await page.goto("./no/such/page");
+    await expect(heading(page)).toHaveText("Not found");
+  });
+
   test("opens an item in the reader view, cleaned", async ({ page }) => {
     await open(page);
     await loaded(page);
     await itemLinks(page).first().click();
-    await expect(page).toHaveURL(/#\/item\//);
+    await expect(page).toHaveURL(/\/item\//);
     const reader = main(page).locator("article");
     await expect(heading(page)).toHaveText("Notes on container queries #0.0");
     await expect(reader.locator(".source")).toHaveText("CCSS-Tricks");
@@ -138,7 +159,7 @@ test.describe("Reading", () => {
     await main(page).getByRole("link", { name: "Previous" }).click();
     await expect(heading(page)).toHaveText("Notes on container queries #0.0");
     await main(page).getByRole("link", { name: "Back to All items" }).click();
-    await expect(page).toHaveURL(/#\/all$/);
+    await expect(page).toHaveURL(/\/all$/);
     await expect(items(page).first()).toHaveClass(/\bread\b/);
   });
 
@@ -298,7 +319,7 @@ test.describe("Search", () => {
     const box = page.getByRole("searchbox", { name: "Search articles" });
     await expect(box).toBeFocused();
     await box.pressSequentially("anchor");
-    await expect(page).toHaveURL(/#\/search\?q=anchor$/);
+    await expect(page).toHaveURL(/\/search\/anchor$/);
     await expect(heading(page)).toContainText("Results for “anchor”");
     await expect(box).toBeFocused();
     const count = await items(page).count();
@@ -342,7 +363,7 @@ test.describe("Managing feeds", () => {
   });
 
   test("adds a feed after checking it", async ({ page }) => {
-    await open(page, { path: "./#/feeds", feeds: { [NEW_FEED]: newFeedXml } });
+    await open(page, { path: "./feeds", feeds: { [NEW_FEED]: newFeedXml } });
     await expect(heading(page)).toHaveText("Feeds");
     const url = page.getByLabel("Feed or site address");
     const add = page.getByRole("button", { name: "Add feed" });
@@ -374,7 +395,7 @@ test.describe("Managing feeds", () => {
 
   test("explains why a feed can't be added", async ({ page }) => {
     await open(page, {
-      path: "./#/feeds",
+      path: "./feeds",
       feeds: {
         "https://gone.example/feed": { status: 404 },
         "https://page.example/": "<!DOCTYPE html><html><head><title>A site</title></head><body>Hi</body></html>",
@@ -397,7 +418,7 @@ test.describe("Managing feeds", () => {
 
   test("finds the feed of a site address", async ({ page }) => {
     await open(page, {
-      path: "./#/feeds",
+      path: "./feeds",
       feeds: {
         "https://new.example/": '<html><head><link rel="alternate" type="application/rss+xml" href="/feed.xml"></head></html>',
         [NEW_FEED]: newFeedXml,
@@ -410,7 +431,7 @@ test.describe("Managing feeds", () => {
   });
 
   test("edits and removes a feed", async ({ page }) => {
-    await open(page, { path: "./#/feeds" });
+    await open(page, { path: "./feeds" });
     await expect(navCount(page, /^CSS-Tricks/)).toHaveText("3");
     const row = page.locator(".feed-row", { hasText: "css-tricks.com/feed" });
     await row.getByRole("button", { name: "Edit CSS-Tricks" }).click();
@@ -436,7 +457,7 @@ test.describe("Managing feeds", () => {
     let simonUp = false;
     const old = new Date(Date.now() - 60 * 24 * 3600_000);
     await open(page, {
-      path: "./#/feeds",
+      path: "./feeds",
       feeds: {
         "https://hnrss.org/best": { status: 404 },
         "https://simonwillison.net/atom/everything/": () => (simonUp ? sampleFeedXml("https://simonwillison.net/atom/everything/")! : { status: 503 }),
@@ -485,7 +506,7 @@ test.describe("Managing feeds", () => {
 
   test("a permanent redirect updates the feed address", async ({ page }) => {
     await open(page, {
-      path: "./#/feeds",
+      path: "./feeds",
       feeds: {
         [CSS_TRICKS]: { url: "https://css-tricks.com/new-feed/", body: sampleFeedXml(CSS_TRICKS)!, permanentRedirect: true },
       },
@@ -494,7 +515,7 @@ test.describe("Managing feeds", () => {
   });
 
   test("organizes categories", async ({ page }) => {
-    await open(page, { path: "./#/feeds" });
+    await open(page, { path: "./feeds" });
     const categories = page.locator(".categories .name");
     await page.getByLabel("New category").fill("Newsletters");
     await page.getByRole("button", { name: "Add category" }).click();
@@ -524,7 +545,7 @@ test.describe("OPML", () => {
   test("imports the sample file into an empty reader", async ({ page }) => {
     await open(page, {
       state: emptyState,
-      path: "./#/all",
+      path: "./all",
       feeds: { "https://example.com/this-feed-does-not-exist.xml": { status: 404 } },
     });
     await expect(main(page).getByRole("heading", { name: "No feeds yet" })).toBeVisible();
@@ -553,7 +574,7 @@ test.describe("OPML", () => {
   });
 
   test("exports the subscriptions", async ({ page }) => {
-    await open(page, { path: "./#/feeds" });
+    await open(page, { path: "./feeds" });
     await expect(page.locator(".feed-row")).toHaveCount(19);
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export OPML" }).click();
@@ -567,7 +588,7 @@ test.describe("OPML", () => {
 
 test.describe("Onboarding", () => {
   test("starter packs fill an empty reader", async ({ page }) => {
-    await open(page, { state: emptyState, path: "./#/feeds" });
+    await open(page, { state: emptyState, path: "./feeds" });
     await expect(page.locator(".pack")).toHaveCount(5);
     await page.locator(".pack", { hasText: "AI & ML" }).getByRole("button", { name: "Add 2 feeds" }).click();
     await expect(page.locator(".pack", { hasText: "AI & ML" })).toContainText("Added");
@@ -580,7 +601,7 @@ test.describe("Onboarding", () => {
 test.describe("Digest", () => {
   test("shows what's new, by category", async ({ page }) => {
     // First visit: the last 24 hours; the newest item of each feed
-    await open(page, { path: "./#/digest" });
+    await open(page, { path: "./digest" });
     await expect(heading(page)).toHaveText("Digest");
     await expect(main(page).locator(".digest-header p")).toHaveText("19 unread items published in the last 24 hours.");
     await expect(main(page).locator(".digest-category")).toHaveCount(5);
@@ -615,13 +636,13 @@ test.describe("Keyboard", () => {
 
     await page.keyboard.press("g");
     await page.keyboard.press("s");
-    await expect(page).toHaveURL(/#\/saved$/);
+    await expect(page).toHaveURL(/\/saved$/);
     await page.keyboard.press("g");
     await page.keyboard.press("f");
-    await expect(page).toHaveURL(/#\/feeds$/);
+    await expect(page).toHaveURL(/\/feeds$/);
     await page.keyboard.press("g");
     await page.keyboard.press("h");
-    await expect(page).toHaveURL(/#\/all$/);
+    await expect(page).toHaveURL(/\/all$/);
   });
 
   test("? shows the shortcuts", async ({ page }) => {
@@ -669,7 +690,7 @@ test.describe("Mobile", () => {
   });
 
   test("no horizontal scrolling", async ({ page }) => {
-    for (const path of ["./", "./#/all", "./#/feeds", "./#/digest"]) {
+    for (const path of ["./", "./all", "./feeds", "./digest"]) {
       await open(page, { path });
       await page.waitForTimeout(200);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

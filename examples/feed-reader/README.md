@@ -35,6 +35,19 @@ This is the challenge's frontend-only path:
 - The landing page has a single call to action, "Open your front page".
 - The app starts with the 19 curated feeds of the sample data.
 
+### Routing
+
+The urls are clean paths under the base of the app: `/all`, `/category/Design`, `/feed/<id>`, `/item/<id>`, `/search/<query>`, `/digest`, `/saved`, `/feeds`.
+
+[bau-router](../../bau-router) is set up like in the gccd example:
+
+- [src/routes.ts](./src/routes.ts) is the route tree, the single source of truth of the urls. A path is a regex: bau-router joins the paths of a route and its parents, and the named groups, like `(?<feedId>[^/]+)`, become the props of the page. Each route gives the title, the layout (the landing page or the app) and the component.
+- The components are loaded on demand with `@grucloud/bau-ui/lazy`: each page is a module in [src/pages](./src/pages), whose default export takes the context and returns the component.
+- [src/onLocationChange.ts](./src/onLocationChange.ts) puts the layout in the page when it changes, and the component in the layout. It also sets the title, and moves the focus to the heading of the new view once it is loaded.
+- The router store, [src/stores/routerStore.ts](./src/stores/routerStore.ts), keeps the current path in a bau state, for the active link of the navigation.
+- Links are template strings with the base, `${config.base}/feed/${encodeURIComponent(feed.id)}`; the keyboard shortcuts and the search box call `history.pushState`, which bau-router watches.
+- The dev server answers `index.html` for these paths. For a static host, the build also writes `index.html` as `404.html`, the page GitHub Pages serves for an unknown path.
+
 ### Fetching the feeds
 
 Most feeds can't be fetched from a browser because of CORS. A small endpoint, `api/feed?url=…` in [server/feedProxy.ts](./server/feedProxy.ts), fetches them on the server side. It is a vite plugin, served by `npm run dev` and `npm run preview`:
@@ -98,7 +111,7 @@ Most feeds can't be fetched from a browser because of CORS. A small endpoint, `a
 | [src/feeds/opml.ts](./src/feeds/opml.ts) | OPML import and export |
 | [src/feeds/refresh.ts](./src/feeds/refresh.ts) | Fetching with a concurrency limit, error classification, backoff, auto refresh |
 | [src/store.ts](./src/store.ts) | Feeds, categories, items, read and saved marks, preferences, persistence |
-| [src/router.ts](./src/router.ts) | Hash routes |
+| [src/routes.ts](./src/routes.ts), [src/pages](./src/pages), [src/onLocationChange.ts](./src/onLocationChange.ts), [src/stores/routerStore.ts](./src/stores/routerStore.ts) | Routes, with bau-router |
 | [src/ui](./src/ui) | Landing page, layout, lists, reader, feeds page |
 
 The items are kept in plain objects; bau states are revision counters (`feedsRev`, `itemsRev`, `marksRev`, `listRev`) read by the parts of the page that depend on them. A thousand items don't become a thousand reactive objects, and marking an item read only updates that item's classes.

@@ -6,7 +6,6 @@
 // shows them on demand.
 
 import type { App } from "../app";
-import { href } from "../router";
 import { feedTitle, itemTime } from "../store";
 import type { Feed, Item, Layout } from "../types";
 import { badgeCount, colorOf, dayLabel, fullDate, plural, relativeTime, splitMatches } from "./format";
@@ -15,7 +14,7 @@ const PAGE_SIZE = 40;
 
 export const createItemParts = (app: App) => {
   const { store, Icon } = app;
-  const { bau } = app.context;
+  const { bau, config } = app.context;
   const { li, article, div, span, h3, a, p, img, time, button, mark } = bau.tags;
 
   const Monogram = (feed: Feed | undefined, size = "sm") => {
@@ -110,7 +109,7 @@ export const createItemParts = (app: App) => {
         h3(
           { class: "title" },
           a(
-            { id: titleId, href: href({ name: "item", itemId: item.id }) },
+            { id: titleId, href: `${config.base}/item/${encodeURIComponent(item.id)}` },
             span({ class: "text" }, Highlighted(item.title, terms)),
             span({ class: "visually-hidden" }, () => (isRead(item.id) ? "" : ", unread")),
           ),
@@ -160,8 +159,8 @@ export type ItemListProps = {
 };
 
 export default function createItemList(app: App) {
-  const { store, Icon, router, lastList } = app;
-  const { bau, css } = app.context;
+  const { store, Icon, lastList } = app;
+  const { bau, css, window } = app.context;
   const { section, header, div, h1, h2, ul, span, button } = bau.tags;
   const { ItemRow } = createItemParts(app);
 
@@ -573,7 +572,8 @@ export default function createItemList(app: App) {
     let revision = 0;
     const applied = bau.state(0);
     const shown = bau.state(PAGE_SIZE);
-    const routeAtCreation = router.current();
+    // The list, for the back link of the reader
+    const hrefAtCreation = window.location.pathname;
 
     const filtered = () => {
       const list = getItems();
@@ -596,7 +596,8 @@ export default function createItemList(app: App) {
       snapshot = filtered();
       snapshotIds = new Set(snapshot.map((item) => item.id));
       feedsWithItems = new Set(store.feeds.filter((feed) => store.feedItems(feed.id).length).map((feed) => feed.id));
-      lastList.route = routeAtCreation;
+      lastList.href = hrefAtCreation;
+      lastList.title = title;
       lastList.ids = snapshot.map((item) => item.id);
     };
 

@@ -734,6 +734,9 @@ importers:
       '@grucloud/bau-css':
         specifier: ^0.106.0
         version: link:../../bau-css
+      '@grucloud/bau-router':
+        specifier: ^0.106.0
+        version: link:../../bau-router
       '@grucloud/bau-ui':
         specifier: ^0.106.0
         version: link:../../bau-ui

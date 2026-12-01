@@ -2,19 +2,13 @@
 // view, keyboard shortcuts, live region and toast.
 
 import type { App } from "../app";
-import { href, type Route } from "../router";
 import { feedTitle } from "../store";
 import { badgeCount, plural, relativeTime } from "./format";
 import { createItemParts } from "./itemList";
-import createManage from "./manage";
-import createReader from "./reader";
-import createViews from "./views";
-
-export const sameRoute = (a: Route, b: Route) => JSON.stringify(a) == JSON.stringify(b);
 
 export default function createShell(app: App) {
   const { store, router, refresher, Icon, navOpen } = app;
-  const { bau, css, window } = app.context;
+  const { bau, css, window, config } = app.context;
   const {
     div,
     header,
@@ -40,9 +34,6 @@ export default function createShell(app: App) {
     td,
   } = bau.tags;
 
-  const views = createViews(app);
-  const Reader = createReader(app);
-  const Manage = createManage(app);
   const { Monogram } = createItemParts(app);
 
   const className = css`
@@ -416,10 +407,10 @@ export default function createShell(app: App) {
     }
   `;
 
-  const isCurrent = (target: Route) => sameRoute(router.route.val, target);
 
+  // A link to a path of the app: "/all"
   const NavLink = (
-    target: Route,
+    path: string,
     {
       icon,
       label: text,
@@ -437,8 +428,8 @@ export default function createShell(app: App) {
     a(
       {
         class: ["nav-link", linkClass],
-        href: href(target),
-        "aria-current": () => (isCurrent(target) ? "page" : "false"),
+        href: `${config.base}${path}`,
+        "aria-current": () => (router.pathname.val == path ? "page" : "false"),
       },
       icon,
       span({ class: "label" }, text),
@@ -462,12 +453,12 @@ export default function createShell(app: App) {
         { "aria-label": "Main" },
         ul(
           { role: "list" },
-          li(NavLink({ name: "all" }, { icon: Icon("inbox"), label: "All items", count: () => badgeCount(counts().unread) })),
-          li(NavLink({ name: "digest" }, { icon: Icon("digest"), label: "Digest" })),
-          li(NavLink({ name: "saved" }, { icon: Icon("bookmark"), label: "Saved", count: () => badgeCount(counts().saved) })),
+          li(NavLink("/all", { icon: Icon("inbox"), label: "All items", count: () => badgeCount(counts().unread) })),
+          li(NavLink("/digest", { icon: Icon("digest"), label: "Digest" })),
+          li(NavLink("/saved", { icon: Icon("bookmark"), label: "Saved", count: () => badgeCount(counts().saved) })),
           li(
             NavLink(
-              { name: "feeds" },
+              "/feeds",
               {
                 icon: Icon("settings"),
                 label: "Manage feeds",
@@ -491,7 +482,7 @@ export default function createShell(app: App) {
           groups.map(({ category, feeds }) =>
             li(
               NavLink(
-                { name: "category", category },
+                category ? `/category/${encodeURIComponent(category)}` : "/category",
                 {
                   className: "category",
                   icon: span({ class: "dot", style: `background-color: ${categoryColor(category)}`, "aria-hidden": "true" }),
@@ -505,7 +496,7 @@ export default function createShell(app: App) {
                     feeds.map((feed) =>
                       li(
                         NavLink(
-                          { name: "feed", feedId: feed.id },
+                          `/feed/${encodeURIComponent(feed.id)}`,
                           {
                             icon: Monogram(feed),
                             label: feedTitle(feed),
@@ -533,7 +524,7 @@ export default function createShell(app: App) {
         const lastFetched = Math.max(0, ...store.feeds.map((feed) => feed.lastFetched ?? 0));
         return div(
           a(
-            { href: href({ name: "feeds" }) },
+            { href: `${config.base}/feeds` },
             errors
               ? span({ class: "error" }, Icon("alert", { size: 16 }))
               : span({ class: "ok" }, Icon("ok", { size: 16 })),
@@ -552,7 +543,6 @@ export default function createShell(app: App) {
 
   // Typing in the search box shows the results as you type; the focus
   // stays in the box
-  let keepFocus = false;
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
   const SearchBox = () =>
@@ -565,7 +555,8 @@ export default function createShell(app: App) {
           const value = ((event.currentTarget as HTMLFormElement).elements.namedItem("q") as HTMLInputElement).value.trim();
           clearTimeout(searchTimer);
           store.addRecentSearch(value);
-          router.navigate({ name: "search", query: value });
+          const url = value ? `${config.base}/search/${encodeURIComponent(value)}` : `${config.base}/search`;
+          if (window.location.pathname != url) window.history.pushState(null, "", url);
         },
       },
       label({ for: "search-input", class: "visually-hidden" }, "Search articles"),
@@ -577,16 +568,16 @@ export default function createShell(app: App) {
         type: "search",
         placeholder: "Search articles…",
         autocomplete: "off",
-        value: (() => {
-          const route = router.current();
-          return route.name == "search" ? route.query : "";
-        })(),
         oninput: (event: any) => {
           const value = event.target.value;
           clearTimeout(searchTimer);
           searchTimer = setTimeout(() => {
-            keepFocus = true;
-            router.navigate({ name: "search", query: value.trim() }, { replace: router.current().name == "search" });
+            const query = value.trim();
+            const url = query ? `${config.base}/search/${encodeURIComponent(query)}` : `${config.base}/search`;
+            if (window.location.pathname == url) return;
+            // Typing replaces the search in the history; the focus stays in the box
+            const onSearch = window.location.pathname.startsWith(`${config.base}/search`);
+            window.history[onSearch ? "replaceState" : "pushState"]({ keepFocus: true }, "", url);
           }, 200);
         },
       }),
@@ -616,7 +607,7 @@ export default function createShell(app: App) {
         },
         Icon("menu"),
       ),
-      a({ class: "logo", href: href({ name: "landing" }) }, span({ class: "mark" }, Icon("rss", { size: 16 })), span({ class: "name" }, "Frontpage")),
+      a({ class: "logo", href: `${config.base}/` }, span({ class: "mark" }, Icon("rss", { size: 16 })), span({ class: "name" }, "Frontpage")),
       SearchBox(),
       div(
         { class: "topbar-actions" },
@@ -631,7 +622,7 @@ export default function createShell(app: App) {
           () => span({ class: store.fetching.val.length ? "spin" : "", style: "display: inline-flex" }, Icon("refresh", { size: 16 })),
           span({ class: "label", "aria-hidden": "true" }, "Refresh"),
         ),
-        a({ class: "btn btn-icon", href: href({ name: "feeds" }), title: "Add a feed", "aria-label": "Add a feed" }, Icon("plus", { size: 16 })),
+        a({ class: "btn btn-icon", href: `${config.base}/feeds`, title: "Add a feed", "aria-label": "Add a feed" }, Icon("plus", { size: 16 })),
         button(
           {
             type: "button",
@@ -698,7 +689,8 @@ export default function createShell(app: App) {
     row.scrollIntoView({ block: "nearest" });
   };
   const move = (delta: number) => {
-    if (router.current().name == "item") {
+    // The reader: the previous or next item
+    if (document.querySelector("main .pager")) {
       document.querySelector<HTMLAnchorElement>(`main a[rel="${delta > 0 ? "next" : "prev"}"][href]`)?.click();
       return;
     }
@@ -718,7 +710,7 @@ export default function createShell(app: App) {
   let pendingTimer: ReturnType<typeof setTimeout> | undefined;
   const onKeydown = (event: KeyboardEvent) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (router.current().name == "landing" || shortcuts.open) return;
+    if (shortcuts.open) return;
     const target = event.target as HTMLElement;
     if (target.closest("input, textarea, select, [contenteditable]")) {
       if (event.key == "Escape" && target.id == "search-input") target.blur();
@@ -732,16 +724,17 @@ export default function createShell(app: App) {
     if (pendingG) {
       pendingG = false;
       clearTimeout(pendingTimer);
-      const destinations: Record<string, Route> = {
-        h: { name: "all" },
-        d: { name: "digest" },
-        s: { name: "saved" },
-        f: { name: "feeds" },
+      const destinations: Record<string, string> = {
+        h: "/all",
+        d: "/digest",
+        s: "/saved",
+        f: "/feeds",
       };
       const destination = destinations[event.key];
       if (destination) {
         event.preventDefault();
-        router.navigate(destination);
+        const url = `${config.base}${destination}`;
+        if (window.location.pathname != url) window.history.pushState(null, "", url);
       }
       return;
     }
@@ -788,56 +781,8 @@ export default function createShell(app: App) {
     event.preventDefault();
   };
 
-  const titleOf = (route: Route) => {
-    switch (route.name) {
-      case "all":
-        return "All items";
-      case "digest":
-        return "Digest";
-      case "saved":
-        return "Saved";
-      case "feeds":
-        return "Feeds";
-      case "category":
-        return route.category || "Uncategorized";
-      case "feed": {
-        const feed = store.getFeed(route.feedId);
-        return feed ? feedTitle(feed) : "Feed";
-      }
-      case "item":
-        return store.findItem(route.itemId)?.title ?? "Article";
-      case "search":
-        return route.query ? `Search: ${route.query}` : "Search";
-      default:
-        return "Not found";
-    }
-  };
-
-  const View = (route: Route) => {
-    switch (route.name) {
-      case "all":
-        return views.AllItems();
-      case "digest":
-        return views.Digest();
-      case "saved":
-        return views.Saved();
-      case "category":
-        return views.Category(route.category);
-      case "feed":
-        return views.FeedView(route.feedId);
-      case "item":
-        return Reader(route.itemId);
-      case "search":
-        return views.Search(route.query);
-      case "feeds":
-        return Manage();
-      default:
-        return views.NotFound();
-    }
-  };
-
-  return function Shell() {
-    let first = true;
+  // The layout of the app; the page of the route is in componentState
+  return function LayoutApp({ componentState }: { componentState: { val: HTMLElement | undefined } }) {
     window.document.addEventListener("keydown", onKeydown);
     refresher.start();
     return div(
@@ -865,22 +810,8 @@ export default function createShell(app: App) {
         Sidebar(),
         button({ type: "button", class: "backdrop", "aria-label": "Close the menu", tabindex: "-1", onclick: () => (navOpen.val = false) }),
         main({ id: "main", tabindex: "-1" }, () => {
-          const route = router.route.val;
-          window.document.title = `${titleOf(route)} · Frontpage`;
-          const view = View(route);
-          // Move the focus to the title of the new view, for keyboard and
-          // screen reader users; not on the first load, not while typing a
-          // search
-          if (!first && !keepFocus) {
-            requestAnimationFrame(() => {
-              window.scrollTo(0, 0);
-              document.getElementById("view-title")?.focus({ preventScroll: true });
-            });
-          }
-          first = false;
-          keepFocus = false;
           selectedId = undefined;
-          return view;
+          return componentState.val ?? div();
         }),
       ),
       shortcuts,

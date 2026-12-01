@@ -3,33 +3,13 @@
 
 import type { App } from "../app";
 import { sanitizeHtml } from "../feeds/sanitize";
-import { href, type Route } from "../router";
 import { feedTitle, itemTime } from "../store";
 import { fullDate } from "./format";
 import { createItemParts } from "./itemList";
 
-const listLabel = (route: Route, app: App) => {
-  switch (route.name) {
-    case "category":
-      return route.category || "Uncategorized";
-    case "feed": {
-      const feed = app.store.getFeed(route.feedId);
-      return feed ? feedTitle(feed) : "Feed";
-    }
-    case "saved":
-      return "Saved";
-    case "search":
-      return "Search";
-    case "digest":
-      return "Digest";
-    default:
-      return "All items";
-  }
-};
-
 export default function createReader(app: App) {
   const { store, Icon, lastList } = app;
-  const { bau, css } = app.context;
+  const { bau, css, config } = app.context;
   const { article, nav, header, div, h1, p, a, span, time, section } = bau.tags;
   const { Monogram, SaveButton, ReadButton } = createItemParts(app);
 
@@ -210,7 +190,7 @@ export default function createReader(app: App) {
         { class: className, "aria-labelledby": "view-title" },
         h1({ id: "view-title", tabindex: "-1" }, "Article not found"),
         p("This item is no longer in your feeds."),
-        a({ href: href({ name: "all" }) }, "Back to all items"),
+        a({ href: `${config.base}/all` }, "Back to all items"),
       );
     }
     const feed = store.getFeed(item.feedId);
@@ -222,7 +202,7 @@ export default function createReader(app: App) {
     const index = ids.indexOf(itemId);
     const previousId = index > 0 ? ids[index - 1] : undefined;
     const nextId = index >= 0 && index < ids.length - 1 ? ids[index + 1] : undefined;
-    const backRoute = lastList.ids.includes(itemId) ? lastList.route : { name: "all" as const };
+    const back = lastList.ids.includes(itemId) ? lastList : { href: `${config.base}/all`, title: "All items" };
 
     const PagerLink = (id: string | undefined, rel: "prev" | "next") =>
       a(
@@ -230,7 +210,7 @@ export default function createReader(app: App) {
           class: "btn",
           rel,
           ...(id
-            ? { href: href({ name: "item", itemId: id }) }
+            ? { href: `${config.base}/item/${encodeURIComponent(id)}` }
             : { "aria-disabled": "true", role: "link" }),
         },
         rel == "prev" ? Icon("left", { size: 16 }) : undefined,
@@ -250,12 +230,12 @@ export default function createReader(app: App) {
       },
       nav(
         { class: "reader-nav", "aria-label": "Article navigation" },
-        a({ class: "back", href: href(backRoute) }, Icon("left", { size: 16 }), `Back to ${listLabel(backRoute, app)}`),
+        a({ class: "back", href: back.href }, Icon("left", { size: 16 }), `Back to ${back.title}`),
         div({ class: "pager" }, PagerLink(previousId, "prev"), PagerLink(nextId, "next")),
       ),
       header(
         feed
-          ? a({ class: "source", href: href({ name: "feed", feedId: feed.id }) }, Monogram(feed), source)
+          ? a({ class: "source", href: `${config.base}/feed/${encodeURIComponent(feed.id)}` }, Monogram(feed), source)
           : span({ class: "source" }, source),
         h1({ id: "view-title", tabindex: "-1" }, item.title),
         p(
