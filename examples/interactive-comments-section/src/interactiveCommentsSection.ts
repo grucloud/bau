@@ -6,6 +6,10 @@ import data from "./data.json";
 
 dayjs.extend(relativeTime);
 
+// data.json has relative times as text ("2 weeks ago"), new replies a Date
+const formatCreatedAt = (createdAt: string | Date) =>
+  createdAt instanceof Date ? dayjs(createdAt).fromNow() : createdAt;
+
 export default function (context: Context) {
   const { bau, css } = context;
   const {
@@ -240,6 +244,7 @@ export default function (context: Context) {
             createdAt: new Date(),
             score: 0,
             user: data.currentUser,
+            replyingTo: comment.user.username,
             content,
           };
           repliesState.val.push(reply);
@@ -374,7 +379,7 @@ export default function (context: Context) {
               figcaption(comment.user.username)
             ),
             isOwnComent(comment) && span({ class: "you-badge" }, "you"),
-            time(dayjs(comment.createdAt).fromNow())
+            time(formatCreatedAt(comment.createdAt))
           ),
           p({ class: "content" }, () =>
             showEdit.val ? ContentEdit(comment) : ContentView(comment)

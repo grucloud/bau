@@ -11,8 +11,8 @@ function Counter() {
     "❤️ ",
     counter,
     " ",
-    button({ onclick: () => ++counter.val }, "👍"),
-    button({ onclick: () => --counter.val }, "👎")
+    button({ "aria-label": "Increment", onclick: () => ++counter.val }, "👍"),
+    button({ "aria-label": "Decrement", onclick: () => --counter.val }, "👎")
   );
 }
 

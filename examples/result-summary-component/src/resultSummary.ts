@@ -1,7 +1,10 @@
 import { type Context } from "@grucloud/bau-ui/context";
 import data from "./data.json";
 
-const score = 76;
+// The overall score is the average of the categories
+const score = Math.round(
+  data.reduce((total, { score }) => total + score, 0) / data.length
+);
 
 export default function (context: Context) {
   const { bau, css } = context;
@@ -83,8 +86,11 @@ export default function (context: Context) {
           border-radius: 1rem;
           background-color: var(--btn-bg);
           border: none;
-          outline: none;
           cursor: pointer;
+          &:focus-visible {
+            outline: 3px solid var(--Light-slate-blue);
+            outline-offset: 2px;
+          }
           &:hover {
             background: linear-gradient(
               var(--Light-slate-blue),
@@ -178,7 +184,7 @@ export default function (context: Context) {
             li(
               div(
                 { class: "category" },
-                img({ src: icon }),
+                img({ src: icon, alt: "" }),
                 span({ class: "category" }, category)
               ),
               div(

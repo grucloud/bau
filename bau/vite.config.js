@@ -15,9 +15,14 @@ export default defineConfig(({ command, mode, ssrBuild }) => {
     },
     test: {
       browser: {
-        provider: "webdriverio",
+        // Playwright drives the installed Google Chrome directly,
+        // no chromedriver download needed.
+        provider: "playwright",
         enabled: true,
-        name: "chrome", // browser name is required
+        name: "chromium", // browser name is required
+        providerOptions: {
+          launch: { channel: "chrome" },
+        },
       },
     },
   };

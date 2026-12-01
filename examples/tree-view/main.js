@@ -1,7 +1,7 @@
 import Bau from "@grucloud/bau";
 
 const bau = Bau();
-const { div, h1, b, a, span } = bau.tags;
+const { div, h1, b, button } = bau.tags;
 
 const isObject = (value) => typeof value == "object";
 
@@ -27,11 +27,17 @@ const Tree = ({ depth = 0 }) => {
     const prefixIcon = () => (hideState.val ? "➕ " : "➖ ");
     const postIcon = () => (hideState.val ? "…" : "");
 
+    // A button, so that it can be reached and used with the keyboard
     return Array.isArray(value)
-      ? a(
+      ? button(
           {
-            style: "cursor: pointer",
-            onclick: () => (hideState.val = !hideState.val),
+            type: "button",
+            style:
+              "cursor: pointer; background: none; border: none; padding: 0; font: inherit; color: inherit",
+            "aria-expanded": () => String(!hideState.val),
+            onclick: () => {
+              hideState.val = !hideState.val;
+            },
           },
           b(prefixIcon, keyEl, postIcon)
         )

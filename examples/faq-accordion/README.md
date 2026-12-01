@@ -21,3 +21,16 @@ Build a production version:
 ```sh
 npm run build
 ```
+
+## HTML only accordion
+
+The accordion uses the HTML [`<details>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/details) and `<summary>` elements: the browser opens and closes the answers, handles the keyboard and tells screen readers which answer is open, without JavaScript. The same `name` on every `<details>` keeps a single answer open at a time, and the opening is animated in CSS with `::details-content`.
+
+## End-to-end tests
+
+The e2e tests use [Playwright](https://playwright.dev) with Google Chrome. They start the vite dev server, load the app and fail on any JavaScript error (uncaught exceptions, `console.error`, failed requests, HTTP 4xx/5xx).
+
+```sh
+npx playwright install chrome   # once
+npm run test:e2e
+```

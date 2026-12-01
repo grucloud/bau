@@ -18,7 +18,8 @@ export default function (context) {
     const ulEl = event.target.closest("ul");
     [...ulEl.querySelectorAll("li:not(.dragging)")].some((el) => {
       const rect = el.getBoundingClientRect();
-      if (rect.y > event.clientY) {
+      // Dropped above the middle of this item: insert before it
+      if (rect.y + rect.height / 2 > event.clientY) {
         _elemBelow = el;
         return true;
       } else {
@@ -49,6 +50,9 @@ export default function (context) {
 
     const ondragend = (event) => {
       event.target.classList.remove("dragging");
+      // Show the item again when the drag is cancelled or dropped outside the
+      // list: a drop inside the list re-renders the items anyway
+      event.target.style.visibility = "";
     };
 
     const ondrop = (event) => {

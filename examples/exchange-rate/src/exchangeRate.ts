@@ -1,104 +1,80 @@
 import { type Context } from "@grucloud/bau-ui/context";
 
+export const RATES_URL = "https://api.exchangerate-api.com/v4/latest";
+
+export const currencies = ["USD", "EUR", "GBP", "BRL", "COP"];
+
 export default function (context: Context) {
-  const { bau, css } = context;
+  const { bau } = context;
   const { h1, p, body, img, div, select, option, input, button } = bau.tags;
 
-  const className = css``;
+  const currencyOne = bau.state("USD");
+  const currencyTwo = bau.state("EUR");
+  const amountOne = bau.state("1");
+  // Rates relative to currencyOne, e.g. { USD: 1, EUR: 0.92, ... }
+  const rates = bau.state<Record<string, number> | undefined>(undefined);
+  const error = bau.state("");
 
-  /**
- *  <body>
+  const rate = bau.derive(() => rates.val?.[currencyTwo.val]);
 
-    <div class="container">
-      <div class="currency">
-        <select id="currency-one">
-          <option value="AED">AED</option>
-          <option value="ARS">ARS</option>
-          <option value="ZAR">ZAR</option>
-        </select>
-        <input type="number" id="amount-one" placeholder="0" value="1" />
-      </div>
+  const amountTwo = bau.derive(() => {
+    const amount = Number(amountOne.val);
+    return rate.val == undefined || amountOne.val === "" || isNaN(amount)
+      ? ""
+      : (amount * rate.val).toFixed(2);
+  });
 
-      <div class="swap-rate-container">
-        <button class="btn" id="swap">
-          Swap
-        </button>
-        <div class="rate" id="rate"></div>
-      </div>
+  const rateText = bau.derive(() =>
+    error.val
+      ? error.val
+      : rate.val == undefined
+      ? "Loading rates..."
+      : `1 ${currencyOne.val} = ${rate.val.toFixed(4)} ${currencyTwo.val}`
+  );
 
-      <div class="currency">
-        <select id="currency-two">
-          <option value="AED">AED</option>
-          <option value="ARS">ARS</option>
-          <option value="AUD">AUD</option>
-          <option value="BGN">BGN</option>
-          <option value="BRL">BRL</option>
-          <option value="BSD">BSD</option>
-          <option value="CAD">CAD</option>
-          <option value="CHF">CHF</option>
-          <option value="CLP">CLP</option>
-          <option value="CNY">CNY</option>
-          <option value="COP">COP</option>
-          <option value="CZK">CZK</option>
-          <option value="DKK">DKK</option>
-          <option value="DOP">DOP</option>
-          <option value="EGP">EGP</option>
-          <option value="EUR" selected>EUR</option>
-          <option value="FJD">FJD</option>
-          <option value="GBP">GBP</option>
-          <option value="GTQ">GTQ</option>
-          <option value="HKD">HKD</option>
-          <option value="HRK">HRK</option>
-          <option value="HUF">HUF</option>
-          <option value="IDR">IDR</option>
-          <option value="ILS">ILS</option>
-          <option value="INR">INR</option>
-          <option value="ISK">ISK</option>
-          <option value="JPY">JPY</option>
-          <option value="KRW">KRW</option>
-          <option value="KZT">KZT</option>
-          <option value="MXN">MXN</option>
-          <option value="MYR">MYR</option>
-          <option value="NOK">NOK</option>
-          <option value="NZD">NZD</option>
-          <option value="PAB">PAB</option>
-          <option value="PEN">PEN</option>
-          <option value="PHP">PHP</option>
-          <option value="PKR">PKR</option>
-          <option value="PLN">PLN</option>
-          <option value="PYG">PYG</option>
-          <option value="RON">RON</option>
-          <option value="RUB">RUB</option>
-          <option value="SAR">SAR</option>
-          <option value="SEK">SEK</option>
-          <option value="SGD">SGD</option>
-          <option value="THB">THB</option>
-          <option value="TRY">TRY</option>
-          <option value="TWD">TWD</option>
-          <option value="UAH">UAH</option>
-          <option value="USD">USD</option>
-          <option value="UYU">UYU</option>
-          <option value="VND">VND</option>
-          <option value="ZAR">ZAR</option>
-        </select>
-        <input type="number" id="amount-two" placeholder="0" />
-      </div>
-    </div>
+  // Only the response of the latest request is used
+  let requestId = 0;
+  const fetchRates = async () => {
+    const id = ++requestId;
+    rates.val = undefined;
+    error.val = "";
+    try {
+      const response = await fetch(`${RATES_URL}/${currencyOne.val}`);
+      if (!response.ok) {
+        throw Error(`status ${response.status}`);
+      }
+      const data = await response.json();
+      if (id == requestId) {
+        rates.val = data.rates;
+      }
+    } catch (exception: any) {
+      if (id == requestId) {
+        error.val = `Cannot load the exchange rates: ${exception.message}`;
+      }
+    }
+  };
 
-  </body>
- */
+  const swap = () => {
+    const tmp = currencyOne.val;
+    currencyOne.val = currencyTwo.val;
+    currencyTwo.val = tmp;
+    fetchRates();
+  };
 
-  const currencies = ["USD", "EUR", "GBP", "BRL", "COP"];
-
-  const SelectCurrency = ({ currencies, ...props }: any) =>
+  const SelectCurrency = ({ id, state, onchange }: any) =>
     select(
-      props,
-      currencies.map((currency: any) => option({ value: currency }, currency))
+      { id, onchange },
+      currencies.map((currency) =>
+        option(
+          { value: currency, selected: () => state.val == currency },
+          currency
+        )
+      )
     );
 
   return function ExchangeRate() {
+    fetchRates();
     return body(
-      { class: className },
       img({ src: "img/money.png", class: "money-img", alt: "money" }),
       h1("Exchange Rate Calculator"),
       p("Choose the currency and the amounts to get the exchange rate"),
@@ -106,25 +82,41 @@ export default function (context: Context) {
         { class: "container" },
         div(
           { class: "currency" },
-          SelectCurrency({ id: "currency-one", currencies }),
+          SelectCurrency({
+            id: "currency-one",
+            state: currencyOne,
+            onchange: (event: any) => {
+              currencyOne.val = event.target.value;
+              // Rates are relative to the first currency
+              fetchRates();
+            },
+          }),
           input({
             type: "number",
             id: "amount-one",
             placeholder: "0",
-            value: "1",
+            value: amountOne,
+            oninput: (event: any) => (amountOne.val = event.target.value),
           })
         ),
         div(
           { class: "swap-rate-container" },
-          button({ class: "btn", id: "swap" }, "Swap")
+          button({ class: "btn", id: "swap", onclick: swap }, "Swap"),
+          div({ class: "rate", id: "rate" }, rateText)
         ),
         div(
           { class: "currency" },
-          SelectCurrency({ id: "currency-two", currencies }),
+          SelectCurrency({
+            id: "currency-two",
+            state: currencyTwo,
+            onchange: (event: any) => (currencyTwo.val = event.target.value),
+          }),
           input({
             type: "number",
             id: "amount-two",
             placeholder: "0",
+            readOnly: true,
+            value: amountTwo,
           })
         )
       )

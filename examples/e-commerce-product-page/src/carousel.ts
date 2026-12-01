@@ -178,7 +178,7 @@ export default function (context: Context, {}: any) {
               onclick: onclickPrevious,
             },
             button(
-              { role: "previous" },
+              { type: "button", "aria-label": "Previous picture" },
               svg(
                 {
                   width: 12,
@@ -197,7 +197,7 @@ export default function (context: Context, {}: any) {
               onclick: onclickNext,
             },
             button(
-              { role: "next" },
+              { type: "button", "aria-label": "Next picture" },
               svg(
                 {
                   width: 13,
@@ -230,7 +230,12 @@ export default function (context: Context, {}: any) {
             li(
               { class: () => index == slideIndex.val && "active" },
               button(
-                { onclick: onclickThumbnail(index) },
+                {
+                  type: "button",
+                  "aria-label": `Show picture ${index + 1}`,
+                  "aria-current": () => String(index == slideIndex.val),
+                  onclick: onclickThumbnail(index),
+                },
                 img({ src: thumbnail, alt, width: 91, height: 91 })
               )
             )
@@ -261,7 +266,12 @@ export default function (context: Context, {}: any) {
             }
           `,
         },
-        header(button({ role: "close", onclick: closeDialog }, "\u274C")),
+        header(
+          button(
+            { type: "button", "aria-label": "Close", onclick: closeDialog },
+            "\u274C"
+          )
+        ),
         Carousel({ images, fullscreen: true })
       ),
     ];

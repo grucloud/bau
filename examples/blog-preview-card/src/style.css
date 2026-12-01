@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@500;800&display=swap");
 
 * {
   margin: 0;
@@ -13,7 +13,9 @@
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: "Figtree", sans-serif;
+  font-weight: 500;
+  padding: 1.5rem;
   min-height: 100vh;
   display: grid;
   place-items: center;

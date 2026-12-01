@@ -51,6 +51,7 @@ export default function (context) {
     bau.tags;
 
   const ipifyState = bau.state(defaultState);
+  const errorState = bau.state("");
 
   const locationFull = bau.derive(() => {
     if (ipifyState.val.location.city) {
@@ -99,6 +100,10 @@ export default function (context) {
       & h1 {
         color: white;
         font-size: 1.9rem;
+      }
+      & .error {
+        color: white;
+        margin: 0;
       }
       .input-group {
         border: none;
@@ -209,11 +214,19 @@ export default function (context) {
   const onsubmit = async (event) => {
     event.preventDefault();
     const payload = Object.fromEntries(new FormData(event.currentTarget));
-    const res = await fetchJSON({
-      url: buildUrl({ search: payload.inputCity }),
-    });
-    if (res) {
-      ipifyState.val = res;
+    errorState.val = "";
+    try {
+      const res = await fetchJSON({
+        url: buildUrl({ search: payload.inputCity }),
+      });
+      if (res) {
+        ipifyState.val = res;
+      }
+    } catch (error) {
+      // fetchJSON throws the Response when the status is not ok
+      errorState.val = `Cannot locate "${payload.inputCity}"${
+        error?.status ? ` (status ${error.status})` : ""
+      }`;
     }
   };
 
@@ -242,7 +255,8 @@ export default function (context) {
               height: 14,
             })
           )
-        )
+        ),
+        p({ class: "error", role: "alert" }, errorState)
       ),
       div(
         { class: "result-container" },

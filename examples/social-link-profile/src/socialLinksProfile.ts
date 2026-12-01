@@ -5,26 +5,19 @@ export default function (context: Context) {
   const { h1, a, p, article, img, figure, figcaption, ul, li } = bau.tags;
 
   const LINKS = [
-    {
-      name: "GitHub",
-      href: "https://github.com",
-    },
-    {
-      name: "LinkedIn",
-      href: "https://linkedin.com",
-    },
-    {
-      name: "Instagram",
-      href: "https://instagram.com",
-    },
+    { name: "GitHub", href: "https://github.com" },
+    { name: "Frontend Mentor", href: "https://www.frontendmentor.io" },
+    { name: "LinkedIn", href: "https://linkedin.com" },
+    { name: "Twitter", href: "https://twitter.com" },
+    { name: "Instagram", href: "https://instagram.com" },
   ];
 
   const className = css`
     margin: auto;
-    max-width: 700px;
-    padding: 1.5rem;
+    width: 100%;
+    max-width: 384px;
+    padding: 2.5rem;
     display: flex;
-    max-width: 500px;
     flex-direction: column;
     align-items: center;
     gap: 1rem;
@@ -58,14 +51,20 @@ export default function (context: Context) {
         margin: 1rem 0;
         display: flex;
         & a {
-          padding: 0.4rem 0;
+          padding: 0.8rem 0;
           width: 100%;
-          color: white;
+          border-radius: 0.5rem;
+          color: var(--white);
           text-decoration: none;
-          font-weight: 500;
+          font-weight: 700;
+          font-size: 0.875rem;
           text-align: center;
-          &:hover {
-            text-decoration: underline;
+          transition: background-color 0.2s, color 0.2s;
+          &:hover,
+          &:focus-visible {
+            background-color: var(--green);
+            color: var(--grey-900);
+            outline: none;
           }
         }
       }
@@ -79,14 +78,14 @@ export default function (context: Context) {
         img({
           class: "profile-picture",
           src: "./assets/images/avatar-jessica.jpeg",
-          alt: "Jessica Rendal",
+          alt: "Jessica Randall",
         }),
         figcaption(
-          h1("Jessica Rendal"),
-          p({ class: "location" }, "London United Kingdom")
+          h1("Jessica Randall"),
+          p({ class: "location" }, "London, United Kingdom")
         )
       ),
-      p("Front-end developper and avid reader."),
+      p("\"Front-end developer and avid reader.\""),
       ul(LINKS.map(({ name, href }) => li(a({ href }, name))))
     );
   };

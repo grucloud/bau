@@ -14,7 +14,7 @@ export const createRoutes = ({ context }: { context: Context }) => {
       path: "",
       action: (routerContext: any) => {
         if (store.getAll.data.val.length == 0) {
-          store.getAll.run();
+          store.getAll.run().catch(() => {}); // The error is displayed from the query's error state
         }
         return {
           routerContext,
@@ -29,9 +29,11 @@ export const createRoutes = ({ context }: { context: Context }) => {
         store.getByName.reset();
         store.findBorder.reset();
 
-        store.getByName.run({ name: groups.country });
+        // "United%20States%20of%20America" in the url
+        const name = decodeURIComponent(groups.country);
+        store.getByName.run({ name }).catch(() => {}); // The error is displayed from the query's error state
         return {
-          title: `${groups.country}`,
+          title: name,
           component: () => Country(groups),
         };
       },

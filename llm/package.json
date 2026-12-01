@@ -1,0 +1,18 @@
+{
+  "name": "@grucloud/bau-llm",
+  "version": "1.0.0",
+  "description": "llm stuff for bau",
+  "private": true,
+  "scripts": {
+    "repomix": "npx repomix ../ --style markdown --ignore '**/*.svg,**/.gitignore,**/.npmrc,**/awsServices.json' --top-files-len 10"
+  },
+  "keywords": [],
+  "author": "Frederic Heem",
+  "license": "MIT",
+  "devDependencies": {},
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/grucloud/bau/llms"
+  }
+}

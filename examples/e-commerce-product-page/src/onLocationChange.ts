@@ -10,7 +10,9 @@ export const onLocationChange = ({
   let CurrentLayout: any;
 
   return ({ router }: { router: Router }) => {
-    const pathname = window.location.pathname.replace(base, "");
+    // ".../e-commerce-product-page" and ".../e-commerce-product-page/" are
+    // both the product page
+    const pathname = window.location.pathname.replace(base, "") || "/";
     const {
       title,
       component,

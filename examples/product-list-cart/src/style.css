@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;600;700&display=swap");
 
 * {
   margin: 0;
@@ -18,35 +18,14 @@
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: "Red Hat Text", sans-serif;
+  font-size: 16px;
   min-height: 100vh;
-  display: grid;
   max-width: 100vw;
   background-color: var(--rose-50);
-  @media (max-width: 600px) {
-  }
 }
 .hide {
   display: none;
-}
-
-button[type="submit"] {
-  cursor: pointer;
-  width: 100%;
-  background-color: var(--red);
-  color: var(--rose-100);
-  border: none;
-  font-size: 1rem;
-  font-weight: 600;
-  padding: 0.5rem;
-  border-radius: 1rem;
-}
-
-dialog {
-  inset: 0px;
-  margin: auto;
-  padding: 2rem;
-  border-radius: 1rem;
 }
 
 dialog,

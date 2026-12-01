@@ -11,11 +11,13 @@ export default function (
   const { h1, h2, p, div, button, span, section } = bau.tags;
   const { svg, use } = bau.tagsNS("http://www.w3.org/2000/svg");
 
-  const quantityState = bau.state(1);
+  // As in the design, the quantity starts at 0: choose it, then add to cart
+  const quantityState = bau.state(0);
 
   const QuantitySelector = quantitySelector(context, { quantityState });
 
   const addToCart = (item: any) => () => {
+    if (quantityState.val <= 0) return;
     const currentItem = cartState.val.find(({ name }) => name == item.name);
     if (currentItem) {
       currentItem.quantity += quantityState.val;

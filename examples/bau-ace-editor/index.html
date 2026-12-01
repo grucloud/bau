@@ -2,10 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bau ACE Editor</title>
     <script type="module">
       import ace from "https://cdn.jsdelivr.net/npm/ace-builds@1.36.5/+esm";
+      // Tell ace where to load themes and modes from (it can't infer it with +esm)
+      ace.config.set(
+        "basePath",
+        "https://cdn.jsdelivr.net/npm/ace-builds@1.36.5/src-min-noconflict/"
+      );
       window.ace = ace;
     </script>
     <link

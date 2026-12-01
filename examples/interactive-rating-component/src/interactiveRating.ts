@@ -75,7 +75,11 @@ export default function (context: Context) {
       text-transform: uppercase;
       letter-spacing: 0.2rem;
       transition: all 0.5s;
-      &:hover {
+      &:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      &:hover:enabled {
         background-color: var(--clr-neutral-100);
         color: var(--clr-primary);
       }
@@ -112,6 +116,8 @@ export default function (context: Context) {
 
   const onsubmit = (event: any) => {
     event.preventDefault();
+    // A rating must be selected first
+    if (!ratingState.val) return;
     const search = new URLSearchParams(window.location.search);
     search.set(submittedKey, "true");
     window.history.replaceState(
@@ -143,7 +149,10 @@ export default function (context: Context) {
             )
           )
       ),
-      button({ type: "submit" }, "Submit")
+      button(
+        { type: "submit", disabled: () => !ratingState.val },
+        "Submit"
+      )
     );
 
   const ThankYou = () =>

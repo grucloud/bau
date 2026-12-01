@@ -17,7 +17,9 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "bundle-visualizer": "npx vite-bundle-visualizer",
-    "deploy": "gh-pages -d ../../../dist"
+    "deploy": "gh-pages -d ../../../dist",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
     "@grucloud/bau": "^0.106.0",
@@ -27,6 +29,7 @@
     "highlight.js": "11.9.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "gh-pages": "6.1.1",
     "typescript": "5.4.5",
     "vite": "^5.2.11"

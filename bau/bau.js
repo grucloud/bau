@@ -66,12 +66,37 @@ export default function Bau(input) {
       iStart = iEnd;
       iEnd = _stateOps.length;
     } while (iStart < iEnd);
-    for (let binding of new Set(
-      _stateOps.flatMap(([state, op]) =>
-        state.bindings.map((b) => ((b.op = op), b))
-      )
-    ))
-      updateBinding(binding);
+    // Group the ops of this frame by binding, keeping their order
+    let opsByBinding = new Map();
+    for (let [state, op] of _stateOps)
+      for (let binding of state.bindings) {
+        opsByBinding.has(binding) ||
+          opsByBinding.set(binding, { state, ops: [] });
+        opsByBinding.get(binding).ops.push(op);
+      }
+    for (let [binding, { state, ops }] of opsByBinding) {
+      if (!binding.renderItem) {
+        // Plain bindings re-render from the current value: once is enough
+        binding.op = ops[ops.length - 1];
+        updateBinding(binding);
+        continue;
+      }
+      // Loop bindings: ops on a nested array are not for this loop
+      ops = ops.filter(
+        (op = []) => !(op[0] && op[0] != "setItem" && op[4]?.length)
+      );
+      if (ops.length <= 1 || ops.every((op = []) => op[0] == "setItem")) {
+        // setItem reads the current item, so applying each one is safe
+        for (let op of ops) {
+          binding.op = op;
+          updateBinding(binding);
+        }
+      } else {
+        // Different kinds of ops in one frame: redraw from the current array
+        binding.op = ["assign", state.rawVal];
+        updateBinding(binding);
+      }
+    }
     _stateOps = [];
     bindingCleanUp();
   };
@@ -88,7 +113,9 @@ export default function Bau(input) {
     } = binding;
     const [method, result, args, data, parentProp = []] = op;
     if (method && renderItem) {
-      !parentProp.length &&
+      // Array methods (push, splice...) on a nested array must not be applied
+      // to this loop, but setting an item (or a property of an item) must.
+      (method == "setItem" || !parentProp.length) &&
         methodToActionMapping(
           element,
           args,
@@ -212,11 +239,14 @@ export default function Bau(input) {
       },
       push: () => {
         for (let i = 0; i < args.length; i++)
-          element.appendChild(renderDomItem(args[i], data.length + i));
+          // data already contains the pushed items
+          element.appendChild(
+            renderDomItem(args[i], data.length - args.length + i)
+          );
       },
       unshift: () => {
         for (let i = args.length - 1; i >= 0; i--)
-          element.prepend(renderDomItem(args[i]));
+          element.prepend(renderDomItem(args[i], i));
       },
       pop: () => removeChild("lastChild"),
       shift: () => removeChild("firstChild"),

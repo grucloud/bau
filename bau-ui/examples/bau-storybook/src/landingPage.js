@@ -137,7 +137,7 @@ export default function (context) {
         {
           color: "primary",
           variant: "solid",
-          href: "GettingStarted",
+          href: `${config.base}/GettingStarted`,
           size: "lg",
         },
         "Getting Started"
@@ -146,7 +146,7 @@ export default function (context) {
         {
           color: "primary",
           variant: "outline",
-          href: "components",
+          href: `${config.base}/components`,
           size: "lg",
         },
         "Component Gallery"

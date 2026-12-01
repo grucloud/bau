@@ -15,6 +15,8 @@ export default function (context: Context) {
     ul,
     li,
     img,
+    picture,
+    source,
     span,
     strong,
   } = bau.tags;
@@ -41,9 +43,6 @@ export default function (context: Context) {
         display: block;
         margin: auto;
         @media (max-width: 900px) {
-          background-image: url("./assets/images/illustration-sign-up-mobile.svg");
-          background-repeat: no-repeat;
-          background-position: center;
           width: 375px;
           height: 284px;
         }
@@ -187,11 +186,19 @@ export default function (context: Context) {
         p(button({ type: "submit" }, "Subscribe to monthly newsletter"))
       ),
       aside(
-        img({
-          width: 400,
-          height: 593,
-          src: "./assets/images/illustration-sign-up-desktop.svg",
-        })
+        // The browser picks the illustration for the screen width
+        picture(
+          source({
+            media: "(max-width: 900px)",
+            srcset: "./assets/images/illustration-sign-up-mobile.svg",
+          }),
+          img({
+            width: 400,
+            height: 593,
+            alt: "",
+            src: "./assets/images/illustration-sign-up-desktop.svg",
+          })
+        )
       )
     );
 

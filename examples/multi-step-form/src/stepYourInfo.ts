@@ -30,6 +30,7 @@ export default function (context: Context) {
         "Email Address",
         input({
           type: "email",
+          name: "email",
           required: true,
           placeholder: "e.g stephenking@lorem.com",
         })

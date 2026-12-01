@@ -6,7 +6,7 @@ export default (context: Context) => {
   const { div } = bau.tags;
   const Carousel = carousel(context);
 
-  const slides: Slide[] = [{ src: "https://source.unsplash.com/random" }];
+  const slides: Slide[] = [{ src: "https://picsum.photos/seed/bau/200/200" }];
 
   const Previous = () => div("Previous");
   const Next = () => div("Next");

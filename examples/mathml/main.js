@@ -23,9 +23,9 @@ const app = ({ bau }) => {
         mi("view"),
         mo("="),
         mi("f"),
-        mo({ strechy: false }, "("),
+        mo({ stretchy: false }, "("),
         mi("state"),
-        mo({ strechy: false }, ")")
+        mo({ stretchy: false }, ")")
       )
     );
   };

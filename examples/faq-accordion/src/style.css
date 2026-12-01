@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;700&display=swap");
 
 * {
   margin: 0;
@@ -14,11 +14,10 @@
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: "Work Sans", sans-serif;
   min-height: 100vh;
-  display: grid;
-  place-items: center;
   background-repeat: no-repeat;
+  background-size: 100% auto;
   background-image: url(./assets/images/background-pattern-desktop.svg);
   background-color: hsl(275, 100%, 97%);
 

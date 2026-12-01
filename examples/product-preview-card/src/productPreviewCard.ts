@@ -43,6 +43,7 @@ export default function (context: Context) {
       & h1 {
         font-family: "Fraunces", sans-serif;
         font-size: 2rem;
+        color: var(--product-title-color);
       }
       & p {
         color: var(--paragraph-color);
@@ -94,9 +95,11 @@ export default function (context: Context) {
           srcset: "./assets/images/image-product-desktop.jpg",
           media: "(min-width:476px)",
         }),
-        img({ src: "./assets/images/image-product-mobile.jpg", alt: "Mobile" })
+        img({
+          src: "./assets/images/image-product-mobile.jpg",
+          alt: "A bottle of Gabrielle Essence Eau De Parfum",
+        })
       ),
-      // img({ src: "./assets/images/image-product-desktop.jpg", alt: "Mobile" }),
       section(
         { class: "content" },
         div({ class: "category" }, "Perfume"),

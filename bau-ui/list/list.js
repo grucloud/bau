@@ -54,7 +54,7 @@ export default function (context, options = {}) {
           variant,
           size,
           options?.class,
-          props?.class.join(" "),
+          Array.isArray(props.class) ? props.class.join(" ") : props.class,
         ],
       },
       children

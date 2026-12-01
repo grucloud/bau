@@ -6,7 +6,8 @@ export const onLocationChange =
       component,
       Layout = LayoutDefault,
     } = router.resolve({
-      pathname: location.pathname.replace(base, ""),
+      // "/admin" and "/admin/" both resolve to the root route "/"
+      pathname: location.pathname.replace(base, "") || "/",
     });
     const app = document.getElementById("app");
     app.replaceChildren(Layout({ component }));

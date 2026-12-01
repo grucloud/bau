@@ -1,3 +1,8 @@
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
 }
+
+/* The layout fills the window: no default margin, which would add scrollbars */
+body {
+  margin: 0;
+}

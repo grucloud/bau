@@ -10,7 +10,9 @@ export const onLocationChange = ({
   let CurrentLayout: any;
 
   return ({ router }: { router: Router }) => {
-    const pathname = window.location.pathname.replace(base, "");
+    // "/bau/frontendmentor/rest-countries" and ".../rest-countries/" are both
+    // the home page
+    const pathname = window.location.pathname.replace(base, "") || "/";
     const {
       title,
       component,

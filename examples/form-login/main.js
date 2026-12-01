@@ -7,19 +7,22 @@ const passwordState = bau.state("");
 
 const inputOnInput = (state) => (event) => (state.val = event.target.value);
 
-const onSubmit = (event) => {
-  alert(`Username: ${usernameState.val}, password ${passwordState.val}`);
+// Called on the Login button or the Enter key
+const onsubmit = (event) => {
+  // Don't let the browser send the form and reload the page
   event.preventDefault();
+  alert(`Username: ${usernameState.val}, password ${passwordState.val}`);
 };
 
 const App = () =>
   form(
-    { onsubmit: "return false" },
+    { onsubmit },
     h1("Form example"),
     div(
       label({ for: "username" }, "Username"),
       input({
         id: "username",
+        autocomplete: "username",
         value: usernameState,
         oninput: inputOnInput(usernameState),
       })
@@ -29,11 +32,12 @@ const App = () =>
       input({
         id: "password",
         type: "password",
+        autocomplete: "current-password",
         value: passwordState,
         oninput: inputOnInput(passwordState),
       })
     ),
-    div(button({ type: "submit", onclick: onSubmit }, "Login"))
+    div(button({ type: "submit" }, "Login"))
   );
 
 document.getElementById("app").replaceChildren(App({}));

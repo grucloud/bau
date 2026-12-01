@@ -56,7 +56,7 @@ export default ({ bau }: Context) => {
             div(`Status text: `, errorState.val.statusText)
         );
       } else if (loadingState.val) {
-        return "Loading...";
+        return div("Loading...");
       } else {
         const highlightedText = hljs.highlight(dataState.val, {
           language: "js",

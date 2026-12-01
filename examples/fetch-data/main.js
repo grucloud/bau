@@ -25,18 +25,20 @@ async function fetchJSON(request) {
 }
 
 const App = () => {
-  // Dot not await here
+  // Do not await here
   fetchJSON(`https://api.github.com/repos/grucloud/bau`);
   return div(h1("Fetch Data example"), () => {
-    if (errorState.val) {
+    const error = errorState.val;
+    if (error) {
+      // A response with an error status, or a network error thrown by fetch
       return span(
-        "Error Loading Data: status ",
-        errorState.val.status,
-        " status text: ",
-        errorState.val.statusText
+        "Error Loading Data: ",
+        error instanceof Response
+          ? `status ${error.status} status text: ${error.statusText}`
+          : error.message
       );
     } else if (loadingState.val) {
-      return "Loading";
+      return div("Loading");
     } else {
       return div("Star Count: ", dataState.val.stargazers_count);
     }
