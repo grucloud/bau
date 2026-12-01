@@ -1,7 +1,7 @@
 {
   "name": "grid-layout",
   "private": true,
-  "version": "0.106.0",
+  "version": "0.200.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,8 +11,8 @@
     "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.106.0",
-    "@grucloud/bau-css": "^0.106.0"
+    "@grucloud/bau": "^0.200.0",
+    "@grucloud/bau-css": "^0.200.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
