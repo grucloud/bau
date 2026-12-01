@@ -1,8 +1,7 @@
 import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
-
-const sleep = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms));
+import { nextFrame } from "./frame";
 
 // bau.loop passes the item and its index to the render function
 describe("loop index", () => {
@@ -26,9 +25,9 @@ describe("loop index", () => {
     const state = bau.state(["a", "b"]);
     const el = render(state);
     state.val.push("c");
-    await sleep();
+    await nextFrame();
     state.val.push("d", "e");
-    await sleep();
+    await nextFrame();
     assert.deepEqual(texts(el), ["0:a", "1:b", "2:c", "3:d", "4:e"]);
     el.remove();
   });
@@ -37,7 +36,7 @@ describe("loop index", () => {
     const state = bau.state([]);
     const el = render(state);
     state.val.push("a");
-    await sleep();
+    await nextFrame();
     assert.deepEqual(texts(el), ["0:a"]);
     el.remove();
   });
@@ -46,7 +45,7 @@ describe("loop index", () => {
     const state = bau.state(["c"]);
     const el = render(state);
     state.val.unshift("a", "b");
-    await sleep();
+    await nextFrame();
     // The new items get their index; existing rows are not re-rendered
     assert.deepEqual(texts(el).slice(0, 2), ["0:a", "1:b"]);
     el.remove();
@@ -56,7 +55,7 @@ describe("loop index", () => {
     const state = bau.state(["a", "c"]);
     const el = render(state);
     state.val.splice(1, 0, "b");
-    await sleep();
+    await nextFrame();
     assert.equal(texts(el)[1], "1:b");
     el.remove();
   });

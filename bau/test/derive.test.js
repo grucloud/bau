@@ -1,8 +1,7 @@
 import { vi, describe, it, assert, expect } from "vitest";
 
-const sleep = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms));
-
 import Bau from "../bau";
+import { nextFrame } from "./frame";
 
 describe("derive", async () => {
   const bau = Bau();
@@ -27,7 +26,7 @@ describe("derive", async () => {
     document.body.appendChild(el);
     assert.equal(el.outerHTML, "<p><p>1</p><p>2</p></p>");
     a.val++;
-    await sleep();
+    await nextFrame();
     assert.equal(a.val, 2);
     assert.equal(b.val, 3);
     assert.equal(el.outerHTML, "<p><p>2</p><p>3</p></p>");
@@ -111,7 +110,7 @@ describe("derive", async () => {
     expect(spys).toHaveBeenCalledTimes(1);
 
     a.val = true;
-    await sleep();
+    await nextFrame();
     assert.equal(b.val, 1);
     expect(spys).toHaveBeenCalledTimes(2);
   });
@@ -130,7 +129,6 @@ describe("derive", async () => {
     const derived = bau.derive(() => null);
     assert.strictEqual(derived.val, null);
   });
-
 
   it("updates incrementally", () => {
     const a = bau.state(false);
@@ -194,12 +192,12 @@ describe("derive", async () => {
     assert.strictEqual(d.val, 1);
     assert.strictEqual(called, 1);
     // Drive several recomputations to simulate potential duplicate subscriptions
-    a.val = 2; await sleep();
-    a.val = 3; await sleep();
-    a.val = 4; await sleep();
+    a.val = 2; await nextFrame();
+    a.val = 3; await nextFrame();
+    a.val = 4; await nextFrame();
     const before = called;
     // A single update should trigger exactly one recompute
-    a.val = 5; await sleep();
+    a.val = 5; await nextFrame();
     assert.strictEqual(called - before, 1);
     assert.strictEqual(d.val, 6);
   });

@@ -1,8 +1,7 @@
 import { describe, it, assert, vi, expect } from "vitest";
 
-const sleep = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms));
-
 import Bau from "../bau";
+import { nextFrame } from "./frame";
 
 describe("counter", async () => {
   const bau = Bau();
@@ -30,7 +29,7 @@ describe("counter", async () => {
     assert.equal(counterValue.innerText, "0");
 
     document.getElementById("my-button").click();
-    await sleep();
+    await nextFrame();
     assert.equal(counterValue.innerText, "1");
   });
 });
