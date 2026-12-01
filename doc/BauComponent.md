@@ -1,10 +1,10 @@
 # Component Pattern
 
-Bau components are just functions that returns a real DOM element. Bau uses the dependency injection pattern to create components, this pattern allows to avoid global variables and global functions.
+A Bau component is a function that returns a real DOM element. To share the Bau instance, the CSS functions and the configuration without global variables, components are created with dependency injection: a function takes a _context_ and returns the component.
 
-For CSS support, we'll use the [bau-css](https://github.com/grucloud/bau/tree/main/bau-css), a CSS-in-JS solution under 33 lines of code.
+CSS comes from [bau-css](https://github.com/grucloud/bau/tree/main/bau-css), a CSS in JS library in about 35 lines of code.
 
-Let's start with a simple example and proceed step by step.
+Let's start with a simple example and refactor it step by step.
 
 ```js
 // main.js
@@ -22,16 +22,18 @@ const className = css`
 
 const MyMainComponent = ({ city }) => div({ class: className }, city);
 
-const element = MyMainComponent({ city: "Fortaleza" }); // element is a native HTMLDivElement
+const element = MyMainComponent({ city: "Fortaleza" }); // a native HTMLDivElement
 
 document.getElementById("app")?.replaceChildren(element);
 ```
 
-Let's extract the creation of Bau and BauCss into a function called `createContext`.
+## The context
 
-In addition, we'll add a function called `t`, which stands for translate. Right now, this function is just the identity function, in case your website needs to be translated, change the `t` function to your implementation.
+Let's move the creation of Bau and BauCss into a function called `createContext`.
 
-Moreover, we define a _config_ object that holds static information.
+The context also gets a function `t`, short for translate. For now it returns its input; if the site needs translations, replace it with your implementation.
+
+It also holds a _config_ object for static information.
 
 ```js
 // context.js
@@ -41,14 +43,14 @@ import BauCss from "@grucloud/bau-css";
 export default function createContext() {
   return {
     bau: Bau(),
-    ...BauCss(), // css, keyframes, and createGlobalStyles
-    t: (text) => text, //  translation
-    config: { title: "My Super Duper App" }, // config object
+    ...BauCss(), // css, keyframes and createGlobalStyles
+    t: (text) => text, // translation
+    config: { title: "My Super Duper App" },
   };
 }
 ```
 
-Now, let's import and use the _createContext_
+Now `main.js` uses `createContext`:
 
 ```js
 // main.js
@@ -69,7 +71,9 @@ document
   ?.replaceChildren(MyMainComponent({ city: "Fortaleza" }));
 ```
 
-At this stage, let's extract _MyMainComponent_ into its own file. The trick is to use the dependency injection pattern. The compoment is wrapped into a function where context is the input parameter.
+## A component in its own file
+
+Let's move _MyMainComponent_ into its own file. The component is wrapped in a function that takes the context: the _component factory_.
 
 ```js
 // MyMainComponent.js
@@ -77,6 +81,7 @@ export default function (context) {
   const { bau, css, t } = context;
   const { div, label } = bau.tags;
 
+  // Created once, when the factory is called
   const className = css`
     background: red;
   `;
@@ -87,12 +92,12 @@ export default function (context) {
 }
 ```
 
-Let's import the _myMainComponent_ function and create the _MyMainComponent_ component:
+`main.js` calls the factory with the context to get the component:
 
 ```js
 // main.js
 import createContext from "./context";
-// By convention, the component factory starts with a lower case.
+// By convention, the name of a component factory starts with a lower case
 import myMainComponent from "./MyMainComponent";
 
 const context = createContext();
@@ -104,7 +109,9 @@ document
   ?.replaceChildren(MyMainComponent({ city: "Fortaleza" }));
 ```
 
-At this stage, let's define a header component:
+## Composing components
+
+A header component, with the same pattern:
 
 ```js
 // Header.js
@@ -122,7 +129,7 @@ export default function (context) {
 }
 ```
 
-Let's import, instantiate, and insert the header component into the tree:
+_MyMainComponent_ creates the header from the same context, and inserts it into its tree:
 
 ```js
 // MyMainComponent.js
@@ -147,6 +154,6 @@ export default function (context) {
 }
 ```
 
-Every component can be implemented with this pattern. For those who comes from the React world, this is an alternative to [createContext](https://react.dev/reference/react/createContext) and [useContext](https://react.dev/reference/react/useContext)
+Every component can follow this pattern. For React developers, it replaces [createContext](https://react.dev/reference/react/createContext) and [useContext](https://react.dev/reference/react/useContext).
 
-To add reactivity to these components, please refer to [Bau Reactivity](./BauReactivity.md) documentation.
+To make these components reactive, see [Bau Reactivity](./BauReactivity.md).

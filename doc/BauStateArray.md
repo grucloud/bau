@@ -1,69 +1,93 @@
-# Observing Array
+# Arrays
 
-This guide describes how to display reative array.
+How to display an array state, and update the DOM when the array changes.
+
+The examples below use these tags:
+
+```js
+const { article, h1, input, button, ul, li, table, tbody, tr, td } = bau.tags;
+```
 
 ## Creation
 
-Example of creating a state observing an array:
-
 ```js
-// Empty initial state
+// An empty array
 const todosState = bau.state([]);
 
-// Use initial state
-const initialState = [{ label: "a1" }, { label: "b1" }];
-const todosState = bau.state(initialState);
+// With initial items
+const todosState = bau.state([{ label: "a1" }, { label: "b1" }]);
 ```
 
 ## Mutation
 
-They can use several operations to mutate the array, simply use the standard javascript array operations on `todosState.val`. The `val` property contains the array to mutate.
+Use the standard JavaScript array methods on `todosState.val`, the array itself:
 
-1. Append an item at the end: `push`
+1. Append items at the end: `push`
 
-```js
-todosState.val.push({ label: "my-label" });
-todosState.val.push({ label: "my-label" }, { label: "other-label" });
-```
+   ```js
+   todosState.val.push({ label: "my-label" });
+   todosState.val.push({ label: "my-label" }, { label: "other-label" });
+   ```
 
 2. Remove the last item: `pop`
 
+   ```js
+   todosState.val.pop();
+   ```
+
+3. Prepend items at the beginning: `unshift`
+
+   ```js
+   todosState.val.unshift({ label: "my-label" });
+   ```
+
+4. Remove the first item: `shift`
+
+   ```js
+   todosState.val.shift();
+   ```
+
+5. Remove items at an index, and add items there: `splice`
+
+   ```js
+   // Remove the third item
+   todosState.val.splice(2, 1);
+   // Replace the second item with two new ones
+   todosState.val.splice(1, 1, { label: "x" }, { label: "y" });
+   ```
+
+6. Replace an item, or change one of its properties
+
+   ```js
+   todosState.val[0] = { label: "first" };
+   todosState.val[0].label = "first again";
+   ```
+
+7. Reorder: `sort` and `reverse`
+
+   ```js
+   todosState.val.sort((a, b) => a.label.localeCompare(b.label));
+   ```
+
+8. Replace the whole array
+
+   ```js
+   todosState.val = [{ label: "new list" }];
+   ```
+
+## Render a list: bau.loop
+
+`bau.loop(arrayState, container, renderItem)` renders each item of the array into the container, and returns the container.
+
+`renderItem(item, index)` returns the element of an item. When the array changes, `bau.loop` applies the change to the DOM: a `push` appends an element, a `splice` removes and inserts elements, a change of an item renders that item again. The other items are not rendered again.
+
+### With ul and li
+
 ```js
-todosState.val.pop();
-```
-
-3. Prepend an item at the begining: `unshift`
-
-```js
-todosState.val.unshift({ label: "my-label" });
-todosState.val.unshift({ label: "my-label" }, { label: "other-label" });
-```
-
-4. Remove the first element: `shift`
-
-```js
-todosState.val.shift();
-```
-
-5. Splice the array: Remove one or more item from an index, and eventually add some items at the index
-
-```js
-// Remove the third element
-todosState.val.splice(2, 1);
-```
-
-## Render List
-
-### Render with ul and li
-
-To display a list of items, use the javascript map on _myArray.val_
-
-```js
-const TestBindArrayUL = () => {
-  const arrayState = bau.state<string[]>([]);
-  const inputEl = input({ focus: true, placeholder: "Enter text" });
-  const renderItem = (value: string, index?: number) =>
-    li(`${index} ${value} `);
+const TestLoopUl = () => {
+  const arrayState = bau.state([]);
+  const inputEl = input({ autofocus: true, placeholder: "Enter text" });
+  const renderItem = (value, index) => li(`${index} ${value}`);
 
   const onclick = () => {
     arrayState.val.push(inputEl.value);
@@ -71,33 +95,30 @@ const TestBindArrayUL = () => {
   };
 
   return article(
-    h1("Loop Array with ul li"),
+    h1("Loop with ul and li"),
     inputEl,
     button({ onclick }, "Add"),
     bau.loop(arrayState, ul(), renderItem)
   );
 };
-
 ```
 
-### Render with tbody, tr, and td
-
-Here is an example of displaying an array with table, tbody, tr and td:
+### With table, tbody, tr and td
 
 ```js
-const TestBindArrayTable = () => {
-  const arrayState = bau.state<string[]>([]);
+const TestLoopTable = () => {
+  const arrayState = bau.state([]);
+  const inputEl = input({ autofocus: true, placeholder: "Enter text" });
 
-  const inputEl = input({ focus: true, placeholder: "Enter text" });
   const onclick = () => {
     arrayState.val.push(inputEl.value);
     inputEl.value = "";
   };
 
-  const renderItem = (value: any, index?: number) => tr(td(index), td(value));
+  const renderItem = (value, index) => tr(td(index), td(value));
 
   return article(
-    h1("Array with table, tbody, tr, and td"),
+    h1("Loop with table, tbody, tr and td"),
     inputEl,
     button({ onclick }, "Add"),
     table(bau.loop(arrayState, tbody(), renderItem))
@@ -105,10 +126,21 @@ const TestBindArrayTable = () => {
 };
 ```
 
+`index` is the index of the item when its element is rendered. After an `unshift` or a `splice`, the elements of the items that moved are not rendered again, so an index shown in them can be out of date. To show positions, render from a reactive function instead, or use a CSS counter.
+
+### A reactive function
+
+A [reactive function](./BauReactivity.md#reactive-function) that maps the array also works, and renders the whole list on every change. It is the simplest choice for a short list, or for a list derived from other states:
+
+```js
+const TodoList = () =>
+  ul(() => todosState.val.map((todo) => li(todo.label)));
+```
+
 ## Examples
 
-Check out our examples to observe and display array of data:
+Examples that display arrays:
 
 - [todo list minimal](../examples/todo-minimal)
-- [todoMVC](../examples/todoapp)
+- [TodoMVC](../examples/todoapp)
 - [benchmark](../examples/benchmark)

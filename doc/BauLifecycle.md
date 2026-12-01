@@ -1,32 +1,36 @@
-# Bau Lifecycle Method
+# Bau Lifecycle Methods
 
-Bau provides several lifecycle methods to act upon a DOM element creation and destruction:
+Lifecycle methods are properties of an element, called when it is created, inserted into the document, removed from it, or when its children change:
 
-- `bauCreated`: Called after the element has been created, but before being inserted into the tree. One use case is to overide the _innerHTML_ property of the element, required by some third party libraries such as [highlight.js](https://highlightjs.org/) and [D3](https://d3js.org/).
-- `bauMounted`: Called after the element has been added into the tree. At this time, the position and dimensions are known.
-- `bauUnmounted`: Called when the element is being deleted. It is opportunity to clean up things, and also to eventually for animation purposes. Under the hood, [Mutation Observer](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver) is created on the parent element which listens for deletion of its child.
-- `bauChildMutated: `: Called when a child node is being added or removed.
+- `bauCreated({ element })`: called once the element and its children are created, before the element is inserted into the document. Use it to set the _innerHTML_ of the element, as some libraries such as [highlight.js](https://highlightjs.org/) and [D3](https://d3js.org/) require.
+- `bauMounted({ element })`: called once the element is in the document, in an animation frame: its position and size are known. It is called once.
+- `bauUnmounted({ element })`: called when the element, or one of its ancestors, is removed from the document. Clean up there: remove event listeners, stop timers. It is called once, and only for an element that was mounted. Under the hood, a [MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver) watches the document.
+- `bauChildMutated({ record, element })`: called when children are added to or removed from the element, its first children included. `record` is the [MutationRecord](https://developer.mozilla.org/en-US/docs/Web/API/MutationRecord).
 
 ```js
-const MyComponent = ({ someData }) =>
+const { div, h1, p } = bau.tags;
+
+const handleScroll = () => {};
+
+const MyComponent = () =>
   div(
     {
       bauCreated: ({ element }) => {
         element.innerHTML =
-          "<div>My stuff from a 3rd party library spitting html string.</div>";
+          "<div>HTML from a third party library, as a string.</div>";
       },
-      bauMounted: (/*{ element }*/) => {
+      bauMounted: ({ element }) => {
         window.addEventListener("scroll", handleScroll);
       },
-      bauUnmounted: (/*{ element }*/) => {
+      bauUnmounted: ({ element }) => {
         window.removeEventListener("scroll", handleScroll);
       },
       bauChildMutated: ({ record, element }) => {
         [...record.removedNodes].forEach((childNode) => {
-          // Handle removed node
+          // A child was removed
         });
         [...record.addedNodes].forEach((childNode) => {
-          // Handle added node
+          // A child was added
         });
       },
     },
@@ -35,33 +39,34 @@ const MyComponent = ({ someData }) =>
   );
 ```
 
-## Scrolling Event example
+## Example: scrolling
 
-The following code example listens to the _scroll_ event and store the _scrollY_ property.
+This example listens to the _scroll_ event while the list is in the document, and shows `window.scrollY`.
 
-The _bauMounted_ and _bauUnmounted_ are invoked when the underlying DOM element has been mounted and unmounted to and from the DOM tree.
+The listener is added in `bauMounted` and removed in `bauUnmounted`:
 
 ```js
 import Bau from "@grucloud/bau";
+
 const bau = Bau();
 const { div, h1, ul, li } = bau.tags;
 
 const scrollState = bau.state(0);
 
-const handleScroll = (/*event*/) => (scrollState.val = window.scrollY);
+const handleScroll = () => (scrollState.val = window.scrollY);
 
 const ScrollNumber = () =>
-  div({ class: "scroll-number" }, "scroll: ", () => scrollState.val);
+  div({ class: "scroll-number" }, "scroll: ", scrollState);
 
 const App = () =>
   div(
     h1("Bau Lifecycle methods"),
     div(
       {
-        bauMounted: (/*{ element }*/) => {
+        bauMounted: () => {
           window.addEventListener("scroll", handleScroll);
         },
-        bauUnmounted: (/*{ element }*/) => {
+        bauUnmounted: () => {
           window.removeEventListener("scroll", handleScroll);
         },
       },
@@ -73,4 +78,4 @@ const App = () =>
 document.getElementById("app").replaceChildren(App());
 ```
 
-Check out the [complete scolling example source code](../examples/lifecycle)
+See the [complete scrolling example](../examples/lifecycle).

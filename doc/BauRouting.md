@@ -1,30 +1,38 @@
-# Hash based routing
+# Hash Based Routing
 
-This guide demonstrates a very simple router based on the **hashchange** event.
+A minimal router, built on the **hashchange** event.
 
-> For a sophisticated router supporting nested views and asynchrounous loading, refer to [bau-router](https://github.com/grucloud/bau/tree/main/bau-router)
+> For nested routes, clean urls and pages loaded on demand, use [bau-router](https://github.com/grucloud/bau/tree/main/bau-router). The [feed-reader](../examples/feed-reader) and [gccd](../examples/gccd) examples show how.
 
-First of all, an event handler is defined, it intercepts the **hashchange** event. When a user clicks on an anchor link, the handler is triggered and set the _window.location.hash_ to the _pathnameState_ state.
-The correct view is then created and displayed:
+A link sets the hash of the url, such as `#/contact`. The **hashchange** listener writes the new path into _pathnameState_, and a reactive function shows the view of that path:
 
 ```js
+const { article, h1, nav, a, div } = bau.tags;
+
 const HomeView = () => div("Home View");
-const ContectView = () => div("Contect View");
+const ContactView = () => div("Contact View");
 const NotFound = () => div("Not Found ", 404);
 
-const router: any = {
+const routes = {
   "/": HomeView,
-  "/contact": ContectView,
+  "/contact": ContactView,
 };
 
-const TestRouter = () => {
-  const pathnameState = bau.state("/");
-  window.addEventListener("hashchange", () => {
-    pathnameState.val = window.location.hash.slice(1);
-  });
+const pathOfHash = () => window.location.hash.slice(1) || "/";
+
+const Router = () => {
+  const pathnameState = bau.state(pathOfHash());
 
   return article(
-    h1("Router Simple with hashchange"),
+    {
+      bauMounted: () => {
+        window.addEventListener("hashchange", onHashChange);
+      },
+      bauUnmounted: () => {
+        window.removeEventListener("hashchange", onHashChange);
+      },
+    },
+    h1("Router with hashchange"),
     nav(
       a({ href: "#/" }, "Home"),
       " | ",
@@ -33,9 +41,15 @@ const TestRouter = () => {
       a({ href: "#/page-not-exist" }, "Other")
     ),
     () => {
-      const View = router[pathnameState.val] || NotFound;
+      const View = routes[pathnameState.val] ?? NotFound;
       return View();
     }
   );
+
+  function onHashChange() {
+    pathnameState.val = pathOfHash();
+  }
 };
 ```
+
+The initial view is the one of the current url, so a link to `#/contact` opens the contact view directly.

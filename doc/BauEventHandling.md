@@ -1,86 +1,75 @@
 # Event Handling
 
-Event handling allows to define event handler when a button is clicked, an input changes its value, a keyboard key goes up, etc ...
+An event handler is a property named after the native DOM event handler: `onclick`, `oninput`, `onkeyup`, `onchange` and so on. It receives the native event.
 
-The event handlers name are the native DOM event handler: `onclick`, `oninput`, `onkeyup`, `onchange` and so on.
+The examples below use these tags:
+
+```js
+const { article, section, h1, div, label, button, input, select, option } =
+  bau.tags;
+```
 
 ## Button
 
-## onclick inline
+### onclick inline
 
-The `onclick` is called when the button is clicked. In the following example, the _onclick_ function is defined inline:
+`onclick` is called when the button is clicked. Here the function is written inline:
 
 ```js
-const TestButtonClickInline = () => {
-  return section(
+const TestButtonClickInline = () =>
+  section(
     h1("Button onclick inline"),
     button(
       {
-        onclick: (_event: Event) => {
+        onclick: (event) => {
           alert("Clicked");
         },
       },
       "Click me"
     )
   );
-};
 ```
 
-## onclick method
+### onclick function
 
-The _onclick_ function can be extracted to its own function:
+The handler can be a function of its own:
 
 ```js
 const TestButtonClickMethod = () => {
-  const buttonOnclick = (_event: Event) => {
+  const buttonOnclick = (event) => {
     alert("Clicked");
   };
 
   return section(
     h1("Button onclick method"),
-    button(
-      {
-        onclick: buttonOnclick,
-      },
-      "Click me"
-    )
+    button({ onclick: buttonOnclick }, "Click me")
   );
 };
 ```
 
-## onclick method curried
+### onclick curried
 
-In this example, the say method takes a message and returns a function compatible with _onclick_ handler
+`say` takes a message and returns an `onclick` handler:
 
 ```js
 const TestButtonClickMethodCurried = () => {
-  const say = (message: string) => (_event: Event) => {
+  const say = (message) => (event) => {
     alert(`Clicked ${message}`);
   };
 
   return section(
     h1("Button onclick method curried"),
-    button(
-      {
-        onclick: say("Hello"),
-      },
-      "Say hello"
-    ),
-    button(
-      {
-        onclick: say("Bye"),
-      },
-      "Say bye"
-    )
+    button({ onclick: say("Hello") }, "Say hello"),
+    button({ onclick: say("Bye") }, "Say bye")
   );
 };
 ```
 
 ## Input
 
-### Input oninput with bau.state
+### oninput with bau.state
 
-This example uses a bau state to store the input text value. The button have access to the input value though `inputState.val`
+A state holds the text of the input. The button reads it from `inputState.val`:
 
 ```js
 const TestInputOninput = () => {
@@ -93,27 +82,20 @@ const TestInputOninput = () => {
       value: inputState,
       oninput: ({ target }) => (inputState.val = target.value),
     }),
-    button(
-      {
-        onclick: () => {
-          alert(inputState.val);
-        },
-      },
-      "Login"
-    )
+    button({ onclick: () => alert(inputState.val) }, "Login")
   );
 };
 ```
 
-### Input oninput without bau.state
+### onkeyup without bau.state
 
-In this case, the _inputEl_ is created outside the tree. In the button _onclick_ handler, the value of the input is obtained from _inputEl.value_
+The input element is kept in a variable, _inputEl_, and the handlers read its value:
 
 ```js
-const TestInputOninputElement = () => {
+const TestInputOnkeyupElement = () => {
   const inputEl = input({
     placeholder: "Enter username",
-    onkeyup: ({ key }: { key: string }) => {
+    onkeyup: ({ key }) => {
       if (key == "Enter") {
         alert(inputEl.value);
       }
@@ -123,21 +105,14 @@ const TestInputOninputElement = () => {
   return article(
     h1("Input onkeyup without bau.state"),
     inputEl,
-    button(
-      {
-        onclick: () => {
-          alert(inputEl.value);
-        },
-      },
-      "Login"
-    )
+    button({ onclick: () => alert(inputEl.value) }, "Login")
   );
 };
 ```
 
-### Input type checkbox
+### Checkbox
 
-This example uses a bau state to store the input checkbox boolean value.
+A state holds whether the checkbox is checked:
 
 ```js
 const TestInputCheckboxOninput = () => {
@@ -155,15 +130,14 @@ const TestInputCheckboxOninput = () => {
 };
 ```
 
-### Input type radio
+### Radio buttons
 
-This example uses a bau state to store the input radio value.
+A state holds the value of the selected radio button:
 
 ```js
 const TestInputRadio = () => {
-  const checkedState = bau.state("");
-  const oninput = ({ target }: { target: HTMLInputElement }) =>
-    (checkedState.val = target.id);
+  const choiceState = bau.state("one");
+  const oninput = ({ target }) => (choiceState.val = target.value);
 
   return article(
     h1("Input radio"),
@@ -171,47 +145,48 @@ const TestInputRadio = () => {
       type: "radio",
       id: "one",
       name: "radio",
+      value: "one",
       checked: true,
-      value: checkedState,
       oninput,
     }),
     label({ for: "one" }, "One"),
-    input({
-      type: "radio",
-      id: "two",
-      name: "radio",
-      value: checkedState,
-      oninput,
-    }),
+    input({ type: "radio", id: "two", name: "radio", value: "two", oninput }),
     label({ for: "two" }, "Two"),
-    div("Choice: ", checkedState)
+    div("Choice: ", choiceState)
   );
 };
 ```
 
 ## Select
 
-### Select with bau.state
-
-The select element uses the `onchange` handler to signal a change:
+A select signals a change with `onchange`:
 
 ```js
 const TestSelect = () => {
   const selectState = bau.state("volvo");
 
-  const onchange = ({ target }: { target: HTMLSelectElement }) =>
-    (selectState.val = target.value);
+  const onchange = ({ target }) => (selectState.val = target.value);
 
   return article(
     h1("Select"),
     label({ for: "cars" }, "Choose a car: "),
     select(
-      { name: "cars", id: "cars", onchange, value: selectState },
+      { name: "cars", id: "cars", onchange },
       option({ value: "audi" }, "Audi"),
       option({ value: "volvo", selected: true }, "Volvo"),
       option({ value: "saab" }, "Saab")
     ),
-    div("Selected ", selectState)
+    div("Selected: ", selectState)
   );
 };
+```
+
+## TypeScript
+
+The handlers are typed: the event of `oninput` is an `InputEvent`, and its `target` is the element itself, so `target.value` needs no cast.
+
+```ts
+input({
+  oninput: ({ target }) => (inputState.val = target.value), // target: HTMLInputElement
+});
 ```
