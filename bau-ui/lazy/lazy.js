@@ -25,18 +25,20 @@ export default function (context, options = {}) {
 
   return function Lazy({
     getModule,
-    loading = loadingDefault,
-    error = errorDefault,
+    loading = options.loading ?? loadingDefault,
+    error = options.error ?? errorDefault,
     props = {},
   }) {
+    // The element of the component, created once its module is loaded
     const componentState = bau.state(undefined);
-    const loadingState = bau.state(true);
     const errorState = bau.state(false);
 
+    // The component is created here, not while the div renders: the states
+    // it reads while it is created, like a query run by a page, would
+    // re-render the div and create the component again.
     getModule()
       .then((module) => {
-        componentState.val = module.default(context);
-        loadingState.val = false;
+        componentState.val = module.default(context)(props);
       })
       .catch((error) => {
         errorState.val = error.message;
@@ -46,12 +48,7 @@ export default function (context, options = {}) {
       if (errorState.val) {
         return error({ message: errorState.val });
       }
-      if (loadingState.val) {
-        return loading();
-      }
-      if (componentState.val) {
-        return componentState.val(props);
-      }
+      return componentState.val ?? loading();
     });
   };
 }
