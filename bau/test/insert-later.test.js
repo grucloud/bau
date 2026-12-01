@@ -14,7 +14,8 @@ import { nextFrame } from "./frame";
 // never updated again: bau-ui's Lazy stayed on its spinner.
 //
 // A binding is now dropped when its element is still not in the document at
-// the next clean up.
+// the next clean up. Likewise, bauMounted and autofocus wait a frame more
+// for such an element.
 
 describe("an element inserted later", () => {
   const bau = Bau();
@@ -60,5 +61,25 @@ describe("an element inserted later", () => {
     }
     assert.equal(text.bindings.length, 0);
     el.remove();
+  });
+
+  it("is mounted and focused", async () => {
+    const page = bau.state();
+    const main = div(() => page.val ?? "");
+    document.body.appendChild(main);
+    page.val = p("home");
+    await nextFrame();
+
+    let mounted = false;
+    const view = div(
+      { bauMounted: () => (mounted = true) },
+      bau.tags.input({ autofocus: true })
+    );
+    page.val = view;
+    await nextFrame();
+    await nextFrame();
+    assert(mounted, "bauMounted is called");
+    assert.equal(document.activeElement, view.querySelector("input"));
+    main.remove();
   });
 });

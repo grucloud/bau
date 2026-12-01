@@ -61,9 +61,12 @@ export default function Bau(input) {
       });
     }
   };
+  // The number of state changes so far: a binding ignores the changes made
+  // before it was created, its element already shows them
+  let _opCount = 0;
   let updateDom = (state, op) => {
     !_stateOps.length && _window.requestAnimationFrame(processDom);
-    _stateOps.push([state, op]);
+    _stateOps.push([state, op, ++_opCount]);
     for (let l of state.listeners) l.state.dirty = true;
   };
 
@@ -80,8 +83,9 @@ export default function Bau(input) {
     } while (iStart < iEnd);
     // Group the ops of this frame by binding, keeping their order
     let opsByBinding = new Map();
-    for (let [state, op] of _stateOps)
+    for (let [state, op, count] of _stateOps)
       for (let binding of state.bindings) {
+        if (count <= binding.since) continue;
         opsByBinding.has(binding) ||
           opsByBinding.set(binding, { state, ops: [] });
         opsByBinding.get(binding).ops.push(op);
@@ -410,6 +414,16 @@ export default function Bau(input) {
 
   let isParent = (p, e) => e && (e === p || isParent(p, e.parentNode));
 
+  // Call back once the element is in the document, in the next frame. An
+  // element created between two frames may be inserted by the update of the
+  // next one, which runs after this callback: then it is called a frame later.
+  let whenConnected = (element, callback, retries = 1) =>
+    _window.requestAnimationFrame(() =>
+      element.isConnected
+        ? callback()
+        : retries && whenConnected(element, callback, retries - 1)
+    );
+
   let observerRemovedNode = (element, bauUnmounted = () => {}) => {
     new _window.MutationObserver((mutationList, observer) => {
       mutationList
@@ -486,15 +500,13 @@ export default function Bau(input) {
         add(element, children);
         element.autofocus &&
           element.focus &&
-          _window.requestAnimationFrame(() => element.focus());
+          whenConnected(element, () => element.focus());
         props.bauCreated?.({ element });
         (props.bauMounted || props.bauUnmounted) &&
-          _window.requestAnimationFrame(
-            () =>
-              element.isConnected &&
-              (observerRemovedNode(element, props.bauUnmounted),
-              props.bauMounted?.({ element }))
-          );
+          whenConnected(element, () => {
+            observerRemovedNode(element, props.bauUnmounted);
+            props.bauMounted?.({ element });
+          });
         return element;
       },
       {
@@ -503,6 +515,7 @@ export default function Bau(input) {
     );
 
   let bindFinalize = (binding, deps, newElement, isAttribute) => {
+    binding.since = _opCount;
     binding.element = toDom(newElement);
     binding.isAttribute = isAttribute;
     // The states this binding is subscribed to
