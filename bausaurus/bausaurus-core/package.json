@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/bausaurus-core",
-  "description": "core utilities for Bausarus",
+  "description": "core utilities for Bausaurus",
   "version": "0.106.0",
   "type": "module",
   "license": "BSD",

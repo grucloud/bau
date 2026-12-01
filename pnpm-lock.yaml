@@ -345,6 +345,9 @@ importers:
       '@grucloud/bausaurus':
         specifier: ^0.106.0
         version: link:../..
+      '@playwright/test':
+        specifier: 1.65.1
+        version: 1.65.1
 
   bausaurus/example/bausaurus-template:
     dependencies:
