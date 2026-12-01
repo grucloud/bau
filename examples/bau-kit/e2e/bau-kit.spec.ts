@@ -28,6 +28,14 @@ test.describe("Bau Kit - landing page", () => {
 });
 
 test.describe("Bau Kit - admin page", () => {
+  // The admin footer shows the version of the backend, proxied by vite to
+  // localhost:9000 in development: answer for it
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/v1/version", (route) =>
+      route.fulfill({ json: { version: "1.2.3" } })
+    );
+  });
+
   for (const path of ["./admin", "./admin/"]) {
     test(`loads ${path} without JS errors`, async ({ page }) => {
       await page.goto(path);
@@ -35,6 +43,7 @@ test.describe("Bau Kit - admin page", () => {
       await expect(
         page.getByRole("heading", { name: "Admin Area" })
       ).toBeVisible();
+      await expect(page.locator("footer")).toContainText("BE: 1.2.3");
     });
 
     test(`navigates from ${path} to the login form`, async ({ page }) => {

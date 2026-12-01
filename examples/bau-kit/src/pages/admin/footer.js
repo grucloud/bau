@@ -19,7 +19,7 @@ export const footer = ({ tr, bau, css }) => {
   const op = useQuery({
     bau,
     run: async () => {
-      const { version } = await fetchJSON("api/v1/version");
+      const { version } = await fetchJSON("/api/v1/version");
       return version;
     },
   });
