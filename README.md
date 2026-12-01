@@ -109,12 +109,13 @@ To work on one example, run its own scripts: `cd examples/feed-reader && npm run
 
 ## Releasing
 
-Bump the version of all the packages, then push the tag:
+From an up to date `main`, bump the minor version of all the packages, for instance from 0.202.0 to 0.203.0:
 
 ```sh
-npx lerna version 0.202.0 --no-push --yes --force-publish -m "v%s"
-git push origin main --follow-tags
+pnpm release:minor
 ```
+
+It commits the new version, tags it, and pushes the commit and the tag.
 
 The [Publish workflow](./.github/workflows/publish.yml) then builds, tests and publishes to npm the packages whose version is not on npm yet, with npm trusted publishing: no npm token or one-time password.
 

@@ -9,7 +9,8 @@
     "test": "pnpm -r run test",
     "test:e2e:install": "playwright install chromium",
     "test:e2e": "pnpm -r --workspace-concurrency=1 --no-bail run test:e2e",
-    "test:all": "pnpm test && pnpm test:e2e"
+    "test:all": "pnpm test && pnpm test:e2e",
+    "release:minor": "lerna version minor --yes --force-publish -m \"v%s\""
   },
   "keywords": [],
   "author": "Frederic Heem",
