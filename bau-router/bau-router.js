@@ -42,11 +42,36 @@ const LeanRouter = ({ routes = [], notFoundRoute }) => {
   };
 };
 
+// Whether a click on a link is a navigation within the app, handled by the
+// router. The browser keeps the others:
+// - a click already handled (preventDefault), not with the main button, or
+//   with a modifier key (open in a new tab or window, download)
+// - a link with a target other than _self, or a download attribute
+// - a link to another origin, or with another scheme: mailto:, blob:...
+// - a link to an anchor of the current page
+export const isRouterLink = (event, anchor) => {
+  if (event.defaultPrevented || event.button !== 0) return false;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+  const target = anchor.getAttribute("target");
+  if ((target && target !== "_self") || anchor.hasAttribute("download")) return false;
+  const href = anchor.getAttribute("href");
+  if (!href) return false;
+  let url;
+  try {
+    url = new URL(href, window.location.href);
+  } catch {
+    return false;
+  }
+  if (url.origin !== window.location.origin) return false;
+  const samePage =
+    url.pathname === window.location.pathname && url.search === window.location.search;
+  return !(samePage && url.hash);
+};
+
 export default function Router({ routes, notFoundRoute, onLocationChange }) {
   let _location = { ...window.location };
 
   const updateLocation = (location) => {
-    //console.log("updateLocation", location);
     _location = { ...location };
   };
 
@@ -62,40 +87,34 @@ export default function Router({ routes, notFoundRoute, onLocationChange }) {
     updateLocation(event.target.location);
   });
 
-  window.history.pushState = new Proxy(window.history.pushState, {
-    apply: (target, thisArg, argArray) => {
-      target.apply(thisArg, argArray);
-      //console.log("pushState", _location.pathname, window.location.pathname);
-      if (_location.pathname != window.location.pathname) {
-        onLocationChange({ router });
-      }
-      updateLocation(window.location);
-    },
-  });
+  // pushState and replaceState: a change of path is a navigation
+  const notifyOnPathChange = (method) =>
+    new Proxy(method, {
+      apply: (target, thisArg, argArray) => {
+        target.apply(thisArg, argArray);
+        if (_location.pathname != window.location.pathname) {
+          onLocationChange({ router });
+        }
+        updateLocation(window.location);
+      },
+    });
+  window.history.pushState = notifyOnPathChange(window.history.pushState);
+  window.history.replaceState = notifyOnPathChange(window.history.replaceState);
 
   document.addEventListener("click", (event) => {
-    const { target } = event;
-    // Beware: target.href and target.getAttribute("href") are different !
-    const anchor = target.closest("a");
-    if (!anchor) return;
+    const anchor = event.target.closest?.("a");
+    if (!anchor || !isRouterLink(event, anchor)) return;
+    // Beware: anchor.href and anchor.getAttribute("href") are different !
     const href = anchor.getAttribute("href");
-    if (
-      href &&
-      !href.startsWith("http") &&
-      !href.replace(window.location.pathname, "").startsWith("#")
-    ) {
-      console.log("bau router click", href);
-      history.pushState({}, null, href);
-      updateLocation(window.location);
-      if (!["?", "#"].includes(href[0])) {
-        window.scrollTo({
-          top: 0,
-          left: 0,
-        });
-      }
-
-      event.preventDefault();
+    history.pushState({}, null, href);
+    updateLocation(window.location);
+    if (!["?", "#"].includes(href[0])) {
+      window.scrollTo({
+        top: 0,
+        left: 0,
+      });
     }
+    event.preventDefault();
   });
   onLocationChange({ router });
   return router;
