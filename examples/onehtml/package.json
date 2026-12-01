@@ -1,7 +1,7 @@
 {
   "name": "bau-onehtml-example",
   "private": true,
-  "version": "0.106.0",
+  "version": "0.201.0",
   "type": "module",
   "scripts": {
     "test:e2e": "playwright test",

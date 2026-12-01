@@ -1,27 +1,11 @@
 {
-  "packages": [
-    "bau/**/*",
-    "bau-css/**/*",
-    "bau-router/**/*",
-    "examples/**/*"
-  ],
+  "$schema": "node_modules/lerna/schemas/lerna-schema.json",
   "npmClient": "pnpm",
-  "useWorkspaces": true,
-  "version": "0.106.0",
+  "version": "0.201.0",
   "command": {
-    "command": {
-      "bootstrap": {
-        "npmClientArgs": [
-          "--no-audit"
-        ]
-      }
-    },
     "publish": {
       "create-release": "github",
       "conventional-commits": true
-    },
-    "run": {
-      "ignore": []
     }
   }
 }

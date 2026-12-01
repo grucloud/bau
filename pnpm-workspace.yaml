@@ -1,11 +1,29 @@
 packages:
-  # all packages in direct subdirs of packages/
+  # The libraries and their examples. A library is listed on its own too:
+  # lerna, unlike pnpm, does not match "bau" with "bau/**"
+  - "bau"
   - "bau/**"
+  - "bau-css"
   - "bau-css/**"
+  - "bau-router"
   - "bau-router/**"
+  - "bau-ui"
   - "bau-ui/**"
+  - "bausaurus"
   - "bausaurus/**"
+  - "bau-astro"
   - "bau-astro/**"
 
-  # all packages in subdirs of components/
+  # The examples
   - "examples/**/*"
+
+# The dependencies allowed to run their install scripts. msw, a dependency of
+# vitest, needs none.
+allowBuilds:
+  esbuild: true
+  msw: false
+  nx: true
+
+# Link the packages of the workspace, such as @grucloud/bau ^0.200.0, instead
+# of fetching them from the registry: the default up to pnpm 8
+linkWorkspacePackages: true
