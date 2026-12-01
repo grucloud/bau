@@ -2,6 +2,7 @@
   "name": "@grucloud/bau-astro",
   "description": "Use Bau within Astro",
   "version": "0.201.0",
+  "private": true,
   "type": "module",
   "author": "Frederic Heem",
   "license": "MIT",

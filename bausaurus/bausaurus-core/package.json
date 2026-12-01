@@ -2,6 +2,7 @@
   "name": "@grucloud/bausaurus-core",
   "description": "core utilities for Bausaurus",
   "version": "0.201.0",
+  "private": true,
   "type": "module",
   "license": "BSD",
   "files": [
