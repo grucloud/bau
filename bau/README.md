@@ -1,13 +1,43 @@
 # Bau.js
 
-A Javascript library to write user interface for the web under 2.1KB.
+A small JavaScript library to build reactive user interfaces for the web: about 3 kB minified and gzipped.
 
-No JSX, no templating, just a simple way to write UI components using Javascript.
+No JSX, no templates, no virtual DOM, no compiler: a component is a plain function that returns a real DOM element.
 
-## Workflow
-
-Install the dependencies:
+## Install
 
 ```sh
 npm install @grucloud/bau
+```
+
+## Example
+
+```js
+import Bau from "@grucloud/bau";
+
+const bau = Bau();
+const { button, span } = bau.tags;
+
+const counter = bau.state(0);
+
+const Counter = () =>
+  span(
+    "❤️ ",
+    counter,
+    " ",
+    button({ onclick: () => ++counter.val }, "👍"),
+    button({ onclick: () => --counter.val }, "👎")
+  );
+
+document.getElementById("app").replaceChildren(Counter());
+```
+
+## Documentation
+
+See the [guide and the examples](https://github.com/grucloud/bau#readme).
+
+## Tests
+
+```sh
+npm test
 ```

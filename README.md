@@ -1,115 +1,142 @@
 # Bau.js
 
-A Javascript library to write reactive user interface for the web under 350 lines of code.
+A small JavaScript library to build reactive user interfaces for the web: about 3 kB minified and gzipped.
 
-No JSX, no templating, no virtual DOM, no compiler, just a simple way to write UI components using Javascript.
+No JSX, no templates, no virtual DOM, no compiler. A component is a plain function that returns a real DOM element.
 
-Bau is reactive, data mutation drives the various views binded to this data. When the data is modified, the mutation is intercepted via carefully crafted Javascript proxies, and the DOM is updated accordingly.
-
-In addition to this core library, a set of others has been released to provide a full ecosystem:
-
-- [bau-css](./bau-css): a CSS in JS library in 33 lines of code.
-- [bau-ui](https://grucloud.github.io/bau/bau-ui): a 50+ set of themable components such as Button, Input, Tabs, Tree View, Modal, etc...
-- [bau-router](./bau-router): a router with nested route, asynchronous loading, layout. Under 0.6kB
-- [bau-kit](./examples/bau-kit): a Multi Page App starter kit, all of these features packed under 5KB, a **20X** decreased compared to the combo React/Redux/React Router/Style Component.
-- [bausaurus](https://grucloud.github.io/bau/bausaurus/): A Static Site Generator (SSG) from Markdown content.
-- [bau-astro](./bau-astro): Bau integration for [Astro](https://astro.build/), allowing to leverage the SSR implementation provided by Astro.
-
-## Bundle size
-
-Let's compare the bundle sizes thanks to [bundlephobia](https://bundlephobia.com/):
-
-![bundle size](./doc/ui-library-bundle-size.svg)
-
-## Sample code
-
-Bau aims to be easy to use and its API surface consits of few functions: `tags`, `state`, `loop`, and `derive`
+Bau is reactive: the views derive from the state. A state is a JavaScript proxy; when its value changes, the parts of the DOM that read it are updated, in the next animation frame.
 
 ```js
-// main.js
-// Import the library
 import Bau from "@grucloud/bau";
 
-// Instantiate the library
 const bau = Bau();
-
-// Destructure any html tags used to describe the component
 const { button, span } = bau.tags;
 
-// Create a state containing an integer
 const counter = bau.state(0);
 
-// Create a component defined by a function that return a real DOM node.
-function Counter() {
-  return span(
+const Counter = () =>
+  span(
     "❤️ ",
     counter,
     " ",
     button({ onclick: () => ++counter.val }, "👍"),
     button({ onclick: () => --counter.val }, "👎")
   );
-}
 
-// Your html file must contain an element with the id "app"
+// The html page has an element with the id "app"
 document.getElementById("app").replaceChildren(Counter());
 ```
 
-## Dependencies
+Try the [hello world example](https://codesandbox.io/s/bau-helloworld-twdxl5?file=/src/index.js) on CodeSandbox.
 
-Install the dependencies:
+## Install
 
 ```sh
 npm install @grucloud/bau
 ```
 
-## Examples
+## API
 
-Have a look at the [examples](./examples) directory to find out how to use this library.
+The API is a handful of functions on the object returned by `Bau()`:
 
-Check out the minimalistic [hello world example](https://codesandbox.io/s/bau-helloworld-twdxl5?file=/src/index.js) on CodeSanbox
+| Function                                    | Description                                                                                                                 |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `bau.tags`                                  | The HTML tags as functions: `const { div, p } = bau.tags`, then `div({ class: "card" }, p("Hello"))`                         |
+| `bau.tagsNS(namespace)`                     | The tags of another namespace, such as SVG or MathML                                                                         |
+| `bau.state(value)`                          | A reactive state, read and written with `.val`. Holds a primitive, an object or an array                                     |
+| `bau.derive(() => value)`                   | A state computed from other states, also used for side effects                                                               |
+| `bau.loop(arrayState, container, renderItem)` | Renders an array state into a container, applying `push`, `splice`... to the DOM without redrawing the whole list           |
+| `bau.bind({ deps, render })`                | Renders an element from explicit state dependencies                                                                          |
+
+A function given as a child or as a property is reactive: `() => (show.val ? "ON" : "OFF")`. Bau tracks the states it reads and runs it again when one of them changes.
+
+The properties `bauCreated`, `bauMounted`, `bauUnmounted` and `bauChildMutated` are [lifecycle methods](./doc/BauLifecycle.md).
+
+TypeScript definitions are included.
 
 ## Guide
 
 - [Component pattern](./doc/BauComponent.md)
 - [Reactivity with bau.state](./doc/BauReactivity.md)
-- [Event Handling](./doc/BauEventHandling.md)
-- [Conditional Rendering](./doc/BauConditionalRendering.md)
-- [Lifecycle Methods: bauCreated, bauMounted, bauUnmounted](./doc/BauLifecycle.md)
-- [Create a state array and display views](./doc/BauStateArray.md)
-- [State Derivation and Side Effects](./doc/BauDerive.md)
-- [Hash based router](./doc/BauRouting.md)
+- [Event handling](./doc/BauEventHandling.md)
+- [Conditional rendering](./doc/BauConditionalRendering.md)
+- [Arrays: bau.loop](./doc/BauStateArray.md)
+- [State derivation and side effects: bau.derive](./doc/BauDerive.md)
+- [Explicit dependencies: bau.bind](./doc/BauBind.md)
+- [Lifecycle methods](./doc/BauLifecycle.md)
+- [A hash based router](./doc/BauRouting.md)
+
+## Ecosystem
+
+| Package                                                | Description                                                                                       |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| [bau](./bau)                                           | The core library                                                                                   |
+| [bau-css](./bau-css)                                   | CSS in JS in about 35 lines of code: `css`, `keyframes` and `createGlobalStyles`                   |
+| [bau-ui](https://grucloud.github.io/bau/bau-ui)        | 50+ themable components: Button, Input, Tabs, Tree View, Modal, Lazy...                            |
+| [bau-router](./bau-router)                             | A router: nested routes as regular expressions, link interception, under 1 kB minified and gzipped |
+| [bausaurus](https://grucloud.github.io/bau/bausaurus/) | A static site generator for documentation written in Markdown                                      |
+| [bau-astro](./bau-astro)                               | Bau in [Astro](https://astro.build/), for server side rendering                                    |
+| [bau-kit](./examples/bau-kit)                          | A starter kit for a multi page app                                                                 |
+
+## Bundle size
+
+Bundle sizes compared with [bundlephobia](https://bundlephobia.com/):
+
+![bundle size](./doc/ui-library-bundle-size.svg)
+
+## Examples
+
+The [examples](./examples) directory has about 50 apps, from a counter to complete ones:
+
+- [Frontend Mentor challenges](./examples/README.md), each with a live demo.
+- [feed-reader](./examples/feed-reader): an RSS reader with bau-router, lazy loaded pages and a feed proxy.
+- [gccd](./examples/gccd): a cloud management console, with a mock of its API to run it without a backend.
+- [todoapp](./examples/todoapp), [todo-minimal](./examples/todo-minimal), [lifecycle](./examples/lifecycle), [bau-d3](./examples/bau-d3), [mathml](./examples/mathml)...
+
+## Development
+
+The repository is a pnpm workspace:
+
+```sh
+pnpm install
+pnpm test                # the unit tests of the packages
+pnpm test:e2e:install    # once: the Chromium of Playwright
+pnpm test:e2e            # the end to end tests of the examples
+pnpm test:all            # both
+```
+
+To work on one example, run its own scripts: `cd examples/feed-reader && npm run dev`, or `npm run test:e2e`.
 
 ## Benchmark
 
-Bau has been benchmarked against other thanks to the project [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark),
-It scores very well on most use cases, see prelimanary results [here](https://github.com/krausest/js-framework-benchmark/pull/1271)
+Bau has been measured with [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark), see the [preliminary results](https://github.com/krausest/js-framework-benchmark/pull/1271).
 
-The Chrome Lighthouse perfomance tool reports an overall 100% score even for an app built with all Bau UI components.
+Chrome Lighthouse gives a performance score of 100 to an app built with all the Bau UI components.
 
 ![bau lighthouse](https://user-images.githubusercontent.com/4118089/248206941-b3a3bb7f-1502-498d-988f-635cf65bfdbc.png)
 
-## Typescript
-
-The Bau ecosystem exports Typescript definition files allowing to improve the Developer's eXperience. Enjoy the code completion with VS Code or your favorite IDE, which is obviously VS Code.
-
-## Contribution
-
-Please report bugs and suggestions to https://github.com/grucloud/bau
-
 ## History
 
-Bau is mostly inspired by [van.js](https://vanjs.org/), with the following differences:
+Bau is inspired by [VanJS](https://vanjs.org/). The differences:
 
-- Van.js only support primitive value as state, Bau state management also supports array and object.
-- Bau supports lifecycle methods such as **bauCreated**, **bauMounted** and **bauUnmounted**
-- Bau does not use a global variable, multiple instances of Bau could eventually be created.
+- A Bau state holds primitives, objects and arrays. Mutating an array, like `todos.val.push(todo)`, updates the DOM without rendering the whole list again.
+- Lifecycle methods: `bauCreated`, `bauMounted`, `bauUnmounted` and `bauChildMutated`.
+- No global: each call of `Bau()` creates an instance, which can also be given a `window`.
 
-```js
-import Bau from "@grucloud/bau";
-const bau = Bau();
-const { div } = bau.tags;
-```
+  ```js
+  import Bau from "@grucloud/bau";
+  const bau = Bau();
+  const { div } = bau.tags;
+  ```
 
-- Bau reactive functions can return an array of elements, the equivalent of a React Fragment.
-- Bau promotes only one paradigm: views derive from the state. Van could mix paradigms, imperative and state derived view. The imperative way is when your code directly maniplates the DOM, in the same way as vanilla js and jquery. This style of programming is error prone, therefore, preventing its use makes bau _hard to misuse_
-- Bau supports undefined or null attribute, see [issue 39](https://github.com/vanjs-org/van/pull/39)
+- A reactive function can return an array of elements, like a React Fragment.
+- One paradigm: the views derive from the state. The DOM is not changed by hand, which makes Bau hard to misuse.
+- An attribute can be `undefined` or `null`, see [issue 39](https://github.com/vanjs-org/van/pull/39).
+
+## Contributing
+
+Please report bugs and suggestions on [GitHub](https://github.com/grucloud/bau/issues).
+
+## License
+
+[MIT](./LICENSE)
