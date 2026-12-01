@@ -1,7 +1,7 @@
 {
   "name": "van-playground",
   "private": true,
-  "version": "0.200.0",
+  "version": "0.201.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,7 @@
     "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.200.0",
+    "@grucloud/bau": "^0.201.0",
     "todomvc-app-css": "2.4.3",
     "todomvc-common": "1.0.5"
   },
