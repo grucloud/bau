@@ -40,7 +40,9 @@ export const findMarkdownInputs =
       () => Path.resolve(rootDir, srcDir),
       walkDirectory({
         onFile: pipe([
-          ({ dirent }) => Path.resolve(dirent.path, dirent.name),
+          // dirent.path is dirent.parentPath since Node 20.12, and gone in Node 24
+          ({ dirent }) =>
+            Path.resolve(dirent.parentPath ?? dirent.path, dirent.name),
           (path) =>
             pipe([
               () => path,
