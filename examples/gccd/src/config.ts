@@ -8,7 +8,8 @@ const config = {
     apiUrl: "/api/v1/",
     socialAuth: ["github", "gitlab", "google", "facebook"],
     //    socialAuth: ["github", "facebook", "google", "gitlab"],
-    wsUrl: (window: Window) => `ws://${window.location.hostname}:9000/ws`,
+    // The dev server proxies /ws to the backend, or answers it with the mock
+    wsUrl: (window: Window) => `ws://${window.location.host}/ws`,
   },
   development: {
     env: "development",

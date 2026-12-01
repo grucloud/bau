@@ -10,4 +10,6 @@ declare module "@grucloud/bau-router" {
     resolve: (input: { pathname: string }) => RouteResult;
   };
   export default function (context: any): Router;
+  // Whether a click on a link is a navigation handled by the router
+  export function isRouterLink(event: MouseEvent, anchor: HTMLAnchorElement): boolean;
 }
