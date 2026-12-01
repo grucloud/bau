@@ -35,14 +35,26 @@ export default function Bau(input) {
     }
   };
 
+  // Drop the bindings of the elements not in the document. An element
+  // created between two frames may not be inserted yet: it is inserted by
+  // the update of the frame, which runs after this clean up. A binding is
+  // dropped when its element is still not in the document at the next one.
+  let _cleanUpCount = 0;
+  let isBindingAlive = (binding) => {
+    let { element } = binding;
+    if ((Array.isArray(element) ? element[0] : element)?.isConnected) {
+      binding.detachedAt = undefined;
+      return true;
+    }
+    binding.detachedAt ??= _cleanUpCount;
+    return binding.detachedAt == _cleanUpCount;
+  };
   let bindingCleanUp = () => {
     if (!_debounce) {
       _debounce = _window.requestAnimationFrame(() => {
+        _cleanUpCount++;
         stateSet.forEach((state) => {
-          state.bindings = state.bindings.filter(
-            ({ element }) =>
-              (Array.isArray(element) ? element[0] : element)?.isConnected
-          );
+          state.bindings = state.bindings.filter(isBindingAlive);
           !state.bindings.length && !state.computed && stateSet.delete(state);
         });
         _debounce = undefined;
