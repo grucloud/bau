@@ -30,15 +30,18 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - uses: pnpm/action-setup@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        # No registry-url: it writes an .npmrc with a placeholder token,
+        # NODE_AUTH_TOKEN, used when the OIDC token exchange fails, and npm
+        # then answers 404 instead of telling why
+        uses: actions/setup-node@v6
         with:
           node-version: 26
-          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -55,5 +58,7 @@ jobs:
       - name: Update npm
         run: npm install -g npm@latest
 
+      # --loglevel verbose shows why the OIDC token exchange fails, e.g. a
+      # trusted publisher missing or not matching on npmjs.com
       - name: Publish
-        run: npx lerna publish from-package --yes
+        run: npx lerna publish from-package --yes --loglevel verbose
