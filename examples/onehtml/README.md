@@ -97,7 +97,7 @@ The imports are then the same as in a bundled project, which makes moving the co
 
 ## End-to-end tests
 
-The e2e tests use [Playwright](https://playwright.dev) with Google Chrome. They open `index.html` directly from the disk, without any server, and fail on any JavaScript error (uncaught exceptions, `console.error`, failed requests, HTTP 4xx/5xx). They run twice:
+The e2e tests use [Playwright](https://playwright.dev) with its headless Chromium (`npx playwright install chromium` once). They open `index.html` directly from the disk, without any server, and fail on any JavaScript error (uncaught exceptions, `console.error`, failed requests, HTTP 4xx/5xx). They run twice:
 
 - with Bau from the CDN, as the page is written, which needs an internet connection
 - with the CDN requests answered by the local `bau/bau.js` and `bau-css/bau-css.js`, to check the current sources work without a bundler

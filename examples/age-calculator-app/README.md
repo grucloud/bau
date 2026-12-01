@@ -24,7 +24,7 @@ npm run build
 
 ## End-to-end tests
 
-The e2e tests use [Playwright](https://playwright.dev) with Google Chrome. They start the vite dev server, load the app and fail on any JavaScript error (uncaught exceptions, `console.error`, failed requests, HTTP 4xx/5xx).
+The e2e tests use [Playwright](https://playwright.dev) with its headless Chromium (`npx playwright install chromium` once). They start the vite dev server, load the app and fail on any JavaScript error (uncaught exceptions, `console.error`, failed requests, HTTP 4xx/5xx).
 
 Install Chrome for Playwright once:
 

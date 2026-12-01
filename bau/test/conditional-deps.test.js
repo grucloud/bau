@@ -1,8 +1,7 @@
 import { describe, it, assert, vi, expect } from "vitest";
 
 import Bau from "../bau";
-
-const sleep = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms));
+import { nextFrame } from "./frame";
 
 // A reactive function (a child or a prop given as a function) is subscribed
 // to the states it reads on every run, not only the first one. A state read
@@ -42,11 +41,11 @@ describe("conditional dependencies", () => {
     assert.equal(el.textContent, "");
 
     show.val = true;
-    await sleep();
+    await nextFrame();
     assert.equal(el.textContent, "a");
 
     text.val = "b";
-    await sleep();
+    await nextFrame();
     assert.equal(el.textContent, "b");
     el.remove();
   });
@@ -57,11 +56,11 @@ describe("conditional dependencies", () => {
     assert.equal(el.title, "");
 
     show.val = true;
-    await sleep();
+    await nextFrame();
     assert.equal(el.title, "a");
 
     text.val = "b";
-    await sleep();
+    await nextFrame();
     assert.equal(el.title, "b");
     el.remove();
   });
@@ -75,11 +74,11 @@ describe("conditional dependencies", () => {
       })
     );
     show.val = true;
-    await sleep();
+    await nextFrame();
     assert.equal(el.textContent, "a");
 
     text.val = "b";
-    await sleep();
+    await nextFrame();
     assert.equal(el.textContent, "b");
     el.remove();
   });
@@ -91,11 +90,11 @@ describe("conditional dependencies", () => {
     assert.equal(el.textContent, "");
 
     show.val = true;
-    await sleep();
+    await nextFrame();
     assert.equal(el.textContent, "a");
 
     text.val = "b";
-    await sleep();
+    await nextFrame();
     assert.equal(value.val, "b");
     assert.equal(el.textContent, "b");
     el.remove();
@@ -113,7 +112,7 @@ describe("conditional dependencies", () => {
     // Read text on many runs: still one subscription
     for (const value of [true, false, true]) {
       show.val = value;
-      await sleep();
+      await nextFrame();
     }
     expect(render).toHaveBeenCalledTimes(4);
     assert.equal(text.bindings.length, 1);
@@ -121,15 +120,15 @@ describe("conditional dependencies", () => {
 
     // One change, one render
     text.val = "b";
-    await sleep();
+    await nextFrame();
     expect(render).toHaveBeenCalledTimes(5);
     assert.equal(el.textContent, "b");
 
     // Still subscribed to text when it is not read anymore: same result
     show.val = false;
-    await sleep();
+    await nextFrame();
     text.val = "c";
-    await sleep();
+    await nextFrame();
     expect(render).toHaveBeenCalledTimes(7);
     assert.equal(el.textContent, "");
     el.remove();

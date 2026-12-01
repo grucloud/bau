@@ -1,8 +1,7 @@
 import { describe, vi, it, assert, expect } from "vitest";
 
-const sleep = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms));
-
 import Bau from "../bau";
+import { nextFrame } from "./frame";
 
 describe("object", async () => {
   const bau = Bau();
@@ -37,7 +36,7 @@ describe("object", async () => {
     expect(spyRender).toHaveBeenCalledTimes(1);
 
     document.getElementById("my-button").click();
-    await sleep();
+    await nextFrame();
     assert.equal(value.innerText, '{"name":"john","surname":"doe"}');
     expect(spyRender).toHaveBeenCalledTimes(2);
 

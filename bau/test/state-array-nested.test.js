@@ -1,8 +1,7 @@
 import { describe, vi, it, assert, expect } from "vitest";
 
-const sleep = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms));
-
 import Bau from "../bau";
+import { nextFrame } from "./frame";
 const comments = [
   { id: 1, replies: [] },
   { id: 2, replies: [] },
@@ -37,7 +36,7 @@ describe("nested array", async () => {
     document.body.appendChild(el);
 
     document.getElementById("button-1").click();
-    await sleep();
+    await nextFrame();
     const ulEl = el.querySelector("ul");
 
     assert.equal(ulEl.childNodes.length, 2);

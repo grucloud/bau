@@ -1,8 +1,7 @@
 import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
-
-const sleep = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms));
+import { nextFrame } from "./frame";
 
 describe("loop setItem", () => {
   const bau = Bau();
@@ -22,7 +21,7 @@ describe("loop setItem", () => {
     const tmp = state.val[0];
     state.val[0] = state.val[2];
     state.val[2] = tmp;
-    await sleep();
+    await nextFrame();
 
     assert.deepEqual(
       [...el.children].map((child) => child.textContent),
@@ -36,7 +35,7 @@ describe("loop setItem", () => {
     const el = render(state);
 
     state.val[1].label = "b !!!";
-    await sleep();
+    await nextFrame();
 
     assert.deepEqual(
       [...el.children].map((child) => child.textContent),
@@ -55,7 +54,7 @@ describe("loop setItem", () => {
     for (let i = 0; i < state.val.length; i += 10) {
       state.val[i].label = state.val[i].label + " !!!";
     }
-    await sleep();
+    await nextFrame();
 
     const labels = [...el.children].map((child) => child.textContent);
     assert.equal(labels[0], "item 0 !!!");
@@ -71,7 +70,7 @@ describe("loop setItem", () => {
 
     state.val.push({ label: "c" });
     state.val[0].label = "a !!!";
-    await sleep();
+    await nextFrame();
 
     assert.deepEqual(
       [...el.children].map((child) => child.textContent),
@@ -86,7 +85,7 @@ describe("loop setItem", () => {
 
     state.val.push({ label: "b" });
     state.val.push({ label: "c" });
-    await sleep();
+    await nextFrame();
 
     assert.deepEqual(
       [...el.children].map((child) => child.textContent),

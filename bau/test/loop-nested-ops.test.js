@@ -1,8 +1,7 @@
 import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
-
-const sleep = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms));
+import { nextFrame } from "./frame";
 
 // Which array ops a bau.loop applies to its own elements.
 //
@@ -64,7 +63,7 @@ describe("loop nested ops", () => {
     const el = render(commentsState);
 
     commentsState.val.push({ id: 3, text: "three", replies: [] });
-    await sleep();
+    await nextFrame();
 
     assert.deepEqual(texts(el), ["one", "two", "three"]);
     el.remove();
@@ -75,7 +74,7 @@ describe("loop nested ops", () => {
     const el = render(commentsState);
 
     commentsState.val[0] = { id: 3, text: "three", replies: [] };
-    await sleep();
+    await nextFrame();
 
     assert.deepEqual(texts(el), ["three", "two"]);
     el.remove();
@@ -86,7 +85,7 @@ describe("loop nested ops", () => {
     const el = render(commentsState);
 
     commentsState.val[1].text = "two edited";
-    await sleep();
+    await nextFrame();
 
     assert.deepEqual(texts(el), ["one", "two edited"]);
     el.remove();
@@ -101,7 +100,7 @@ describe("loop nested ops", () => {
     const el = render(commentsState);
 
     comments(el)[0].repliesState.val.push({ text: "hi" });
-    await sleep();
+    await nextFrame();
 
     // Still 2 comments, the reply is rendered by the inner loop only
     assert.deepEqual(texts(el), ["one", "two"]);
@@ -115,7 +114,7 @@ describe("loop nested ops", () => {
     const el = render(commentsState);
 
     commentsState.val = [{ id: 3, text: "three", replies: [] }];
-    await sleep();
+    await nextFrame();
 
     assert.deepEqual(texts(el), ["three"]);
     el.remove();
@@ -130,7 +129,7 @@ describe("loop nested ops", () => {
     const el = render(commentsState);
 
     commentsState.val[0].replies.push({ text: "hi" });
-    await sleep();
+    await nextFrame();
 
     assert.deepEqual(texts(el), ["one", "two"]);
     assert.deepEqual(replies(comments(el)[0]), ["hi"]);

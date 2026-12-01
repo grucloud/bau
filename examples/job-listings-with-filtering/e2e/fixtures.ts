@@ -30,9 +30,12 @@ export const test = base.extend<{
         }
       });
       page.on("requestfailed", (request) => {
-        errors.push(
-          `requestfailed: ${request.url()} (${request.failure()?.errorText})`
-        );
+        const errorText = request.failure()?.errorText;
+        // A request still running when the page reloads or navigates is
+        // aborted by the browser: not an error of the page. A missing file
+        // is still caught, by its 404 response below.
+        if (errorText === "net::ERR_ABORTED") return;
+        errors.push(`requestfailed: ${request.url()} (${errorText})`);
       });
       page.on("response", (response) => {
         if (response.status() >= 400) {

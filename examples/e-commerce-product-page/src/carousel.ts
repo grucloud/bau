@@ -186,7 +186,7 @@ export default function (context: Context, {}: any) {
                   viewBox: "0 0 12 18",
                 },
                 use({
-                  href: `./assets/images/icon-previous.svg#previous`,
+                  href: `${import.meta.env.BASE_URL}assets/images/icon-previous.svg#previous`,
                 })
               )
             )
@@ -205,7 +205,7 @@ export default function (context: Context, {}: any) {
                   viewBox: "0 0 13 18",
                 },
                 use({
-                  href: `./assets/images/icon-next.svg#next`,
+                  href: `${import.meta.env.BASE_URL}assets/images/icon-next.svg#next`,
                 })
               )
             )

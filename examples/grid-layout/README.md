@@ -28,7 +28,7 @@ npm run build
 
 ## End-to-end tests
 
-The e2e tests use [Playwright](https://playwright.dev) with Google Chrome. They start the vite dev server, load the app and fail on any JavaScript error (uncaught exceptions, `console.error`, failed requests, HTTP 4xx/5xx). They check the layout fills the window without scrollbars, with the footer at the bottom, on desktop and mobile.
+The e2e tests use [Playwright](https://playwright.dev) with its headless Chromium (`npx playwright install chromium` once). They start the vite dev server, load the app and fail on any JavaScript error (uncaught exceptions, `console.error`, failed requests, HTTP 4xx/5xx). They check the layout fills the window without scrollbars, with the footer at the bottom, on desktop and mobile.
 
 ```sh
 npx playwright install chrome   # once

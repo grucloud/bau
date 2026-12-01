@@ -5,8 +5,8 @@ import carousel from "./carousel";
 import productCard from "./productCard";
 
 const IMAGES: ImageInfo[] = new Array(4).fill("").map((_, i) => ({
-  thumbnail: `./assets/images/image-product-${i + 1}-thumbnail.jpg`,
-  desktop: `./assets/images/image-product-${i + 1}.jpg`,
+  thumbnail: `${import.meta.env.BASE_URL}assets/images/image-product-${i + 1}-thumbnail.jpg`,
+  desktop: `${import.meta.env.BASE_URL}assets/images/image-product-${i + 1}.jpg`,
   alt: `Fall Limited Edition Sneakers, picture ${i + 1}`,
 }));
 
