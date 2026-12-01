@@ -43,9 +43,12 @@ export default function (context) {
         class: css`
           vertical-align: middle;
           padding-right: 1rem;
+          html[data-theme="dark"] & {
+            filter: invert(1);
+          }
         `,
         alt: "GitHub",
-        src: `${config.base}/github.svg`,
+        src: `${config.base}github.svg`,
         width: 30,
         height: 30,
       })
