@@ -64,7 +64,7 @@ The error messages read the values only once their field is checked (`checked.va
 
 ## End-to-end tests
 
-The e2e tests use [Playwright](https://playwright.dev) with Google Chrome. They start the vite dev server, load the app, and fail on any JavaScript error. They cover:
+The e2e tests use [Playwright](https://playwright.dev) with its headless Chromium (`npx playwright install chromium` once). They start the vite dev server, load the app, and fail on any JavaScript error. They cover:
 
 - each validation rule and when it shows;
 - the strength meter and the show/hide buttons;

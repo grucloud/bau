@@ -6,12 +6,16 @@
   "homepage": "https://github.com/grucloud/bau",
   "scripts": {
     "build": "lerna run build",
-    "test": "lerna run test"
+    "test": "pnpm -r run test",
+    "test:e2e:install": "playwright install chromium",
+    "test:e2e": "pnpm -r --workspace-concurrency=1 --no-bail run test:e2e",
+    "test:all": "pnpm test && pnpm test:e2e"
   },
   "keywords": [],
   "author": "Frederic Heem",
   "license": "MIT",
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "lerna": "6.6.2"
   },
   "dependencies": {},

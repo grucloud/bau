@@ -37,7 +37,7 @@ The rest of the JavaScript is `onsubmit`, called for a valid form: it shows the 
 
 ## End-to-end tests
 
-The e2e tests use [Playwright](https://playwright.dev) with Google Chrome. They start the vite dev server, load the app and fail on any JavaScript error (uncaught exceptions, `console.error`, failed requests, HTTP 4xx/5xx). They check the error messages, the data sent and the confirmation message.
+The e2e tests use [Playwright](https://playwright.dev) with its headless Chromium (`npx playwright install chromium` once). They start the vite dev server, load the app and fail on any JavaScript error (uncaught exceptions, `console.error`, failed requests, HTTP 4xx/5xx). They check the error messages, the data sent and the confirmation message.
 
 ```sh
 npx playwright install chrome   # once
