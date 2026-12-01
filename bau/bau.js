@@ -101,6 +101,33 @@ export default function Bau(input) {
     bindingCleanUp();
   };
 
+  // Subscribe a binding to a state, once
+  let subscribe = (binding, dep) => {
+    if (isState(dep) && !binding.depSet.has(dep)) {
+      binding.depSet.add(dep);
+      stateSet.add(dep);
+      dep.bindings.push(binding);
+    }
+  };
+
+  // Re-render an inferred binding and subscribe it to the states read during
+  // this run too: a state read behind a condition that was false on the first
+  // run is tracked once the condition becomes true. States are never
+  // unsubscribed, like bau.derive.
+  // States are subscribed as they are read, with a tracker created once per
+  // binding: no allocation on each render.
+  let renderAndTrack = (binding) => {
+    let prevDeps = _curDeps;
+    _curDeps =
+      binding.tracker ??
+      (binding.tracker = { g: { add: (dep) => subscribe(binding, dep) } });
+    try {
+      return binding.renderInferred({ element: binding.element });
+    } finally {
+      _curDeps = prevDeps;
+    }
+  };
+
   let updateBinding = (binding) => {
     const {
       deps,
@@ -126,9 +153,7 @@ export default function Bau(input) {
         )[method]?.call();
     } else {
       let newElement = renderInferred
-        ? renderInferred({
-            element,
-          })
+        ? renderAndTrack(binding)
         : render({ element, renderItem })(...deps.map(toVal));
       if (newElement !== element && !isAttribute) {
         let newEls = toArray((binding.element = toDom(newElement)));
@@ -468,6 +493,8 @@ export default function Bau(input) {
   let bindFinalize = (binding, deps, newElement, isAttribute) => {
     binding.element = toDom(newElement);
     binding.isAttribute = isAttribute;
+    // The states this binding is subscribed to
+    binding.depSet = deps.g;
     for (let dep of deps.g) {
       if (isState(dep)) {
         stateSet.add(dep);
