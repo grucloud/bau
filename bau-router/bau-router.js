@@ -69,10 +69,16 @@ export const isRouterLink = (event, anchor) => {
 };
 
 export default function Router({ routes, notFoundRoute, onLocationChange }) {
-  let _location = { ...window.location };
+  // The path of the last navigation. Not a copy of window.location: its
+  // properties are not always its own (happy-dom), a spread copies nothing.
+  let _pathname = window.location.pathname;
 
-  const updateLocation = (location) => {
-    _location = { ...location };
+  // A change of path is a navigation; the path is updated first, in case
+  // onLocationChange navigates again (a redirect)
+  const notifyOnPathChange = () => {
+    if (_pathname == window.location.pathname) return;
+    _pathname = window.location.pathname;
+    onLocationChange({ router });
   };
 
   const router = LeanRouter({
@@ -80,26 +86,18 @@ export default function Router({ routes, notFoundRoute, onLocationChange }) {
     notFoundRoute,
   });
 
-  window.addEventListener("popstate", (event) => {
-    if (_location.pathname != event.target.location.pathname) {
-      onLocationChange({ router });
-    }
-    updateLocation(event.target.location);
-  });
+  window.addEventListener("popstate", notifyOnPathChange);
 
-  // pushState and replaceState: a change of path is a navigation
-  const notifyOnPathChange = (method) =>
+  // pushState and replaceState
+  const watch = (method) =>
     new Proxy(method, {
       apply: (target, thisArg, argArray) => {
         target.apply(thisArg, argArray);
-        if (_location.pathname != window.location.pathname) {
-          onLocationChange({ router });
-        }
-        updateLocation(window.location);
+        notifyOnPathChange();
       },
     });
-  window.history.pushState = notifyOnPathChange(window.history.pushState);
-  window.history.replaceState = notifyOnPathChange(window.history.replaceState);
+  window.history.pushState = watch(window.history.pushState);
+  window.history.replaceState = watch(window.history.replaceState);
 
   document.addEventListener("click", (event) => {
     const anchor = event.target.closest?.("a");
@@ -107,7 +105,6 @@ export default function Router({ routes, notFoundRoute, onLocationChange }) {
     // Beware: anchor.href and anchor.getAttribute("href") are different !
     const href = anchor.getAttribute("href");
     history.pushState({}, null, href);
-    updateLocation(window.location);
     if (!["?", "#"].includes(href[0])) {
       window.scrollTo({
         top: 0,
