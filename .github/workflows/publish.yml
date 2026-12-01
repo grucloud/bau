@@ -1,0 +1,59 @@
+name: Publish
+
+# Publishes to npm the packages whose version is not on npm yet, with npm
+# trusted publishing: GitHub proves to npm that this workflow runs in
+# grucloud/bau, no npm token or one-time password is needed.
+#
+# Run it by pushing a version tag, after `lerna version`:
+#   npx lerna version 0.202.0 --no-push --yes --force-publish -m "v%s"
+#   git push origin main --follow-tags
+# or from the Actions tab, with "Run workflow".
+#
+# Each package on npmjs.com needs this workflow as trusted publisher, once:
+# Settings > Trusted Publisher > GitHub Actions, user "grucloud", repository
+# "bau", workflow "publish.yml".
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Required for npm trusted publishing (OIDC)
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm test
+        env:
+          CI: true
+
+      # Trusted publishing needs npm 11.5.1 or later
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - name: Publish
+        run: npx lerna publish from-package --yes

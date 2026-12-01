@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/grucloud/bau.git",
+    "url": "git+https://github.com/grucloud/bau.git",
     "directory": "bau-astro"
   },
   "keywords": [
