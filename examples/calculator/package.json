@@ -8,10 +8,13 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
-    "deploy": "gh-pages -d ../../dist"
+    "test": "vitest run --dir test",
+    "deploy": "gh-pages -d ../../dist",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "gh-pages": "6.1.1",
     "typescript": "^5.0.2",
     "vite": "^5.2.11",

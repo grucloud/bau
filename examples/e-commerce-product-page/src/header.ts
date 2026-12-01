@@ -53,7 +53,15 @@ export const header = (
       },
       form(
         header(
-          button({ role: "close", onclick: toogleDialog(drawerId) }, "\u274C")
+          button(
+            {
+              // In the drawer's form: a submit button would reload
+              type: "button",
+              "aria-label": "Close menu",
+              onclick: toogleDialog(drawerId),
+            },
+            "\u274C"
+          )
         ),
         Links({
           onclick: toogleDialog(drawerId),
@@ -179,7 +187,7 @@ export const header = (
         img({
           class: "logo",
           src: "./assets/images/logo.svg",
-          alt: "Logo",
+          alt: "sneakers",
           width: 138,
           height: 20,
         })
@@ -207,7 +215,7 @@ export const header = (
           img({
             class: "avatar",
             src: "./assets/images/image-avatar.png",
-            alt: "Logo",
+            alt: "Your profile",
             width: 55,
             height: 55,
           })

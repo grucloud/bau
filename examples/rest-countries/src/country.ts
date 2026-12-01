@@ -24,8 +24,9 @@ export default function (context: Context, { store }: any) {
 
   bau.derive(() => {
     const data = getByName.data.val[0];
-    if (data?.borders) {
-      findBorder.run(data.borders);
+    // Island countries have no borders: no request (it would be a 400)
+    if (data?.borders?.length) {
+      findBorder.run(data.borders).catch(() => {}); // The error is displayed from the query's error state
     }
   });
 
@@ -146,6 +147,7 @@ export default function (context: Context, { store }: any) {
 
   const Content = ({
     name,
+    nativeName,
     flag,
     population,
     region,
@@ -168,8 +170,8 @@ export default function (context: Context, { store }: any) {
           p(
             { class: "country-detail" },
             section(
-              p(strong("Native Name: "), name),
-              p(strong("Population: "), population),
+              p(strong("Native Name: "), nativeName),
+              p(strong("Population: "), population.toLocaleString("en-US")),
               p(strong("Region: "), region),
               p(strong("Sub Region: "), subregion),
               p(strong("Capital: "), capital)

@@ -89,7 +89,7 @@ export default function (context: Context, { store }: any) {
           }),
           figcaption(
             h1(name),
-            p(strong("Population: "), population),
+            p(strong("Population: "), population.toLocaleString("en-US")),
             p(strong("Region: "), region),
             p(strong("Capital: "), capital)
           )

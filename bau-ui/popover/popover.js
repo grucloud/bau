@@ -12,8 +12,17 @@ export default function (context, options) {
     box-shadow: var(--shadow-m);
     padding: 0rem;
     margin: 0rem;
-    transition: opacity 0.3s ease-in-out;
+    /* Fade in and out. "overlay" and "display" keep the dialog on screen
+       while it fades out, after close() has already made the page usable */
+    transition: opacity 0.3s ease-in-out, overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
     opacity: 0;
+    &[open] {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
+    }
   `;
 
   return function Popover(...args) {
@@ -21,7 +30,6 @@ export default function (context, options) {
       toPropsAndChildren(args);
 
     const openDialog = (event) => {
-      dialogEl.style.opacity = 1;
       dialogEl.showModal();
       const rectAnchor = triggerEl.getBoundingClientRect();
       const rectDialog = dialogEl.getBoundingClientRect();
@@ -46,13 +54,11 @@ export default function (context, options) {
       }
     };
 
+    // Close at once: a modal dialog makes the rest of the page inert, waiting
+    // for the end of the fade out left the page unusable meanwhile (and for
+    // ever if the transition did not run). The CSS above does the fade out.
     const closeDialog = (event) => {
-      const listener = () => {
-        dialogEl.close();
-        dialogEl.removeEventListener("transitionend", listener);
-      };
-      dialogEl.addEventListener("transitionend", listener);
-      dialogEl.style.opacity = 0;
+      dialogEl.close();
     };
 
     const dialogEl = dialog(

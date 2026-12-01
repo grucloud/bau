@@ -13,6 +13,8 @@ export default function (context, options = {}) {
         bauChildMutated: ({ record, element }) => {
           // Removed Nodes
           [...record.removedNodes].forEach((childNode) => {
+            // Only elements can be animated, skip text and comment nodes
+            if (childNode.nodeType !== 1) return;
             if (!animationHide() || childNode.getAttribute("cloned")) return;
             const nodeCloned = childNode.cloneNode(true);
             window.requestAnimationFrame(() => {
@@ -31,6 +33,7 @@ export default function (context, options = {}) {
           });
           // Added Nodes
           [...record.addedNodes].forEach((childNode) => {
+            if (childNode.nodeType !== 1) return;
             if (childNode.getAttribute("cloned")) return;
             window.requestAnimationFrame(() => {
               element.style.position = "relative";

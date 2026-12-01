@@ -6,3 +6,8 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+# e2e tests
+/e2e
+/playwright.config.ts
+/test-results
+/playwright-report

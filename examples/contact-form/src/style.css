@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Montserrat:wght@500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Karla:wght@400;700&display=swap");
 
 * {
   margin: 0;
@@ -24,85 +24,96 @@
   --grey-1000: hsl(202, 55%, 8%);
 }
 
-input {
-  padding-inline: 0.2rem;
-  padding-block: 0.3rem;
-  accent-color: var(--primary);
-}
-
-input[type="text"],
-input[type="email"],
-input[type="checkbox"],
+input,
 textarea {
+  font: inherit;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--grey-500);
+  border-radius: 0.5rem;
+  accent-color: var(--primary);
+  &:hover,
+  &:focus {
+    border-color: var(--primary);
+    outline: none;
+  }
   &:user-invalid {
-    outline: 1px auto var(--danger);
+    border-color: var(--danger);
   }
 }
 
-label {
-  color: var(--grey-700);
-  font-size: 0.8rem;
+input[type="checkbox"],
+input[type="radio"] {
+  padding: 0;
+}
+
+label,
+legend {
+  color: var(--grey-900);
+  font-size: 1rem;
   line-height: 1.7rem;
 }
 
-label:has(input[required], textarea[required]) {
-  > span {
-    &:first-of-type {
-      &::after {
-        content: "*";
-        padding-inline: 0.2rem;
-      }
-    }
-  }
+/* Required fields get a star after their name */
+label:has(input[required], textarea[required]) > span:first-of-type::after,
+fieldset:has(input[required]) > legend > span::after {
+  content: " *";
+  color: var(--primary);
 }
 
 label:has(> input[type="text"], > input[type="email"], > textarea) {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  flex: 1;
+  gap: 0.5rem;
 }
 
 label:has(> input[type="checkbox"], > input[type="radio"]) {
   cursor: pointer;
-  display: inline-flex;
-  gap: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 label:has(> input[type="radio"]) {
-  cursor: pointer;
-  border-radius: 0.3rem;
-  padding: 0.5rem;
-  outline: 1px solid var(--grey-700);
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--grey-500);
+  border-radius: 0.5rem;
   text-wrap: nowrap;
-  flex: 1;
   &:hover {
-    border-color: var(--grey-900);
+    border-color: var(--primary);
   }
 }
-label:has(> input[type="radio"]:user-invalid) {
-  outline: 2px solid var(--danger);
+
+fieldset:has(:user-invalid) label:has(> input[type="radio"]) {
+  border-color: var(--danger);
 }
 
 label:has(> input[type="radio"]:checked) {
   background-color: var(--primary-200);
+  border-color: var(--primary);
 }
 
 button {
+  font: inherit;
   border: none;
   cursor: pointer;
-  padding-block: 0.6rem;
+  padding-block: 1rem;
   border-radius: 0.5rem;
 }
 
 button[type="submit"] {
-  color: var(--grey-100);
+  color: var(--white);
   background-color: var(--primary);
+  font-weight: 700;
   width: 100%;
+  &:hover,
+  &:focus-visible {
+    background-color: var(--grey-900);
+  }
 }
 
 body {
   background-color: var(--grey-100);
-  font-family: "Montserrat", sans-serif;
+  font-family: "Karla", sans-serif;
   min-height: 100vh;
   display: grid;
   place-items: center;

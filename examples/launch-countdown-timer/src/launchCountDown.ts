@@ -6,10 +6,6 @@ export default function (context: Context) {
   const { bau, css, keyframes } = context;
   const { body, h1, div, small, img, a, footer, li, ul, main } = bau.tags;
 
-  const currentYear = new Date().getFullYear();
-
-  const newYearTime = new Date(`January 01 ${currentYear + 1} 00:00:00`);
-
   return () => {
     const states = timeUnits.reduce<Record<string, { current: any; old: any }>>(
       (acc, timeUnit) => {
@@ -23,8 +19,11 @@ export default function (context: Context) {
     );
     function updateCountdown() {
       const currentTime = new Date();
-      //@ts-ignore
-      const diff = newYearTime - currentTime;
+      // January 1st of next year, 00:00:00 local time. Recomputed on every
+      // tick so that the countdown moves on to the following year at midnight
+      // on New Year's Eve instead of going negative.
+      const newYearTime = new Date(currentTime.getFullYear() + 1, 0, 1);
+      const diff = newYearTime.getTime() - currentTime.getTime();
 
       const { days, hours, minutes, seconds } = states;
 

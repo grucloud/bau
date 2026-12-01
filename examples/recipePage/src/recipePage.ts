@@ -53,7 +53,7 @@ export default function (context: Context) {
     & ol {
       padding-left: 1rem;
       > li {
-        color: var(--WengeBrown);
+        color: var(--Stone-600);
         padding: 0.3rem;
         list-style-position: inside;
       }
@@ -99,7 +99,7 @@ export default function (context: Context) {
       img({
         class: "img-omelete",
         src: "./assets/images/image-omelette.jpeg",
-        alt: "omelette",
+        alt: "An omelette on a plate",
       }),
       h1("Simple Omelette Recipe"),
       p(
@@ -151,10 +151,10 @@ export default function (context: Context) {
       ),
       table(
         tbody(
-          tr(th("Calories"), td("277kcal")),
-          tr(th("Carbs"), td("0g")),
-          tr(th("Protien"), td("20g")),
-          tr(th("Fat"), td("22g"))
+          tr(th({ scope: "row" }, "Calories"), td("277kcal")),
+          tr(th({ scope: "row" }, "Carbs"), td("0g")),
+          tr(th({ scope: "row" }, "Protein"), td("20g")),
+          tr(th({ scope: "row" }, "Fat"), td("22g"))
         )
       )
     );

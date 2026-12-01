@@ -1,7 +1,8 @@
 export type Country = {
   name: string;
+  nativeName: string;
   flag: string;
-  population: string;
+  population: number;
   region: string;
   subregion: string;
   capital: string;

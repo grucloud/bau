@@ -1,0 +1,13 @@
+{
+  "name": "bau-onehtml-example",
+  "private": true,
+  "version": "0.106.0",
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

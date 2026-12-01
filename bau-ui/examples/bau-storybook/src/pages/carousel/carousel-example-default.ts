@@ -4,9 +4,9 @@ import button from "@grucloud/bau-ui/button";
 import { Context } from "@grucloud/bau-ui/context";
 
 const slides: any[] = [
-  { src: "https://source.unsplash.com//featured/200x201" },
-  { src: "https://source.unsplash.com//featured/200x202" },
-  { src: "https://source.unsplash.com//featured/200x203" },
+  { src: "https://picsum.photos/seed/bau1/200/200" },
+  { src: "https://picsum.photos/seed/bau2/200/200" },
+  { src: "https://picsum.photos/seed/bau3/200/200" },
 ];
 
 export default (context: Context) => {

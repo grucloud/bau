@@ -22,7 +22,7 @@ export const asyncView = ({ context, getModule, Loader }) => {
     return div(
       () => (loading.val ? Loader() : ""),
       error,
-      (view) => (view.val ? view.val() : "")
+      () => (view.val ? view.val() : "")
     );
   };
 };

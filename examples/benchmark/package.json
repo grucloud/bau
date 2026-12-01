@@ -10,7 +10,9 @@
   },
   "scripts": {
     "build-dev": "vite",
-    "build-prod": "vite build"
+    "build-prod": "vite build",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
   },
   "keywords": [
     "bau"
@@ -18,6 +20,7 @@
   "author": "Frederic Heem",
   "license": "Apache-2.0",
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "vite": "^5.2.11"
   },
   "dependencies": {

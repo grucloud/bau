@@ -19,7 +19,11 @@ const inputEl = input({
 });
 
 const addItem = () => {
-  todosState.val.push({ label: inputState.val });
+  const label = inputState.val.trim();
+  // Ignore empty todos
+  if (label) {
+    todosState.val.push({ label });
+  }
   inputState.val = "";
   inputEl.focus();
 };

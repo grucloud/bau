@@ -7,7 +7,7 @@ import productCard from "./productCard";
 const IMAGES: ImageInfo[] = new Array(4).fill("").map((_, i) => ({
   thumbnail: `./assets/images/image-product-${i + 1}-thumbnail.jpg`,
   desktop: `./assets/images/image-product-${i + 1}.jpg`,
-  alt: `images-${i}`,
+  alt: `Fall Limited Edition Sneakers, picture ${i + 1}`,
 }));
 
 const productInfo: ProductInfo = {

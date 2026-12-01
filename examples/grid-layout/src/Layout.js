@@ -13,13 +13,14 @@ export default function (context) {
   const className = css`
     display: grid;
     grid-template-columns: 1fr;
-    grid-auto-rows: max-content 1fr max-content;
+    /* The main content takes the remaining height: the footer stays at the
+       bottom of the window, or below the content when it is longer */
+    grid-template-rows: max-content 1fr max-content;
     grid-template-areas:
       "header"
       "main"
       "footer";
     min-height: 100vh;
-    min-width: 100vw;
   `;
 
   return function Layout() {

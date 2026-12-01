@@ -146,6 +146,7 @@ export default function (context) {
         h1("Social Media ", strong("10x"), i(" Faster"), " with AI"),
         img({
           src: "./assets/images/illustration-five-stars.webp",
+          alt: "",
         }),
         p("Over 4,000 5-star reviews")
       ),
@@ -153,6 +154,7 @@ export default function (context) {
         { class: "section2" },
         img({
           src: "./assets/images/illustration-multiple-platforms.webp",
+          alt: "",
         }),
         h1("Manage multiple accounts and platforms.")
       ),
@@ -162,6 +164,7 @@ export default function (context) {
         picture(
           img({
             src: "./assets/images/illustration-consistent-schedule.webp",
+            alt: "",
           })
         )
       ),
@@ -170,6 +173,7 @@ export default function (context) {
         h1("Schedule to social media."),
         img({
           src: "./assets/images/illustration-schedule-posts.webp",
+          alt: "",
         }),
         p(
           "Optimize post timings to publish content at the perfect time for your audience."
@@ -179,6 +183,7 @@ export default function (context) {
         { class: "section5" },
         img({
           src: "./assets/images/illustration-grow-followers.webp",
+          alt: "",
         }),
         h1("Grow followers with non-stop content.")
       ),
@@ -188,6 +193,7 @@ export default function (context) {
         p("faster audience growth"),
         img({
           src: "./assets/images/illustration-audience-growth.webp",
+          alt: "",
         })
       ),
       section(
@@ -195,6 +201,7 @@ export default function (context) {
         h1("Create and schedule content ", em("quicker"), "."),
         img({
           src: "./assets/images/illustration-create-post.webp",
+          alt: "",
         })
       ),
       section(
@@ -202,6 +209,7 @@ export default function (context) {
         h1("Write your content using AI."),
         img({
           src: "./assets/images/illustration-ai-content.webp",
+          alt: "",
         })
       )
     );

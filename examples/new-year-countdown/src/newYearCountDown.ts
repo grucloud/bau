@@ -4,11 +4,10 @@ export default function (context: Context) {
   const { bau, css } = context;
   const { body, h1, div, h2, small } = bau.tags;
 
-  const currentYear = new Date().getFullYear();
-
-  const newYearTime = new Date(`January 01 ${currentYear + 1} 00:00:00`);
-
   return function NewYearCountDown() {
+    // The year being counted down to, recomputed on every tick so that the
+    // countdown moves on to the following year at midnight on New Year's Eve
+    const nextYear = bau.state(new Date().getFullYear() + 1);
     const days = bau.state("0");
     const hours = bau.state("0");
     const minutes = bau.state("0");
@@ -16,8 +15,10 @@ export default function (context: Context) {
 
     function updateCountdown() {
       const currentTime = new Date();
-      //@ts-ignore
-      const diff = newYearTime - currentTime;
+      nextYear.val = currentTime.getFullYear() + 1;
+      // January 1st of next year, 00:00:00 local time
+      const newYearTime = new Date(nextYear.val, 0, 1);
+      const diff = newYearTime.getTime() - currentTime.getTime();
       days.val = `${Math.floor(diff / 1000 / 60 / 60 / 24)}`;
       hours.val = `${Math.floor(diff / 1000 / 60 / 60) % 24}`.padStart(2, "0");
       minutes.val = `${Math.floor(diff / 1000 / 60) % 60}`.padStart(2, "0");
@@ -26,7 +27,7 @@ export default function (context: Context) {
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    const Year = () => div({ class: "year" }, currentYear + 1);
+    const Year = () => div({ class: "year" }, nextYear);
 
     const CountDown = () =>
       div(

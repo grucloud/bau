@@ -1,4 +1,6 @@
 import "./style.css";
+// The highlight.js theme, bundled by vite
+import "highlight.js/styles/school-book.css";
 import Bau from "@grucloud/bau";
 import hljs from "highlight.js/lib/core";
 import javascript from "highlight.js/lib/languages/javascript";

@@ -35,7 +35,7 @@ const app = ({ bau }) => {
 
   return function Main() {
     return div(
-      h3("Buttton with primitive props"),
+      h3("Button with primitive props"),
       Button(
         {
           color: "yellow",
@@ -43,7 +43,7 @@ const app = ({ bau }) => {
         },
         "Click Me"
       ),
-      h3("Buttton with state props"),
+      h3("Button with state props"),
       Button({ color: colorState, onclick: onclickState }, textState)
     );
   };

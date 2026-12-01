@@ -1,5 +1,5 @@
 export const Main = (context) => {
-  const { tr, bau } = context;
+  const { tr, bau, config } = context;
   const { main, h1, button } = bau.tags;
   return () =>
     main(
@@ -7,7 +7,7 @@ export const Main = (context) => {
       button(
         {
           onclick: () => {
-            history.pushState({}, null, "login");
+            history.pushState({}, null, `${config.base}/login`);
           },
         },
         tr("Login")

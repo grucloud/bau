@@ -11,7 +11,8 @@ export const onLocationChange = ({
 
   return ({ router }) => {
     //console.log("onLocationChange");
-    const pathname = window.location.pathname.replace(base, "");
+    // "/bau/bau-ui" and "/bau/bau-ui/" both resolve to the root route "/"
+    const pathname = window.location.pathname.replace(base, "") || "/";
     const {
       title,
       component,

@@ -140,7 +140,7 @@ export default function (context, componentOptions = {}) {
         case "Enter":
           if (popoverEl.open) {
             inputState.val = getOptionLabel(options[itemIndexActive.val]);
-            selectEl.value = getOptionValue(option);
+            selectEl.value = getOptionValue(options[itemIndexActive.val]);
             onSelect(options[itemIndexActive.val]);
             dialogClose();
           } else {
@@ -191,7 +191,8 @@ export default function (context, componentOptions = {}) {
     });
     // Hidden select, required to save the value.
     const selectEl = select(
-      { ...props, "aria-label": label, tabindex: "-1" },
+      // Hidden from assistive technologies too: the button is the combobox
+      { ...props, "aria-label": label, tabindex: "-1", "aria-hidden": "true" },
       option({ value: "" }, "--Select Category--"),
       options.map((opt) =>
         option({ value: getOptionValue(opt) }, getOptionLabel(opt))

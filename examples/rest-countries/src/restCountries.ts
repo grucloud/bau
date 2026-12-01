@@ -20,7 +20,7 @@ export default function (context: Context, { store }: any) {
     let data = store.getAll.data.val;
     if (searchState.val) {
       data = data.filter(({ name }: any) =>
-        new RegExp(`${searchState.val}`, "i").test(name)
+        name.toLowerCase().includes(searchState.val.toLowerCase())
       );
     }
     if (regionState.val) {

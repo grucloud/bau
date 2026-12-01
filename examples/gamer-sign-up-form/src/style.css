@@ -1,0 +1,97 @@
+@font-face {
+  font-family: "Orbitron";
+  src: url("/assets/fonts/orbitron/orbitron-variable.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/assets/fonts/jetbrains-mono/jetbrains-mono-variable.ttf")
+    format("truetype");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  --neutral-950: hsl(214 37% 4%);
+  --neutral-900: hsl(210 39% 7%);
+  --neutral-800: hsl(211 30% 13%);
+  --neutral-700: hsl(211 22% 24%);
+  --neutral-600: hsl(210 18% 42%);
+  --neutral-500: hsl(211 14% 50%);
+  --neutral-400: hsl(211 13% 55%);
+  --neutral-300: hsl(211 18% 68%);
+  --neutral-100: hsl(208 49% 92%);
+  --neutral-50: hsl(204 60% 97%);
+  --lime-500: hsl(77 90% 59%);
+  --lime-700: hsl(77 67% 39%);
+  --red-400: hsl(4 100% 74%);
+  --amber-400: hsl(40 100% 65%);
+  --navy-950: hsl(214 60% 2%);
+  --lime-alpha-60: hsl(77 90% 59% / 0.6);
+  --lime-alpha-40: hsl(77 90% 59% / 0.4);
+
+  --font-display: "Orbitron", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* bau-ui's global style sets a light background and color-scheme on :root */
+html:root {
+  color-scheme: dark;
+  background-color: var(--neutral-950);
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--neutral-950);
+  color: var(--neutral-100);
+  font: 400 0.875rem / 1.5rem var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The hexagon backdrop, on the right of the form */
+@media (min-width: 75rem) {
+  body {
+    background-image: url("/assets/images/pattern-backdrop.svg");
+    background-repeat: no-repeat;
+    background-position: calc(50% + 560px) center;
+  }
+}
+
+::selection {
+  background-color: var(--lime-500);
+  color: var(--navy-950);
+}
+
+/* Keep the dark theme when the browser autofills a field */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--neutral-50);
+  caret-color: var(--neutral-50);
+  box-shadow: 0 0 0 100px var(--navy-950) inset;
+}
+
+html {
+  scrollbar-color: var(--neutral-700) var(--neutral-950);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

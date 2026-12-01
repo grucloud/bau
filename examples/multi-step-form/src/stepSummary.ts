@@ -88,7 +88,9 @@ export default function (
       justify-content: space-between;
     }
   `;
-  const confirm = () => {
+  const confirm = (event: Event) => {
+    // Don't let the browser submit the form, it would reload the page
+    event.preventDefault();
     isDone.val = true;
   };
 

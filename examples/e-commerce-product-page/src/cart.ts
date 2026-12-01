@@ -85,7 +85,10 @@ export default function (
     }
   `;
 
-  const confirmOrder = () => {
+  const confirmOrder = (event: Event) => {
+    // The button is in the dialog's form: don't let it reload the page
+    event.preventDefault();
+    cartState.val = [];
     const dialogEl = document.getElementById(
       "dialog-cart"
     ) as HTMLDialogElement;
@@ -115,11 +118,10 @@ export default function (
                   div(
                     div({ class: "name" }, item.name),
                     div(
-                      span({ class: "quantity" }, item.quantity, "x"),
                       span({ class: "price" }, formatCurrency(item.price)),
+                      span({ class: "quantity" }, " x ", item.quantity, " "),
                       span(
                         { class: "price-total" },
-                        "  =",
                         formatCurrency(
                           BN(item.price).times(item.quantity).toNumber()
                         )
@@ -127,7 +129,12 @@ export default function (
                     )
                   ),
                   button(
-                    { role: "delete", onclick: removeFromCart(item) },
+                    {
+                      // In the dialog's form: a submit button would reload
+                      type: "button",
+                      "aria-label": `Remove ${item.name}`,
+                      onclick: removeFromCart(item),
+                    },
                     img({
                       src: "./assets/images/icon-delete.svg",
                       alt: "",

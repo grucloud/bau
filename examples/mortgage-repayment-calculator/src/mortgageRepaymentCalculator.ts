@@ -119,7 +119,7 @@ export default function (context: Context) {
   const clearAll = (event: any) => {
     event.target.closest("form").reset();
     monthlyRepaymentState.val = "";
-    totalState.val;
+    totalState.val = "";
   };
 
   const onsubmit = (event: any) => {
@@ -216,7 +216,8 @@ export default function (context: Context) {
                   name: "rate",
                   type: "number",
                   required: true,
-                  step: 0.1,
+                  // "any" so that rates like 5.25% are valid
+                  step: "any",
                   min: 0.1,
                   //defaultValue: 5,
                 }),
@@ -280,7 +281,7 @@ export default function (context: Context) {
                   p("Your monthly repayments"),
                   p({ class: "monthly-payments-value" }, monthlyRepaymentState)
                 ),
-                hr,
+                hr(),
                 div(
                   { class: "total-payments" },
                   p("Total you'll repay over the term"),

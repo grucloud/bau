@@ -35,4 +35,5 @@ body {
   font: 400 15px/1.5 "Inter", sans-serif;
   min-height: 100vh;
   display: grid;
+  background-color: var(--off-white);
 }

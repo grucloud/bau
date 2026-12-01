@@ -1,0 +1,26 @@
+{
+  "name": "frontendmentor-gamer-sign-up-form",
+  "homepage": "https://grucloud.github.io/bau/frontendmentor/gamer-sign-up-form/",
+  "private": true,
+  "version": "0.106.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "deploy": "gh-pages -d ../../dist",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "gh-pages": "6.1.1",
+    "typescript": "^5.0.2",
+    "vite": "^5.2.11"
+  },
+  "dependencies": {
+    "@grucloud/bau": "^0.106.0",
+    "@grucloud/bau-css": "^0.106.0",
+    "@grucloud/bau-ui": "^0.106.0"
+  }
+}

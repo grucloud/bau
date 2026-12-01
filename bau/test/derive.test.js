@@ -22,12 +22,16 @@ describe("derive", async () => {
     assert.equal(a.val, 1);
     assert.equal(b.val, 2);
     const el = p(p(a), p(b));
+    // Bindings of elements not in the document are cleaned up on the next
+    // animation frame, so the element must be attached to receive updates.
+    document.body.appendChild(el);
     assert.equal(el.outerHTML, "<p><p>1</p><p>2</p></p>");
     a.val++;
     await sleep();
     assert.equal(a.val, 2);
     assert.equal(b.val, 3);
     assert.equal(el.outerHTML, "<p><p>2</p><p>3</p></p>");
+    document.body.removeChild(el);
   });
   it("derive cascade", async () => {
     const a = bau.state(2);
