@@ -1,14 +1,18 @@
 // The app layout: top bar, sidebar with categories and feeds, the current
-// view, keyboard shortcuts, live region and toast.
+// view and keyboard shortcuts.
 
-import type { App } from "../app";
-import { feedTitle } from "../store";
+import type { AppContext } from "../context";
+import { feedTitle } from "../stores/dataStore";
 import { badgeCount, plural, relativeTime } from "./format";
-import { createItemParts } from "./itemList";
+import icon from "./icons";
+import { itemParts } from "./itemList";
 
-export default function createShell(app: App) {
-  const { store, router, refresher, Icon, navOpen } = app;
-  const { bau, css, window, config } = app.context;
+export default function layoutApp(context: AppContext) {
+  const { bau, css, window, config, refresher, announce, showToast, stores } = context;
+  const { data, router } = stores;
+  // The mobile navigation drawer
+  const navOpen = bau.state(false);
+  const Icon = icon(context);
   const {
     div,
     header,
@@ -34,7 +38,7 @@ export default function createShell(app: App) {
     td,
   } = bau.tags;
 
-  const { Monogram } = createItemParts(app);
+  const { Monogram } = itemParts(context);
 
   const className = css`
     --topbar-height: 3.5rem;
@@ -279,37 +283,6 @@ export default function createShell(app: App) {
         }
       }
     }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: var(--space-6);
-      z-index: 50;
-      translate: -50% 0;
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-      padding: var(--space-3) var(--space-4);
-      border-radius: var(--radius-lg);
-      background-color: var(--color-text-primary);
-      color: var(--color-bg-primary);
-      box-shadow: var(--shadow-lg);
-      font-size: var(--text-sm);
-      animation: toast-in 0.2s ease-out;
-      button {
-        border: none;
-        background: none;
-        color: inherit;
-        font-weight: var(--font-semibold);
-        text-decoration: underline;
-        cursor: pointer;
-      }
-    }
-    @keyframes toast-in {
-      from {
-        opacity: 0;
-        translate: -50% 0.5rem;
-      }
-    }
     dialog {
       width: min(32rem, calc(100% - 2rem));
       padding: var(--space-6);
@@ -437,7 +410,7 @@ export default function createShell(app: App) {
       count ? span({ class: "count" }, count) : undefined,
     );
 
-  const counts = () => store.counts.val;
+  const counts = () => data.counts.val;
 
   const Sidebar = () =>
     aside(
@@ -463,8 +436,8 @@ export default function createShell(app: App) {
                 icon: Icon("settings"),
                 label: "Manage feeds",
                 extra: () => {
-                  store.feedsRev.val;
-                  const errors = store.feeds.filter((feed) => store.health(feed) == "error").length;
+                  data.feedsRev.val;
+                  const errors = data.feeds.filter((feed) => data.health(feed) == "error").length;
                   return errors ? span({ class: "warn", title: `${plural(errors, "feed")} with errors` }, Icon("alert", { size: 14 }), span({ class: "visually-hidden" }, `, ${plural(errors, "feed")} with errors`)) : "";
                 },
               },
@@ -473,9 +446,9 @@ export default function createShell(app: App) {
         ),
       ),
       nav({ "aria-labelledby": "categories-heading" }, h2({ id: "categories-heading" }, "Categories"), () => {
-        store.feedsRev.val;
-        const groups = [...store.categories, ""]
-          .map((category) => ({ category, feeds: store.feeds.filter((feed) => feed.category == category) }))
+        data.feedsRev.val;
+        const groups = [...data.categories, ""]
+          .map((category) => ({ category, feeds: data.feeds.filter((feed) => feed.category == category) }))
           .filter(({ category, feeds }) => category || feeds.length);
         return ul(
           { role: "list" },
@@ -501,9 +474,9 @@ export default function createShell(app: App) {
                             icon: Monogram(feed),
                             label: feedTitle(feed),
                             extra: () => {
-                              store.feedsRev.val;
-                              const current = store.getFeed(feed.id);
-                              return current && store.health(current) == "error"
+                              data.feedsRev.val;
+                              const current = data.getFeed(feed.id);
+                              return current && data.health(current) == "error"
                                 ? span({ class: "warn", title: current.error?.message }, Icon("alert", { size: 12 }), span({ class: "visually-hidden" }, ", fetch error"))
                                 : "";
                             },
@@ -519,9 +492,9 @@ export default function createShell(app: App) {
         );
       }),
       div({ class: "sidebar-footer" }, () => {
-        store.feedsRev.val;
-        const errors = store.feeds.filter((feed) => store.health(feed) == "error").length;
-        const lastFetched = Math.max(0, ...store.feeds.map((feed) => feed.lastFetched ?? 0));
+        data.feedsRev.val;
+        const errors = data.feeds.filter((feed) => data.health(feed) == "error").length;
+        const lastFetched = Math.max(0, ...data.feeds.map((feed) => feed.lastFetched ?? 0));
         return div(
           a(
             { href: `${config.base}/feeds` },
@@ -537,7 +510,7 @@ export default function createShell(app: App) {
 
   const CATEGORY_COLORS = ["#3b82f6", "#ec4899", "#f59e0b", "#6366f1", "#a855f7", "#14b8a6", "#ef4444", "#84cc16"];
   const categoryColor = (category: string) => {
-    const index = store.categories.indexOf(category);
+    const index = data.categories.indexOf(category);
     return index < 0 ? "#94a3b8" : CATEGORY_COLORS[index % CATEGORY_COLORS.length];
   };
 
@@ -554,7 +527,7 @@ export default function createShell(app: App) {
           event.preventDefault();
           const value = ((event.currentTarget as HTMLFormElement).elements.namedItem("q") as HTMLInputElement).value.trim();
           clearTimeout(searchTimer);
-          store.addRecentSearch(value);
+          data.addRecentSearch(value);
           const url = value ? `${config.base}/search/${encodeURIComponent(value)}` : `${config.base}/search`;
           if (window.location.pathname != url) window.history.pushState(null, "", url);
         },
@@ -585,12 +558,12 @@ export default function createShell(app: App) {
     );
 
   const refreshAll = async () => {
-    app.announce("Refreshing all feeds…");
+    announce("Refreshing all feeds…");
     const added = await refresher.refreshAll();
-    const errors = store.feeds.filter((feed) => store.health(feed) == "error").length;
+    const errors = data.feeds.filter((feed) => data.health(feed) == "error").length;
     const message = `Refresh complete: ${plural(added, "new item")}${errors ? `, ${plural(errors, "feed")} with errors` : ""}`;
-    app.announce(message);
-    app.showToast({ message });
+    announce(message);
+    showToast({ message });
   };
 
   const TopBar = () =>
@@ -616,10 +589,10 @@ export default function createShell(app: App) {
             type: "button",
             class: "btn",
             "aria-label": "Refresh all feeds",
-            disabled: () => store.fetching.val.length > 0,
+            disabled: () => data.fetching.val.length > 0,
             onclick: refreshAll,
           },
-          () => span({ class: store.fetching.val.length ? "spin" : "", style: "display: inline-flex" }, Icon("refresh", { size: 16 })),
+          () => span({ class: data.fetching.val.length ? "spin" : "", style: "display: inline-flex" }, Icon("refresh", { size: 16 })),
           span({ class: "label", "aria-hidden": "true" }, "Refresh"),
         ),
         a({ class: "btn btn-icon", href: `${config.base}/feeds`, title: "Add a feed", "aria-label": "Add a feed" }, Icon("plus", { size: 16 })),
@@ -703,7 +676,7 @@ export default function createShell(app: App) {
   };
   const selectedItem = () => {
     const id = currentRow()?.dataset.id;
-    return id ? store.findItem(id) : undefined;
+    return id ? data.findItem(id) : undefined;
   };
 
   let pendingG = false;
@@ -754,15 +727,15 @@ export default function createShell(app: App) {
       case "s": {
         const item = selectedItem();
         if (!item) return;
-        app.announce(store.toggleSaved(item) ? "Saved" : "Removed from saved");
+        announce(data.toggleSaved(item) ? "Saved" : "Removed from saved");
         break;
       }
       case "m": {
         const item = selectedItem();
         if (!item) return;
-        const read = !store.isRead(item.id);
-        store.setRead([item.id], read);
-        app.announce(read ? "Marked as read" : "Marked as unread");
+        const read = !data.isRead(item.id);
+        data.setRead([item.id], read);
+        announce(read ? "Marked as read" : "Marked as unread");
         break;
       }
       case "/":
@@ -815,26 +788,6 @@ export default function createShell(app: App) {
         }),
       ),
       shortcuts,
-      div({ class: "visually-hidden", role: "status", "aria-live": "polite" }, app.announcement),
-      () =>
-        app.toast.val
-          ? div(
-              { class: "toast" },
-              span(app.toast.val.message),
-              app.toast.val.action
-                ? button(
-                    {
-                      type: "button",
-                      onclick: () => {
-                        app.toast.val?.action?.();
-                        app.hideToast();
-                      },
-                    },
-                    app.toast.val.actionLabel,
-                  )
-                : undefined,
-            )
-          : div(),
     );
   };
 }

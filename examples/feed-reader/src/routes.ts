@@ -1,12 +1,11 @@
 // The route tree: the single source of truth of the urls of the app.
 // bau-router joins the paths of a route and its parents with "/" into a
-// regex; named groups are the props of the page. Each page is a module
-// loaded on demand.
+// regex; named groups are the props of the component. Each component is a
+// module of ui/, loaded on demand.
 
-import type { Context } from "@grucloud/bau-ui/context";
 import lazy from "@grucloud/bau-ui/lazy";
-import type { App } from "./app";
-import { feedTitle } from "./store";
+import type { AppContext } from "./context";
+import { feedTitle } from "./stores/dataStore";
 
 // The named groups of the match, decoded: "Backend%20%26%20DevOps" -> "Backend & DevOps"
 const decode = (groups: Record<string, string | undefined> = {}) =>
@@ -22,8 +21,8 @@ const decode = (groups: Record<string, string | undefined> = {}) =>
 
 type Match = { match: RegExpMatchArray };
 
-export const createRoutes = ({ context, LayoutLanding }: { context: Context; LayoutLanding: any }) => {
-  const { store }: App = context.stores.app;
+export const createRoutes = ({ context, LayoutLanding }: { context: AppContext; LayoutLanding: any }) => {
+  const { data } = context.stores;
   const Lazy = lazy(context);
 
   return [
@@ -31,7 +30,7 @@ export const createRoutes = ({ context, LayoutLanding }: { context: Context; Lay
       path: "",
       action: () => ({
         title: "Your front page for tech content",
-        component: () => Lazy({ getModule: () => import("./pages/landingPage") }),
+        component: () => Lazy({ getModule: () => import("./ui/pageLanding") }),
         Layout: LayoutLanding,
       }),
     },
@@ -39,28 +38,28 @@ export const createRoutes = ({ context, LayoutLanding }: { context: Context; Lay
       path: "all",
       action: () => ({
         title: "All items",
-        component: () => Lazy({ getModule: () => import("./pages/allItemsPage") }),
+        component: () => Lazy({ getModule: () => import("./ui/pageAllItems") }),
       }),
     },
     {
       path: "digest",
       action: () => ({
         title: "Digest",
-        component: () => Lazy({ getModule: () => import("./pages/digestPage") }),
+        component: () => Lazy({ getModule: () => import("./ui/pageDigest") }),
       }),
     },
     {
       path: "saved",
       action: () => ({
         title: "Saved",
-        component: () => Lazy({ getModule: () => import("./pages/savedPage") }),
+        component: () => Lazy({ getModule: () => import("./ui/pageSaved") }),
       }),
     },
     {
       path: "feeds",
       action: () => ({
         title: "Feeds",
-        component: () => Lazy({ getModule: () => import("./pages/feedsPage") }),
+        component: () => Lazy({ getModule: () => import("./ui/pageManage") }),
       }),
     },
     {
@@ -68,7 +67,7 @@ export const createRoutes = ({ context, LayoutLanding }: { context: Context; Lay
       path: "category",
       action: () => ({
         title: "Uncategorized",
-        component: () => Lazy({ getModule: () => import("./pages/categoryPage") }),
+        component: () => Lazy({ getModule: () => import("./ui/pageCategory") }),
       }),
       children: [
         {
@@ -77,7 +76,7 @@ export const createRoutes = ({ context, LayoutLanding }: { context: Context; Lay
             const props = decode(match.groups);
             return {
               title: props.category,
-              component: () => Lazy({ getModule: () => import("./pages/categoryPage"), props }),
+              component: () => Lazy({ getModule: () => import("./ui/pageCategory"), props }),
             };
           },
         },
@@ -87,17 +86,17 @@ export const createRoutes = ({ context, LayoutLanding }: { context: Context; Lay
       path: "feed",
       action: () => ({
         title: "Not found",
-        component: () => Lazy({ getModule: () => import("./pages/notFoundPage") }),
+        component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
       }),
       children: [
         {
           path: "(?<feedId>[^/]+)",
           action: ({ match }: Match) => {
             const props = decode(match.groups);
-            const feed = store.getFeed(props.feedId);
+            const feed = data.getFeed(props.feedId);
             return {
               title: feed ? feedTitle(feed) : "Feed",
-              component: () => Lazy({ getModule: () => import("./pages/feedPage"), props }),
+              component: () => Lazy({ getModule: () => import("./ui/pageFeedView"), props }),
             };
           },
         },
@@ -107,7 +106,7 @@ export const createRoutes = ({ context, LayoutLanding }: { context: Context; Lay
       path: "item",
       action: () => ({
         title: "Not found",
-        component: () => Lazy({ getModule: () => import("./pages/notFoundPage") }),
+        component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
       }),
       children: [
         {
@@ -115,8 +114,8 @@ export const createRoutes = ({ context, LayoutLanding }: { context: Context; Lay
           action: ({ match }: Match) => {
             const props = decode(match.groups);
             return {
-              title: store.findItem(props.itemId)?.title ?? "Article",
-              component: () => Lazy({ getModule: () => import("./pages/itemPage"), props }),
+              title: data.findItem(props.itemId)?.title ?? "Article",
+              component: () => Lazy({ getModule: () => import("./ui/pageReader"), props }),
             };
           },
         },
@@ -126,7 +125,7 @@ export const createRoutes = ({ context, LayoutLanding }: { context: Context; Lay
       path: "search",
       action: () => ({
         title: "Search",
-        component: () => Lazy({ getModule: () => import("./pages/searchPage") }),
+        component: () => Lazy({ getModule: () => import("./ui/pageSearch") }),
       }),
       children: [
         {
@@ -135,7 +134,7 @@ export const createRoutes = ({ context, LayoutLanding }: { context: Context; Lay
             const props = decode(match.groups);
             return {
               title: `Search: ${props.query}`,
-              component: () => Lazy({ getModule: () => import("./pages/searchPage"), props }),
+              component: () => Lazy({ getModule: () => import("./ui/pageSearch"), props }),
             };
           },
         },
@@ -144,10 +143,10 @@ export const createRoutes = ({ context, LayoutLanding }: { context: Context; Lay
   ];
 };
 
-export const createNotFoundRoute = ({ context }: { context: Context }) => {
+export const createNotFoundRoute = ({ context }: { context: AppContext }) => {
   const Lazy = lazy(context);
   return {
     title: "Not found",
-    component: () => Lazy({ getModule: () => import("./pages/notFoundPage") }),
+    component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
   };
 };

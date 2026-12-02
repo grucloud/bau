@@ -42,9 +42,9 @@ The urls are clean paths under the base of the app: `/all`, `/category/Design`, 
 [bau-router](../../bau-router) is set up like in the gccd example:
 
 - [src/routes.ts](./src/routes.ts) is the route tree, the single source of truth of the urls. A path is a regex: bau-router joins the paths of a route and its parents, and the named groups, like `(?<feedId>[^/]+)`, become the props of the page. Each route gives the title, the layout (the landing page or the app) and the component.
-- The components are loaded on demand with `@grucloud/bau-ui/lazy`: each page is a module in [src/pages](./src/pages), whose default export takes the context and returns the component.
+- The components are loaded on demand with `@grucloud/bau-ui/lazy`, straight from [src/ui](./src/ui): the default export of a module takes the context and returns the component, which gets the named groups as props, like `PageFeedView({ feedId })`. The components given to the router are prefixed with `Page`, in `src/ui/page*.ts`.
 - [src/onLocationChange.ts](./src/onLocationChange.ts) puts the layout in the page when it changes, and the component in the layout. It also sets the title, and moves the focus to the heading of the new view once it is loaded.
-- The router store, [src/stores/routerStore.ts](./src/stores/routerStore.ts), keeps the current path in a bau state, for the active link of the navigation.
+- [src/stores/routerStore.ts](./src/stores/routerStore.ts), `context.stores.router`, keeps the current path in a bau state, for the active link of the navigation.
 - Links are template strings with the base, `${config.base}/feed/${encodeURIComponent(feed.id)}`; the keyboard shortcuts and the search box call `history.pushState`, which bau-router watches.
 - The dev server answers `index.html` for these paths. For a static host, the build also writes `index.html` as `404.html`, the page GitHub Pages serves for an unknown path.
 
@@ -101,6 +101,35 @@ Most feeds can't be fetched from a browser because of CORS. A small endpoint, `a
 - **Forms:** fields have labels, and errors are tied to their field with `aria-describedby`.
 - **Display:** light and dark themes follow the system (brand kit tokens), and `prefers-reduced-motion` is respected.
 
+### Components
+
+Like in the gccd example, the context is the one object passed around: [src/main.ts](./src/main.ts) creates it with `createContext({ config })`, then adds:
+
+- `context.refresher`: fetches the feeds into the data store;
+- `context.announce(message)`: tells screen reader users what happened, from [src/announcer.ts](./src/announcer.ts), which keeps the message of its live region in its own state;
+- `context.showToast(toast)` and `context.hideToast()`, from [src/toaster.ts](./src/toaster.ts), which keeps the toast shown in its own state.
+
+The states are in the stores, one file each in [src/stores](./src/stores), in `context.stores`:
+
+- `data`: the feeds, categories, items, marks and preferences, kept in `localStorage`;
+- `router`: the current path;
+- `list`: the last list shown, for the previous / next and back links of the reader.
+
+A component is created by a factory that takes the context, and takes from it what it needs:
+
+```js
+export default function pageFeedView(context) {
+  const { bau, stores } = context;
+  const { data } = stores;
+  const Icon = icon(context);
+  const { ItemList } = itemList(context);
+
+  return function PageFeedView({ feedId }) {
+    // ...
+  };
+}
+```
+
 ## Code
 
 | File | Contents |
@@ -110,9 +139,10 @@ Most feeds can't be fetched from a browser because of CORS. A small endpoint, `a
 | [src/feeds/sanitize.ts](./src/feeds/sanitize.ts) | HTML cleaning for the reader view |
 | [src/feeds/opml.ts](./src/feeds/opml.ts) | OPML import and export |
 | [src/feeds/refresh.ts](./src/feeds/refresh.ts) | Fetching with a concurrency limit, error classification, backoff, auto refresh |
-| [src/store.ts](./src/store.ts) | Feeds, categories, items, read and saved marks, preferences, persistence |
-| [src/routes.ts](./src/routes.ts), [src/pages](./src/pages), [src/onLocationChange.ts](./src/onLocationChange.ts), [src/stores/routerStore.ts](./src/stores/routerStore.ts) | Routes, with bau-router |
-| [src/ui](./src/ui) | Landing page, layout, lists, reader, feeds page |
+| [src/stores/dataStore.ts](./src/stores/dataStore.ts) | Feeds, categories, items, read and saved marks, preferences, persistence |
+| [src/routes.ts](./src/routes.ts), [src/onLocationChange.ts](./src/onLocationChange.ts) | Routes, with bau-router |
+| [src/context.ts](./src/context.ts), [src/stores](./src/stores) | The context and the stores |
+| [src/ui](./src/ui) | The components: landing page, layout, the lists (all items, category, feed, saved, search, digest), reader, feeds page |
 
 The items are kept in plain objects; bau states are revision counters (`feedsRev`, `itemsRev`, `marksRev`, `listRev`) read by the parts of the page that depend on them. A thousand items don't become a thousand reactive objects, and marking an item read only updates that item's classes.
 

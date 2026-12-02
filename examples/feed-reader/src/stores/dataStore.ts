@@ -10,8 +10,8 @@
 // Feed items are many: plain objects avoid making each of them reactive.
 
 import type { Context } from "@grucloud/bau-ui/context";
-import sample from "./data/sample-feeds.json";
-import type { Feed, FeedHealth, Item, Layout, ParsedItem, SavedItem } from "./types";
+import sample from "../data/sample-feeds.json";
+import type { Feed, FeedHealth, Item, Layout, ParsedItem, SavedItem } from "../types";
 
 const STORAGE_KEY = "frontpage:v1";
 const MAX_ITEMS_PER_FEED = 200;
@@ -64,6 +64,9 @@ export const feedIdOf = (url: string) => `f${hash(normalizeUrl(url).toLowerCase(
 
 export const itemTime = (item: Item) => item.published ?? item.fetchedAt;
 
+// Newest first
+export const byTime = (a: Item, b: Item) => itemTime(b) - itemTime(a);
+
 export const feedTitle = (feed: Feed) => feed.customTitle || feed.title || new URL(feed.url).host;
 
 export const sampleFeeds = () =>
@@ -79,7 +82,7 @@ export const sampleFeeds = () =>
 
 export const sampleCategories = () => sample.categories.map(({ name }) => name);
 
-export const createStore = (context: Context) => {
+export default function dataStore(context: Context) {
   const { bau } = context;
 
   const feedsRev = bau.state(0);
@@ -308,6 +311,10 @@ export const createStore = (context: Context) => {
 
   const allItems = () => feeds.flatMap((feed) => feedItems(feed.id));
 
+  // The items of some feeds, newest first
+  const itemsOfFeeds = (feedIds: string[]) =>
+    feedIds.flatMap((feedId) => feedItems(feedId)).sort(byTime);
+
   const findItem = (id: string): Item | undefined =>
     feedItems(id.split(":")[0]).find((item) => item.id == id) ?? saved.get(id)?.item;
 
@@ -380,6 +387,13 @@ export const createStore = (context: Context) => {
   const isFetching = (id: string) => fetchingIds.includes(id);
 
   // Unread counts per feed and per category, recomputed on change
+  // Changes when feeds or categories are added, removed, moved or renamed,
+  // not on every fetch status change: for the lists of the feeds page
+  const structure = bau.derive(() => {
+    feedsRev.val;
+    return [categories.join("\n"), feeds.map((feed) => `${feed.id}:${feed.category}`).join(",")].join("|");
+  });
+
   const counts = bau.derive(() => {
     feedsRev.val;
     itemsRev.val;
@@ -413,6 +427,7 @@ export const createStore = (context: Context) => {
     listRev,
     fetching,
     counts,
+    structure,
     prefs,
     get feeds() {
       return feeds;
@@ -434,6 +449,7 @@ export const createStore = (context: Context) => {
     mergeItems,
     feedItems,
     allItems,
+    itemsOfFeeds,
     findItem,
     isRead,
     setRead,
@@ -447,6 +463,6 @@ export const createStore = (context: Context) => {
     isFetching,
     saveNow,
   };
-};
+}
 
-export type Store = ReturnType<typeof createStore>;
+export type DataStore = ReturnType<typeof dataStore>;
