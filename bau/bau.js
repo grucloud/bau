@@ -467,7 +467,8 @@ export default function Bau(input) {
               : (v) =>
                   element.setAttribute(
                     k,
-                    Array.isArray(v) ? v.filter((c) => c).join(" ") : v
+                    // A list of classes, nested lists included
+                    Array.isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v
                   );
             if (v == null) {
             } else if (isState(v)) {

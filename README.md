@@ -90,6 +90,7 @@ The [examples](./examples) directory has about 50 apps, from a counter to comple
 
 - [Frontend Mentor challenges](./examples/README.md), each with a live demo.
 - [feed-reader](./examples/feed-reader): an RSS reader with bau-router, lazy loaded pages and a feed proxy.
+- [kanban-task-management](./examples/kanban-task-management): boards, columns and tasks with drag and drop, dialogs, forms and a dark theme.
 - [gccd](./examples/gccd): a cloud management console, with a mock of its API to run it without a backend.
 - [todoapp](./examples/todoapp), [todo-minimal](./examples/todo-minimal), [lifecycle](./examples/lifecycle), [bau-d3](./examples/bau-d3), [mathml](./examples/mathml)...
 

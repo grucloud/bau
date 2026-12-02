@@ -128,7 +128,13 @@ export default function (context, options = {}) {
         } else {
           search.delete("modal");
         }
-        window.history.pushState("", "", `?${search.toString()}`);
+        // Without a dangling "?" once the last parameter is removed
+        const query = search.toString();
+        window.history.pushState(
+          "",
+          "",
+          query ? `?${query}` : window.location.pathname + window.location.hash
+        );
       }
     });
     observer.observe(dialogEl, { attributes: true });

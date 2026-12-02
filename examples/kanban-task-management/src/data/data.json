@@ -1,0 +1,177 @@
+{
+  "boards": [
+    {
+      "id": "product-launch",
+      "name": "Product Launch",
+      "columns": [
+        {
+          "id": "todo",
+          "name": "Todo",
+          "tasks": [
+            {
+              "id": "t-pricing-page",
+              "title": "Design the pricing page",
+              "description": "Three plans, a monthly / yearly switch and a comparison table. Check the copy with marketing before the hand-off.",
+              "subtasks": [
+                { "id": "s1", "title": "Wireframe", "isCompleted": true },
+                { "id": "s2", "title": "High fidelity mockup", "isCompleted": false },
+                { "id": "s3", "title": "Review with marketing", "isCompleted": false }
+              ]
+            },
+            {
+              "id": "t-onboarding-email",
+              "title": "Write the onboarding emails",
+              "description": "A welcome email, a tips email on day 3 and a check-in on day 7.",
+              "subtasks": [
+                { "id": "s1", "title": "Welcome email", "isCompleted": false },
+                { "id": "s2", "title": "Day 3 tips", "isCompleted": false },
+                { "id": "s3", "title": "Day 7 check-in", "isCompleted": false }
+              ]
+            },
+            {
+              "id": "t-analytics",
+              "title": "Set up product analytics",
+              "description": "",
+              "subtasks": [
+                { "id": "s1", "title": "Pick the events to track", "isCompleted": false },
+                { "id": "s2", "title": "Add the tracking calls", "isCompleted": false }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "doing",
+          "name": "Doing",
+          "tasks": [
+            {
+              "id": "t-signup-flow",
+              "title": "Build the sign up flow",
+              "description": "Email and password, with a confirmation link. Social sign in comes later.",
+              "subtasks": [
+                { "id": "s1", "title": "Sign up form", "isCompleted": true },
+                { "id": "s2", "title": "Confirmation email", "isCompleted": true },
+                { "id": "s3", "title": "Error states", "isCompleted": false }
+              ]
+            },
+            {
+              "id": "t-landing-copy",
+              "title": "Finish the landing page copy",
+              "description": "",
+              "subtasks": [
+                { "id": "s1", "title": "Hero", "isCompleted": true },
+                { "id": "s2", "title": "Features", "isCompleted": false }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "name": "Done",
+          "tasks": [
+            {
+              "id": "t-brand",
+              "title": "Choose the brand colors",
+              "description": "",
+              "subtasks": [
+                { "id": "s1", "title": "Moodboard", "isCompleted": true },
+                { "id": "s2", "title": "Contrast check", "isCompleted": true }
+              ]
+            },
+            {
+              "id": "t-domain",
+              "title": "Buy the domain name",
+              "description": "",
+              "subtasks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marketing-plan",
+      "name": "Marketing Plan",
+      "columns": [
+        {
+          "id": "ideas",
+          "name": "Ideas",
+          "tasks": [
+            {
+              "id": "t-podcast",
+              "title": "Pitch three podcasts",
+              "description": "Shows our customers listen to: ask in the next survey.",
+              "subtasks": [
+                { "id": "s1", "title": "Shortlist the shows", "isCompleted": false },
+                { "id": "s2", "title": "Write the pitch", "isCompleted": false }
+              ]
+            },
+            {
+              "id": "t-case-study",
+              "title": "Write a customer case study",
+              "description": "",
+              "subtasks": []
+            }
+          ]
+        },
+        {
+          "id": "planned",
+          "name": "Planned",
+          "tasks": [
+            {
+              "id": "t-launch-post",
+              "title": "Launch blog post",
+              "description": "The story of the product, with screenshots and a short video.",
+              "subtasks": [
+                { "id": "s1", "title": "Outline", "isCompleted": true },
+                { "id": "s2", "title": "Draft", "isCompleted": false },
+                { "id": "s3", "title": "Screenshots", "isCompleted": false }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "published",
+          "name": "Published",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "id": "roadmap",
+      "name": "Roadmap",
+      "columns": [
+        {
+          "id": "now",
+          "name": "Now",
+          "tasks": [
+            {
+              "id": "t-teams",
+              "title": "Teams and invitations",
+              "description": "",
+              "subtasks": [
+                { "id": "s1", "title": "Invite by email", "isCompleted": false },
+                { "id": "s2", "title": "Roles", "isCompleted": false }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "name": "Next",
+          "tasks": [
+            {
+              "id": "t-mobile",
+              "title": "Mobile app",
+              "description": "",
+              "subtasks": []
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "name": "Later",
+          "tasks": []
+        }
+      ]
+    }
+  ]
+}

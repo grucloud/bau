@@ -1164,6 +1164,34 @@ importers:
         specifier: ^5.2.11
         version: 5.4.21(@types/node@26.6.11)(terser@5.51.4)
 
+  examples/kanban-task-management:
+    dependencies:
+      '@grucloud/bau':
+        specifier: ^0.203.0
+        version: link:../../bau
+      '@grucloud/bau-css':
+        specifier: ^0.203.0
+        version: link:../../bau-css
+      '@grucloud/bau-router':
+        specifier: ^0.203.0
+        version: link:../../bau-router
+      '@grucloud/bau-ui':
+        specifier: ^0.203.0
+        version: link:../../bau-ui
+    devDependencies:
+      '@playwright/test':
+        specifier: 1.65.1
+        version: 1.65.1
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
+      typescript:
+        specifier: ^5.0.2
+        version: 5.9.3
+      vite:
+        specifier: ^5.2.11
+        version: 5.4.21(@types/node@22.20.7)(terser@5.51.4)
+
   examples/launch-countdown-timer:
     dependencies:
       '@grucloud/bau-ui':
