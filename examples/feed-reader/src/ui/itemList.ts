@@ -5,16 +5,18 @@
 // the user is reading. A banner tells how many new items there are, and
 // shows them on demand.
 
-import type { App } from "../app";
-import { feedTitle, itemTime } from "../store";
+import type { AppContext } from "../context";
+import icon from "./icons";
+import { feedTitle, itemTime } from "../stores/dataStore";
 import type { Feed, Item, Layout } from "../types";
 import { badgeCount, colorOf, dayLabel, fullDate, plural, relativeTime, splitMatches } from "./format";
 
 const PAGE_SIZE = 40;
 
-export const createItemParts = (app: App) => {
-  const { store, Icon } = app;
-  const { bau, config } = app.context;
+export const itemParts = (context: AppContext) => {
+  const { bau, config, announce, stores } = context;
+  const { data } = stores;
+  const Icon = icon(context);
   const { li, article, div, span, h3, a, p, img, time, button, mark } = bau.tags;
 
   const Monogram = (feed: Feed | undefined, size = "sm") => {
@@ -32,8 +34,8 @@ export const createItemParts = (app: App) => {
   const Highlighted = (text: string, terms: string[]) =>
     splitMatches(text, terms).map((part) => (part.match ? mark(part.text) : part.text));
 
-  const isRead = (id: string) => (store.marksRev.val, store.isRead(id));
-  const isSaved = (id: string) => (store.marksRev.val, store.isSaved(id));
+  const isRead = (id: string) => (data.marksRev.val, data.isRead(id));
+  const isSaved = (id: string) => (data.marksRev.val, data.isSaved(id));
 
   const SaveButton = (item: Item, { label = false } = {}) =>
     button(
@@ -44,8 +46,8 @@ export const createItemParts = (app: App) => {
         "aria-label": label ? undefined : `Save “${item.title}”`,
         title: () => (isSaved(item.id) ? "Remove from saved" : "Save for later"),
         onclick: () => {
-          const saved = store.toggleSaved(item);
-          app.announce(saved ? "Saved" : "Removed from saved");
+          const saved = data.toggleSaved(item);
+          announce(saved ? "Saved" : "Removed from saved");
         },
       },
       () => Icon("bookmark", { filled: isSaved(item.id) }),
@@ -60,7 +62,7 @@ export const createItemParts = (app: App) => {
         "aria-pressed": () => String(isRead(item.id)),
         "aria-label": label ? undefined : `Mark “${item.title}” as read`,
         title: () => (isRead(item.id) ? "Mark as unread" : "Mark as read"),
-        onclick: () => store.setRead([item.id], !store.isRead(item.id)),
+        onclick: () => data.setRead([item.id], !data.isRead(item.id)),
       },
       Icon("check"),
       label ? span(() => (isRead(item.id) ? "Mark as unread" : "Mark as read")) : undefined,
@@ -70,7 +72,7 @@ export const createItemParts = (app: App) => {
     item: Item,
     { layout, showCategory, terms }: { layout: Layout; showCategory: boolean; terms: string[] },
   ) => {
-    const feed = store.getFeed(item.feedId);
+    const feed = data.getFeed(item.feedId);
     const source = feed ? feedTitle(feed) : "Unsubscribed feed";
     const titleId = `title-${item.id.replace(/[^\w-]/g, "-")}`;
     const date = itemTime(item);
@@ -130,7 +132,7 @@ export const createItemParts = (app: App) => {
                   rel: "noopener noreferrer",
                   title: `Open on ${source}`,
                   "aria-label": `Open “${item.title}” on ${source} (new tab)`,
-                  onclick: () => store.setRead([item.id], true),
+                  onclick: () => data.setRead([item.id], true),
                 },
                 Icon("external"),
               )
@@ -158,11 +160,12 @@ export type ItemListProps = {
   groupByDay?: boolean;
 };
 
-export default function createItemList(app: App) {
-  const { store, Icon, lastList } = app;
-  const { bau, css, window } = app.context;
+export default function itemList(context: AppContext) {
+  const { bau, css, window, refresher, announce, showToast, stores } = context;
+  const { data, list } = stores;
+  const Icon = icon(context);
   const { section, header, div, h1, h2, ul, span, button } = bau.tags;
-  const { ItemRow } = createItemParts(app);
+  const { ItemRow } = itemParts(context);
 
   const className = css`
     .list-header {
@@ -577,7 +580,7 @@ export default function createItemList(app: App) {
 
     const filtered = () => {
       const list = getItems();
-      return store.prefs.unreadOnly ? list.filter((item) => !store.isRead(item.id)) : list;
+      return data.prefs.unreadOnly ? list.filter((item) => !data.isRead(item.id)) : list;
     };
 
     const apply = () => {
@@ -590,34 +593,32 @@ export default function createItemList(app: App) {
     // computes it.
     let snapshotKey = "";
     const ensureSnapshot = () => {
-      const key = `${store.listRev.val}:${applied.val}`;
+      const key = `${data.listRev.val}:${applied.val}`;
       if (key == snapshotKey) return;
       snapshotKey = key;
       snapshot = filtered();
       snapshotIds = new Set(snapshot.map((item) => item.id));
-      feedsWithItems = new Set(store.feeds.filter((feed) => store.feedItems(feed.id).length).map((feed) => feed.id));
-      lastList.href = hrefAtCreation;
-      lastList.title = title;
-      lastList.ids = snapshot.map((item) => item.id);
+      feedsWithItems = new Set(data.feeds.filter((feed) => data.feedItems(feed.id).length).map((feed) => feed.id));
+      list.last.val = { href: hrefAtCreation, title, ids: snapshot.map((item) => item.id) };
     };
 
     const markAllRead = () => {
       const ids = filtered()
         .map((item) => item.id)
-        .filter((id) => !store.isRead(id));
+        .filter((id) => !data.isRead(id));
       if (!ids.length) {
-        app.announce("Nothing to mark: everything is read");
+        announce("Nothing to mark: everything is read");
         return;
       }
-      store.setRead(ids, true);
+      data.setRead(ids, true);
       const message = `Marked ${plural(ids.length, "item")} as read`;
-      app.announce(message);
-      app.showToast({
+      announce(message);
+      showToast({
         message,
         actionLabel: "Undo",
         action: () => {
-          store.setRead(ids, false);
-          app.announce("Undone");
+          data.setRead(ids, false);
+          announce("Undone");
         },
       });
     };
@@ -626,10 +627,10 @@ export default function createItemList(app: App) {
     const refresh = async () => {
       if (!feedIds) return;
       refreshing.val = true;
-      app.announce("Refreshing…");
-      const added = await app.refresher.refreshAll(feedIds());
+      announce("Refreshing…");
+      const added = await refresher.refreshAll(feedIds());
       refreshing.val = false;
-      app.announce(added ? `Refresh complete: ${plural(added, "new item")}` : "Refresh complete: no new items");
+      announce(added ? `Refresh complete: ${plural(added, "new item")}` : "Refresh complete: no new items");
     };
 
     const Groups = (items: Item[], layout: Layout) => {
@@ -663,9 +664,9 @@ export default function createItemList(app: App) {
       const limit = shown.val;
       if (!snapshot.length) {
         // Loading or really empty
-        return div(() => (store.fetching.val.length && !store.allItems().length ? Skeleton() : empty()));
+        return div(() => (data.fetching.val.length && !data.allItems().length ? Skeleton() : empty()));
       }
-      const layout = store.prefs.layout;
+      const layout = data.prefs.layout;
       return div(
         { class: "list" },
         Groups(snapshot.slice(0, limit), layout),
@@ -695,7 +696,7 @@ export default function createItemList(app: App) {
     };
 
     const NewItemsBanner = () => {
-      store.itemsRev.val;
+      data.itemsRev.val;
       ensureSnapshot();
       const missing = filtered().filter((item) => !snapshotIds.has(item.id));
       if (!missing.length) return div();
@@ -712,7 +713,7 @@ export default function createItemList(app: App) {
             type: "button",
             onclick: () => {
               apply();
-              app.announce(`Showing ${plural(fresh, "new item")}`);
+              announce(`Showing ${plural(fresh, "new item")}`);
             },
           },
           Icon("up", { size: 16 }),
@@ -722,16 +723,16 @@ export default function createItemList(app: App) {
     };
 
     const unreadCount = () => {
-      store.marksRev.val;
-      store.itemsRev.val;
-      return getItems().filter((item) => !store.isRead(item.id)).length;
+      data.marksRev.val;
+      data.itemsRev.val;
+      return getItems().filter((item) => !data.isRead(item.id)).length;
     };
 
     return section(
       {
         class: () => {
-          store.listRev.val;
-          return [className, store.prefs.layout];
+          data.listRev.val;
+          return [className, data.prefs.layout];
         },
         "aria-labelledby": "view-title",
       },
@@ -753,10 +754,10 @@ export default function createItemList(app: App) {
                   class: "btn btn-icon",
                   title: `${label} layout`,
                   "aria-label": label,
-                  "aria-pressed": () => (store.listRev.val, String(store.prefs.layout == layout)),
+                  "aria-pressed": () => (data.listRev.val, String(data.prefs.layout == layout)),
                   onclick: () => {
-                    store.setPrefs({ layout });
-                    app.announce(`${label} layout`);
+                    data.setPrefs({ layout });
+                    announce(`${label} layout`);
                   },
                 },
                 Icon(icon),
@@ -767,8 +768,8 @@ export default function createItemList(app: App) {
             {
               type: "button",
               class: "btn",
-              "aria-pressed": () => (store.listRev.val, String(store.prefs.unreadOnly)),
-              onclick: () => store.setPrefs({ unreadOnly: !store.prefs.unreadOnly }),
+              "aria-pressed": () => (data.listRev.val, String(data.prefs.unreadOnly)),
+              onclick: () => data.setPrefs({ unreadOnly: !data.prefs.unreadOnly }),
             },
             "Unread only",
           ),
@@ -796,11 +797,4 @@ export default function createItemList(app: App) {
   // The class styles the items, also outside of an ItemList (digest)
   return { ItemList, listClass: className };
 }
-
-// Shared empty state
-export const createEmpty = (app: App) => {
-  const { div, h2, p } = app.context.bau.tags;
-  return (icon: Parameters<App["Icon"]>[0], title: string, ...body: (HTMLElement | string)[]) =>
-    div({ class: "empty" }, app.Icon(icon, { size: 32 }), h2(title), ...body.map((part) => (typeof part == "string" ? p(part) : part)));
-};
 

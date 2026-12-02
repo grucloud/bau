@@ -1,13 +1,14 @@
 // The feeds page: add a feed, discover curated packs, import and export
 // OPML, organize categories, see the health of each feed.
 
-import type { App } from "../app";
+import type { AppContext } from "../context";
 import { exportOpml, parseOpml } from "../feeds/opml";
 import { fetchAndParse } from "../feeds/refresh";
-import { feedIdOf, feedTitle, normalizeUrl, sampleCategories, sampleFeeds } from "../store";
+import { feedIdOf, feedTitle, normalizeUrl, sampleCategories, sampleFeeds } from "../stores/dataStore";
 import type { Feed } from "../types";
 import { plural, relativeTime } from "./format";
-import { createItemParts } from "./itemList";
+import icon from "./icons";
+import { itemParts } from "./itemList";
 
 type ImportEntry = {
   url: string;
@@ -36,9 +37,10 @@ const pool = async <T>(tasks: (() => Promise<T>)[], limit = 4) => {
   return results;
 };
 
-export default function createManage(app: App) {
-  const { store, refresher, Icon } = app;
-  const { bau, css, config } = app.context;
+export default function manage(context: AppContext) {
+  const { bau, css, config, refresher, announce, stores } = context;
+  const { data } = stores;
+  const Icon = icon(context);
   const {
     section,
     header,
@@ -65,17 +67,10 @@ export default function createManage(app: App) {
     td,
     strong,
   } = bau.tags;
-  const { Monogram } = createItemParts(app);
-
+  const { Monogram } = itemParts(context);
   // Re-render the lists only when feeds or categories are added, removed,
   // moved or renamed, not on every fetch status change
-  const structure = bau.derive(() => {
-    store.feedsRev.val;
-    return [
-      store.categories.join("\n"),
-      store.feeds.map((feed) => `${feed.id}:${feed.category}`).join(","),
-    ].join("|");
-  });
+  const { structure } = data;
 
   const className = css`
     max-width: var(--feed-max-width);
@@ -364,7 +359,7 @@ export default function createManage(app: App) {
         onchange: (event: any) => onchange?.(event.target.value),
       },
       option({ value: "", selected: value == "" }, "Uncategorized"),
-      store.categories.map((category) => option({ value: category, selected: value == category }, category)),
+      data.categories.map((category) => option({ value: category, selected: value == category }, category)),
     );
 
   // Add a feed by url, after checking it is a feed
@@ -393,13 +388,13 @@ export default function createManage(app: App) {
         urlInput.focus();
         return;
       }
-      if (store.hasFeed(url.href)) {
+      if (data.hasFeed(url.href)) {
         status.val = { name: "error", message: "You already follow this feed" };
         urlInput.focus();
         return;
       }
       status.val = { name: "checking" };
-      app.announce("Checking the feed…");
+      announce("Checking the feed…");
       const result = await fetchAndParse(url.href, undefined, { discover: true });
       if (!result.ok || !result.feed) {
         const message = result.ok ? "This is not an RSS or Atom feed" : result.error.message;
@@ -407,18 +402,18 @@ export default function createManage(app: App) {
           name: "error",
           message: `${message}. Check the address: it should point to an RSS or Atom feed.`,
         };
-        app.announce(`Could not add the feed: ${message}`);
+        announce(`Could not add the feed: ${message}`);
         urlInput.focus();
         return;
       }
       const finalUrl = result.envelope.url;
-      if (store.hasFeed(finalUrl)) {
+      if (data.hasFeed(finalUrl)) {
         status.val = { name: "error", message: "You already follow this feed" };
         return;
       }
       const now = Date.now();
       const feed: Feed = {
-        ...store.newFeed({
+        ...data.newFeed({
           url: finalUrl,
           title: result.feed.title,
           siteUrl: result.feed.siteUrl,
@@ -431,12 +426,12 @@ export default function createManage(app: App) {
         etag: result.envelope.etag,
         lastModified: result.envelope.lastModified,
       };
-      store.addFeed(feed);
-      store.mergeItems(feed.id, result.feed.items);
-      store.invalidateList();
+      data.addFeed(feed);
+      data.mergeItems(feed.id, result.feed.items);
+      data.invalidateList();
       formEl.reset();
       status.val = { name: "added", feedId: feed.id };
-      app.announce(`Added ${feedTitle(feed)}, ${plural(result.feed.items.length, "item")}`);
+      announce(`Added ${feedTitle(feed)}, ${plural(result.feed.items.length, "item")}`);
     };
     return div(
       { class: "panel" },
@@ -475,7 +470,7 @@ export default function createManage(app: App) {
       ),
       () => {
         if (status.val.name != "added") return div();
-        const feed = store.getFeed(status.val.feedId);
+        const feed = data.getFeed(status.val.feedId);
         if (!feed) return div();
         return div(
           { class: "added", role: "status" },
@@ -483,7 +478,7 @@ export default function createManage(app: App) {
           div(
             strong(feedTitle(feed)),
             feed.description ? p(feed.description) : undefined,
-            a({ href: `${config.base}/feed/${encodeURIComponent(feed.id)}` }, `Read ${plural(store.feedItems(feed.id).length, "item")}`),
+            a({ href: `${config.base}/feed/${encodeURIComponent(feed.id)}` }, `Read ${plural(data.feedItems(feed.id).length, "item")}`),
           ),
         );
       },
@@ -499,7 +494,7 @@ export default function createManage(app: App) {
           category,
           feeds: sampleFeeds().filter((feed) => feed.category == category),
         }))
-        .map((pack) => ({ ...pack, missing: pack.feeds.filter((feed) => !store.hasFeed(feed.url)) }));
+        .map((pack) => ({ ...pack, missing: pack.feeds.filter((feed) => !data.hasFeed(feed.url)) }));
       if (packs.every((pack) => !pack.missing.length)) {
         return p({ class: "hint" }, "You follow every feed of the starter packs.");
       }
@@ -516,10 +511,10 @@ export default function createManage(app: App) {
                     type: "button",
                     class: "btn",
                     onclick: async () => {
-                      for (const feed of missing) store.addFeed(store.newFeed(feed));
-                      app.announce(`Added ${plural(missing.length, "feed")} to ${category}`);
+                      for (const feed of missing) data.addFeed(data.newFeed(feed));
+                      announce(`Added ${plural(missing.length, "feed")} to ${category}`);
                       await refresher.refreshAll(missing.map((feed) => feedIdOf(feed.url)));
-                      store.invalidateList();
+                      data.invalidateList();
                     },
                   },
                   Icon("plus", { size: 16 }),
@@ -554,12 +549,12 @@ export default function createManage(app: App) {
             status = "invalid";
           }
           const key = url.toLowerCase();
-          if (status == "new" && store.hasFeed(url)) status = "subscribed";
+          if (status == "new" && data.hasFeed(url)) status = "subscribed";
           else if (status == "new" && seen.has(key)) status = "duplicate";
           seen.add(key);
           return { url: url || entry.url, title: entry.title, category: entry.category, status };
         });
-        app.announce(`${plural(entries.length, "feed")} found in the file`);
+        announce(`${plural(entries.length, "feed")} found in the file`);
       } catch (e: any) {
         preview.val = undefined;
         error.val = e.message;
@@ -591,7 +586,7 @@ export default function createManage(app: App) {
           }
           const now = Date.now();
           const feed: Feed = {
-            ...store.newFeed({
+            ...data.newFeed({
               url: entry.url,
               title: entry.title || fetched.feed.title,
               siteUrl: fetched.feed.siteUrl,
@@ -604,18 +599,18 @@ export default function createManage(app: App) {
             lastFetched: now,
             lastAttempt: now,
           };
-          if (store.addFeed(feed)) {
-            store.mergeItems(feed.id, fetched.feed.items);
+          if (data.addFeed(feed)) {
+            data.mergeItems(feed.id, fetched.feed.items);
             added++;
           }
         }),
       );
-      store.invalidateList();
+      data.invalidateList();
       progress.val = "";
       preview.val = undefined;
       const skipped = entries.filter((entry) => entry.status == "subscribed" || entry.status == "duplicate").length;
       result.val = { added, skipped, invalid };
-      app.announce(
+      announce(
         `Import done: ${plural(added, "feed")} added, ${plural(skipped, "duplicate")} skipped, ${plural(invalid.length, "invalid feed")}`,
       );
     };
@@ -694,29 +689,29 @@ export default function createManage(app: App) {
 
   const exportFile = () => {
     const text = exportOpml(
-      store.feeds.map((feed) => ({
+      data.feeds.map((feed) => ({
         url: feed.url,
         title: feedTitle(feed),
         siteUrl: feed.siteUrl,
         category: feed.category,
       })),
-      store.categories,
+      data.categories,
     );
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([text], { type: "text/x-opml" }));
     link.download = "frontpage-subscriptions.opml";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    app.announce(`Exported ${plural(store.feeds.length, "feed")}`);
+    announce(`Exported ${plural(data.feeds.length, "feed")}`);
   };
 
   const FeedStatus = (feedId: string) =>
     div(() => {
-      store.feedsRev.val;
-      const fetching = (store.fetching.val, store.isFetching(feedId));
-      const feed = store.getFeed(feedId);
+      data.feedsRev.val;
+      const fetching = (data.fetching.val, data.isFetching(feedId));
+      const feed = data.getFeed(feedId);
       if (!feed) return div();
-      const status = store.health(feed);
+      const status = data.health(feed);
       return div(
         { class: ["status", status] },
         span(
@@ -735,7 +730,7 @@ export default function createManage(app: App) {
                   : "",
             )
           : undefined,
-        span(plural(store.feedItems(feedId).length, "item")),
+        span(plural(data.feedItems(feedId).length, "item")),
       );
     });
 
@@ -743,10 +738,10 @@ export default function createManage(app: App) {
     const mode = bau.state<"view" | "edit" | "confirm">("view");
     const refresh = async () => {
       await refresher.refresh(feed.id);
-      const current = store.getFeed(feed.id);
+      const current = data.getFeed(feed.id);
       if (current) {
-        const status = store.health(current);
-        app.announce(status == "error" ? `${feedTitle(current)}: ${current.error?.message}` : `${feedTitle(current)} refreshed`);
+        const status = data.health(current);
+        announce(status == "error" ? `${feedTitle(current)}: ${current.error?.message}` : `${feedTitle(current)} refreshed`);
       }
     };
     return li(
@@ -754,17 +749,17 @@ export default function createManage(app: App) {
       Monogram(feed, "md"),
       div(
         a({ class: "name", href: `${config.base}/feed/${encodeURIComponent(feed.id)}` }, () => {
-          store.feedsRev.val;
-          const current = store.getFeed(feed.id);
+          data.feedsRev.val;
+          const current = data.getFeed(feed.id);
           return current ? feedTitle(current) : "";
         }),
-        div({ class: "url" }, () => (store.feedsRev.val, store.getFeed(feed.id)?.url ?? "")),
+        div({ class: "url" }, () => (data.feedsRev.val, data.getFeed(feed.id)?.url ?? "")),
         FeedStatus(feed.id),
       ),
       div(
         { class: "actions" },
         button(
-          { type: "button", class: "btn btn-ghost", onclick: refresh, disabled: () => (store.fetching.val, store.isFetching(feed.id)) },
+          { type: "button", class: "btn btn-ghost", onclick: refresh, disabled: () => (data.fetching.val, data.isFetching(feed.id)) },
           Icon("refresh", { size: 16 }),
           span({ class: "visually-hidden" }, `Refresh ${feedTitle(feed)}`),
           span({ "aria-hidden": "true" }, "Refresh"),
@@ -784,7 +779,7 @@ export default function createManage(app: App) {
       ),
       () => {
         if (mode.val == "edit") {
-          const current = store.getFeed(feed.id) ?? feed;
+          const current = data.getFeed(feed.id) ?? feed;
           const titleId = `edit-title-${feed.id}`;
           const categoryId = `edit-category-${feed.id}`;
           return form(
@@ -795,13 +790,13 @@ export default function createManage(app: App) {
                 const formEl = event.currentTarget as HTMLFormElement;
                 const title = (formEl.elements.namedItem("title") as HTMLInputElement).value.trim();
                 const category = (formEl.elements.namedItem("category") as HTMLSelectElement).value;
-                store.updateFeed(feed.id, {
+                data.updateFeed(feed.id, {
                   customTitle: title && title != current.title ? title : undefined,
                   category,
                 });
-                store.invalidateList();
+                data.invalidateList();
                 mode.val = "view";
-                app.announce("Feed saved");
+                announce("Feed saved");
               },
               bauMounted: ({ element }: { element: HTMLElement }) => element.querySelector("input")?.focus(),
             },
@@ -821,9 +816,9 @@ export default function createManage(app: App) {
                 class: "btn btn-danger",
                 bauMounted: ({ element }: { element: HTMLElement }) => element.focus(),
                 onclick: () => {
-                  const title = feedTitle(store.getFeed(feed.id) ?? feed);
-                  store.removeFeed(feed.id);
-                  app.announce(`Removed ${title}`);
+                  const title = feedTitle(data.getFeed(feed.id) ?? feed);
+                  data.removeFeed(feed.id);
+                  announce(`Removed ${title}`);
                 },
               },
               "Remove",
@@ -839,11 +834,11 @@ export default function createManage(app: App) {
   const FeedList = () =>
     div(() => {
       structure.val;
-      if (!store.feeds.length) {
+      if (!data.feeds.length) {
         return p({ class: "hint" }, "No feeds yet: add one above, add a starter pack or import an OPML file.");
       }
-      const groups = [...store.categories, ""]
-        .map((category) => ({ category, feeds: store.feeds.filter((feed) => feed.category == category) }))
+      const groups = [...data.categories, ""]
+        .map((category) => ({ category, feeds: data.feeds.filter((feed) => feed.category == category) }))
         .filter(({ feeds }) => feeds.length);
       return div(
         groups.map(({ category, feeds }) =>
@@ -858,7 +853,7 @@ export default function createManage(app: App) {
 
   const CategoryRow = (category: string, index: number, total: number) => {
     const mode = bau.state<"view" | "rename" | "confirm">("view");
-    const feedCount = store.feeds.filter((feed) => feed.category == category).length;
+    const feedCount = data.feeds.filter((feed) => feed.category == category).length;
     return li(() => {
       if (mode.val == "rename") {
         const id = `rename-${index}`;
@@ -868,8 +863,8 @@ export default function createManage(app: App) {
             onsubmit: (event: SubmitEvent) => {
               event.preventDefault();
               const value = ((event.currentTarget as HTMLFormElement).elements.namedItem("name") as HTMLInputElement).value;
-              if (store.renameCategory(category, value)) app.announce(`Renamed to ${value.trim()}`);
-              else app.announce("This name is empty or already used");
+              if (data.renameCategory(category, value)) announce(`Renamed to ${value.trim()}`);
+              else announce("This name is empty or already used");
             },
             bauMounted: ({ element }: { element: HTMLElement }) => element.querySelector("input")?.select(),
           },
@@ -891,8 +886,8 @@ export default function createManage(app: App) {
               class: "btn btn-danger",
               bauMounted: ({ element }: { element: HTMLElement }) => element.focus(),
               onclick: () => {
-                store.deleteCategory(category);
-                app.announce(`Deleted ${category}`);
+                data.deleteCategory(category);
+                announce(`Deleted ${category}`);
               },
             },
             "Delete",
@@ -910,8 +905,8 @@ export default function createManage(app: App) {
             "aria-label": `Move ${category} up`,
             disabled: index == 0,
             onclick: () => {
-              store.moveCategory(category, -1);
-              app.announce(`${category} moved up`);
+              data.moveCategory(category, -1);
+              announce(`${category} moved up`);
               focusAfterRender(`[aria-label="Move ${CSS.escape(category)} up"]`);
             },
           },
@@ -924,8 +919,8 @@ export default function createManage(app: App) {
             "aria-label": `Move ${category} down`,
             disabled: index == total - 1,
             onclick: () => {
-              store.moveCategory(category, 1);
-              app.announce(`${category} moved down`);
+              data.moveCategory(category, 1);
+              announce(`${category} moved down`);
               focusAfterRender(`[aria-label="Move ${CSS.escape(category)} down"]`);
             },
           },
@@ -951,10 +946,10 @@ export default function createManage(app: App) {
       { class: "panel" },
       div(() => {
         structure.val;
-        return store.categories.length
+        return data.categories.length
           ? ul(
               { class: "categories", role: "list" },
-              store.categories.map((category, index) => CategoryRow(category, index, store.categories.length)),
+              data.categories.map((category, index) => CategoryRow(category, index, data.categories.length)),
             )
           : p({ class: "hint" }, "No categories yet.");
       }),
@@ -965,11 +960,11 @@ export default function createManage(app: App) {
             event.preventDefault();
             const formEl = event.currentTarget as HTMLFormElement;
             const nameInput = formEl.elements.namedItem("name") as HTMLInputElement;
-            if (store.addCategory(nameInput.value)) {
-              app.announce(`Category ${nameInput.value.trim()} added`);
+            if (data.addCategory(nameInput.value)) {
+              announce(`Category ${nameInput.value.trim()} added`);
               formEl.reset();
             } else {
-              app.announce("This name is empty or already used");
+              announce("This name is empty or already used");
             }
           },
         },
@@ -989,8 +984,8 @@ export default function createManage(app: App) {
             id: "auto-refresh",
             class: "input",
             onchange: (event: any) => {
-              store.setPrefs({ autoRefresh: Number(event.target.value) as 0 | 15 | 30 | 60 });
-              app.announce("Saved");
+              data.setPrefs({ autoRefresh: Number(event.target.value) as 0 | 15 | 30 | 60 });
+              announce("Saved");
             },
           },
           [
@@ -998,16 +993,16 @@ export default function createManage(app: App) {
             [30, "Every 30 minutes"],
             [60, "Every hour"],
             [0, "Manually only"],
-          ].map(([value, text]) => option({ value, selected: store.prefs.autoRefresh == value }, text)),
+          ].map(([value, text]) => option({ value, selected: data.prefs.autoRefresh == value }, text)),
         ),
       ),
     );
 
   const HealthSummary = () =>
     p({ class: "health-summary" }, () => {
-      store.feedsRev.val;
-      store.itemsRev.val;
-      const count = (status: string) => store.feeds.filter((feed) => store.health(feed) == status).length;
+      data.feedsRev.val;
+      data.itemsRev.val;
+      const count = (status: string) => data.feeds.filter((feed) => data.health(feed) == status).length;
       return span(
         span({ class: "status active" }, span({ class: "badge" }, Icon("ok", { size: 14 }), `${count("active")} active`)),
         " ",
@@ -1017,7 +1012,7 @@ export default function createManage(app: App) {
       );
     });
 
-  return function Manage() {
+  return function PageManage() {
     return section(
       { class: className, "aria-labelledby": "view-title" },
       header(
@@ -1028,16 +1023,16 @@ export default function createManage(app: App) {
             {
               type: "button",
               class: "btn",
-              disabled: () => store.fetching.val.length > 0,
+              disabled: () => data.fetching.val.length > 0,
               onclick: async () => {
-                app.announce("Refreshing all feeds…");
+                announce("Refreshing all feeds…");
                 const added = await refresher.refreshAll();
-                const errors = store.feeds.filter((feed) => store.health(feed) == "error").length;
-                app.announce(`Refresh complete: ${plural(added, "new item")}, ${plural(errors, "feed")} with errors`);
+                const errors = data.feeds.filter((feed) => data.health(feed) == "error").length;
+                announce(`Refresh complete: ${plural(added, "new item")}, ${plural(errors, "feed")} with errors`);
               },
             },
             Icon("refresh", { size: 16 }),
-            () => (store.fetching.val.length ? `Fetching ${store.fetching.val.length}…` : "Refresh all"),
+            () => (data.fetching.val.length ? `Fetching ${data.fetching.val.length}…` : "Refresh all"),
           ),
         ),
       ),

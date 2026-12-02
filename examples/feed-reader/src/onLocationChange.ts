@@ -2,12 +2,12 @@
 // of the route in its layout.
 
 import type { Router } from "@grucloud/bau-router";
-import type { Context } from "@grucloud/bau-ui/context";
+import type { AppContext } from "./context";
 
-export const onLocationChange = ({ context, LayoutDefault }: { context: Context; LayoutDefault: any }) => {
+export const onLocationChange = ({ context, LayoutDefault }: { context: AppContext; LayoutDefault: any }) => {
   const { bau, window, config, stores } = context;
   const componentState = bau.state<HTMLElement | undefined>(undefined);
-  const pathnameState = stores.app.router.pathname;
+  const pathnameState = stores.router.pathname;
   let CurrentLayout: any;
   let first = true;
 

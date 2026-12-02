@@ -1,17 +1,19 @@
 // Reader view: the content of the item when the feed has it, cleaned of
 // scripts, ads and tracking; otherwise the excerpt and a link to the article.
 
-import type { App } from "../app";
+import type { AppContext } from "../context";
 import { sanitizeHtml } from "../feeds/sanitize";
-import { feedTitle, itemTime } from "../store";
+import { feedTitle, itemTime } from "../stores/dataStore";
 import { fullDate } from "./format";
-import { createItemParts } from "./itemList";
+import icon from "./icons";
+import { itemParts } from "./itemList";
 
-export default function createReader(app: App) {
-  const { store, Icon, lastList } = app;
-  const { bau, css, config } = app.context;
+export default function reader(context: AppContext) {
+  const { bau, css, config, stores } = context;
+  const { data, list } = stores;
+  const Icon = icon(context);
   const { article, nav, header, div, h1, p, a, span, time, section } = bau.tags;
-  const { Monogram, SaveButton, ReadButton } = createItemParts(app);
+  const { Monogram, SaveButton, ReadButton } = itemParts(context);
 
   const className = css`
     max-width: var(--content-max-width);
@@ -183,8 +185,8 @@ export default function createReader(app: App) {
     }
   `;
 
-  return function Reader(itemId: string) {
-    const item = store.findItem(itemId);
+  return function PageReader({ itemId }: { itemId: string }) {
+    const item = data.findItem(itemId);
     if (!item) {
       return section(
         { class: className, "aria-labelledby": "view-title" },
@@ -193,12 +195,13 @@ export default function createReader(app: App) {
         a({ href: `${config.base}/all` }, "Back to all items"),
       );
     }
-    const feed = store.getFeed(item.feedId);
+    const feed = data.getFeed(item.feedId);
     const source = feed ? feedTitle(feed) : "Unsubscribed feed";
     // Previous / next within the list the user came from
+    const lastList = list.last.val;
     const ids = lastList.ids.includes(itemId)
       ? lastList.ids
-      : store.allItems().sort((x, y) => itemTime(y) - itemTime(x)).map(({ id }) => id);
+      : data.allItems().sort((x, y) => itemTime(y) - itemTime(x)).map(({ id }) => id);
     const index = ids.indexOf(itemId);
     const previousId = index > 0 ? ids[index - 1] : undefined;
     const nextId = index >= 0 && index < ids.length - 1 ? ids[index + 1] : undefined;
@@ -226,7 +229,7 @@ export default function createReader(app: App) {
         "aria-labelledby": "view-title",
         "data-id": item.id,
         // Opening an item marks it as read
-        bauMounted: () => store.setRead([item.id], true),
+        bauMounted: () => data.setRead([item.id], true),
       },
       nav(
         { class: "reader-nav", "aria-label": "Article navigation" },

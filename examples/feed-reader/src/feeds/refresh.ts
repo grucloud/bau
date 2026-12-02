@@ -5,7 +5,7 @@
 // - conditional requests (ETag, Last-Modified): unchanged feeds are cheap
 // - automatic refresh at the interval chosen by the user
 
-import type { Store } from "../store";
+import type { DataStore } from "../stores/dataStore";
 import type { Feed, FeedError, ParsedFeed } from "../types";
 import { discoverFeedUrl, FeedParseError, parseFeed } from "./parse";
 
@@ -107,7 +107,7 @@ export const fetchAndParse = async (
   }
 };
 
-export const createRefresher = (store: Store) => {
+export const createRefresher = (store: DataStore) => {
   const queue: string[] = [];
   let running = 0;
   const waiters = new Map<string, (() => void)[]>();

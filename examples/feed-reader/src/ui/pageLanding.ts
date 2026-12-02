@@ -2,11 +2,12 @@
 // Frontend-only version of the challenge: no account, so a single
 // "Open your front page" call to action instead of sign up / guest.
 
-import type { App } from "../app";
+import type { AppContext } from "../context";
+import icon from "./icons";
 
-export default function createLanding(app: App) {
-  const { Icon } = app;
-  const { bau, css, config } = app.context;
+export default function landing(context: AppContext) {
+  const { bau, css, config } = context;
+  const Icon = icon(context);
   const { div, header, main, footer, section, h1, h2, h3, p, a, span, ul, li } = bau.tags;
 
   const className = css`
@@ -266,7 +267,7 @@ export default function createLanding(app: App) {
     { source: "Smashing Magazine · yesterday", title: "A practical guide to colorblind-friendly design", read: true },
   ];
 
-  return function Landing() {
+  return function PageLanding() {
     return div(
       { class: className },
       header(
