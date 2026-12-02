@@ -1,7 +1,7 @@
 import { describe, it, assert, expect, vi } from "vitest";
 
 import Bau from "../bau";
-import { nextFrame } from "./frame";
+import { mount, nextFrame } from "./helpers";
 
 describe("props", () => {
   const bau = Bau();
@@ -22,22 +22,20 @@ describe("props", () => {
     const title = bau.state("a");
     const el = div({ title });
     assert.equal(el.title, "a");
-    document.body.append(el);
+    mount(el);
     title.val = "b";
     await nextFrame();
     assert.equal(el.title, "b");
-    el.remove();
   });
 
   it("a function prop is re-run when the states it reads change", async () => {
     const count = bau.state(1);
     const el = div({ "data-count": () => count.val * 2 });
     assert.equal(el.getAttribute("data-count"), "2");
-    document.body.append(el);
+    mount(el);
     count.val = 2;
     await nextFrame();
     assert.equal(el.getAttribute("data-count"), "4");
-    el.remove();
   });
 
   it("an event handler is not called on creation", () => {
@@ -55,11 +53,10 @@ describe("props", () => {
       },
     });
     assert.equal(el.className, "box visible");
-    document.body.append(el);
+    mount(el);
     visible.val = false;
     await nextFrame();
     assert.equal(el.className, "box");
-    el.remove();
   });
 
   it("bauUpdate is stored on the element", () => {
@@ -89,7 +86,7 @@ describe("props", () => {
     const bauMounted = vi.fn();
     const bauUnmounted = vi.fn();
     const el = div({ bauMounted, bauUnmounted });
-    document.body.append(el);
+    mount(el);
     await nextFrame();
     expect(bauMounted).toHaveBeenCalledWith({ element: el });
     el.remove();
@@ -99,9 +96,8 @@ describe("props", () => {
 
   it("autofocus focuses the element once it is in the document", async () => {
     const el = input({ autofocus: true });
-    document.body.append(el);
+    mount(el);
     await nextFrame();
     assert.equal(document.activeElement, el);
-    el.remove();
   });
 });

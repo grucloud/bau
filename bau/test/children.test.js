@@ -1,7 +1,7 @@
 import { describe, it, assert, expect, vi } from "vitest";
 
 import Bau from "../bau";
-import { nextFrame } from "./frame";
+import { mount, nextFrame } from "./helpers";
 
 describe("children", () => {
   const bau = Bau();
@@ -21,20 +21,19 @@ describe("children", () => {
     const value = bau.state(null);
     const el = div(value);
     assert.equal(el.innerHTML, '<span style="display: none;"></span>');
-    document.body.append(el);
+    mount(el);
     value.val = "shown";
     await nextFrame();
     assert.equal(el.innerHTML, "shown");
     value.val = false;
     await nextFrame();
     assert.equal(el.innerHTML, '<span style="display: none;"></span>');
-    el.remove();
   });
 
   it("a function child can render a list that grows and shrinks", async () => {
     const items = bau.state(["a"]);
     const el = div("[", () => items.val.map((item) => span(item)), "]");
-    document.body.append(el);
+    mount(el);
     const html = () => el.innerHTML;
     assert.equal(html(), "[<span>a</span>]");
 
@@ -45,12 +44,13 @@ describe("children", () => {
     items.val = ["x"];
     await nextFrame();
     assert.equal(html(), "[<span>x</span>]");
-    el.remove();
   });
 
   it("an error thrown while rendering is logged", () => {
     const error = new Error("boom");
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
     const el = div(() => {
       throw error;
     });

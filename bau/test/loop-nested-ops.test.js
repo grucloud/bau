@@ -1,7 +1,7 @@
 import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
-import { nextFrame } from "./frame";
+import { mount, nextFrame } from "./helpers";
 
 // Which array ops a bau.loop applies to its own elements.
 //
@@ -46,11 +46,8 @@ describe("loop nested ops", () => {
     return el;
   };
 
-  const render = (commentsState) => {
-    const el = bau.loop(commentsState, ul(), Comment);
-    document.body.appendChild(el);
-    return el;
-  };
+  const render = (commentsState) =>
+    mount(bau.loop(commentsState, ul(), Comment));
 
   const comments = (el) => [...el.children];
   const texts = (el) =>
@@ -66,7 +63,6 @@ describe("loop nested ops", () => {
     await nextFrame();
 
     assert.deepEqual(texts(el), ["one", "two", "three"]);
-    el.remove();
   });
 
   it("setItem by index redraws that row", async () => {
@@ -77,7 +73,6 @@ describe("loop nested ops", () => {
     await nextFrame();
 
     assert.deepEqual(texts(el), ["three", "two"]);
-    el.remove();
   });
 
   it("setting a property of an item redraws that row", async () => {
@@ -88,7 +83,6 @@ describe("loop nested ops", () => {
     await nextFrame();
 
     assert.deepEqual(texts(el), ["one", "two edited"]);
-    el.remove();
   });
 
   it("push on a nested array does not add a row to the outer loop", async () => {
@@ -106,7 +100,6 @@ describe("loop nested ops", () => {
     assert.deepEqual(texts(el), ["one", "two"]);
     assert.deepEqual(replies(comments(el)[0]), ["hi"]);
     assert.deepEqual(replies(comments(el)[1]), []);
-    el.remove();
   });
 
   it("assigning a new array redraws all rows", async () => {
@@ -117,7 +110,6 @@ describe("loop nested ops", () => {
     await nextFrame();
 
     assert.deepEqual(texts(el), ["three"]);
-    el.remove();
   });
 
   // Known limitation: a push on a nested array through the OUTER state is
@@ -133,6 +125,5 @@ describe("loop nested ops", () => {
 
     assert.deepEqual(texts(el), ["one", "two"]);
     assert.deepEqual(replies(comments(el)[0]), ["hi"]);
-    el.remove();
   });
 });

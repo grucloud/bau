@@ -1,45 +1,44 @@
-import { describe, vi, it, assert, expect } from "vitest";
+import { describe, it, assert, vi, expect } from "vitest";
 
 import Bau from "../bau";
-import { nextFrame } from "./frame";
+import { mount, nextFrame } from "./helpers";
 
-describe("object", async () => {
+describe("state object", () => {
   const bau = Bau();
-  const { div, button, pre } = bau.tags;
+  const { pre } = bau.tags;
 
-  const state = bau.state({ name: "", surname: "" });
-  const spyRender = vi.fn();
+  const show = (state) => {
+    const render = vi.fn(() => JSON.stringify(state.val));
+    return { el: mount(pre(render)), render };
+  };
 
-  const TestComponent = () =>
-    div(
-      pre({ id: "object-value" }, () => {
-        spyRender();
-        return JSON.stringify(state.val);
-      }),
-      button(
-        {
-          id: "my-button",
-          onclick: () => {
-            state.val.name = "john";
-            state.val.surname = "doe";
-          },
-        },
-        "Click"
-      )
-    );
+  it("setting properties re-renders once per frame", async () => {
+    const state = bau.state({ name: "", surname: "" });
+    const { el, render } = show(state);
+    assert.equal(el.textContent, '{"name":"","surname":""}');
 
-  it("click", async () => {
-    const el = TestComponent();
-    document.body.appendChild(el);
-    let value = document.getElementById("object-value");
-    assert.equal(value.innerText, '{"name":"","surname":""}');
-    expect(spyRender).toHaveBeenCalledTimes(1);
-
-    document.getElementById("my-button").click();
+    state.val.name = "john";
+    state.val.surname = "doe";
     await nextFrame();
-    assert.equal(value.innerText, '{"name":"john","surname":"doe"}');
-    expect(spyRender).toHaveBeenCalledTimes(2);
+    assert.equal(el.textContent, '{"name":"john","surname":"doe"}');
+    expect(render).toHaveBeenCalledTimes(2);
+  });
 
-    document.body.removeChild(el);
+  it("setting a nested property re-renders", async () => {
+    const state = bau.state({ user: { name: "john" } });
+    const { el } = show(state);
+
+    state.val.user.name = "jane";
+    await nextFrame();
+    assert.equal(el.textContent, '{"user":{"name":"jane"}}');
+  });
+
+  it("assigning a new object re-renders", async () => {
+    const state = bau.state({ name: "john" });
+    const { el } = show(state);
+
+    state.val = { name: "jane" };
+    await nextFrame();
+    assert.equal(el.textContent, '{"name":"jane"}');
   });
 });

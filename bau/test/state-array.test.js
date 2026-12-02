@@ -1,84 +1,83 @@
-import { beforeEach, describe, it, assert } from "vitest";
+import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
 
-describe("state array", async () => {
+// The value of an array state behaves like the array. How a loop renders
+// each method is tested in loop-ops.test.js.
+describe("state array", () => {
   const bau = Bau();
-  it("array empty", () => {
-    const state = bau.state([]);
-    assert(Array.isArray(state.val));
-  });
-  it("array not empty", () => {
-    const state = bau.state([1]);
-    assert(Array.isArray(state.val));
-    assert.equal(state.val[0], 1);
-  });
-  it("set one element", () => {
-    const state = bau.state([1]);
-    state.val[0] = 2;
-  });
-  it("set brand new array", () => {
-    const state = bau.state([1]);
-    state.val = [2];
-  });
-  it("push", () => {
-    const state = bau.state([]);
-    assert.equal(state.val.length, 0);
-    // Push one
-    state.val.push("banana");
-    assert.equal(state.val.length, 1);
-    assert.equal(state.val[0], "banana");
-    // Push multiple
-    state.val.push("mango", "grape");
-    assert.equal(state.val.length, 3);
-    assert.equal(state.val[2], "grape");
-  });
-  it("pop", () => {
-    // pop: remove the last element
-    const state = bau.state(["banana", "apple", "mango"]);
-    state.val.pop();
-    assert.equal(state.val.length, 2);
-  });
-  it("shift", () => {
-    // remove the first element
-    const state = bau.state(["banana", "apple", "mango"]);
-    state.val.shift();
-    assert.equal(state.val.length, 2);
-    assert.equal(state.val[0], "apple");
-  });
-  it("unshift", () => {
-    // unshift: add item at the front
-    const state = bau.state(["banana", "mango"]);
-    state.val.unshift("apple");
-    assert.equal(state.val.length, 3);
-    assert.equal(state.val[0], "apple");
+  const fruits = () => bau.state(["banana", "apple", "mango"]);
 
-    // unshift: add item at the front
-    state.val.unshift("ananas", "melon");
-    assert.equal(state.val.length, 5);
-    assert.equal(state.val[0], "ananas");
-    assert.equal(state.val[1], "melon");
+  it("is an array", () => {
+    const state = bau.state([]);
+    assert(Array.isArray(state.val));
+    assert.equal(state.val.length, 0);
   });
-  it("splice: remove one item", () => {
-    const state = bau.state(["banana", "apple", "mango"]);
-    state.val.splice(1, 1);
-    assert.equal(state.val.length, 2);
-    assert.equal(state.val[1], "mango");
+
+  it("set an item", () => {
+    const state = fruits();
+    state.val[0] = "kiwi";
+    assert.deepEqual(state.val, ["kiwi", "apple", "mango"]);
   });
-  it("splice: remove the last 2", () => {
-    const state = bau.state(["banana", "apple", "mango"]);
-    state.val.splice(-2, 2);
-    assert.equal(state.val.length, 1);
-    assert.equal(state.val[0], "banana");
+
+  it("set a new array", () => {
+    const state = fruits();
+    state.val = ["kiwi"];
+    assert.deepEqual(state.val, ["kiwi"]);
+    assert.deepEqual(state.rawVal, ["kiwi"]);
   });
+
+  it("push returns the new length", () => {
+    const state = fruits();
+    assert.equal(state.val.push("kiwi", "lemon"), 5);
+    assert.deepEqual(state.val.slice(3), ["kiwi", "lemon"]);
+  });
+
+  it("pop returns the last item", () => {
+    const state = fruits();
+    assert.equal(state.val.pop(), "mango");
+    assert.deepEqual(state.val, ["banana", "apple"]);
+  });
+
+  it("shift returns the first item", () => {
+    const state = fruits();
+    assert.equal(state.val.shift(), "banana");
+    assert.deepEqual(state.val, ["apple", "mango"]);
+  });
+
+  it("unshift adds items at the front, in order", () => {
+    const state = fruits();
+    state.val.unshift("kiwi", "lemon");
+    assert.deepEqual(state.val, ["kiwi", "lemon", "banana", "apple", "mango"]);
+  });
+
+  it("splice returns the removed items", () => {
+    const state = fruits();
+    assert.deepEqual(state.val.splice(1, 1), ["apple"]);
+    assert.deepEqual(state.val, ["banana", "mango"]);
+  });
+
+  it("splice with a negative start", () => {
+    const state = fruits();
+    assert.deepEqual(state.val.splice(-2, 1), ["apple"]);
+    assert.deepEqual(state.val, ["banana", "mango"]);
+  });
+
   it("sort", () => {
-    const state = bau.state(["banana", "apple"]);
+    const state = fruits();
     state.val.sort();
-    assert.equal(state.val[0], "apple");
+    assert.deepEqual(state.val, ["apple", "banana", "mango"]);
   });
+
   it("reverse", () => {
-    const state = bau.state(["banana", "apple"]);
+    const state = fruits();
     state.val.reverse();
-    assert.equal(state.val[0], "apple");
+    assert.deepEqual(state.val, ["mango", "apple", "banana"]);
+  });
+
+  it("an object item is a proxy of the same state", () => {
+    const state = bau.state([{ name: "a" }]);
+    state.val[0].name = "b";
+    assert.equal(state.rawVal[0].name, "b");
   });
 });

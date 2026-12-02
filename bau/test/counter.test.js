@@ -1,35 +1,32 @@
-import { describe, it, assert, vi, expect } from "vitest";
+import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
-import { nextFrame } from "./frame";
+import { mount, nextFrame } from "./helpers";
 
-describe("counter", async () => {
+describe("counter", () => {
   const bau = Bau();
-  const { div, p, button, span } = bau.tags;
+  const { div, span, button } = bau.tags;
 
-  const countState = bau.state(0);
-
-  const Counter = () =>
-    div(
-      p("Counter: ", span({ id: "counter-value" }, countState)),
-      button(
-        {
-          id: "my-button",
-          onclick: () => {
-            countState.val++;
-          },
-        },
-        "Click"
-      )
+  const Counter = () => {
+    const count = bau.state(0);
+    return div(
+      span(count),
+      button({ onclick: () => count.val++ }, "+")
     );
+  };
 
-  it("click", async () => {
-    document.body.appendChild(Counter());
-    let counterValue = document.getElementById("counter-value");
-    assert.equal(counterValue.innerText, "0");
+  it("increments on each click", async () => {
+    const el = mount(Counter());
+    const value = el.querySelector("span");
+    assert.equal(value.textContent, "0");
 
-    document.getElementById("my-button").click();
+    el.querySelector("button").click();
     await nextFrame();
-    assert.equal(counterValue.innerText, "1");
+    assert.equal(value.textContent, "1");
+
+    el.querySelector("button").click();
+    el.querySelector("button").click();
+    await nextFrame();
+    assert.equal(value.textContent, "3");
   });
 });

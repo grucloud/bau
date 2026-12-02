@@ -2,88 +2,33 @@ import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
 
-describe("tags", async () => {
+describe("tagsNS", () => {
   const bau = Bau();
-  const { tagsNS } = bau;
 
-  it("tagsNSTest_svg", () => {
-    const { circle, path, svg } = tagsNS("http://www.w3.org/2000/svg");
-    const dom = svg(
+  it("svg", () => {
+    const { svg, circle, path } = bau.tagsNS("http://www.w3.org/2000/svg");
+    const el = svg(
       { width: "16px", viewBox: "0 0 50 50" },
-      circle({
-        cx: "25",
-        cy: "25",
-        r: "20",
-        stroke: "black",
-        "stroke-width": "2",
-        fill: "yellow",
-      }),
-      circle({
-        cx: "16",
-        cy: "20",
-        r: "2",
-        stroke: "black",
-        "stroke-width": "2",
-        fill: "black",
-      }),
-      circle({
-        cx: "34",
-        cy: "20",
-        r: "2",
-        stroke: "black",
-        "stroke-width": "2",
-        fill: "black",
-      }),
-      path({
-        d: "M 15 30 Q 25 40, 35 30",
-        stroke: "black",
-        "stroke-width": "2",
-        fill: "transparent",
-      })
+      circle({ cx: "25", cy: "25", r: "20", "stroke-width": "2" }),
+      path({ d: "M 15 30 Q 25 40, 35 30" })
     );
     assert.equal(
-      dom.outerHTML,
-      '<svg width="16px" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" stroke="black" stroke-width="2" fill="yellow"></circle><circle cx="16" cy="20" r="2" stroke="black" stroke-width="2" fill="black"></circle><circle cx="34" cy="20" r="2" stroke="black" stroke-width="2" fill="black"></circle><path d="M 15 30 Q 25 40, 35 30" stroke="black" stroke-width="2" fill="transparent"></path></svg>'
+      el.outerHTML,
+      '<svg width="16px" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" stroke-width="2"></circle><path d="M 15 30 Q 25 40, 35 30"></path></svg>'
     );
+    assert.equal(el.namespaceURI, "http://www.w3.org/2000/svg");
+    assert.equal(el.firstChild.namespaceURI, "http://www.w3.org/2000/svg");
   });
-  it("tagsNSTest_math", () => {
-    const { circle, path, svg } = tagsNS("http://www.w3.org/2000/svg");
-    const dom = svg(
-      { width: "16px", viewBox: "0 0 50 50" },
-      circle({
-        cx: "25",
-        cy: "25",
-        r: "20",
-        stroke: "black",
-        "stroke-width": "2",
-        fill: "yellow",
-      }),
-      circle({
-        cx: "16",
-        cy: "20",
-        r: "2",
-        stroke: "black",
-        "stroke-width": "2",
-        fill: "black",
-      }),
-      circle({
-        cx: "34",
-        cy: "20",
-        r: "2",
-        stroke: "black",
-        "stroke-width": "2",
-        fill: "black",
-      }),
-      path({
-        d: "M 15 30 Q 25 40, 35 30",
-        stroke: "black",
-        "stroke-width": "2",
-        fill: "transparent",
-      })
+
+  it("mathml", () => {
+    const { math, mfrac, mn } = bau.tagsNS(
+      "http://www.w3.org/1998/Math/MathML"
     );
+    const el = math(mfrac(mn(1), mn(2)));
     assert.equal(
-      dom.outerHTML,
-      '<svg width="16px" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" stroke="black" stroke-width="2" fill="yellow"></circle><circle cx="16" cy="20" r="2" stroke="black" stroke-width="2" fill="black"></circle><circle cx="34" cy="20" r="2" stroke="black" stroke-width="2" fill="black"></circle><path d="M 15 30 Q 25 40, 35 30" stroke="black" stroke-width="2" fill="transparent"></path></svg>'
+      el.outerHTML,
+      "<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>"
     );
+    assert.equal(el.namespaceURI, "http://www.w3.org/1998/Math/MathML");
   });
 });

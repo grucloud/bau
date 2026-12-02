@@ -1,7 +1,7 @@
 import { describe, it, assert, vi, expect } from "vitest";
 
 import Bau from "../bau";
-import { nextFrame } from "./frame";
+import { mount, nextFrame } from "./helpers";
 
 // A reactive function (a child or a prop given as a function) is subscribed
 // to the states it reads on every run, not only the first one. A state read
@@ -29,15 +29,9 @@ describe("conditional dependencies", () => {
     text: bau.state("a"),
   });
 
-  const attach = (el) => {
-    // Bindings of elements not in the document are cleaned up
-    document.body.appendChild(el);
-    return el;
-  };
-
   it("a child function tracks a state read on a later run", async () => {
     const { show, text } = createStates();
-    const el = attach(p(() => (show.val ? text.val : "")));
+    const el = mount(p(() => (show.val ? text.val : "")));
     assert.equal(el.textContent, "");
 
     show.val = true;
@@ -47,12 +41,11 @@ describe("conditional dependencies", () => {
     text.val = "b";
     await nextFrame();
     assert.equal(el.textContent, "b");
-    el.remove();
   });
 
   it("a prop function tracks a state read on a later run", async () => {
     const { show, text } = createStates();
-    const el = attach(p({ title: () => (show.val ? text.val : "") }));
+    const el = mount(p({ title: () => (show.val ? text.val : "") }));
     assert.equal(el.title, "");
 
     show.val = true;
@@ -62,12 +55,11 @@ describe("conditional dependencies", () => {
     text.val = "b";
     await nextFrame();
     assert.equal(el.title, "b");
-    el.remove();
   });
 
   it("reading every state up front", async () => {
     const { show, text } = createStates();
-    const el = attach(
+    const el = mount(
       p(() => {
         const value = text.val;
         return show.val ? value : "";
@@ -80,13 +72,12 @@ describe("conditional dependencies", () => {
     text.val = "b";
     await nextFrame();
     assert.equal(el.textContent, "b");
-    el.remove();
   });
 
   it("bau.derive tracks the states read on every run", async () => {
     const { show, text } = createStates();
     const value = bau.derive(() => (show.val ? text.val : ""));
-    const el = attach(p(value));
+    const el = mount(p(value));
     assert.equal(el.textContent, "");
 
     show.val = true;
@@ -97,12 +88,11 @@ describe("conditional dependencies", () => {
     await nextFrame();
     assert.equal(value.val, "b");
     assert.equal(el.textContent, "b");
-    el.remove();
   });
   it("subscribes a binding to a state once", async () => {
     const { show, text } = createStates();
     const render = vi.fn();
-    const el = attach(
+    const el = mount(
       p(() => {
         render();
         return show.val ? text.val : "";
@@ -131,6 +121,5 @@ describe("conditional dependencies", () => {
     await nextFrame();
     expect(render).toHaveBeenCalledTimes(7);
     assert.equal(el.textContent, "");
-    el.remove();
   });
 });
