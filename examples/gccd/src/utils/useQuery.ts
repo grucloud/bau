@@ -2,6 +2,10 @@ import { State } from "@grucloud/bau";
 
 import { Context } from "@grucloud/bau-ui/context";
 
+// Given as the last argument of the action: forward the signal to fetch, so
+// that a run replaced by a newer one cancels its request
+export type QueryOptions = { signal: AbortSignal };
+
 type Query = {
   data: State<any>;
   error: State<any>;
@@ -22,23 +26,30 @@ export default function (context: Context) {
     const completed = bau.state(false);
     const data = bau.state(options?.initialState ?? "");
     const error = bau.state("");
+    // The controller of the last run
+    let controller: AbortController | undefined;
 
+    // A new run aborts the previous one: its result, or its error, is
+    // ignored, so the states always come from the last run. An aborted run
+    // resolves to undefined.
     const run = async (...args: any[]) => {
-      if (loading.val) {
-        return;
-      }
+      controller?.abort();
+      const current = new AbortController();
+      controller = current;
       try {
         error.val = "";
         loading.val = true;
         completed.val = false;
 
-        const result = await action(...args);
+        const result = await action(...args, { signal: current.signal });
+        if (current.signal.aborted) return;
 
         data.val = result;
         completed.val = true;
         loading.val = false;
         return result;
       } catch (exception: any) {
+        if (current.signal.aborted) return;
         error.val = exception.message;
         completed.val = true;
         loading.val = false;
