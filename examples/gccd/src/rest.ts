@@ -12,11 +12,15 @@ export default function (context: Context) {
     "Content-Type": "application/json",
   };
 
+  // signal: aborts the request, see useQuery
+  type FetchOptions = { signal?: AbortSignal };
+
   async function doFetch(
     url: string,
     method: string,
     body?: object,
     params?: Record<string, string>,
+    { signal }: FetchOptions = {},
     headers: any = headersDefault
   ) {
     const jwt = localStorage.getItem("JWT");
@@ -24,8 +28,9 @@ export default function (context: Context) {
       headers.Authorization = `Bearer ${jwt}`;
     }
 
+    // No "?" without parameters
     const buildUrl = () =>
-      params
+      params && Object.keys(params).length
         ? `${config.apiUrl}${url}?${new URLSearchParams(params).toString()}`
         : `${config.apiUrl}${url}`;
 
@@ -36,6 +41,7 @@ export default function (context: Context) {
         method,
         body: JSON.stringify(body),
         headers,
+        signal,
       });
       // response from Delete
       if (response.status == 204) {
@@ -64,6 +70,8 @@ export default function (context: Context) {
         _error.response = response;
       }
     } catch (error: any) {
+      // Aborted by a newer request: no alert
+      if (error.name == "AbortError") throw error;
       _error = error;
       _errorAlert = () => Alert(error.message);
     }
@@ -80,7 +88,8 @@ export default function (context: Context) {
   }
 
   return {
-    get: (url: string, params = {}) => doFetch(url, "GET", undefined, params),
+    get: (url: string, params = {}, options: FetchOptions = {}) =>
+      doFetch(url, "GET", undefined, params, options),
     post: (url: string, data = {}) => doFetch(url, "POST", data),
     patch: (url: string, data = {}) => doFetch(url, "PATCH", data),
     put: (url: string, data = {}) => doFetch(url, "PUT", data),

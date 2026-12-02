@@ -137,6 +137,31 @@ test.describe("Browsing", () => {
     await expect(row(page, "cloud-authentication", "aws-1")).toContainText("us-east-1");
   });
 
+  test("shows the last organisation when the previous one answers late", async ({ page }) => {
+    // The projects of acme answer after the ones of globex
+    let releaseAcme = () => {};
+    const acmeHeld = new Promise<void>((resolve) => (releaseAcme = resolve));
+    await page.route(/\/api\/v1\/org\/acme\/project/, async (route) => {
+      await acmeHeld;
+      // The request may have been aborted by then
+      await route.continue().catch(() => {});
+    });
+
+    await page.goto("/org/acme");
+    await expect(page.getByRole("heading", { name: "Organisation acme" })).toBeVisible();
+    // globex, while the projects of acme are still loading: its projects
+    // are fetched too, and it has none
+    const globexProjects = page.waitForResponse(/\/api\/v1\/org\/globex\/project/);
+    await page.evaluate(() => window.history.pushState({}, "", "/org/globex"));
+    await expect(page.getByRole("heading", { name: "Organisation globex" })).toBeVisible();
+    await globexProjects;
+
+    // The late answer of acme doesn't replace the projects of globex
+    releaseAcme();
+    await page.waitForTimeout(500);
+    await expect(row(page, "project", "website")).toHaveCount(0);
+  });
+
   test("an unknown page", async ({ page }) => {
     await page.goto("/nowhere/to/be/found");
     await expect(page.getByText(/not found/i).first()).toBeVisible();

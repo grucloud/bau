@@ -1,16 +1,21 @@
 import { Context } from "@grucloud/bau-ui/context";
-import useQuery from "../utils/useQuery";
+import useQuery, { type QueryOptions } from "../utils/useQuery";
 
 export default function (context: Context) {
   const { rest } = context;
   const query = useQuery(context);
 
   return {
-    getAllByUserQuery: query(() => rest.get(`runs`), { initialState: [] }),
+    getAllByUserQuery: query(
+      ({ signal }: QueryOptions) => rest.get(`runs`, {}, { signal }),
+      { initialState: [] }
+    ),
     getAllByWorkspaceQuery: query(
-      ({ org_id, project_id, workspace_id }: any) =>
+      ({ org_id, project_id, workspace_id }: any, { signal }: QueryOptions) =>
         rest.get(
-          `org/${org_id}/project/${project_id}/workspace/${workspace_id}/run`
+          `org/${org_id}/project/${project_id}/workspace/${workspace_id}/run`,
+          {},
+          { signal }
         ),
       { initialState: [] }
     ),
@@ -20,10 +25,16 @@ export default function (context: Context) {
         data
       )
     ),
-    getByIdQuery: query(({ org_id, project_id, workspace_id, run_id }: any) =>
-      rest.get(
-        `org/${org_id}/project/${project_id}/workspace/${workspace_id}/run/${run_id}`
-      )
+    getByIdQuery: query(
+      (
+        { org_id, project_id, workspace_id, run_id }: any,
+        { signal }: QueryOptions
+      ) =>
+        rest.get(
+          `org/${org_id}/project/${project_id}/workspace/${workspace_id}/run/${run_id}`,
+          {},
+          { signal }
+        )
     ),
     patchQuery: query(
       ({ org_id, project_id, workspace_id, run_id }: any, data: any) =>

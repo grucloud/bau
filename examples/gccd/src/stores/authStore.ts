@@ -1,11 +1,13 @@
 import { Context } from "@grucloud/bau-ui/context";
-import useQuery from "../utils/useQuery";
+import useQuery, { type QueryOptions } from "../utils/useQuery";
 
 export default function (context: Context) {
   const { rest, bau, config, window } = context;
   const query = useQuery(context);
 
-  const meQuery = query(() => rest.get("me"));
+  const meQuery = query(({ signal }: QueryOptions) =>
+    rest.get("me", {}, { signal })
+  );
   const logoutQuery = query(() => rest.post("auth/logout"));
 
   const accountDeleteQuery = query(() => rest.del("me"));
