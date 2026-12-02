@@ -1,6 +1,6 @@
 // The context given to every component factory: bau, css, the config, the
-// refresher, announce, the toast functions and the stores, like the gccd
-// example. The stores hold the states, the rest is in the context.
+// refresher, announce, the toast functions and the stores. The stores hold
+// the states, the rest is in the context.
 
 import type { Context } from "@grucloud/bau-ui/context";
 import type { Refresher } from "./feeds/refresh";
