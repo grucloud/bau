@@ -817,6 +817,8 @@ export default function manage(context: AppContext) {
                 bauMounted: ({ element }: { element: HTMLElement }) => element.focus(),
                 onclick: () => {
                   const title = feedTitle(data.getFeed(feed.id) ?? feed);
+                  // Its request, if it is being fetched, is no longer needed
+                  refresher.cancel(feed.id);
                   data.removeFeed(feed.id);
                   announce(`Removed ${title}`);
                 },

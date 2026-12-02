@@ -453,6 +453,48 @@ test.describe("Managing feeds", () => {
     await expect(status(page)).toHaveText("Removed CSS Tricks (renamed)");
   });
 
+  test("a feed being fetched for the first time shows a skeleton", async ({ page }) => {
+    await mockFeeds(page);
+    // CSS-Tricks answers when released; the other feeds at once
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/api\/feed\?url=https%3A%2F%2Fcss-tricks/, async (route) => {
+      await held;
+      await route.fallback();
+    });
+    await page.goto("./all");
+    await expect(navCount(page, /^All items/)).toHaveText(String(TOTAL - 3));
+
+    await navLink(page, /^CSS-Tricks/).click();
+    await expect(main(page).locator(".skeleton").first()).toBeVisible();
+    await expect(main(page).getByText("No items yet")).toHaveCount(0);
+
+    release();
+    await expect(items(page)).toHaveCount(3);
+    await expect(main(page).locator(".skeleton")).toHaveCount(0);
+  });
+
+  test("removing a feed being fetched aborts its request", async ({ page }) => {
+    await mockFeeds(page);
+    // CSS-Tricks doesn't answer until released
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/api\/feed\?url=https%3A%2F%2Fcss-tricks/, async (route) => {
+      await held;
+      await route.fulfill({ json: { ok: false, error: { kind: "network", message: "late" } } }).catch(() => {});
+    });
+    const aborted = page.waitForEvent("requestfailed", (request) => request.url().includes("css-tricks"));
+    await page.goto("./feeds");
+
+    const row = page.locator(".feed-row", { hasText: "css-tricks.com/feed" });
+    await row.getByRole("button", { name: "Remove CSS-Tricks" }).click();
+    await row.getByRole("button", { name: "Remove", exact: true }).click();
+    expect((await aborted).failure()?.errorText).toMatch(/aborted/i);
+    release();
+    await expect(navLink(page, /^CSS-Tricks/)).toHaveCount(0);
+    await expect(status(page)).toHaveText("Removed CSS-Tricks");
+  });
+
   test("feed health: errors, stale feeds, retry", async ({ page }) => {
     let simonUp = false;
     const old = new Date(Date.now() - 60 * 24 * 3600_000);

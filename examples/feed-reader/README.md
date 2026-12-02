@@ -39,7 +39,7 @@ This is the challenge's frontend-only path:
 
 The urls are clean paths under the base of the app: `/all`, `/category/Design`, `/feed/<id>`, `/item/<id>`, `/search/<query>`, `/digest`, `/saved`, `/feeds`.
 
-[bau-router](../../bau-router) is set up like in the gccd example:
+The routing uses [bau-router](../../bau-router):
 
 - [src/routes.ts](./src/routes.ts) is the route tree, the single source of truth of the urls. A path is a regex: bau-router joins the paths of a route and its parents, and the named groups, like `(?<feedId>[^/]+)`, become the props of the page. Each route gives the title, the layout (the landing page or the app) and the component.
 - The components are loaded on demand with `@grucloud/bau-ui/lazy`, straight from [src/ui](./src/ui): the default export of a module takes the context and returns the component, which gets the named groups as props, like `PageFeedView({ feedId })`. The components given to the router are prefixed with `Page`, in `src/ui/page*.ts`.
@@ -103,7 +103,7 @@ Most feeds can't be fetched from a browser because of CORS. A small endpoint, `a
 
 ### Components
 
-Like in the gccd example, the context is the one object passed around: [src/main.ts](./src/main.ts) creates it with `createContext({ config })`, then adds:
+The context is the one object passed around: [src/main.ts](./src/main.ts) creates it with `createContext({ config })`, then adds:
 
 - `context.refresher`: fetches the feeds into the data store;
 - `context.announce(message)`: tells screen reader users what happened, from [src/announcer.ts](./src/announcer.ts), which keeps the message of its live region in its own state;
@@ -138,7 +138,7 @@ export default function pageFeedView(context) {
 | [src/feeds/parse.ts](./src/feeds/parse.ts) | RSS, Atom and RDF parsing, dates, feed discovery |
 | [src/feeds/sanitize.ts](./src/feeds/sanitize.ts) | HTML cleaning for the reader view |
 | [src/feeds/opml.ts](./src/feeds/opml.ts) | OPML import and export |
-| [src/feeds/refresh.ts](./src/feeds/refresh.ts) | Fetching with a concurrency limit, error classification, backoff, auto refresh |
+| [src/feeds/refresh.ts](./src/feeds/refresh.ts) | Fetching with a concurrency limit, error classification, backoff, auto refresh; a request is aborted when its feed is removed or the refresher stops |
 | [src/stores/dataStore.ts](./src/stores/dataStore.ts) | Feeds, categories, items, read and saved marks, preferences, persistence |
 | [src/routes.ts](./src/routes.ts), [src/onLocationChange.ts](./src/onLocationChange.ts) | Routes, with bau-router |
 | [src/context.ts](./src/context.ts), [src/stores](./src/stores) | The context and the stores |

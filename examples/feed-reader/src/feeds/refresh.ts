@@ -4,6 +4,7 @@
 //   a timeout or a 503 is temporary and retried with exponential backoff
 // - conditional requests (ETag, Last-Modified): unchanged feeds are cheap
 // - automatic refresh at the interval chosen by the user
+// - requests aborted when their feed is removed, or when the refresher stops
 
 import type { DataStore } from "../stores/dataStore";
 import type { Feed, FeedError, ParsedFeed } from "../types";
@@ -74,17 +75,19 @@ export type FetchResult =
   | { ok: true; envelope: Extract<Envelope, { ok: true }>; feed?: ParsedFeed }
   | { ok: false; error: Omit<FeedError, "time"> };
 
+// signal: aborts the request; then the promise rejects with an AbortError
 export const fetchAndParse = async (
   url: string,
   feed?: Feed,
-  { discover = false } = {},
+  { discover = false, signal }: { discover?: boolean; signal?: AbortSignal } = {},
 ): Promise<FetchResult> => {
   let envelope: Envelope;
   try {
-    const response = await fetch(apiUrl(url, feed));
+    const response = await fetch(apiUrl(url, feed), { signal });
     if (!response.ok) throw new Error(`${response.status}`);
     envelope = await response.json();
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw error;
     // The endpoint itself is missing, e.g. on a static host
     return {
       ok: false,
@@ -101,7 +104,7 @@ export const fetchAndParse = async (
   } catch (error) {
     // A web page: follow the feed it links to
     const found = discover ? discoverFeedUrl(envelope.body, envelope.url) : undefined;
-    if (found && found != envelope.url) return fetchAndParse(found);
+    if (found && found != envelope.url) return fetchAndParse(found, undefined, { signal });
     const message = error instanceof FeedParseError ? error.message : undefined;
     return { ok: false, error: describeError("parse", undefined, message) };
   }
@@ -111,13 +114,26 @@ export const createRefresher = (store: DataStore) => {
   const queue: string[] = [];
   let running = 0;
   const waiters = new Map<string, (() => void)[]>();
+  // The requests in flight, by feed
+  const controllers = new Map<string, AbortController>();
 
   const refreshNow = async (feedId: string) => {
     const feed = store.getFeed(feedId);
     if (!feed) return 0;
+    const controller = new AbortController();
+    controllers.set(feedId, controller);
     store.setFetching(feedId, true);
-    const result = await fetchAndParse(feed.url, feed);
-    store.setFetching(feedId, false);
+    let result: FetchResult;
+    try {
+      result = await fetchAndParse(feed.url, feed, { signal: controller.signal });
+    } catch (error) {
+      // Aborted: the feed was removed, or the refresher stopped
+      if (controller.signal.aborted) return 0;
+      throw error;
+    } finally {
+      controllers.delete(feedId);
+      store.setFetching(feedId, false);
+    }
     const current = store.getFeed(feedId);
     // Removed while fetching
     if (!current) return 0;
@@ -157,6 +173,12 @@ export const createRefresher = (store: DataStore) => {
     return added;
   };
 
+  // Resolves the waiters of a feed: fetched, or no longer to fetch
+  const release = (feedId: string) => {
+    for (const resolve of waiters.get(feedId) ?? []) resolve();
+    waiters.delete(feedId);
+  };
+
   const pump = () => {
     while (running < CONCURRENCY && queue.length) {
       const feedId = queue.shift()!;
@@ -165,8 +187,7 @@ export const createRefresher = (store: DataStore) => {
         .catch(() => 0)
         .then((added) => {
           running--;
-          for (const resolve of waiters.get(feedId) ?? []) resolve();
-          waiters.delete(feedId);
+          release(feedId);
           lastAdded += added;
           pump();
         });
@@ -174,6 +195,17 @@ export const createRefresher = (store: DataStore) => {
   };
 
   let lastAdded = 0;
+
+  // Aborts the request of a feed, and takes it out of the queue: when the
+  // feed is removed
+  const cancel = (feedId: string) => {
+    controllers.get(feedId)?.abort();
+    const index = queue.indexOf(feedId);
+    if (index >= 0) {
+      queue.splice(index, 1);
+      release(feedId);
+    }
+  };
 
   // Resolves once the feed has been fetched
   const refresh = (feedId: string) =>
@@ -217,9 +249,14 @@ export const createRefresher = (store: DataStore) => {
     if (due.length) refreshAll(due.map((feed) => feed.id));
     timer = setInterval(tick, 30_000);
   };
-  const stop = () => clearInterval(timer);
+  // Stops the automatic refresh, and the requests in flight or queued
+  const stop = () => {
+    clearInterval(timer);
+    for (const feedId of [...queue]) cancel(feedId);
+    for (const controller of controllers.values()) controller.abort();
+  };
 
-  return { refresh, refreshAll, start, stop };
+  return { refresh, refreshAll, cancel, start, stop };
 };
 
 export type Refresher = ReturnType<typeof createRefresher>;
