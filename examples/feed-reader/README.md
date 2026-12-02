@@ -138,7 +138,7 @@ export default function pageFeedView(context) {
 | [src/feeds/parse.ts](./src/feeds/parse.ts) | RSS, Atom and RDF parsing, dates, feed discovery |
 | [src/feeds/sanitize.ts](./src/feeds/sanitize.ts) | HTML cleaning for the reader view |
 | [src/feeds/opml.ts](./src/feeds/opml.ts) | OPML import and export |
-| [src/feeds/refresh.ts](./src/feeds/refresh.ts) | Fetching with a concurrency limit, error classification, backoff, auto refresh |
+| [src/feeds/refresh.ts](./src/feeds/refresh.ts) | Fetching with a concurrency limit, error classification, backoff, auto refresh; a request is aborted when its feed is removed or the refresher stops |
 | [src/stores/dataStore.ts](./src/stores/dataStore.ts) | Feeds, categories, items, read and saved marks, preferences, persistence |
 | [src/routes.ts](./src/routes.ts), [src/onLocationChange.ts](./src/onLocationChange.ts) | Routes, with bau-router |
 | [src/context.ts](./src/context.ts), [src/stores](./src/stores) | The context and the stores |

@@ -583,6 +583,16 @@ export default function itemList(context: AppContext) {
       return data.prefs.unreadOnly ? list.filter((item) => !data.isRead(item.id)) : list;
     };
 
+    // The first fetch of the feeds of the view is running: they have no
+    // items yet, read or not. A view without feeds, like the saved items,
+    // waits for the first fetch of any feed.
+    const firstLoad = () => {
+      const fetching = data.fetching.val;
+      if (!feedIds) return fetching.length > 0 && !data.allItems().length;
+      const ids = feedIds();
+      return ids.some((id) => fetching.includes(id)) && !data.itemsOfFeeds(ids).length;
+    };
+
     const apply = () => {
       shown.val = PAGE_SIZE;
       applied.val = ++revision;
@@ -663,8 +673,7 @@ export default function itemList(context: AppContext) {
       ensureSnapshot();
       const limit = shown.val;
       if (!snapshot.length) {
-        // Loading or really empty
-        return div(() => (data.fetching.val.length && !data.allItems().length ? Skeleton() : empty()));
+        return div(() => (firstLoad() ? Skeleton() : empty()));
       }
       const layout = data.prefs.layout;
       return div(
