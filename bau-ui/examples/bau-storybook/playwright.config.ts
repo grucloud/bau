@@ -16,8 +16,11 @@ export default defineConfig({
   },
   projects: [
     {
-      name: "chrome",
-      use: { channel: "chrome" },
+      // Playwright's headless Chromium, the version Playwright is tested with.
+      // The installed Google Chrome (channel "chrome") sometimes hung in
+      // browser.newContext().
+      name: "chromium",
+      use: { browserName: "chromium" },
     },
   ],
   webServer: {
