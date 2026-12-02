@@ -38,5 +38,8 @@ export type ComponentGeneric = (
 ) => ComponentReturned;
 
 export type ComponentOption = {
-  class?: string;
+  // A class, or a list of classes, nested lists included
+  class?: string | ClassList;
 } & DefaultDesignProps;
+
+export type ClassList = (string | undefined | false | null | ClassList)[];

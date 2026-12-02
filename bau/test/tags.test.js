@@ -13,6 +13,10 @@ describe("tags", async () => {
     const el = p("hello");
     assert.equal(el.outerHTML, "<p>hello</p>");
   });
+  it("class as a list, nested lists included", () => {
+    const el = div({ class: ["a", ["b", "", ["c"]], undefined, "d"] });
+    assert.equal(el.outerHTML, '<div class="a b c d"></div>');
+  });
   it("p with props", () => {
     const el = p({ style: "border: 1px solid" }, "hello");
     assert.equal(el.outerHTML, '<p style="border: 1px solid;">hello</p>');

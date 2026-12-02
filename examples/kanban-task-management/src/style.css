@@ -1,0 +1,279 @@
+/* Design tokens and base styles. The theme is set on <html data-theme>. */
+
+:root {
+  --accent: #5b5bd6;
+  --accent-hover: #7c7cf0;
+  --accent-subtle: #5b5bd61f;
+  --danger: #e5484d;
+  --danger-hover: #f2777b;
+
+  --bg: #f3f5fa;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --text: #16171d;
+  --muted: #6b7280;
+  --line: #e3e7f0;
+  --column-new: linear-gradient(180deg, #e9edf7 0%, #e9edf780 100%);
+  --shadow: 0 4px 6px #3641531a;
+  --backdrop: #00000080;
+
+  --radius: 0.5rem;
+  --radius-lg: 0.75rem;
+  --sidebar-width: 16.5rem;
+  --header-height: 4.5rem;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #17181e;
+  --surface: #23242c;
+  --surface-raised: #2b2c35;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --line: #353743;
+  --column-new: linear-gradient(180deg, #23242c 0%, #23242c80 100%);
+  --shadow: 0 4px 6px #0000004d;
+  --backdrop: #000000a6;
+  color-scheme: dark;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --sidebar-width: 18.75rem;
+    --header-height: 6rem;
+  }
+}
+
+/* bau-ui's global style sets its own colors on :root */
+html:root {
+  background-color: var(--bg);
+  color: var(--text);
+  font: 500 0.8125rem / 1.6 var(--font);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+svg.icon {
+  flex-shrink: 0;
+}
+
+/* Buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 2.5rem;
+  padding: 0 1.25rem;
+  border: none;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s;
+  white-space: nowrap;
+}
+
+.btn-lg {
+  min-height: 3rem;
+  font-size: 0.9375rem;
+  padding: 0 1.5rem;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  background-color: var(--accent-subtle);
+  color: var(--accent);
+}
+
+:root[data-theme="dark"] .btn-secondary {
+  background-color: #fff;
+}
+
+.btn-secondary:hover {
+  background-color: #5b5bd640;
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background-color: var(--danger-hover);
+}
+
+.btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  color: var(--text);
+  background-color: var(--accent-subtle);
+}
+
+/* Form fields */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.field-label,
+.field > label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .field-label,
+:root[data-theme="dark"] .field > label {
+  color: #fff;
+}
+
+.input-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.input,
+.select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #828fa340;
+  border-radius: 0.25rem;
+  background-color: transparent;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.input::placeholder {
+  color: var(--text);
+  opacity: 0.25;
+}
+
+.input:hover,
+.select:hover {
+  border-color: var(--accent);
+}
+
+.input:focus-visible,
+.select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+textarea.input {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+  padding-right: 8rem;
+}
+
+.input-error {
+  position: absolute;
+  right: 1rem;
+  top: 0;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  color: var(--danger);
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+
+.input-error:empty {
+  display: none;
+}
+
+.select {
+  appearance: none;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath fill='none' stroke='%235b5bd6' stroke-width='2' d='M1 1l4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 1rem center;
+}
+
+.select option {
+  background-color: var(--surface);
+  color: var(--text);
+}
