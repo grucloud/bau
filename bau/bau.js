@@ -16,7 +16,6 @@ export const toPropsAndChildren = (args) =>
 export default function Bau(input) {
   let _window = input?.window ?? window;
   let { document } = _window;
-  let _debounce;
   let stateSet = new Set();
   let _stateOps = [];
   let _curDeps;
@@ -51,18 +50,19 @@ export default function Bau(input) {
     binding.detachedAt ??= _cleanUpCount;
     return binding.detachedAt == _cleanUpCount;
   };
-  let bindingCleanUp = () => {
-    if (!_debounce) {
-      _debounce = _window.requestAnimationFrame(() => {
-        _cleanUpCount++;
-        stateSet.forEach((state) => {
-          state.bindings = state.bindings.filter(isBindingAlive);
-          !state.bindings.length && !state.computed && stateSet.delete(state);
-        });
-        _debounce = undefined;
+  // Called at the end of processDom only. processDom runs at most once a
+  // frame: it is scheduled when no state change is pending, and the changes
+  // made while it runs are scheduled for the next frame. A clean up runs at
+  // most once a frame too, so a binding is dropped only when its element
+  // has been out of the document for a frame.
+  let bindingCleanUp = () =>
+    _window.requestAnimationFrame(() => {
+      _cleanUpCount++;
+      stateSet.forEach((state) => {
+        state.bindings = state.bindings.filter(isBindingAlive);
+        !state.bindings.length && !state.computed && stateSet.delete(state);
       });
-    }
-  };
+    });
   // The number of state changes so far: a binding ignores the changes made
   // before it was created, its element already shows them
   let _opCount = 0;
@@ -392,7 +392,7 @@ export default function Bau(input) {
     return state;
   };
 
-  let add = (element, children = []) => {
+  let add = (element, children) => {
     for (let child of children) {
       if (Array.isArray(child)) {
         add(element, child);
