@@ -1,7 +1,7 @@
 {
   "name": "@grucloud/bausaurus-core",
   "description": "core utilities for Bausaurus",
-  "version": "0.204.0",
+  "version": "0.300.0",
   "type": "module",
   "license": "BSD",
   "files": [
@@ -18,9 +18,9 @@
   "author": "Frederic Heem",
   "scripts": {},
   "dependencies": {
-    "@grucloud/bau": "^0.204.0",
-    "@grucloud/bau-css": "^0.204.0",
-    "@grucloud/bau-ui": "^0.204.0"
+    "@grucloud/bau": "^0.300.0",
+    "@grucloud/bau-css": "^0.300.0",
+    "@grucloud/bau-ui": "^0.300.0"
   },
   "repository": {
     "type": "git",
