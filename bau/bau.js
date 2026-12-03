@@ -359,9 +359,10 @@ export default function Bau(input) {
     state.val = runAndCaptureDeps(computed, deps);
 
     let listener = { computed, state };
-    for (let dep of new Set([...deps.g].filter((dep) => !deps.s.has(dep)))) {
-      if (!dep.listeners.some((l) => l.state === state)) dep.listeners.push(listener);
-    }
+    for (let dep of deps.g)
+      deps.s.has(dep) ||
+        dep.listeners.some((l) => l.state === state) ||
+        dep.listeners.push(listener);
     state.dirty = false;
   };
 
@@ -517,9 +518,8 @@ export default function Bau(input) {
       render:
         ({ renderItem }) =>
         (arr) => {
-          arr = toItems(arr);
-          for (let i = 0; i < arr.length; i++)
-            container.appendChild(renderItem(arr[i], i));
+          for (let [i, item] of toItems(arr).entries())
+            container.appendChild(renderItem(item, i));
           return container;
         },
       renderItem,
