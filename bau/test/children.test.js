@@ -41,9 +41,60 @@ describe("children", () => {
     await nextFrame();
     assert.equal(html(), "[<span>a</span><span>b</span><span>c</span>]");
 
+    items.val = ["d", "e", "f", "g"];
+    await nextFrame();
+    assert.equal(
+      html(),
+      "[<span>d</span><span>e</span><span>f</span><span>g</span>]"
+    );
+
     items.val = ["x"];
     await nextFrame();
     assert.equal(html(), "[<span>x</span>]");
+  });
+
+  it("a render can reuse its elements in another order", async () => {
+    const kept = span("kept");
+    const first = bau.state(true);
+    const el = mount(
+      div("[", () => (first.val ? [kept, span("x")] : [span("y"), kept]), "]")
+    );
+    assert.equal(el.innerHTML, "[<span>kept</span><span>x</span>]");
+
+    first.val = false;
+    await nextFrame();
+    assert.equal(el.innerHTML, "[<span>y</span><span>kept</span>]");
+
+    first.val = true;
+    await nextFrame();
+    assert.equal(el.innerHTML, "[<span>kept</span><span>x</span>]");
+  });
+
+  it("a render can reuse its single element in a list", async () => {
+    const kept = span("kept");
+    const many = bau.state(false);
+    const el = mount(
+      div("[", () => (many.val ? [span("y"), kept, span("z")] : kept), "]")
+    );
+    many.val = true;
+    await nextFrame();
+    assert.equal(
+      el.innerHTML,
+      "[<span>y</span><span>kept</span><span>z</span>]"
+    );
+
+    many.val = false;
+    await nextFrame();
+    assert.equal(el.innerHTML, "[<span>kept</span>]");
+  });
+
+  it("a render can return the same element", async () => {
+    const kept = span("kept");
+    const count = bau.state(0);
+    const el = mount(div(() => (count.val, kept)));
+    count.val = 1;
+    await nextFrame();
+    assert.equal(el.innerHTML, "<span>kept</span>");
   });
 
   it("an error thrown while rendering is logged", () => {
@@ -56,6 +107,29 @@ describe("children", () => {
     });
     expect(consoleError).toHaveBeenCalledWith(error);
     assert(el instanceof HTMLElement);
+    consoleError.mockRestore();
+  });
+
+  it("an error thrown while updating is logged, the element is kept", async () => {
+    const error = new Error("boom");
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    const count = bau.state(0);
+    const el = mount(
+      div(() => {
+        if (count.val == 1) throw error;
+        return span(count.val);
+      })
+    );
+    count.val = 1;
+    await nextFrame();
+    expect(consoleError).toHaveBeenCalledWith(error);
+    assert.equal(el.innerHTML, "<span>0</span>");
+
+    count.val = 2;
+    await nextFrame();
+    assert.equal(el.innerHTML, "<span>2</span>");
     consoleError.mockRestore();
   });
 

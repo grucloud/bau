@@ -7,6 +7,14 @@ let toVal = (state) => (isState(state) ? state.rawVal : state);
 let toArray = (el) => (Array.isArray(el) ? el : [el]);
 let isState = (state) => state?.__isState;
 let METHODS = ["splice", "push", "pop", "shift", "unshift", "sort", "reverse"];
+// Props handled by bau, not set on the element
+let LIFECYCLE_PROPS = [
+  "bauUpdate",
+  "bauCreated",
+  "bauMounted",
+  "bauUnmounted",
+  "bauChildMutated",
+];
 
 export const toPropsAndChildren = (args) =>
   !isState(args[0]) && isObject(args[0])
@@ -146,9 +154,9 @@ export default function Bau(input) {
   // binding: no allocation on each render.
   let renderAndTrack = (binding) => {
     let prevDeps = _curDeps;
-    _curDeps =
-      binding.tracker ??
-      (binding.tracker = { g: { add: (dep) => subscribe(binding, dep) } });
+    _curDeps = binding.tracker ??= {
+      g: { add: (dep) => subscribe(binding, dep) },
+    };
     try {
       return binding.renderInferred({ element: binding.element });
     } finally {
@@ -186,18 +194,23 @@ export default function Bau(input) {
       if (newElement !== element && !isAttribute) {
         let newEls = toArray((binding.element = toDom(newElement)));
         let oldEls = toArray(element);
-        let i = 0;
-        for (; i < oldEls.length && i < newEls.length; i++) {
-          oldEls[i].replaceWith(toDom(newEls[i]));
-        }
-        let newI = i;
-        while (newEls.length > newI) {
-          newEls[newI - 1].after(newEls[newI]);
-          newI++;
-        }
-        while (oldEls.length > i) {
-          oldEls[i].remove();
-          i++;
+        if (oldEls.length == 1) {
+          // The most common case
+          oldEls[0].replaceWith(...newEls);
+        } else if (newEls.some((el) => el.parentNode)) {
+          // Elements already in the page are reused, maybe in another
+          // order: replacing by index could replace an element just moved
+          let reused = new Set(newEls);
+          oldEls[0].before(...newEls);
+          for (let el of oldEls) reused.has(el) || el.remove();
+        } else {
+          // New elements only, the fastest: replace the old ones by index
+          let i = 0;
+          for (; i < oldEls.length && i < newEls.length; i++)
+            oldEls[i].replaceWith(newEls[i]);
+          for (let j = i; j < newEls.length; j++)
+            newEls[j - 1].after(newEls[j]);
+          for (; i < oldEls.length; i++) oldEls[i].remove();
         }
       }
     }
@@ -249,33 +262,25 @@ export default function Bau(input) {
     data,
     parentProp
   ) => {
+    // Update an item element with its bauUpdate, or render it again
+    let updateItem = (oldEl, value, index) =>
+      oldEl.bauUpdate
+        ? oldEl.bauUpdate(oldEl, value)
+        : oldEl.replaceWith(renderDomItem(value, index));
     let replaceChildren = () => {
-      if (result.length == 0) {
-        element.textContent = "";
-      } else {
-        for (var i = 0; i < result.length && i < element.children.length; i++) {
-          const oldEl = element.children[i];
-          oldEl?.bauUpdate
-            ? oldEl.bauUpdate(oldEl, result[i])
-            : oldEl.replaceWith(renderDomItem(result[i], i));
-        }
-
-        let old = element.children[i];
-        if (old) {
-          while (old) {
-            const next = old.nextSibling;
-            old.remove();
-            old = next;
-          }
-        } else {
-          for (; i < result.length; i++) {
-            element.appendChild(renderDomItem(result[i], i));
-          }
-        }
+      // Clearing a list: textContent is the fastest
+      if (!result.length) return (element.textContent = "");
+      let i = 0;
+      for (; i < result.length && i < element.children.length; i++)
+        updateItem(element.children[i], result[i], i);
+      // Remove the extra children, or append the new items
+      for (let old = element.children[i], next; old; old = next) {
+        next = old.nextSibling;
+        old.remove();
       }
+      for (; i < result.length; i++)
+        element.appendChild(renderDomItem(result[i], i));
     };
-    let removeChild = (key) =>
-      element[key] && element.removeChild(element[key]);
     return {
       assign: replaceChildren,
       sort: replaceChildren,
@@ -283,12 +288,7 @@ export default function Bau(input) {
       setItem: () => {
         let index = parentProp[0];
         let oldEl = element.children[index];
-        let value = data[index];
-        if (oldEl) {
-          oldEl?.bauUpdate
-            ? oldEl.bauUpdate(oldEl, value)
-            : oldEl.replaceWith(renderDomItem(value, index));
-        }
+        oldEl && updateItem(oldEl, data[index], index);
       },
       push: () => {
         for (let i = 0; i < args.length; i++)
@@ -297,12 +297,10 @@ export default function Bau(input) {
             renderDomItem(args[i], data.length - args.length + i)
           );
       },
-      unshift: () => {
-        for (let i = args.length - 1; i >= 0; i--)
-          element.prepend(renderDomItem(args[i], i));
-      },
-      pop: () => removeChild("lastChild"),
-      shift: () => removeChild("firstChild"),
+      unshift: () =>
+        element.prepend(...args.map((item, i) => renderDomItem(item, i))),
+      pop: () => element.lastChild?.remove(),
+      shift: () => element.firstChild?.remove(),
       splice: () => {
         const { length } = element.children;
         let [start, deleteCount = length, ...newItems] = args;
@@ -379,9 +377,10 @@ export default function Bau(input) {
     state.val = runAndCaptureDeps(computed, deps);
 
     let listener = { computed, state };
-    for (let dep of new Set([...deps.g].filter((dep) => !deps.s.has(dep)))) {
-      if (!dep.listeners.some((l) => l.state === state)) dep.listeners.push(listener);
-    }
+    for (let dep of deps.g)
+      deps.s.has(dep) ||
+        dep.listeners.some((l) => l.state === state) ||
+        dep.listeners.push(listener);
     state.dirty = false;
   };
 
@@ -421,8 +420,6 @@ export default function Bau(input) {
     (isSettablePropCache[tag + "," + key] =
       getPropDescriptor(proto, key)?.set ?? 0);
 
-  let isParent = (p, e) => e && (e === p || isParent(p, e.parentNode));
-
   // Call back once the element is in the document, in the next frame. An
   // element created between two frames may be inserted by the update of the
   // next one, which runs after this callback: then it is called a frame later.
@@ -433,19 +430,18 @@ export default function Bau(input) {
         : retries && whenConnected(element, callback, retries - 1)
     );
 
-  let observerRemovedNode = (element, bauUnmounted = () => {}) => {
+  // Call bauUnmounted once, when the element or one of its parents is removed
+  let observerRemovedNode = (element, bauUnmounted) =>
     new _window.MutationObserver((mutationList, observer) => {
-      mutationList
-        .filter((record) => record.removedNodes)
-        .forEach((record) =>
-          [...record.removedNodes].find(
-            (removedNode) =>
-              isParent(removedNode, element) &&
-              (bauUnmounted({ element }), observer.disconnect(), true)
-          )
-        );
+      if (
+        mutationList.some((record) =>
+          [...record.removedNodes].some((node) => node.contains(element))
+        )
+      ) {
+        observer.disconnect();
+        bauUnmounted?.({ element });
+      }
     }).observe(element.ownerDocument, { childList: true, subtree: true });
-  };
 
   let observerChildNode = (element, bauChildMutated) =>
     new _window.MutationObserver((mutationList, observer) =>
@@ -460,49 +456,35 @@ export default function Bau(input) {
           ? document.createElementNS(namespace, name)
           : h(name);
         for (let [k, v] of Object.entries(props)) {
-          if (k == "bauUpdate") {
-            element[k] = v;
-          } else if (
-            [
-              "bauCreated",
-              "bauMounted",
-              "bauUnmounted",
-              "bauChildMutated",
-            ].includes(k)
-          ) {
+          if (k == "bauUpdate") element[k] = v;
+          if (v == null || LIFECYCLE_PROPS.includes(k)) continue;
+          let setter = isSettableProp(name, k, protoOf(element))
+            ? (v) => v !== undefined && (element[k] = v)
+            : (v) =>
+                element.setAttribute(
+                  k,
+                  // A list of classes, nested lists included
+                  Array.isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v
+                );
+          if (isState(v)) {
+            bind(
+              { deps: [v], render: () => () => (setter(v.val), element) },
+              true
+            );
+          } else if (isFunction(v) && (!k.startsWith("on") || v.isDerived)) {
+            bindInferred(() => (setter(v({ element })), element), true);
+          } else if (v.renderProp) {
+            bind(
+              {
+                deps: v.deps,
+                render: () => (...values) => (
+                  setter(v.renderProp({ element })(...values)), element
+                ),
+              },
+              true
+            );
           } else {
-            let setter = isSettableProp(name, k, protoOf(element))
-              ? (v) => v !== undefined && (element[k] = v)
-              : (v) =>
-                  element.setAttribute(
-                    k,
-                    // A list of classes, nested lists included
-                    Array.isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v
-                  );
-            if (v == null) {
-            } else if (isState(v)) {
-              bind(
-                { deps: [v], render: () => () => (setter(v.val), element) },
-                true
-              );
-            } else if (isFunction(v) && (!k.startsWith("on") || v.isDerived)) {
-              bindInferred(() => (setter(v({ element })), element), true);
-            } else if (v.renderProp) {
-              bind(
-                {
-                  deps: v["deps"],
-                  render: () => () => (
-                    setter(
-                      v["renderProp"]({ element })(...v["deps"].map(toVal))
-                    ),
-                    element
-                  ),
-                },
-                true
-              );
-            } else {
-              setter(v);
-            }
+            setter(v);
           }
         }
         props.bauChildMutated &&
@@ -559,9 +541,8 @@ export default function Bau(input) {
       render:
         ({ renderItem }) =>
         (arr) => {
-          arr = toItems(arr);
-          for (let i = 0; i < arr.length; i++)
-            container.appendChild(renderItem(arr[i], i));
+          for (let [i, item] of toItems(arr).entries())
+            container.appendChild(renderItem(item, i));
           return container;
         },
       renderItem,
