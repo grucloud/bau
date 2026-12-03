@@ -7,6 +7,14 @@ let toVal = (state) => (isState(state) ? state.rawVal : state);
 let toArray = (el) => (Array.isArray(el) ? el : [el]);
 let isState = (state) => state?.__isState;
 let METHODS = ["splice", "push", "pop", "shift", "unshift", "sort", "reverse"];
+// Props handled by bau, not set on the element
+let LIFECYCLE_PROPS = [
+  "bauUpdate",
+  "bauCreated",
+  "bauMounted",
+  "bauUnmounted",
+  "bauChildMutated",
+];
 
 export const toPropsAndChildren = (args) =>
   !isState(args[0]) && isObject(args[0])
@@ -444,49 +452,35 @@ export default function Bau(input) {
           ? document.createElementNS(namespace, name)
           : h(name);
         for (let [k, v] of Object.entries(props)) {
-          if (k == "bauUpdate") {
-            element[k] = v;
-          } else if (
-            [
-              "bauCreated",
-              "bauMounted",
-              "bauUnmounted",
-              "bauChildMutated",
-            ].includes(k)
-          ) {
+          if (k == "bauUpdate") element[k] = v;
+          if (v == null || LIFECYCLE_PROPS.includes(k)) continue;
+          let setter = isSettableProp(name, k, protoOf(element))
+            ? (v) => v !== undefined && (element[k] = v)
+            : (v) =>
+                element.setAttribute(
+                  k,
+                  // A list of classes, nested lists included
+                  Array.isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v
+                );
+          if (isState(v)) {
+            bind(
+              { deps: [v], render: () => () => (setter(v.val), element) },
+              true
+            );
+          } else if (isFunction(v) && (!k.startsWith("on") || v.isDerived)) {
+            bindInferred(() => (setter(v({ element })), element), true);
+          } else if (v.renderProp) {
+            bind(
+              {
+                deps: v.deps,
+                render: () => (...values) => (
+                  setter(v.renderProp({ element })(...values)), element
+                ),
+              },
+              true
+            );
           } else {
-            let setter = isSettableProp(name, k, protoOf(element))
-              ? (v) => v !== undefined && (element[k] = v)
-              : (v) =>
-                  element.setAttribute(
-                    k,
-                    // A list of classes, nested lists included
-                    Array.isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v
-                  );
-            if (v == null) {
-            } else if (isState(v)) {
-              bind(
-                { deps: [v], render: () => () => (setter(v.val), element) },
-                true
-              );
-            } else if (isFunction(v) && (!k.startsWith("on") || v.isDerived)) {
-              bindInferred(() => (setter(v({ element })), element), true);
-            } else if (v.renderProp) {
-              bind(
-                {
-                  deps: v["deps"],
-                  render: () => () => (
-                    setter(
-                      v["renderProp"]({ element })(...v["deps"].map(toVal))
-                    ),
-                    element
-                  ),
-                },
-                true
-              );
-            } else {
-              setter(v);
-            }
+            setter(v);
           }
         }
         props.bauChildMutated &&
