@@ -83,9 +83,13 @@ export default function Bau(input) {
       iStart = iEnd;
       iEnd = _stateOps.length;
     } while (iStart < iEnd);
+    // The states changed while updating the DOM (by a render) are applied
+    // at the next frame
+    let stateOps = _stateOps;
+    _stateOps = [];
     // Group the ops of this frame by binding, keeping their order
     let opsByBinding = new Map();
-    for (let [state, op, count] of _stateOps)
+    for (let [state, op, count] of stateOps)
       for (let binding of state.bindings) {
         if (count <= binding.since) continue;
         opsByBinding.has(binding) ||
@@ -122,7 +126,6 @@ export default function Bau(input) {
         update(binding, ["assign", toItems(state.rawVal)]);
       }
     }
-    _stateOps = [];
     bindingCleanUp();
   };
 
