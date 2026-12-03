@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<!-- The icon of the site, where the report is published with it -->
+<link rel="icon" type="image/png" href="favicon-32x32.png" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Benchmark · Vanilla JS vs SolidJS vs Svelte vs Bau.js vs Vue vs Angular vs React</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #161a23;
+    --border: #262b36;
+    --ink: #e6e8ee;
+    --dim: #8b93a7;
+    --accent: #7dd3fc;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--bg);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .num, .value, .score, .chip, .ratio {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  main { max-width: 1200px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { margin: 0; font-size: 32px; font-weight: 650; letter-spacing: -0.01em; }
+  .subtitle { margin: 4px 0 20px; color: var(--dim); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .chip {
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--dim);
+    font-size: 12px;
+  }
+  table.summary tbody tr[data-name] { cursor: pointer; }
+  table.summary tbody th { border-left: 3px solid var(--c); font-weight: 600; white-space: nowrap; text-align: left; }
+  table.summary tbody th, table.summary td.metric { padding: 12px 16px; height: 50px; }
+  table.summary tbody th .fw { color: var(--c); }
+  table.summary .tag { display: none; }
+  table.summary tr.is-reference .tag { display: inline; }
+  table.summary tr.is-reference th { background: rgba(255, 255, 255, 0.03); }
+  table.summary th.measure { text-align: left; }
+  .hint { margin: 8px 0 0; color: var(--dim); font-size: 12px; }
+  thead th[data-name] { cursor: pointer; }
+  thead th.is-reference .fw { text-decoration: underline; text-underline-offset: 4px; }
+  td.cell.reference { background: rgba(255, 255, 255, 0.03); cursor: default; }
+  .tag {
+    margin-left: 8px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: normal;
+    color: var(--dim);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    vertical-align: middle;
+  }
+  td.metric { background: var(--bg-r); }
+  .score { font-size: 20px; font-weight: 700; color: var(--r); }
+  .score span { font-size: 13px; margin-left: 1px; }
+  .score small { margin-left: 4px; font: 600 12px system-ui, -apple-system, sans-serif; white-space: nowrap; }
+  h2 { margin: 36px 0 12px; font-size: 20px; font-weight: 650; }
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--dim);
+    border-bottom: 1px solid var(--border);
+  }
+  .fw { color: var(--c); }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+  th.bench { text-align: left; font-weight: normal; padding: 7px 16px; width: 30%; cursor: help; }
+  .label { font-weight: 600; }
+  td { padding: 7px 16px; vertical-align: middle; min-width: 110px; }
+  td.cell { cursor: help; }
+  td.empty { color: var(--dim); }
+  td.cell { background: var(--bg-r); border-left: 1px solid var(--bg); }
+  .ratio { color: var(--r); font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .ratio small { font-size: 12px; margin-left: 1px; font-weight: 600; }
+  .ratio.big { font-size: 22px; }
+  #scale { display: flex; gap: 6px; }
+  .legend { display: flex; align-items: center; gap: 6px; margin: 16px 0 0; color: var(--dim); font-size: 12px; }
+  .swatch {
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--r);
+    background: var(--bg-r);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 600;
+  }
+  tfoot th, tfoot td { padding: 14px 16px; border-top: 1px solid var(--border); }
+  tfoot th { text-align: left; font-weight: 600; }
+  footer { margin-top: 24px; color: var(--dim); font-size: 13px; max-width: 80ch; }
+  footer b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Benchmark</h1>
+  <div class="subtitle">The CPU, memory and start-up benchmarks of js-framework-benchmark, keyed, reproduced, the size of each framework, and the code of each implementation</div>
+  <div class="chips"><span class="chip">03/12/2026, 18:34:59</span><span class="chip">Chromium 159.0.8154.6</span><span class="chip">Apple M2</span><span class="chip">Darwin 24.6.0</span><span class="chip">node 26.13.1</span><span class="chip">3 iterations</span></div>
+  <div class="table-wrap"><table class="summary">
+    <thead><tr><th>compared to <span class="versus"></span></th><th class="measure">CPU</th><th class="measure">memory</th><th class="measure">start-up</th><th class="measure">size</th><th class="measure">code</th></tr></thead>
+    <tbody><tr data-name="vanillajs" style="--c:#f7df1e">
+      <th><span class="fw">Vanilla JS</span><span class="tag">reference</span></th><td class="metric" data-table="cpu" data-name="vanillajs" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="memory" data-name="vanillajs" data-worse="more" data-better="less"><div class="score"></div></td><td class="metric" data-table="startup" data-name="vanillajs" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="size" data-name="vanillajs" data-row="gzip" data-worse="larger" data-better="smaller"><div class="score"></div></td><td class="metric" data-table="code" data-name="vanillajs" data-row="characters" data-worse="longer" data-better="shorter"><div class="score"></div></td>
+    </tr><tr data-name="solid" style="--c:#4f88c6">
+      <th><span class="fw">SolidJS</span><span class="tag">reference</span></th><td class="metric" data-table="cpu" data-name="solid" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="memory" data-name="solid" data-worse="more" data-better="less"><div class="score"></div></td><td class="metric" data-table="startup" data-name="solid" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="size" data-name="solid" data-row="gzip" data-worse="larger" data-better="smaller"><div class="score"></div></td><td class="metric" data-table="code" data-name="solid" data-row="characters" data-worse="longer" data-better="shorter"><div class="score"></div></td>
+    </tr><tr data-name="svelte" style="--c:#ff3e00">
+      <th><span class="fw">Svelte</span><span class="tag">reference</span></th><td class="metric" data-table="cpu" data-name="svelte" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="memory" data-name="svelte" data-worse="more" data-better="less"><div class="score"></div></td><td class="metric" data-table="startup" data-name="svelte" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="size" data-name="svelte" data-row="gzip" data-worse="larger" data-better="smaller"><div class="score"></div></td><td class="metric" data-table="code" data-name="svelte" data-row="characters" data-worse="longer" data-better="shorter"><div class="score"></div></td>
+    </tr><tr data-name="bau" style="--c:#c4b5fd">
+      <th><span class="fw">Bau.js</span><span class="tag">reference</span></th><td class="metric" data-table="cpu" data-name="bau" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="memory" data-name="bau" data-worse="more" data-better="less"><div class="score"></div></td><td class="metric" data-table="startup" data-name="bau" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="size" data-name="bau" data-row="gzip" data-worse="larger" data-better="smaller"><div class="score"></div></td><td class="metric" data-table="code" data-name="bau" data-row="characters" data-worse="longer" data-better="shorter"><div class="score"></div></td>
+    </tr><tr data-name="vue" style="--c:#42b883">
+      <th><span class="fw">Vue</span><span class="tag">reference</span></th><td class="metric" data-table="cpu" data-name="vue" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="memory" data-name="vue" data-worse="more" data-better="less"><div class="score"></div></td><td class="metric" data-table="startup" data-name="vue" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="size" data-name="vue" data-row="gzip" data-worse="larger" data-better="smaller"><div class="score"></div></td><td class="metric" data-table="code" data-name="vue" data-row="characters" data-worse="longer" data-better="shorter"><div class="score"></div></td>
+    </tr><tr data-name="angular" style="--c:#dd0031">
+      <th><span class="fw">Angular</span><span class="tag">reference</span></th><td class="metric" data-table="cpu" data-name="angular" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="memory" data-name="angular" data-worse="more" data-better="less"><div class="score"></div></td><td class="metric" data-table="startup" data-name="angular" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="size" data-name="angular" data-row="gzip" data-worse="larger" data-better="smaller"><div class="score"></div></td><td class="metric" data-table="code" data-name="angular" data-row="characters" data-worse="longer" data-better="shorter"><div class="score"></div></td>
+    </tr><tr data-name="react" style="--c:#61dafb">
+      <th><span class="fw">React</span><span class="tag">reference</span></th><td class="metric" data-table="cpu" data-name="react" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="memory" data-name="react" data-worse="more" data-better="less"><div class="score"></div></td><td class="metric" data-table="startup" data-name="react" data-worse="slower" data-better="faster"><div class="score"></div></td><td class="metric" data-table="size" data-name="react" data-row="gzip" data-worse="larger" data-better="smaller"><div class="score"></div></td><td class="metric" data-table="code" data-name="react" data-row="characters" data-worse="longer" data-better="shorter"><div class="score"></div></td>
+    </tr></tbody>
+  </table></div>
+  <div class="hint">Click a framework to compare to it.</div>
+  <h2>CPU</h2>
+  <div class="table-wrap"><table>
+      <thead><tr><th>slower than <span class="versus"></span></th><th data-name="vanillajs" style="--c:#f7df1e"><span class="fw">Vanilla JS</span></th><th data-name="solid" style="--c:#4f88c6"><span class="fw">SolidJS</span></th><th data-name="svelte" style="--c:#ff3e00"><span class="fw">Svelte</span></th><th data-name="bau" style="--c:#c4b5fd"><span class="fw">Bau.js</span></th><th data-name="vue" style="--c:#42b883"><span class="fw">Vue</span></th><th data-name="angular" style="--c:#dd0031"><span class="fw">Angular</span></th><th data-name="react" style="--c:#61dafb"><span class="fw">React</span></th></tr></thead>
+      <tbody><tr><th class="bench" title="01_run1k · creating 1,000 rows (5 warmup runs)"><div class="label">create 1,000 rows</div></th><td class="cell" data-table="cpu" data-name="vanillajs" data-row="01_run1k" title="25.5 ms median · min 25.2 · max 26.3 · JavaScript 1.73 ms"></td><td class="cell" data-table="cpu" data-name="solid" data-row="01_run1k" title="26.8 ms median · min 26.5 · max 27.0 · JavaScript 2.78 ms"></td><td class="cell" data-table="cpu" data-name="svelte" data-row="01_run1k" title="27.1 ms median · min 26.8 · max 27.1 · JavaScript 2.90 ms"></td><td class="cell" data-table="cpu" data-name="bau" data-row="01_run1k" title="28.4 ms median · min 28.0 · max 28.9 · JavaScript 4.26 ms"></td><td class="cell" data-table="cpu" data-name="vue" data-row="01_run1k" title="27.5 ms median · min 27.0 · max 28.0 · JavaScript 3.65 ms"></td><td class="cell" data-table="cpu" data-name="angular" data-row="01_run1k" title="49.2 ms median · min 48.2 · max 49.7 · JavaScript 5.04 ms"></td><td class="cell" data-table="cpu" data-name="react" data-row="01_run1k" title="29.2 ms median · min 28.6 · max 29.7 · JavaScript 5.53 ms"></td></tr><tr><th class="bench" title="02_replace1k · updating all 1,000 rows (5 warmup runs)"><div class="label">replace 1,000 rows</div></th><td class="cell" data-table="cpu" data-name="vanillajs" data-row="02_replace1k" title="27.1 ms median · min 26.3 · max 28.5 · JavaScript 3.26 ms"></td><td class="cell" data-table="cpu" data-name="solid" data-row="02_replace1k" title="28.0 ms median · min 27.8 · max 28.5 · JavaScript 4.87 ms"></td><td class="cell" data-table="cpu" data-name="svelte" data-row="02_replace1k" title="28.6 ms median · min 28.5 · max 28.7 · JavaScript 5.46 ms"></td><td class="cell" data-table="cpu" data-name="bau" data-row="02_replace1k" title="29.1 ms median · min 29.0 · max 30.3 · JavaScript 5.94 ms"></td><td class="cell" data-table="cpu" data-name="vue" data-row="02_replace1k" title="29.7 ms median · min 29.4 · max 30.8 · JavaScript 6.20 ms"></td><td class="cell" data-table="cpu" data-name="angular" data-row="02_replace1k" title="48.9 ms median · min 48.4 · max 50.5 · JavaScript 8.52 ms"></td><td class="cell" data-table="cpu" data-name="react" data-row="02_replace1k" title="31.6 ms median · min 31.6 · max 31.9 · JavaScript 8.90 ms"></td></tr><tr><th class="bench" title="03_update10th1k_x16 · updating every 10th row for 1,000 rows (3 warmup runs) · 16× CPU slowdown"><div class="label">update every 10th row</div></th><td class="cell" data-table="cpu" data-name="vanillajs" data-row="03_update10th1k_x16" title="53.8 ms median · min 52.0 · max 54.6 · JavaScript 2.91 ms"></td><td class="cell" data-table="cpu" data-name="solid" data-row="03_update10th1k_x16" title="63.3 ms median · min 57.8 · max 70.4 · JavaScript 6.80 ms"></td><td class="cell" data-table="cpu" data-name="svelte" data-row="03_update10th1k_x16" title="63.0 ms median · min 61.4 · max 63.4 · JavaScript 6.32 ms"></td><td class="cell" data-table="cpu" data-name="bau" data-row="03_update10th1k_x16" title="64.2 ms median · min 62.6 · max 69.8 · JavaScript 5.34 ms"></td><td class="cell" data-table="cpu" data-name="vue" data-row="03_update10th1k_x16" title="66.5 ms median · min 64.8 · max 78.4 · JavaScript 8.64 ms"></td><td class="cell" data-table="cpu" data-name="angular" data-row="03_update10th1k_x16" title="64.5 ms median · min 57.6 · max 67.6 · JavaScript 8.38 ms"></td><td class="cell" data-table="cpu" data-name="react" data-row="03_update10th1k_x16" title="69.2 ms median · min 66.0 · max 69.4 · JavaScript 11.4 ms"></td></tr><tr><th class="bench" title="04_select1k · highlighting a selected row (5 warmup runs) · 16× CPU slowdown"><div class="label">select a row</div></th><td class="cell" data-table="cpu" data-name="vanillajs" data-row="04_select1k" title="15.4 ms median · min 13.3 · max 18.9 · JavaScript 1.87 ms"></td><td class="cell" data-table="cpu" data-name="solid" data-row="04_select1k" title="17.6 ms median · min 17.0 · max 17.7 · JavaScript 1.48 ms"></td><td class="cell" data-table="cpu" data-name="svelte" data-row="04_select1k" title="18.7 ms median · min 16.4 · max 20.2 · JavaScript 4.81 ms"></td><td class="cell" data-table="cpu" data-name="bau" data-row="04_select1k" title="14.9 ms median · min 11.7 · max 16.1 · JavaScript 2.41 ms"></td><td class="cell" data-table="cpu" data-name="vue" data-row="04_select1k" title="18.2 ms median · min 14.7 · max 20.0 · JavaScript 4.61 ms"></td><td class="cell" data-table="cpu" data-name="angular" data-row="04_select1k" title="18.9 ms median · min 18.7 · max 20.9 · JavaScript 4.07 ms"></td><td class="cell" data-table="cpu" data-name="react" data-row="04_select1k" title="20.3 ms median · min 16.4 · max 21.4 · JavaScript 7.96 ms"></td></tr><tr><th class="bench" title="05_swap1k · swapping 2 rows of a table of 1,000 rows (5 warmup runs) · 4× CPU slowdown"><div class="label">swap 2 rows</div></th><td class="cell" data-table="cpu" data-name="vanillajs" data-row="05_swap1k" title="15.1 ms median · min 14.3 · max 16.2 · JavaScript 0.05 ms"></td><td class="cell" data-table="cpu" data-name="solid" data-row="05_swap1k" title="15.3 ms median · min 15.2 · max 15.6 · JavaScript 0.80 ms"></td><td class="cell" data-table="cpu" data-name="svelte" data-row="05_swap1k" title="16.2 ms median · min 15.7 · max 16.9 · JavaScript 1.48 ms"></td><td class="cell" data-table="cpu" data-name="bau" data-row="05_swap1k" title="17.6 ms median · min 15.9 · max 17.7 · JavaScript 0.79 ms"></td><td class="cell" data-table="cpu" data-name="vue" data-row="05_swap1k" title="16.7 ms median · min 16.2 · max 17.0 · JavaScript 1.32 ms"></td><td class="cell" data-table="cpu" data-name="angular" data-row="05_swap1k" title="25.9 ms median · min 25.2 · max 26.2 · JavaScript 1.10 ms"></td><td class="cell" data-table="cpu" data-name="react" data-row="05_swap1k" title="122.7 ms median · min 116.9 · max 127.2 · JavaScript 29.1 ms"></td></tr><tr><th class="bench" title="06_remove-one-1k · removing one row (5 warmup runs) · 2× CPU slowdown"><div class="label">remove a row</div></th><td class="cell" data-table="cpu" data-name="vanillajs" data-row="06_remove-one-1k" title="14.3 ms median · min 13.3 · max 14.3 · JavaScript 0.08 ms"></td><td class="cell" data-table="cpu" data-name="solid" data-row="06_remove-one-1k" title="12.9 ms median · min 12.9 · max 13.6 · JavaScript 0.41 ms"></td><td class="cell" data-table="cpu" data-name="svelte" data-row="06_remove-one-1k" title="13.6 ms median · min 13.4 · max 13.8 · JavaScript 0.60 ms"></td><td class="cell" data-table="cpu" data-name="bau" data-row="06_remove-one-1k" title="13.3 ms median · min 13.3 · max 13.5 · JavaScript 0.17 ms"></td><td class="cell" data-table="cpu" data-name="vue" data-row="06_remove-one-1k" title="14.4 ms median · min 13.8 · max 15.0 · JavaScript 1.40 ms"></td><td class="cell" data-table="cpu" data-name="angular" data-row="06_remove-one-1k" title="29.4 ms median · min 29.2 · max 29.8 · JavaScript 1.08 ms"></td><td class="cell" data-table="cpu" data-name="react" data-row="06_remove-one-1k" title="13.7 ms median · min 13.5 · max 14.6 · JavaScript 1.10 ms"></td></tr><tr><th class="bench" title="07_create10k · creating 10,000 rows (5 warmup runs)"><div class="label">create 10,000 rows</div></th><td class="cell" data-table="cpu" data-name="vanillajs" data-row="07_create10k" title="290.3 ms median · min 287.5 · max 302.7 · JavaScript 15.5 ms"></td><td class="cell" data-table="cpu" data-name="solid" data-row="07_create10k" title="250.8 ms median · min 250.7 · max 261.0 · JavaScript 21.4 ms"></td><td class="cell" data-table="cpu" data-name="svelte" data-row="07_create10k" title="261.9 ms median · min 261.8 · max 263.9 · JavaScript 33.7 ms"></td><td class="cell" data-table="cpu" data-name="bau" data-row="07_create10k" title="324.6 ms median · min 293.9 · max 328.8 · JavaScript 63.1 ms"></td><td class="cell" data-table="cpu" data-name="vue" data-row="07_create10k" title="266.6 ms median · min 264.7 · max 268.2 · JavaScript 31.7 ms"></td><td class="cell" data-table="cpu" data-name="angular" data-row="07_create10k" title="340.8 ms median · min 340.1 · max 342.5 · JavaScript 38.4 ms"></td><td class="cell" data-table="cpu" data-name="react" data-row="07_create10k" title="377.8 ms median · min 376.8 · max 384.7 · JavaScript 152.8 ms"></td></tr><tr><th class="bench" title="08_create1k-after1k_x2 · appending 1,000 rows to a table of 1,000 rows (5 warmup runs) · 2× CPU slowdown"><div class="label">append 1,000 rows to 1,000</div></th><td class="cell" data-table="cpu" data-name="vanillajs" data-row="08_create1k-after1k_x2" title="56.6 ms median · min 54.8 · max 58.7 · JavaScript 3.09 ms"></td><td class="cell" data-table="cpu" data-name="solid" data-row="08_create1k-after1k_x2" title="56.6 ms median · min 55.3 · max 58.1 · JavaScript 4.59 ms"></td><td class="cell" data-table="cpu" data-name="svelte" data-row="08_create1k-after1k_x2" title="57.1 ms median · min 56.7 · max 58.0 · JavaScript 5.45 ms"></td><td class="cell" data-table="cpu" data-name="bau" data-row="08_create1k-after1k_x2" title="63.2 ms median · min 59.6 · max 63.3 · JavaScript 7.70 ms"></td><td class="cell" data-table="cpu" data-name="vue" data-row="08_create1k-after1k_x2" title="60.0 ms median · min 59.8 · max 60.3 · JavaScript 7.21 ms"></td><td class="cell" data-table="cpu" data-name="angular" data-row="08_create1k-after1k_x2" title="78.1 ms median · min 75.7 · max 78.8 · JavaScript 8.19 ms"></td><td class="cell" data-table="cpu" data-name="react" data-row="08_create1k-after1k_x2" title="74.1 ms median · min 70.9 · max 74.7 · JavaScript 12.3 ms"></td></tr><tr><th class="bench" title="09_clear1k_x8 · clearing a table of 1,000 rows (5 warmup runs) · 8× CPU slowdown"><div class="label">clear 1,000 rows</div></th><td class="cell" data-table="cpu" data-name="vanillajs" data-row="09_clear1k_x8" title="20.7 ms median · min 20.2 · max 23.2 · JavaScript 16.7 ms"></td><td class="cell" data-table="cpu" data-name="solid" data-row="09_clear1k_x8" title="23.7 ms median · min 22.7 · max 23.8 · JavaScript 18.9 ms"></td><td class="cell" data-table="cpu" data-name="svelte" data-row="09_clear1k_x8" title="25.8 ms median · min 24.8 · max 28.9 · JavaScript 21.9 ms"></td><td class="cell" data-table="cpu" data-name="bau" data-row="09_clear1k_x8" title="22.2 ms median · min 21.8 · max 24.1 · JavaScript 18.4 ms"></td><td class="cell" data-table="cpu" data-name="vue" data-row="09_clear1k_x8" title="27.7 ms median · min 26.3 · max 28.8 · JavaScript 23.1 ms"></td><td class="cell" data-table="cpu" data-name="angular" data-row="09_clear1k_x8" title="32.3 ms median · min 31.5 · max 32.5 · JavaScript 29.8 ms"></td><td class="cell" data-table="cpu" data-name="react" data-row="09_clear1k_x8" title="34.5 ms median · min 31.8 · max 36.4 · JavaScript 29.9 ms"></td></tr></tbody><tfoot><tr><th>overall · geometric mean</th><td class="cell" data-table="cpu" data-name="vanillajs"></td><td class="cell" data-table="cpu" data-name="solid"></td><td class="cell" data-table="cpu" data-name="svelte"></td><td class="cell" data-table="cpu" data-name="bau"></td><td class="cell" data-table="cpu" data-name="vue"></td><td class="cell" data-table="cpu" data-name="angular"></td><td class="cell" data-table="cpu" data-name="react"></td></tr></tfoot>
+    </table></div>
+  <div class="legend">faster, smaller <span id="scale"></span> slower, larger</div>
+  <h2>Memory</h2>
+  <div class="table-wrap"><table>
+      <thead><tr><th>more than <span class="versus"></span></th><th data-name="vanillajs" style="--c:#f7df1e"><span class="fw">Vanilla JS</span></th><th data-name="solid" style="--c:#4f88c6"><span class="fw">SolidJS</span></th><th data-name="svelte" style="--c:#ff3e00"><span class="fw">Svelte</span></th><th data-name="bau" style="--c:#c4b5fd"><span class="fw">Bau.js</span></th><th data-name="vue" style="--c:#42b883"><span class="fw">Vue</span></th><th data-name="angular" style="--c:#dd0031"><span class="fw">Angular</span></th><th data-name="react" style="--c:#61dafb"><span class="fw">React</span></th></tr></thead>
+      <tbody><tr><th class="bench" title="21_ready-memory · memory usage after the page loaded"><div class="label">page loaded</div></th><td class="cell" data-table="memory" data-name="vanillajs" data-row="21_ready-memory" title="1.76 MB"></td><td class="cell" data-table="memory" data-name="solid" data-row="21_ready-memory" title="1.91 MB"></td><td class="cell" data-table="memory" data-name="svelte" data-row="21_ready-memory" title="1.88 MB"></td><td class="cell" data-table="memory" data-name="bau" data-row="21_ready-memory" title="1.79 MB"></td><td class="cell" data-table="memory" data-name="vue" data-row="21_ready-memory" title="2.01 MB median · min 2.01 MB · max 2.01 MB"></td><td class="cell" data-table="memory" data-name="angular" data-row="21_ready-memory" title="2.24 MB"></td><td class="cell" data-table="memory" data-name="react" data-row="21_ready-memory" title="2.23 MB median · min 2.23 MB · max 2.27 MB"></td></tr><tr><th class="bench" title="22_run-memory · memory usage after adding 1,000 rows"><div class="label">1,000 rows</div></th><td class="cell" data-table="memory" data-name="vanillajs" data-row="22_run-memory" title="2.04 MB median · min 2.04 MB · max 2.04 MB"></td><td class="cell" data-table="memory" data-name="solid" data-row="22_run-memory" title="3.10 MB median · min 3.10 MB · max 3.11 MB"></td><td class="cell" data-table="memory" data-name="svelte" data-row="22_run-memory" title="3.36 MB median · min 3.36 MB · max 3.36 MB"></td><td class="cell" data-table="memory" data-name="bau" data-row="22_run-memory" title="2.52 MB median · min 2.52 MB · max 2.52 MB"></td><td class="cell" data-table="memory" data-name="vue" data-row="22_run-memory" title="4.03 MB median · min 4.03 MB · max 4.03 MB"></td><td class="cell" data-table="memory" data-name="angular" data-row="22_run-memory" title="3.70 MB median · min 3.70 MB · max 3.70 MB"></td><td class="cell" data-table="memory" data-name="react" data-row="22_run-memory" title="4.46 MB median · min 4.45 MB · max 4.49 MB"></td></tr><tr><th class="bench" title="23_update5-memory · memory usage after clicking update every 10th row 5 times"><div class="label">update every 10th row, 5 times</div></th><td class="cell" data-table="memory" data-name="vanillajs" data-row="23_update5-memory" title="2.24 MB median · min 2.24 MB · max 2.24 MB"></td><td class="cell" data-table="memory" data-name="solid" data-row="23_update5-memory" title="3.18 MB median · min 3.18 MB · max 3.18 MB"></td><td class="cell" data-table="memory" data-name="svelte" data-row="23_update5-memory" title="3.61 MB median · min 3.61 MB · max 3.61 MB"></td><td class="cell" data-table="memory" data-name="bau" data-row="23_update5-memory" title="2.87 MB median · min 2.87 MB · max 2.87 MB"></td><td class="cell" data-table="memory" data-name="vue" data-row="23_update5-memory" title="4.24 MB median · min 4.24 MB · max 4.25 MB"></td><td class="cell" data-table="memory" data-name="angular" data-row="23_update5-memory" title="3.94 MB median · min 3.94 MB · max 3.94 MB"></td><td class="cell" data-table="memory" data-name="react" data-row="23_update5-memory" title="5.12 MB median · min 5.12 MB · max 5.15 MB"></td></tr><tr><th class="bench" title="25_run-clear-memory · memory usage after creating and clearing 1,000 rows 5 times"><div class="label">create and clear 1,000 rows, 5 times</div></th><td class="cell" data-table="memory" data-name="vanillajs" data-row="25_run-clear-memory" title="1.95 MB"></td><td class="cell" data-table="memory" data-name="solid" data-row="25_run-clear-memory" title="2.46 MB"></td><td class="cell" data-table="memory" data-name="svelte" data-row="25_run-clear-memory" title="2.45 MB median · min 2.45 MB · max 2.45 MB"></td><td class="cell" data-table="memory" data-name="bau" data-row="25_run-clear-memory" title="2.07 MB"></td><td class="cell" data-table="memory" data-name="vue" data-row="25_run-clear-memory" title="2.43 MB median · min 2.43 MB · max 2.43 MB"></td><td class="cell" data-table="memory" data-name="angular" data-row="25_run-clear-memory" title="2.90 MB median · min 2.90 MB · max 2.90 MB"></td><td class="cell" data-table="memory" data-name="react" data-row="25_run-clear-memory" title="3.16 MB median · min 3.16 MB · max 3.19 MB"></td></tr><tr><th class="bench" title="26_run-10k-memory · memory usage after adding 10,000 rows"><div class="label">10,000 rows</div></th><td class="cell" data-table="memory" data-name="vanillajs" data-row="26_run-10k-memory" title="3.64 MB median · min 3.64 MB · max 3.65 MB"></td><td class="cell" data-table="memory" data-name="solid" data-row="26_run-10k-memory" title="10.32 MB median · min 10.32 MB · max 10.32 MB"></td><td class="cell" data-table="memory" data-name="svelte" data-row="26_run-10k-memory" title="13.36 MB median · min 13.36 MB · max 13.36 MB"></td><td class="cell" data-table="memory" data-name="bau" data-row="26_run-10k-memory" title="7.64 MB median · min 7.64 MB · max 7.64 MB"></td><td class="cell" data-table="memory" data-name="vue" data-row="26_run-10k-memory" title="19.78 MB median · min 19.78 MB · max 19.78 MB"></td><td class="cell" data-table="memory" data-name="angular" data-row="26_run-10k-memory" title="12.76 MB median · min 12.76 MB · max 12.76 MB"></td><td class="cell" data-table="memory" data-name="react" data-row="26_run-10k-memory" title="21.15 MB"></td></tr></tbody><tfoot><tr><th>overall · geometric mean</th><td class="cell" data-table="memory" data-name="vanillajs"></td><td class="cell" data-table="memory" data-name="solid"></td><td class="cell" data-table="memory" data-name="svelte"></td><td class="cell" data-table="memory" data-name="bau"></td><td class="cell" data-table="memory" data-name="vue"></td><td class="cell" data-table="memory" data-name="angular"></td><td class="cell" data-table="memory" data-name="react"></td></tr></tfoot>
+    </table></div>
+  <h2>Start-up</h2>
+  <div class="table-wrap"><table>
+      <thead><tr><th>slower than <span class="versus"></span></th><th data-name="vanillajs" style="--c:#f7df1e"><span class="fw">Vanilla JS</span></th><th data-name="solid" style="--c:#4f88c6"><span class="fw">SolidJS</span></th><th data-name="svelte" style="--c:#ff3e00"><span class="fw">Svelte</span></th><th data-name="bau" style="--c:#c4b5fd"><span class="fw">Bau.js</span></th><th data-name="vue" style="--c:#42b883"><span class="fw">Vue</span></th><th data-name="angular" style="--c:#dd0031"><span class="fw">Angular</span></th><th data-name="react" style="--c:#61dafb"><span class="fw">React</span></th></tr></thead>
+      <tbody><tr><th class="bench" title="31_first-paint · from the navigation to the first contentful paint: the app shown (4× cpu slowdown)"><div class="label">first paint</div></th><td class="cell" data-table="startup" data-name="vanillajs" data-row="31_first-paint" title="52.0 ms median · min 52.0 ms · max 56.0 ms"></td><td class="cell" data-table="startup" data-name="solid" data-row="31_first-paint" title="64.0 ms"></td><td class="cell" data-table="startup" data-name="svelte" data-row="31_first-paint" title="64.0 ms median · min 64.0 ms · max 68.0 ms"></td><td class="cell" data-table="startup" data-name="bau" data-row="31_first-paint" title="60.0 ms median · min 56.0 ms · max 64.0 ms"></td><td class="cell" data-table="startup" data-name="vue" data-row="31_first-paint" title="68.0 ms"></td><td class="cell" data-table="startup" data-name="angular" data-row="31_first-paint" title="76.0 ms median · min 76.0 ms · max 84.0 ms"></td><td class="cell" data-table="startup" data-name="react" data-row="31_first-paint" title="96.0 ms"></td></tr><tr><th class="bench" title="32_script-bootup · the time running JavaScript while loading: compile and evaluate (4× cpu slowdown)"><div class="label">script boot-up</div></th><td class="cell" data-table="startup" data-name="vanillajs" data-row="32_script-bootup" title="2.90 ms median · min 2.01 ms · max 3.22 ms"></td><td class="cell" data-table="startup" data-name="solid" data-row="32_script-bootup" title="10.3 ms median · min 9.71 ms · max 10.7 ms"></td><td class="cell" data-table="startup" data-name="svelte" data-row="32_script-bootup" title="12.7 ms median · min 11.8 ms · max 13.1 ms"></td><td class="cell" data-table="startup" data-name="bau" data-row="32_script-bootup" title="6.57 ms median · min 6.07 ms · max 6.87 ms"></td><td class="cell" data-table="startup" data-name="vue" data-row="32_script-bootup" title="13.2 ms median · min 13.1 ms · max 13.5 ms"></td><td class="cell" data-table="startup" data-name="angular" data-row="32_script-bootup" title="22.6 ms median · min 22.2 ms · max 23.0 ms"></td><td class="cell" data-table="startup" data-name="react" data-row="32_script-bootup" title="43.2 ms median · min 43.2 ms · max 44.2 ms"></td></tr></tbody><tfoot><tr><th>overall · geometric mean</th><td class="cell" data-table="startup" data-name="vanillajs"></td><td class="cell" data-table="startup" data-name="solid"></td><td class="cell" data-table="startup" data-name="svelte"></td><td class="cell" data-table="startup" data-name="bau"></td><td class="cell" data-table="startup" data-name="vue"></td><td class="cell" data-table="startup" data-name="angular"></td><td class="cell" data-table="startup" data-name="react"></td></tr></tfoot>
+    </table></div>
+  <h2>Size</h2>
+  <div class="table-wrap"><table>
+      <thead><tr><th>larger than <span class="versus"></span></th><th data-name="vanillajs" style="--c:#f7df1e"><span class="fw">Vanilla JS</span></th><th data-name="solid" style="--c:#4f88c6"><span class="fw">SolidJS</span></th><th data-name="svelte" style="--c:#ff3e00"><span class="fw">Svelte</span></th><th data-name="bau" style="--c:#c4b5fd"><span class="fw">Bau.js</span></th><th data-name="vue" style="--c:#42b883"><span class="fw">Vue</span></th><th data-name="angular" style="--c:#dd0031"><span class="fw">Angular</span></th><th data-name="react" style="--c:#61dafb"><span class="fw">React</span></th></tr></thead>
+      <tbody><tr><th class="bench" title="the JavaScript of the page, minified"><div class="label">minified</div></th><td class="cell" data-table="size" data-name="vanillajs" data-row="minified" title="2.6 kB"></td><td class="cell" data-table="size" data-name="solid" data-row="minified" title="61.8 kB"></td><td class="cell" data-table="size" data-name="svelte" data-row="minified" title="41.2 kB"></td><td class="cell" data-table="size" data-name="bau" data-row="minified" title="11.3 kB"></td><td class="cell" data-table="size" data-name="vue" data-row="minified" title="65.4 kB"></td><td class="cell" data-table="size" data-name="angular" data-row="minified" title="112.6 kB"></td><td class="cell" data-table="size" data-name="react" data-row="minified" title="217.0 kB"></td></tr><tr><th class="bench" title="minified, then gzip, level 9"><div class="label">gzip</div></th><td class="cell" data-table="size" data-name="vanillajs" data-row="gzip" title="1.4 kB"></td><td class="cell" data-table="size" data-name="solid" data-row="gzip" title="23.6 kB"></td><td class="cell" data-table="size" data-name="svelte" data-row="gzip" title="16.2 kB"></td><td class="cell" data-table="size" data-name="bau" data-row="gzip" title="5.1 kB"></td><td class="cell" data-table="size" data-name="vue" data-row="gzip" title="25.3 kB"></td><td class="cell" data-table="size" data-name="angular" data-row="gzip" title="37.0 kB"></td><td class="cell" data-table="size" data-name="react" data-row="gzip" title="67.2 kB"></td></tr><tr><th class="bench" title="minified, then brotli, quality 11"><div class="label">brotli</div></th><td class="cell" data-table="size" data-name="vanillajs" data-row="brotli" title="1.2 kB"></td><td class="cell" data-table="size" data-name="solid" data-row="brotli" title="21.5 kB"></td><td class="cell" data-table="size" data-name="svelte" data-row="brotli" title="14.7 kB"></td><td class="cell" data-table="size" data-name="bau" data-row="brotli" title="4.6 kB"></td><td class="cell" data-table="size" data-name="vue" data-row="brotli" title="23.1 kB"></td><td class="cell" data-table="size" data-name="angular" data-row="brotli" title="33.3 kB"></td><td class="cell" data-table="size" data-name="react" data-row="brotli" title="58.0 kB"></td></tr></tbody>
+    </table></div>
+  <h2>Code</h2>
+  <div class="table-wrap"><table>
+      <thead><tr><th>longer than <span class="versus"></span></th><th data-name="vanillajs" style="--c:#f7df1e"><span class="fw">Vanilla JS</span></th><th data-name="solid" style="--c:#4f88c6"><span class="fw">SolidJS</span></th><th data-name="svelte" style="--c:#ff3e00"><span class="fw">Svelte</span></th><th data-name="bau" style="--c:#c4b5fd"><span class="fw">Bau.js</span></th><th data-name="vue" style="--c:#42b883"><span class="fw">Vue</span></th><th data-name="angular" style="--c:#dd0031"><span class="fw">Angular</span></th><th data-name="react" style="--c:#61dafb"><span class="fw">React</span></th></tr></thead>
+      <tbody><tr><th class="bench" title="the characters of its html, js, jsx, svelte, ts and vue files, without comments nor blank lines"><div class="label">characters</div></th><td class="cell" data-table="code" data-name="vanillajs" data-row="characters" title="4145"></td><td class="cell" data-table="code" data-name="solid" data-row="characters" title="3436"></td><td class="cell" data-table="code" data-name="svelte" data-row="characters" title="3355"></td><td class="cell" data-table="code" data-name="bau" data-row="characters" title="3718"></td><td class="cell" data-table="code" data-name="vue" data-row="characters" title="3958"></td><td class="cell" data-table="code" data-name="angular" data-row="characters" title="4186"></td><td class="cell" data-table="code" data-name="react" data-row="characters" title="3961"></td></tr></tbody>
+    </table></div>
+  <footer>
+    <p><b>duration</b>: from the start of the click event to the end of the last
+    paint, read from a Chrome trace, as js-framework-benchmark. The page is
+    loaded again for each iteration; the warmup runs are not measured.</p>
+    <p><b>%</b>: the median compared to the median of <span class="versus"></span>: 0% is
+    on par, +100% twice as slow, −50% twice as fast. Hover a cell for the median, min
+    and max, and the time running JavaScript; hover a test for what it does.</p>
+    <p><b>memory</b>: the JS heap used after the operations, the page idle
+    for a few frames, then garbage collected, read from Chrome.
+    <b>start-up</b>: a cold load in a new browser context, the CPU slowed
+    down 4×. First paint: the first contentful paint, the app shown. Script
+    bootup: the time the page's JavaScript runs while loading, compiling and
+    evaluating, read from a Chrome trace.
+    <b>size</b>: the JavaScript of the page in the production build: its
+    module and the chunks it preloads. The summary shows the gzip size.
+    <b>code</b>: the characters of the html, js, jsx, svelte, ts and vue files of each implementation,
+    without comments, license headers included, nor blank lines; the data
+    shared by all left out.</p>
+  </footer>
+</main>
+<script type="application/json" id="data">{"frameworks":[{"name":"vanillajs","title":"Vanilla JS"},{"name":"solid","title":"SolidJS"},{"name":"svelte","title":"Svelte"},{"name":"bau","title":"Bau.js"},{"name":"vue","title":"Vue"},{"name":"angular","title":"Angular"},{"name":"react","title":"React"}],"reference":"bau","rows":{"cpu":["01_run1k","02_replace1k","03_update10th1k_x16","04_select1k","05_swap1k","06_remove-one-1k","07_create10k","08_create1k-after1k_x2","09_clear1k_x8"],"memory":["21_ready-memory","22_run-memory","23_update5-memory","25_run-clear-memory","26_run-10k-memory"],"startup":["31_first-paint","32_script-bootup"],"size":["minified","gzip","brotli"],"code":["characters"]},"values":{"cpu":{"vanillajs":{"01_run1k":{"v":25.526},"02_replace1k":{"v":27.099},"03_update10th1k_x16":{"v":53.776},"04_select1k":{"v":15.437},"05_swap1k":{"v":15.124},"06_remove-one-1k":{"v":14.289},"07_create10k":{"v":290.301},"08_create1k-after1k_x2":{"v":56.563},"09_clear1k_x8":{"v":20.747}},"solid":{"01_run1k":{"v":26.834},"02_replace1k":{"v":27.966},"03_update10th1k_x16":{"v":63.262},"04_select1k":{"v":17.647},"05_swap1k":{"v":15.345},"06_remove-one-1k":{"v":12.941},"07_create10k":{"v":250.769},"08_create1k-after1k_x2":{"v":56.551},"09_clear1k_x8":{"v":23.673}},"svelte":{"01_run1k":{"v":27.111},"02_replace1k":{"v":28.568},"03_update10th1k_x16":{"v":62.99},"04_select1k":{"v":18.673},"05_swap1k":{"v":16.225},"06_remove-one-1k":{"v":13.628},"07_create10k":{"v":261.89},"08_create1k-after1k_x2":{"v":57.14},"09_clear1k_x8":{"v":25.842}},"bau":{"01_run1k":{"v":28.417},"02_replace1k":{"v":29.133},"03_update10th1k_x16":{"v":64.194},"04_select1k":{"v":14.878},"05_swap1k":{"v":17.564},"06_remove-one-1k":{"v":13.335},"07_create10k":{"v":324.61},"08_create1k-after1k_x2":{"v":63.235},"09_clear1k_x8":{"v":22.231}},"vue":{"01_run1k":{"v":27.482},"02_replace1k":{"v":29.651},"03_update10th1k_x16":{"v":66.537},"04_select1k":{"v":18.19},"05_swap1k":{"v":16.71},"06_remove-one-1k":{"v":14.372},"07_create10k":{"v":266.629},"08_create1k-after1k_x2":{"v":59.961},"09_clear1k_x8":{"v":27.662}},"angular":{"01_run1k":{"v":49.234},"02_replace1k":{"v":48.919},"03_update10th1k_x16":{"v":64.531},"04_select1k":{"v":18.871},"05_swap1k":{"v":25.873},"06_remove-one-1k":{"v":29.373},"07_create10k":{"v":340.784},"08_create1k-after1k_x2":{"v":78.136},"09_clear1k_x8":{"v":32.258}},"react":{"01_run1k":{"v":29.154},"02_replace1k":{"v":31.62},"03_update10th1k_x16":{"v":69.161},"04_select1k":{"v":20.306},"05_swap1k":{"v":122.677},"06_remove-one-1k":{"v":13.734},"07_create10k":{"v":377.808},"08_create1k-after1k_x2":{"v":74.106},"09_clear1k_x8":{"v":34.458}}},"memory":{"vanillajs":{"21_ready-memory":{"v":1.7637710571289062},"22_run-memory":{"v":2.042877197265625},"23_update5-memory":{"v":2.2396202087402344},"25_run-clear-memory":{"v":1.9466056823730469},"26_run-10k-memory":{"v":3.6438980102539062}},"solid":{"21_ready-memory":{"v":1.9118881225585938},"22_run-memory":{"v":3.1044769287109375},"23_update5-memory":{"v":3.1764259338378906},"25_run-clear-memory":{"v":2.4552688598632812},"26_run-10k-memory":{"v":10.323478698730469}},"svelte":{"21_ready-memory":{"v":1.88177490234375},"22_run-memory":{"v":3.3569488525390625},"23_update5-memory":{"v":3.6114158630371094},"25_run-clear-memory":{"v":2.4523391723632812},"26_run-10k-memory":{"v":13.358642578125}},"bau":{"21_ready-memory":{"v":1.7923736572265625},"22_run-memory":{"v":2.5233612060546875},"23_update5-memory":{"v":2.865947723388672},"25_run-clear-memory":{"v":2.065166473388672},"26_run-10k-memory":{"v":7.640575408935547}},"vue":{"21_ready-memory":{"v":2.0081825256347656},"22_run-memory":{"v":4.026470184326172},"23_update5-memory":{"v":4.244972229003906},"25_run-clear-memory":{"v":2.4322280883789062},"26_run-10k-memory":{"v":19.784740447998047}},"angular":{"21_ready-memory":{"v":2.2394981384277344},"22_run-memory":{"v":3.6964683532714844},"23_update5-memory":{"v":3.9433822631835938},"25_run-clear-memory":{"v":2.8981781005859375},"26_run-10k-memory":{"v":12.760993957519531}},"react":{"21_ready-memory":{"v":2.233478546142578},"22_run-memory":{"v":4.455539703369141},"23_update5-memory":{"v":5.115993499755859},"25_run-clear-memory":{"v":3.1580047607421875},"26_run-10k-memory":{"v":21.15149688720703}}},"startup":{"vanillajs":{"31_first-paint":{"v":52},"32_script-bootup":{"v":2.895}},"solid":{"31_first-paint":{"v":64},"32_script-bootup":{"v":10.293}},"svelte":{"31_first-paint":{"v":64},"32_script-bootup":{"v":12.703}},"bau":{"31_first-paint":{"v":60},"32_script-bootup":{"v":6.57}},"vue":{"31_first-paint":{"v":68},"32_script-bootup":{"v":13.219}},"angular":{"31_first-paint":{"v":76},"32_script-bootup":{"v":22.59}},"react":{"31_first-paint":{"v":96},"32_script-bootup":{"v":43.226}}},"size":{"vanillajs":{"minified":{"v":2688},"gzip":{"v":1412},"brotli":{"v":1216}},"solid":{"minified":{"v":63319},"gzip":{"v":24155},"brotli":{"v":22025}},"svelte":{"minified":{"v":42155},"gzip":{"v":16539},"brotli":{"v":15039}},"bau":{"minified":{"v":11557},"gzip":{"v":5187},"brotli":{"v":4758}},"vue":{"minified":{"v":66952},"gzip":{"v":25928},"brotli":{"v":23636}},"angular":{"minified":{"v":115271},"gzip":{"v":37911},"brotli":{"v":34093}},"react":{"minified":{"v":222202},"gzip":{"v":68771},"brotli":{"v":59380}}},"code":{"vanillajs":{"characters":{"v":4145}},"solid":{"characters":{"v":3436}},"svelte":{"characters":{"v":3355}},"bau":{"characters":{"v":3718}},"vue":{"characters":{"v":3958}},"angular":{"characters":{"v":4186}},"react":{"characters":{"v":3961}}}}}</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const titleOf = Object.fromEntries(data.frameworks.map((f) => [f.name, f.title]));
+
+// The scale is two-sided, on a log scale: each doubling counts the same, up
+// to MAX_RATIO times as slow or as fast. Slower: green, then yellow,
+// orange, red. Faster: green, then teal, blue, violet. The further from on
+// par, the brighter the color and the stronger the background. The power
+// leaves green early: 25% slower is already yellowish.
+const MAX_RATIO = 16;
+// 0 on par, 1 at MAX_RATIO or more. Faster spreads more evenly: teal at 2
+// times as fast, blue at 4, violet at 16.
+const strength = (r) =>
+  Math.min(1, Math.abs(Math.log(r)) / Math.log(MAX_RATIO)) ** (r >= 1 ? 0.35 : 0.6);
+const hue = (r) =>
+  r >= 1 ? Math.round(140 * (1 - strength(r))) : Math.round(140 + 130 * strength(r));
+const color = (r) =>
+  "hsl(" + hue(r) + " " + Math.round(55 + 30 * strength(r)) + "% " +
+  Math.round(r >= 1 ? 62 : 62 + 10 * strength(r)) + "%)";
+const background = (r) =>
+  "hsl(" + hue(r) + " 75% " + (r >= 1 ? 45 : 50) + "% / " +
+  (0.04 + 0.36 * strength(r) ** (r >= 1 ? 1.5 : 1)).toFixed(2) + ")";
+const difference = (r) => Math.round((r - 1) * 100);
+// A ratio in percent: 1.04 is +4%, 0.91 is -9%
+const percent = (r) => {
+  const d = difference(r);
+  return (d > 0 ? "+" + d : d < 0 ? "−" + -d : "0") + "<small>%</small>";
+};
+// A ratio in words, for the summary: 4% slower, 23% less, on par
+const inWords = (r, worse, better) => {
+  const d = difference(r);
+  return Math.abs(d) + "<span>%</span><wbr><small>" +
+    (d > 0 ? worse : d < 0 ? better : "on par") + "</small>";
+};
+const geometricMean = (values) =>
+  Math.exp(values.reduce((sum, v) => sum + Math.log(v), 0) / values.length);
+
+// The ratio of a framework to the reference on a row of a table
+const ratio = (table, name, reference, row) => {
+  const values = data.values[table];
+  const v = values[name]?.[row]?.v;
+  const base = values[reference]?.[row]?.v;
+  return v > 0 && base > 0 ? v / base : NaN;
+};
+// Over all the rows of a table: the geometric mean
+const overall = (table, name, reference) => {
+  const ratios = data.rows[table]
+    .map((row) => ratio(table, name, reference, row))
+    .filter((r) => !isNaN(r));
+  return ratios.length ? geometricMean(ratios) : NaN;
+};
+
+const paint = (element, r, html) => {
+  element.style.setProperty("--r", isNaN(r) ? "var(--dim)" : color(r));
+  element.style.setProperty("--bg-r", isNaN(r) ? "transparent" : background(r));
+  element.innerHTML = isNaN(r) ? "–" : html;
+};
+
+const render = (reference) => {
+  for (const td of document.querySelectorAll("td.cell[data-table]")) {
+    const { table, name, row } = td.dataset;
+    const isReference = name === reference;
+    td.classList.toggle("reference", isReference);
+    if (isReference) {
+      td.style.removeProperty("--bg-r");
+      td.innerHTML = "";
+      continue;
+    }
+    const r = row
+      ? ratio(table, name, reference, row)
+      : overall(table, name, reference);
+    paint(td, r, '<div class="ratio' + (row ? "" : " big") + '">' + percent(r) + "</div>");
+  }
+  for (const metric of document.querySelectorAll(".metric")) {
+    const { table, name, row, worse, better } = metric.dataset;
+    const score = metric.querySelector(".score");
+    const isReference = name === reference;
+    metric.classList.toggle("reference", isReference);
+    if (isReference) {
+      metric.style.removeProperty("--bg-r");
+      score.innerHTML = "";
+      continue;
+    }
+    const r = row
+      ? ratio(table, name, reference, row)
+      : overall(table, name, reference);
+    paint(score, r, inWords(r, worse, better));
+    metric.style.setProperty("--bg-r", isNaN(r) ? "transparent" : background(r));
+  }
+  for (const element of document.querySelectorAll("[data-name]"))
+    element.classList.toggle("is-reference", element.dataset.name === reference);
+  for (const element of document.querySelectorAll(".versus"))
+    element.textContent = titleOf[reference];
+};
+
+// The legend: from 16 times as fast to 16 times as slow
+document.getElementById("scale").innerHTML = [1 / 16, 1 / 4, 1 / 2, 0.8, 1, 1.25, 1.5, 2, 4, 16]
+  .map((r) => {
+    const d = difference(r);
+    return '<span class="swatch" style="--r:' + color(r) + ";--bg-r:" + background(r) + '">' +
+      (d > 0 ? "+" + d : d < 0 ? "\u2212" + -d : "0") + "%" + (r === 16 ? "+" : "") + "</span>";
+  })
+  .join("");
+
+// The reference: from the query string, else the default
+const fromQuery = new URLSearchParams(location.search).get("reference");
+let chosen = titleOf[fromQuery] ? fromQuery : data.reference;
+render(chosen);
+
+for (const element of document.querySelectorAll("tr[data-name], th[data-name]")) {
+  const { name } = element.dataset;
+  element.addEventListener("click", () => {
+    chosen = name;
+    const url = new URL(location.href);
+    url.searchParams.set("reference", name);
+    history.replaceState(null, "", url);
+    render(chosen);
+  });
+}
+</script>
+</body>
+</html>
