@@ -35,6 +35,16 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: test
         run: npm run test:all
+      - name: coverage
+        working-directory: bau
+        run: npm run test:coverage
+      - name: Upload coverage report
+        if: ${{ !cancelled() && hashFiles('bau/coverage/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bau-coverage
+          path: bau/coverage/
+          retention-days: 14
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@v4
