@@ -5,7 +5,7 @@ const context = createContext();
 
 const app = (context) => {
   const { bau, css } = context;
-  const { div, h1, section } = bau.tags;
+  const { div, h1, input, section } = bau.tags;
   const ListDragDrop = listDragDrop(context);
 
   const items = [
@@ -24,7 +24,8 @@ const app = (context) => {
           background-color: lightcoral;
         `,
       },
-      h1(title)
+      h1(title),
+      input({ "aria-label": `${title} note`, placeholder: "A note" })
     );
 
   return function () {
