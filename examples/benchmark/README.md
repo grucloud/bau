@@ -4,8 +4,9 @@ The CPU, memory and start-up benchmarks of [js-framework-benchmark](https://gith
 reproduced here, the size of each framework and the code of each
 implementation: the same operations, warmup runs, CPU slowdowns and measure,
 without depending on it. Bau.js, the reference, is compared to the React
-(`react-hooks`), Vue (`vue`), Svelte (`svelte`) and Angular
-(`angular-cf-signals-nozone`) keyed implementations of js-framework-benchmark,
+(`react-hooks`), Vue (`vue`), Svelte (`svelte`), SolidJS (`solid-next`) and
+Angular (`angular-cf-signals-nozone`) keyed implementations of
+js-framework-benchmark,
 and to a hand-optimized vanilla JS implementation, the fastest possible.
 
 ```sh
@@ -23,7 +24,7 @@ open results/report.html
 ```
 frameworks.js            the frameworks: name, title, color, keyed, reference
 frameworks/<name>/       one implementation each: index.html, main.js
-                         (main.jsx for React, App.vue for Vue, Main.svelte
+                         (main.jsx for React and SolidJS, App.vue for Vue, Main.svelte
                          for Svelte, main.ts and app.component.ts/html for
                          Angular)
 frameworks/common/       the data of the rows, shared
@@ -62,6 +63,6 @@ nor blank lines.
    header linking to the commit it comes from.
 2. Add it to `frameworks.js`, and its dependencies to `package.json`; a
    compiler goes in `vite.config.js` (JSX by esbuild, `@vitejs/plugin-vue`,
-   `@sveltejs/vite-plugin-svelte`,
+   `@sveltejs/vite-plugin-svelte`, the Babel plugin of Solid,
    `@analogjs/vite-plugin-angular` for Angular, ahead of time).
 3. `pnpm test:e2e` checks it works and is keyed; `pnpm bench` measures it.
