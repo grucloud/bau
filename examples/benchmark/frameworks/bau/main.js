@@ -57,10 +57,9 @@ const select = ({ id, event }) => {
 };
 
 const Row = ({ id, label }) => {
-  const labelLink = a(
-    { href: "", onclick: (event) => select({ id, event }) },
-    label
-  );
+  // No href, as the other frameworks: a link with an href takes the focus
+  // when clicked, painted again
+  const labelLink = a({ onclick: (event) => select({ id, event }) }, label);
   return tr(
     {
       class: () => (selectedState.val == id ? "danger" : ""),

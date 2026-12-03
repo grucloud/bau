@@ -147,3 +147,74 @@ describe("props", () => {
     assert.equal(document.activeElement, el);
   });
 });
+
+// A class bound to a state shared by many elements, as the selected row of a
+// table: an update writes the attribute only on the elements it changes
+describe("an attribute bound to a state", () => {
+  const bau = Bau();
+  const { ul, li } = bau.tags;
+
+  const rows = (selected) =>
+    mount(
+      ul(
+        [1, 2, 3].map((id) =>
+          li({ class: () => (selected.val == id ? "danger" : "") })
+        )
+      )
+    );
+
+  // Records the attributes written on the children of an element
+  const watch = (element) => {
+    const written = [];
+    const observer = new MutationObserver((records) =>
+      written.push(...records.map(({ target }) => target))
+    );
+    observer.observe(element, { attributes: true, subtree: true });
+    return () => {
+      written.push(...observer.takeRecords().map(({ target }) => target));
+      observer.disconnect();
+      return written;
+    };
+  };
+
+  it("is written only where its value changes", async () => {
+    const selected = bau.state(1);
+    const el = rows(selected);
+    await nextFrame();
+    const done = watch(el);
+    selected.val = 2;
+    await nextFrame();
+    const [first, second] = el.children;
+    assert.sameMembers(done(), [first, second]);
+    assert.deepEqual(
+      [...el.children].map((li) => li.className),
+      ["", "danger", ""]
+    );
+  });
+
+  it("is written again when changed from outside", async () => {
+    const selected = bau.state(1);
+    const el = rows(selected);
+    const third = el.children[2];
+    third.setAttribute("class", "other");
+    selected.val = 2;
+    await nextFrame();
+    assert.equal(third.className, "");
+  });
+
+  it("a list of classes is compared once joined", async () => {
+    const on = bau.state(true);
+    const other = bau.state(0);
+    const el = mount(
+      li({ class: () => (other.val, ["row", on.val && "on"]) })
+    );
+    assert.equal(el.className, "row on");
+    const done = watch(el.parentNode);
+    other.val++;
+    await nextFrame();
+    assert.deepEqual(done(), []);
+    on.val = false;
+    await nextFrame();
+    assert.equal(el.className, "row");
+  });
+});
