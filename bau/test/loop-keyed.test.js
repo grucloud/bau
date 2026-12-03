@@ -205,3 +205,77 @@ describe("loop keyed", () => {
     assert.deepEqual(texts(el), ["c"]);
   });
 });
+
+// Items set by index, the length unchanged (a swap): only the elements at
+// these indexes change, moved between them or rendered
+describe("loop, items set by index", () => {
+  const bau = Bau();
+  const { ul, li } = bau.tags;
+  const item = (id) => ({ id });
+
+  const render = (ids) => {
+    const state = bau.state(ids.map(item));
+    const el = mount(
+      bau.loop(state, ul(), ({ id }) => li(id), { key: ({ id }) => id })
+    );
+    return { state, el, rows: [...el.children] };
+  };
+
+  it("swaps adjacent items, keeping their elements", async () => {
+    const { state, el, rows } = render([1, 2, 3, 4]);
+    const data = state.val;
+    const tmp = data[1];
+    state.val[1] = data[2];
+    state.val[2] = tmp;
+    await nextFrame();
+    assert.deepEqual(texts(el), ["1", "3", "2", "4"]);
+    assert.deepEqual([...el.children], [rows[0], rows[2], rows[1], rows[3]]);
+  });
+
+  it("renders a new item set at an index", async () => {
+    const { state, el, rows } = render([1, 2, 3]);
+    state.val[1] = item(9);
+    await nextFrame();
+    assert.deepEqual(texts(el), ["1", "9", "3"]);
+    assert.equal(el.children[0], rows[0]);
+    assert.notEqual(el.children[1], rows[1]);
+    assert.equal(el.children[2], rows[2]);
+  });
+
+  it("an index set twice shows its last item", async () => {
+    const { state, el } = render([1, 2, 3]);
+    state.val[0] = item(7);
+    state.val[0] = item(8);
+    await nextFrame();
+    assert.deepEqual(texts(el), ["8", "2", "3"]);
+  });
+
+  it("an item set at another index too is shown twice", async () => {
+    const { state, el, rows } = render([1, 2, 3]);
+    state.val[0] = state.val[2];
+    await nextFrame();
+    assert.deepEqual(texts(el), ["3", "2", "3"]);
+    assert.equal(el.children[2], rows[2]);
+  });
+
+  it("rotates three items set by index", async () => {
+    const { state, el, rows } = render([1, 2, 3, 4, 5]);
+    const data = [...state.val];
+    state.val[0] = data[4];
+    state.val[2] = data[0];
+    state.val[4] = data[2];
+    await nextFrame();
+    assert.deepEqual(texts(el), ["5", "2", "1", "4", "3"]);
+    assert.deepEqual(
+      [...el.children],
+      [rows[4], rows[1], rows[0], rows[3], rows[2]]
+    );
+  });
+
+  it("an index past the end grows the list", async () => {
+    const { state, el } = render([1, 2]);
+    state.val[2] = item(3);
+    await nextFrame();
+    assert.deepEqual(texts(el), ["1", "2", "3"]);
+  });
+});
