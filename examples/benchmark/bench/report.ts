@@ -55,7 +55,7 @@ const percent = (r) => {
   const d = difference(r);
   return (d > 0 ? "+" + d : d < 0 ? "−" + -d : "0") + "<small>%</small>";
 };
-// A ratio in words, for the cards: 4% slower, 23% less, on par
+// A ratio in words, for the summary: 4% slower, 23% less, on par
 const inWords = (r, worse, better) => {
   const d = difference(r);
   return Math.abs(d) + "<span>%</span><wbr><small>" +
@@ -86,7 +86,7 @@ const paint = (element, r, html) => {
 };
 
 const render = (reference) => {
-  for (const td of document.querySelectorAll("td[data-table]")) {
+  for (const td of document.querySelectorAll("td.cell[data-table]")) {
     const { table, name, row } = td.dataset;
     const isReference = name === reference;
     td.classList.toggle("reference", isReference);
@@ -136,7 +136,7 @@ const fromQuery = new URLSearchParams(location.search).get("reference");
 let chosen = titleOf[fromQuery] ? fromQuery : data.reference;
 render(chosen);
 
-for (const element of document.querySelectorAll(".card[data-name], th[data-name]")) {
+for (const element of document.querySelectorAll("tr[data-name], th[data-name]")) {
   const { name } = element.dataset;
   element.addEventListener("click", () => {
     chosen = name;
@@ -290,7 +290,7 @@ export const renderReport = (results: Results) => {
               {
                 id: "characters",
                 label: "characters",
-                title: "the characters of its html, js, jsx and vue files, without comments nor blank lines",
+                title: "the characters of its html, js, jsx, svelte, ts and vue files, without comments nor blank lines",
               },
             ],
             values: valuesOf(code.cells, (v) => String(v)),
@@ -319,33 +319,34 @@ export const renderReport = (results: Results) => {
     ),
   };
 
-  // A card per framework: CPU, memory, start-up, size and code side by side, each
-  // its overall difference to the reference. The size: gzip; the code: characters.
-  const cards = frameworks
-    .map(({ name, title }) => {
-      const metrics = [
-        ["cpu", "", "CPU", "slower", "faster"],
-        ["memory", "", "memory", "more", "less"],
-        ["startup", "", "start-up", "slower", "faster"],
-        ["size", "gzip", "size", "larger", "smaller"],
-        ["code", "characters", "code", "longer", "shorter"],
-      ].filter(([table]) => tableOf[table]);
-      return `<div class="card" data-name="${name}" style="--c:${colorOf[name]}">
-        <div class="card-title">${escape(title)}<span class="tag">reference</span></div>
-        <div class="metrics">${metrics
-          .map(
-            ([table, row, label, worse, better]) => `<div class="metric" data-table="${table}" data-name="${name}"${
+  // The summary: a row per framework, a column per measure, each its
+  // overall difference to the reference. The size: gzip; the code: characters.
+  const measures = [
+    ["cpu", "", "CPU", "slower", "faster"],
+    ["memory", "", "memory", "more", "less"],
+    ["startup", "", "start-up", "slower", "faster"],
+    ["size", "gzip", "size", "larger", "smaller"],
+    ["code", "characters", "code", "longer", "shorter"],
+  ].filter(([table]) => tableOf[table]);
+  const summary = `<div class="table-wrap"><table class="summary">
+    <thead><tr><th>compared to <span class="versus"></span></th>${measures
+      .map(([, , label]) => `<th class="measure">${label}</th>`)
+      .join("")}</tr></thead>
+    <tbody>${frameworks
+      .map(
+        ({ name, title }) => `<tr data-name="${name}" style="--c:${colorOf[name]}">
+      <th><span class="fw">${escape(title)}</span><span class="tag">reference</span></th>${measures
+        .map(
+          ([table, row, , worse, better]) =>
+            `<td class="metric" data-table="${table}" data-name="${name}"${
               row ? ` data-row="${row}"` : ""
-            } data-worse="${worse}" data-better="${better}">
-            <div class="metric-label">${label}</div>
-            <div class="score"></div>
-          </div>`
-          )
-          .join("")}</div>
-        <div class="reference-note">The reference: the other frameworks are compared to it.</div>
-      </div>`;
-    })
-    .join("");
+            } data-worse="${worse}" data-better="${better}"><div class="score"></div></td>`
+        )
+        .join("")}
+    </tr>`
+      )
+      .join("")}</tbody>
+  </table></div>`;
 
   const head = frameworks
     .map(
@@ -452,28 +453,15 @@ export const renderReport = (results: Results) => {
     color: var(--dim);
     font-size: 12px;
   }
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 32px;
-  }
-  .card {
-    padding: 14px 16px 16px;
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--c);
-    border-radius: 10px;
-    background: var(--panel);
-  }
-  .card { cursor: pointer; transition: border-color 0.15s; }
-  .card.is-reference { border-color: var(--c); }
-  .card-title { color: var(--c); font-weight: 600; }
-  .card .tag { display: none; }
-  .card.is-reference .tag { display: inline; }
-  .reference-note { display: none; margin-top: 12px; color: var(--dim); font-size: 13px; }
-  .card.is-reference .metrics { display: none; }
-  .card.is-reference .reference-note { display: block; }
-  .hint { margin: -20px 0 8px; color: var(--dim); font-size: 12px; }
+  table.summary tbody tr[data-name] { cursor: pointer; }
+  table.summary tbody th { border-left: 3px solid var(--c); font-weight: 600; white-space: nowrap; text-align: left; }
+  table.summary tbody th, table.summary td.metric { padding: 12px 16px; height: 50px; }
+  table.summary tbody th .fw { color: var(--c); }
+  table.summary .tag { display: none; }
+  table.summary tr.is-reference .tag { display: inline; }
+  table.summary tr.is-reference th { background: rgba(255, 255, 255, 0.03); }
+  table.summary th.measure { text-align: left; }
+  .hint { margin: 8px 0 0; color: var(--dim); font-size: 12px; }
   thead th[data-name] { cursor: pointer; }
   thead th.is-reference .fw { text-decoration: underline; text-underline-offset: 4px; }
   td.cell.reference { background: rgba(255, 255, 255, 0.03); cursor: default; }
@@ -487,11 +475,7 @@ export const renderReport = (results: Results) => {
     border-radius: 4px;
     vertical-align: middle;
   }
-  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-  .metric { padding: 8px 8px; border-radius: 8px; background: var(--bg-r); }
-  /* An odd one out, on the last row: the whole width */
-  .metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .metric-label { color: var(--dim); font-size: 12px; }
+  td.metric { background: var(--bg-r); }
   .score { font-size: 20px; font-weight: 700; color: var(--r); }
   .score span { font-size: 13px; margin-left: 1px; }
   .score small { margin-left: 4px; font: 600 12px system-ui, -apple-system, sans-serif; white-space: nowrap; }
@@ -544,7 +528,7 @@ export const renderReport = (results: Results) => {
   <h1>Benchmark</h1>
   <div class="subtitle">The CPU, memory and start-up benchmarks of js-framework-benchmark, keyed, reproduced, the size of each framework, and the code of each implementation</div>
   <div class="chips">${chips}</div>
-  <div class="cards">${cards}</div>
+  ${summary}
   <div class="hint">Click a framework to compare to it.</div>
   ${sections}
   <footer>
@@ -561,8 +545,8 @@ export const renderReport = (results: Results) => {
     bootup: the time the page's JavaScript runs while loading, compiling and
     evaluating, read from a Chrome trace.
     <b>size</b>: the JavaScript of the page in the production build: its
-    module and the chunks it preloads. The cards show the gzip size.
-    <b>code</b>: the characters of the html, js, jsx and vue files of each implementation,
+    module and the chunks it preloads. The summary shows the gzip size.
+    <b>code</b>: the characters of the html, js, jsx, svelte, ts and vue files of each implementation,
     without comments, license headers included, nor blank lines; the data
     shared by all left out.</p>
   </footer>

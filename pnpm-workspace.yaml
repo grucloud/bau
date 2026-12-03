@@ -18,12 +18,23 @@ packages:
   - "examples/**/*"
 
 # The dependencies allowed to run their install scripts. msw, a dependency of
-# vitest, needs none.
+# vitest, needs none; nor the native caches and file watchers of
+# @angular/build, for the Angular benchmark: it builds without them.
 allowBuilds:
   esbuild: true
   msw: false
   nx: true
+  "@parcel/watcher": false
+  lmdb: false
+  msgpackr-extract: false
 
 # Link the packages of the workspace, such as @grucloud/bau ^0.200.0, instead
 # of fetching them from the registry: the default up to pnpm 8
 linkWorkspacePackages: true
+
+# The Angular plugin of Vite imports typescript without declaring it: as a
+# peer, it gets the one of the Angular benchmark, not another one hoisted
+packageExtensions:
+  "@analogjs/vite-plugin-angular":
+    peerDependencies:
+      typescript: "*"

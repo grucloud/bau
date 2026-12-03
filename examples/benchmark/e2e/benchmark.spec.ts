@@ -13,6 +13,12 @@ const removeOf = (page: Page, index: number) =>
   row(page, index).locator("td:nth-child(3) a");
 
 const click = (page: Page, id: string) => page.locator(`#${id}`).click();
+// Creates 1,000 rows and waits for them: some frameworks render a little
+// after the click, Angular without zone.js in its own scheduled update
+const create1k = async (page: Page) => {
+  await click(page, "run");
+  await expect(rows(page)).toHaveCount(1000);
+};
 
 // Tags the row elements at these indexes, then reads the tags at others:
 // a keyed implementation keeps the element of a row when it moves
@@ -129,7 +135,7 @@ for (const { name, title, keyed } of frameworks) {
       test("is keyed: swapping rows moves their elements", async ({
         page,
       }) => {
-        await click(page, "run");
+        await create1k(page);
         await mark(page, [1, 998]);
         await click(page, "swaprows");
         await expect(idOf(page, 1)).toHaveText("999");
@@ -137,7 +143,7 @@ for (const { name, title, keyed } of frameworks) {
       });
 
       test("is keyed: removing a row keeps the others", async ({ page }) => {
-        await click(page, "run");
+        await create1k(page);
         await mark(page, [2]);
         await removeOf(page, 1).click();
         await expect(rows(page)).toHaveCount(999);
@@ -147,7 +153,7 @@ for (const { name, title, keyed } of frameworks) {
       test("is keyed: replacing the rows renders new ones", async ({
         page,
       }) => {
-        await click(page, "run");
+        await create1k(page);
         await mark(page, [0]);
         await click(page, "run");
         await expect(idOf(page, 0)).toHaveText("1001");

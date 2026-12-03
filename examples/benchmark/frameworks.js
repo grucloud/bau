@@ -22,6 +22,18 @@ export const frameworks = [
     keyed: true,
   },
   {
+    name: "angular",
+    title: "Angular",
+    color: "#dd0031",
+    keyed: true,
+  },
+  {
+    name: "svelte",
+    title: "Svelte",
+    color: "#ff3e00",
+    keyed: true,
+  },
+  {
     name: "vue",
     title: "Vue",
     color: "#42b883",
