@@ -72,4 +72,19 @@ describe("loop setItem", () => {
 
     assert.deepEqual(texts(el), ["a", "b", "c"]);
   });
+
+  // An item added without the proxy, the array of the state itself: bau
+  // does not know it, it has no element. A change of its properties is left
+  // out, the other items are still updated.
+  it("a property of an item without element is left out", async () => {
+    const state = items("a", "b");
+    const el = render(state);
+
+    state.val._bauRaw.push({ label: "c" });
+    state.val[0].label = "a !!!";
+    state.val[2].label = "c !!!";
+    await nextFrame();
+
+    assert.deepEqual(texts(el), ["a !!!", "b"]);
+  });
 });

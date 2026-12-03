@@ -26,8 +26,8 @@ export default defineConfig(({ command, mode, ssrBuild }) => {
         provider: "istanbul",
         include: ["bau.js"],
         reporter: ["text", "html", "lcov"],
-        // Fail when the coverage drops below 80%
-        thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+        // Fail when the coverage drops below 100%
+        thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
       },
       browser: {
         // Playwright drives the installed Google Chrome directly,
