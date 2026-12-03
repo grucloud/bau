@@ -646,8 +646,12 @@ export default function Bau(input) {
       ? (v) => v !== undefined && (element[k] = v)
       : (v) => {
           v = attributeValue(v);
-          (rendered && element.getAttribute(k) === "" + v) ||
-            element.setAttribute(k, v);
+          // null or undefined: no attribute, as a static prop. Not set on
+          // the first render, removed after.
+          if (v == null) rendered && element.removeAttribute(k);
+          else
+            (rendered && element.getAttribute(k) === "" + v) ||
+              element.setAttribute(k, v);
           rendered = true;
         };
     if (kind == 1) {

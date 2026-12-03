@@ -217,6 +217,27 @@ describe("an attribute bound to a state", () => {
     assert.equal(third.className, "");
   });
 
+  it("null or undefined: no attribute, removed when it becomes null", async () => {
+    const on = bau.state(false);
+    const el = mount(li({ class: () => (on.val ? "on" : null) }));
+    assert.isFalse(el.hasAttribute("class"));
+    on.val = true;
+    await nextFrame();
+    assert.equal(el.getAttribute("class"), "on");
+    on.val = false;
+    await nextFrame();
+    assert.isFalse(el.hasAttribute("class"));
+  });
+
+  it("a state set to null removes its attribute", async () => {
+    const title = bau.state("a");
+    const el = mount(li({ "data-title": title }));
+    assert.equal(el.getAttribute("data-title"), "a");
+    title.val = null;
+    await nextFrame();
+    assert.isFalse(el.hasAttribute("data-title"));
+  });
+
   it("a list of classes is compared once joined", async () => {
     const on = bau.state(true);
     const other = bau.state(0);
