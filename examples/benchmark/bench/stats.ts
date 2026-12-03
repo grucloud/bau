@@ -45,12 +45,14 @@ export type Cell = {
   script: number;
   min: number;
   max: number;
-  // The median total over the fastest median total of the benchmark
+  // The median total over the median total of the reference, or of the
+  // fastest when the reference did not run
   ratio: number;
 };
 
-// The median of each framework on each benchmark, compared to the fastest
+// The median of each framework on each benchmark, compared to the reference
 export const summarize = ({ frameworks, benchmarks, samples }: Results) => {
+  const reference = frameworks.find((f) => f.reference)?.name;
   const cells: Record<string, Record<string, Cell>> = {};
   for (const { name } of frameworks) cells[name] = {};
   for (const { id } of benchmarks) {
@@ -58,7 +60,8 @@ export const summarize = ({ frameworks, benchmarks, samples }: Results) => {
     const totals = ran.map(({ name }) =>
       median(samples[name][id].map((s) => s.total))
     );
-    const fastest = Math.min(...totals);
+    const at = ran.findIndex(({ name }) => name === reference);
+    const base = at >= 0 ? totals[at] : Math.min(...totals);
     ran.forEach(({ name }, i) => {
       const runs = samples[name][id];
       cells[name][id] = {
@@ -66,7 +69,7 @@ export const summarize = ({ frameworks, benchmarks, samples }: Results) => {
         script: median(runs.map((s) => s.script)),
         min: Math.min(...runs.map((s) => s.total)),
         max: Math.max(...runs.map((s) => s.total)),
-        ratio: totals[i] / fastest,
+        ratio: totals[i] / base,
       };
     });
   }
@@ -76,5 +79,9 @@ export const summarize = ({ frameworks, benchmarks, samples }: Results) => {
       return [name, ratios.length ? geometricMean(ratios) : NaN];
     })
   );
-  return { cells, scores };
+  // The frameworks by speed, the fastest overall first
+  const ranked = [...frameworks].sort(
+    (a, b) => (scores[a.name] || Infinity) - (scores[b.name] || Infinity)
+  );
+  return { cells, scores, ranked };
 };

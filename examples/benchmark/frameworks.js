@@ -12,4 +12,14 @@ export const frameworks = [
     title: "Bau.js",
     keyed: true,
   },
+  {
+    name: "react",
+    title: "React",
+    keyed: true,
+  },
+  {
+    name: "vue",
+    title: "Vue",
+    keyed: true,
+  },
 ];

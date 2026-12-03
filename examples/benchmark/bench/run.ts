@@ -155,17 +155,17 @@ const main = async () => {
   await writeFile(`${dir}results.json`, JSON.stringify(results, null, 2));
   await writeFile(`${dir}report.html`, renderReport(results));
 
-  // The summary: median in ms, and the ratio to the fastest
-  const { cells, scores } = summarize(results);
+  // The summary, fastest first: median in ms, and the ratio to the reference
+  const { cells, scores, ranked } = summarize(results);
   console.log(
-    `\n${pad("median ms (ratio)", 28)}${frameworks
+    `\n${pad("median ms (ratio)", 28)}${ranked
       .map(({ title }) => pad(title, 18))
       .join("")}`
   );
   for (const { id } of benchmarks) {
     console.log(
       pad(id, 28) +
-        frameworks
+        ranked
           .map(({ name }) => {
             const c = cells[name][id];
             return pad(`${c.total.toFixed(1)} (${c.ratio.toFixed(2)})`, 18);
@@ -175,7 +175,7 @@ const main = async () => {
   }
   console.log(
     pad("geometric mean", 28) +
-      frameworks
+      ranked
         .map(({ name }) => pad(`${scores[name].toFixed(2)}`, 18))
         .join("")
   );
