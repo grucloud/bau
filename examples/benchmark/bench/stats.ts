@@ -1,4 +1,5 @@
 import type { Durations } from "./trace.ts";
+import type { Size } from "./size.ts";
 
 export type Framework = {
   name: string;
@@ -27,6 +28,12 @@ export type Results = {
   benchmarks: BenchmarkInfo[];
   // samples[framework][benchmark]: one per iteration
   samples: Record<string, Record<string, Durations[]>>;
+  // The memory benchmarks, and memory[framework][benchmark]: the MB of JS
+  // heap used, one per iteration
+  memoryBenchmarks?: { id: string; label: string; description: string }[];
+  memory?: Record<string, Record<string, number[]>>;
+  // size[framework]: the size of its JavaScript
+  size?: Record<string, Size>;
 };
 
 export const median = (values: number[]) => {
@@ -85,3 +92,65 @@ export const summarize = ({ frameworks, benchmarks, samples }: Results) => {
   );
   return { cells, scores, ranked };
 };
+
+export type ValueCell = {
+  value: number;
+  min: number;
+  max: number;
+  // The median over the median of the reference
+  ratio: number;
+};
+
+// The median of each framework for each id of a measure (memory, size),
+// compared to the reference, and their geometric mean
+export const summarizeValues = (
+  frameworks: Framework[],
+  ids: string[],
+  values: Record<string, Record<string, number[]>>
+) => {
+  const reference = frameworks.find((f) => f.reference)?.name;
+  const cells: Record<string, Record<string, ValueCell>> = {};
+  for (const { name } of frameworks) cells[name] = {};
+  for (const id of ids) {
+    const ran = frameworks.filter(({ name }) => values[name]?.[id]?.length);
+    const medians = ran.map(({ name }) => median(values[name][id]));
+    const at = ran.findIndex(({ name }) => name === reference);
+    const base = at >= 0 ? medians[at] : Math.min(...medians);
+    ran.forEach(({ name }, i) => {
+      const runs = values[name][id];
+      cells[name][id] = {
+        value: medians[i],
+        min: Math.min(...runs),
+        max: Math.max(...runs),
+        ratio: medians[i] / base,
+      };
+    });
+  }
+  const scores = Object.fromEntries(
+    frameworks.map(({ name }) => {
+      const ratios = Object.values(cells[name]).map((c) => c.ratio);
+      return [name, ratios.length ? geometricMean(ratios) : NaN];
+    })
+  );
+  return { cells, scores };
+};
+
+// The memory and size of each framework, summarized as the CPU benchmarks
+export const summarizeMemory = ({ frameworks, memoryBenchmarks, memory }: Results) =>
+  summarizeValues(
+    frameworks,
+    (memoryBenchmarks ?? []).map(({ id }) => id),
+    memory ?? {}
+  );
+
+export const summarizeSize = ({ frameworks, size }: Results) =>
+  summarizeValues(
+    frameworks.filter(({ name }) => size?.[name]),
+    ["minified", "gzip", "brotli"],
+    Object.fromEntries(
+      Object.entries(size ?? {}).map(([name, s]) => [
+        name,
+        { minified: [s.minified], gzip: [s.gzip], brotli: [s.brotli] },
+      ])
+    )
+  );
