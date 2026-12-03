@@ -28,6 +28,12 @@ export const frameworks = [
     keyed: true,
   },
   {
+    name: "solid",
+    title: "SolidJS",
+    color: "#4f88c6",
+    keyed: true,
+  },
+  {
     name: "svelte",
     title: "Svelte",
     color: "#ff3e00",
