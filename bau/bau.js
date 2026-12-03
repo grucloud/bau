@@ -192,8 +192,9 @@ export default function Bau(input) {
         // reused in another order
         let newEls = toArray((binding.element = toDom(newElement)));
         let oldEls = toArray(element);
+        let reused = new Set(newEls);
         oldEls[0].before(...newEls);
-        for (let el of oldEls) newEls.includes(el) || el.remove();
+        for (let el of oldEls) reused.has(el) || el.remove();
       }
     }
   };
