@@ -420,6 +420,8 @@ export const renderReport = (results: Results) => {
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<!-- The icon of the site, where the report is published with it -->
+<link rel="icon" type="image/png" href="favicon-32x32.png" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Benchmark · ${escape(frameworks.map((f) => f.title).join(" vs "))}</title>
 <style>

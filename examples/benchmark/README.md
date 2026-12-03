@@ -19,6 +19,20 @@ open results/report.html
 
 `results/results.json` holds every sample, `results/report.html` the report.
 
+## GitHub Pages
+
+The report of the last run is published at
+<https://grucloud.github.io/bau/benchmark/>:
+
+```sh
+pnpm bench       # a full run first: its report is published
+pnpm run deploy  # results/report.html as index.html, pushed to gh-pages/benchmark
+```
+
+`gh-pages -e benchmark` replaces only the `benchmark` folder of the
+`gh-pages` branch: the other sites stay. The numbers are those of the
+machine the benchmark ran on.
+
 ## Layout
 
 ```

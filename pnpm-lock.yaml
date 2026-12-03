@@ -747,6 +747,9 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^6.1.1
         version: 6.1.1(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@1.21.7)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3))
+      gh-pages:
+        specifier: 6.1.1
+        version: 6.1.1
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
