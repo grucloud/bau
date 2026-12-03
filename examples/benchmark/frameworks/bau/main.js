@@ -6,16 +6,23 @@ const bau = Bau();
 const { a, button, div, tr, td, table, tbody, h1, span } = bau.tags;
 
 const dataState = bau.state([]);
-const selectedState = bau.state(0);
+// The selection: a state per row, true when it is selected. Selecting a row
+// changes the state of the previous row and the new one: only those two rows
+// are updated, not every row of the table.
+let selectedRow;
+const unselect = () => {
+  if (selectedRow) selectedRow.val = false;
+  selectedRow = undefined;
+};
 
 const run = () => {
   dataState.val = buildData(1000);
-  selectedState.val = 0;
+  unselect();
 };
 
 const runLots = () => {
   dataState.val = buildData(10000);
-  selectedState.val = 0;
+  unselect();
 };
 
 const add = () => {
@@ -40,7 +47,7 @@ const swapRows = () => {
 
 const clear = () => {
   dataState.val = [];
-  selectedState.val = 0;
+  unselect();
 };
 
 const remove = ({ id, event }) => {
@@ -51,18 +58,21 @@ const remove = ({ id, event }) => {
   }
 };
 
-const select = ({ id, event }) => {
+const select = ({ selected, event }) => {
   event.preventDefault();
-  selectedState.val = id;
+  unselect();
+  selectedRow = selected;
+  selected.val = true;
 };
 
 const Row = ({ id, label }) => {
+  const selected = bau.state(false);
   // No href, as the other frameworks: a link with an href takes the focus
   // when clicked, painted again
-  const labelLink = a({ onclick: (event) => select({ id, event }) }, label);
+  const labelLink = a({ onclick: (event) => select({ selected, event }) }, label);
   return tr(
     {
-      class: () => (selectedState.val == id ? "danger" : ""),
+      class: () => (selected.val ? "danger" : ""),
       // The label of the item changed: only its text is updated, the row is
       // not rendered again
       bauUpdate: (element, item) => {
