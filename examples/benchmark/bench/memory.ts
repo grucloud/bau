@@ -25,19 +25,19 @@ const click = async (page: Page, id: string, rows?: number) => {
 export const memoryBenchmarks: MemoryBenchmark[] = [
   {
     id: "21_ready-memory",
-    label: "ready memory",
+    label: "page loaded",
     description: "memory usage after the page loaded",
     run: async () => {},
   },
   {
     id: "22_run-memory",
-    label: "run memory",
+    label: "1,000 rows",
     description: "memory usage after adding 1,000 rows",
     run: (page) => click(page, "run", 1000),
   },
   {
     id: "23_update5-memory",
-    label: "update every 10th row for 1k rows (5 cycles)",
+    label: "update every 10th row, 5 times",
     description: "memory usage after clicking update every 10th row 5 times",
     run: async (page) => {
       await click(page, "run", 1000);
@@ -56,7 +56,7 @@ export const memoryBenchmarks: MemoryBenchmark[] = [
   },
   {
     id: "25_run-clear-memory",
-    label: "creating/clearing 1k rows (5 cycles)",
+    label: "create and clear 1,000 rows, 5 times",
     description: "memory usage after creating and clearing 1,000 rows 5 times",
     run: async (page) => {
       for (let i = 0; i < 5; i++) {
@@ -67,7 +67,7 @@ export const memoryBenchmarks: MemoryBenchmark[] = [
   },
   {
     id: "26_run-10k-memory",
-    label: "run memory 10k",
+    label: "10,000 rows",
     description: "memory usage after adding 10,000 rows",
     run: (page) => click(page, "runlots", 10000),
   },

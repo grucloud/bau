@@ -5,12 +5,12 @@ export const frameworks = [
     name: "vanillajs",
     title: "Vanilla JS",
     keyed: true,
-    reference: true,
   },
   {
     name: "bau",
     title: "Bau.js",
     keyed: true,
+    reference: true,
   },
   {
     name: "react",
