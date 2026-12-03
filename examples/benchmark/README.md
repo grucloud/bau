@@ -62,7 +62,7 @@ nor blank lines.
    A framework copied from js-framework-benchmark keeps its code, with a
    header linking to the commit it comes from.
 2. Add it to `frameworks.js`, and its dependencies to `package.json`; a
-   compiler goes in `vite.config.js` (JSX by esbuild, `@vitejs/plugin-vue`,
-   `@sveltejs/vite-plugin-svelte`, the Babel plugin of Solid,
+   compiler goes in `vite.config.js` (JSX by Oxc, `@vitejs/plugin-vue`,
+   `@sveltejs/vite-plugin-svelte`, `@solidjs/vite-plugin`,
    `@analogjs/vite-plugin-angular` for Angular, ahead of time).
 3. `pnpm test:e2e` checks it works and is keyed; `pnpm bench` measures it.
