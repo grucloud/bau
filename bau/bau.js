@@ -507,13 +507,8 @@ export default function Bau(input) {
     binding.element = toDom(newElement);
     binding.isAttribute = isAttribute;
     // The states this binding is subscribed to
-    binding.depSet = deps.g;
-    for (let dep of deps.g) {
-      if (isState(dep)) {
-        stateSet.add(dep);
-        dep.bindings.push(binding);
-      }
-    }
+    binding.depSet = new Set();
+    for (let dep of deps.g) subscribe(binding, dep);
     return binding.element;
   };
 
