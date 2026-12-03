@@ -146,6 +146,21 @@ describe("props", () => {
     await nextFrame();
     assert.equal(document.activeElement, el);
   });
+
+  it("autoFocus, an attribute in another case, focuses the element", async () => {
+    const el = input({ autoFocus: "" });
+    mount(el);
+    await nextFrame();
+    assert.equal(document.activeElement, el);
+  });
+
+  it("an element without autofocus is not focused", async () => {
+    const other = mount(input({ autofocus: true }));
+    await nextFrame();
+    mount(input({ title: "no focus" }));
+    await nextFrame();
+    assert.equal(document.activeElement, other);
+  });
 });
 
 // A class bound to a state shared by many elements, as the selected row of a
