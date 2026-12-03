@@ -1,5 +1,6 @@
 import { resolve } from "path";
 import { defineConfig } from "vite";
+import { playwright } from "@vitest/browser-playwright";
 
 export default defineConfig(({ command, mode, ssrBuild }) => {
   return {
@@ -31,12 +32,9 @@ export default defineConfig(({ command, mode, ssrBuild }) => {
       browser: {
         // Playwright drives the installed Google Chrome directly,
         // no chromedriver download needed.
-        provider: "playwright",
+        provider: playwright({ launchOptions: { channel: "chrome" } }),
         enabled: true,
-        name: "chromium", // browser name is required
-        providerOptions: {
-          launch: { channel: "chrome" },
-        },
+        instances: [{ browser: "chromium" }],
       },
     },
   };

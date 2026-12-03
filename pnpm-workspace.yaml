@@ -38,3 +38,8 @@ packageExtensions:
   "@analogjs/vite-plugin-angular":
     peerDependencies:
       typescript: "*"
+
+# Newer than the minimum release age of pnpm when added: the Svelte plugin
+# for Vite 8, for the Svelte benchmark
+minimumReleaseAgeExclude:
+  - "@sveltejs/vite-plugin-svelte@7.3.3"

@@ -17,8 +17,8 @@
     "@playwright/test": "1.65.1",
     "gh-pages": "6.1.1",
     "typescript": "^5.0.2",
-    "vite": "^5.2.11",
-    "vitest": "2.1.4"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@grucloud/bau": "^0.301.0",

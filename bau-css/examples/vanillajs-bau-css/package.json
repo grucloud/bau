@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "devDependencies": {
-    "vite": "^5.2.11"
+    "vite": "^8.4.1"
   },
   "dependencies": {
     "@grucloud/bau-css": "^0.301.0"
