@@ -207,13 +207,9 @@ const Main = () =>
     Jumbotron({}),
     table(
       { class: "table table-hover table-striped test-data" },
-      bau.loop(dataState, tbody(), (value) =>
-        Row({
-          id: value.id,
-          item: value,
-          label: value.label,
-        })
-      ),
+      // Keyed: the row of an item belongs to it, by its id. Swapping or
+      // removing rows moves or removes their elements, without rendering
+      bau.loop(dataState, tbody(), Row, { key: ({ id }) => id }),
       span({
         class: "preloadicon glyphicon glyphicon-remove",
         "aria-hidden": true,
