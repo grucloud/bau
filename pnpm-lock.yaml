@@ -750,6 +750,9 @@ importers:
       gh-pages:
         specifier: 6.1.1
         version: 6.1.1
+      happy-dom:
+        specifier: ^21.0.4
+        version: 21.0.4
       typescript:
         specifier: ~6.0.3
         version: 6.0.3

@@ -9,6 +9,9 @@ export type Framework = {
   // Of its logo, for the report
   color?: string;
   reference?: boolean;
+  // Its npm package, and the version installed when it ran
+  package?: string;
+  version?: string;
 };
 
 export type BenchmarkInfo = {

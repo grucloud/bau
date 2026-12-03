@@ -14,6 +14,7 @@ pnpm bench                                  # build, run, write the report
 pnpm bench --count 10                       # more iterations, 3 by default
 pnpm bench --framework bau --benchmark 03   # some frameworks or benchmarks
 pnpm bench --benchmark 2                    # the memory ones, 3: start-up
+pnpm report                                 # the report again, from results.json
 open results/report.html
 ```
 
@@ -49,7 +50,11 @@ bench/startup.ts         the start-up: first paint and script bootup
 bench/size.ts            the size of the JavaScript of a page
 bench/code.ts            the characters of the code of an implementation
 bench/run.ts             builds, serves with vite preview, runs, reports
-bench/report.ts          the HTML report
+bench/report.ts          the HTML report: built with Bau.js in happy-dom, written
+                         as HTML, no Bau.js in the page
+bench/report/            its components, data, style and the script of the page
+bench/report-render.ts   pnpm report: the report from results/results.json
+bench/versions.ts        the version of each framework, recorded with the results
 e2e/                     the functional and keyed checks, for every framework
 ```
 
