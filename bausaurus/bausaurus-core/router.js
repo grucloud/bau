@@ -6,6 +6,10 @@ let __BAUSAURUS_HASH_MAP__;
 const jsAssetFileFromHref = ({ context, nextPage }) => {
   const pathname = pathFromLocation(nextPage);
 
+  if (pathname.split("/").includes("..")) {
+    throw new Error(`Invalid pathname: ${pathname}`);
+  }
+
   try {
     const hash = __BAUSAURUS_HASH_MAP__[pathname];
     return hash
