@@ -294,14 +294,11 @@ export default function Bau(input) {
       splice: () => {
         const { length } = element.children;
         let [start, deleteCount = length, ...newItems] = args;
-        for (
-          let i =
-            start >= 0
-              ? Math.min(start + deleteCount - 1, length - 1)
-              : length - 1;
-          i >= (start >= 0 ? start : length + start);
-          i--
-        ) {
+        // Same start and count as Array.prototype.splice
+        start =
+          start < 0 ? Math.max(length + start, 0) : Math.min(start, length);
+        deleteCount = Math.max(Math.min(deleteCount, length - start), 0);
+        for (let i = start + deleteCount - 1; i >= start; i--) {
           element.children[i].remove();
         }
         if (newItems.length) {

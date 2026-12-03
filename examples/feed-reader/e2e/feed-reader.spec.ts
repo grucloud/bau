@@ -61,7 +61,10 @@ test.describe("Landing page", () => {
 
 test.describe("Reading", () => {
   test("starts with the 19 curated feeds, newest first", async ({ page }) => {
-    const requested = await open(page);
+    // Noon, so the newest item, 1 hour old, is from today whatever the time of the run
+    const now = new Date().setHours(12, 0, 0, 0);
+    await page.clock.setFixedTime(now);
+    const requested = await open(page, { now });
     await loaded(page);
     expect(new Set(requested)).toEqual(new Set(SAMPLE_FEEDS.map((feed) => feed.feedUrl)));
     await expect(heading(page)).toContainText("All items");

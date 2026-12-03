@@ -1,96 +1,75 @@
 import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
-import { nextFrame } from "./frame";
+import { mount, nextFrame, texts } from "./helpers";
 
 describe("loop setItem", () => {
   const bau = Bau();
   const { ul, li } = bau.tags;
 
-  const render = (state) => {
-    const el = bau.loop(state, ul(), ({ label }) => li(label));
-    document.body.appendChild(el);
-    return el;
-  };
+  const render = (state) =>
+    mount(bau.loop(state, ul(), ({ label }) => li(label)));
+  const items = (...labels) => bau.state(labels.map((label) => ({ label })));
 
   it("replaces an item by index", async () => {
-    const state = bau.state([{ label: "a" }, { label: "b" }, { label: "c" }]);
+    const state = items("a", "b", "c");
     const el = render(state);
 
     // Swap the first and last items, as in the js-framework-benchmark
-    const tmp = state.val[0];
+    const first = state.val[0];
     state.val[0] = state.val[2];
-    state.val[2] = tmp;
+    state.val[2] = first;
     await nextFrame();
 
-    assert.deepEqual(
-      [...el.children].map((child) => child.textContent),
-      ["c", "b", "a"]
-    );
-    document.body.removeChild(el);
+    assert.deepEqual(texts(el), ["c", "b", "a"]);
   });
 
   it("updates a property of an item", async () => {
-    const state = bau.state([{ label: "a" }, { label: "b" }]);
+    const state = items("a", "b");
     const el = render(state);
 
     state.val[1].label = "b !!!";
     await nextFrame();
 
-    assert.deepEqual(
-      [...el.children].map((child) => child.textContent),
-      ["a", "b !!!"]
-    );
-    document.body.removeChild(el);
+    assert.deepEqual(texts(el), ["a", "b !!!"]);
   });
 
   it("updates several items in the same frame", async () => {
-    const state = bau.state(
-      Array.from({ length: 25 }, (_, i) => ({ label: `item ${i}` }))
-    );
+    const state = items(...Array.from({ length: 25 }, (_, i) => `item ${i}`));
     const el = render(state);
 
     // Update every 10th item, as in the js-framework-benchmark
     for (let i = 0; i < state.val.length; i += 10) {
-      state.val[i].label = state.val[i].label + " !!!";
+      state.val[i].label += " !!!";
     }
     await nextFrame();
 
-    const labels = [...el.children].map((child) => child.textContent);
+    const labels = texts(el);
     assert.equal(labels[0], "item 0 !!!");
     assert.equal(labels[1], "item 1");
     assert.equal(labels[10], "item 10 !!!");
     assert.equal(labels[20], "item 20 !!!");
-    document.body.removeChild(el);
   });
 
   it("applies a push and a setItem made in the same frame", async () => {
-    const state = bau.state([{ label: "a" }, { label: "b" }]);
+    const state = items("a", "b");
     const el = render(state);
 
     state.val.push({ label: "c" });
     state.val[0].label = "a !!!";
     await nextFrame();
 
-    assert.deepEqual(
-      [...el.children].map((child) => child.textContent),
-      ["a !!!", "b", "c"]
-    );
-    document.body.removeChild(el);
+    assert.deepEqual(texts(el), ["a !!!", "b", "c"]);
   });
 
   it("applies several pushes made in the same frame", async () => {
-    const state = bau.state([{ label: "a" }]);
+    const state = items("a");
     const el = render(state);
 
     state.val.push({ label: "b" });
     state.val.push({ label: "c" });
     await nextFrame();
 
-    assert.deepEqual(
-      [...el.children].map((child) => child.textContent),
-      ["a", "b", "c"]
-    );
-    document.body.removeChild(el);
+    assert.deepEqual(texts(el), ["a", "b", "c"]);
   });
 });

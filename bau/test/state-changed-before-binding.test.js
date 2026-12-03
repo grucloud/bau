@@ -1,7 +1,7 @@
 import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
-import { nextFrame } from "./frame";
+import { mount, nextFrame } from "./helpers";
 
 // A binding created after a change of its state already shows it: the change
 // is not applied to it again in the next frame.
@@ -18,7 +18,7 @@ describe("a state changed before its binding is created", () => {
     const items = bau.state([]);
     items.val.push("a");
     const list = bau.loop(items, ul(), (item) => li(item));
-    document.body.appendChild(list);
+    mount(list);
     assert.equal(list.textContent, "a");
     await nextFrame();
     assert.equal(list.textContent, "a");
@@ -26,19 +26,17 @@ describe("a state changed before its binding is created", () => {
     items.val.push("b");
     await nextFrame();
     assert.equal(list.textContent, "ab");
-    list.remove();
   });
 
   it("a reactive child shows the latest value", async () => {
     const text = bau.state("a");
     text.val = "b";
     const el = p(() => text.val);
-    document.body.appendChild(el);
+    mount(el);
     await nextFrame();
     assert.equal(el.textContent, "b");
     text.val = "c";
     await nextFrame();
     assert.equal(el.textContent, "c");
-    el.remove();
   });
 });

@@ -1,7 +1,7 @@
 import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
-import { nextFrame } from "./frame";
+import { mount, nextFrame } from "./helpers";
 
 // An element created before it is in the document, then inserted by the
 // render of a state, keeps its bindings.
@@ -25,7 +25,7 @@ describe("an element inserted later", () => {
     // Shows the page: like the main of a layout
     const page = bau.state();
     const main = div(() => page.val ?? "");
-    document.body.appendChild(main);
+    mount(main);
     // An update of the DOM: its clean up runs at the next frame
     page.val = p("home");
     await nextFrame();
@@ -43,13 +43,12 @@ describe("an element inserted later", () => {
     loaded.val = true;
     await nextFrame();
     assert.equal(lazy.textContent, "the page");
-    main.remove();
   });
 
   it("an element never inserted loses its bindings", async () => {
     const trigger = bau.state(0);
     const el = p(() => trigger.val);
-    document.body.appendChild(el);
+    mount(el);
     const text = bau.state("a");
     div(() => text.val);
     assert.equal(text.bindings.length, 1);
@@ -60,13 +59,12 @@ describe("an element inserted later", () => {
       await nextFrame();
     }
     assert.equal(text.bindings.length, 0);
-    el.remove();
   });
 
   it("is mounted and focused", async () => {
     const page = bau.state();
     const main = div(() => page.val ?? "");
-    document.body.appendChild(main);
+    mount(main);
     page.val = p("home");
     await nextFrame();
 
@@ -80,6 +78,5 @@ describe("an element inserted later", () => {
     await nextFrame();
     assert(mounted, "bauMounted is called");
     assert.equal(document.activeElement, view.querySelector("input"));
-    main.remove();
   });
 });
