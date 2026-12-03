@@ -1,5 +1,6 @@
 let isArray = Array.isArray;
-let getType = (obj) => Object.prototype.toString.call(obj ?? 0).slice(8, -1);
+// Called with objects and functions only
+let getType = (obj) => Object.prototype.toString.call(obj).slice(8, -1);
 let protoOf = Object.getPrototypeOf;
 // The same answers as getType, without building a string for the common
 // cases: called for each prop and child of each element created
@@ -289,20 +290,18 @@ export default function Bau(input) {
       isAttribute,
       op = [],
     } = binding;
-    const [method, result, args, data, parentProp = []] = op;
+    const [method, result, args, data] = op;
     if (method && renderItem) {
-      // Array methods (push, splice...) on a nested array must not be applied
-      // to this loop, but setting an item (or a property of an item) must.
-      (method == "setItem" || !parentProp.length) &&
-        methodToActionMapping(
-          element,
-          args,
-          (...args) => toDom(renderItem(...args)),
-          result,
-          data,
-          parentProp,
-          renderItem.key
-        )[method]?.call();
+      // The ops of a loop: processDom left out the array methods (push,
+      // splice...) on a nested array
+      methodToActionMapping(
+        element,
+        args,
+        (...args) => toDom(renderItem(...args)),
+        result,
+        data,
+        renderItem.key
+      )[method]?.call();
     } else {
       let newElement = renderInferred
         ? renderAndTrack(binding)
@@ -374,7 +373,6 @@ export default function Bau(input) {
     renderDomItem,
     result,
     data,
-    parentProp,
     key
   ) => {
     // Update an item element with its bauUpdate, or render it again
@@ -472,12 +470,6 @@ export default function Bau(input) {
           el = next;
           at++;
         }
-      },
-      // A property of an item changed: its element is updated
-      setItem: () => {
-        let index = parentProp[0];
-        let oldEl = element.children[index];
-        oldEl && updateItem(oldEl, data[index], index);
       },
       push: () => {
         for (let i = 0; i < args.length; i++)
