@@ -112,6 +112,25 @@ describe("props", () => {
     expect(bauUnmounted).toHaveBeenCalledWith({ element: el });
   });
 
+  it("bauMounted is called for an element inserted a frame later", async () => {
+    const bauMounted = vi.fn();
+    const el = div({ bauMounted });
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    mount(el);
+    await nextFrame();
+    await nextFrame();
+    expect(bauMounted).toHaveBeenCalledWith({ element: el });
+  });
+
+  it("bauMounted is not called for an element never inserted", async () => {
+    const bauMounted = vi.fn();
+    div({ bauMounted });
+    await nextFrame();
+    await nextFrame();
+    await nextFrame();
+    expect(bauMounted).not.toHaveBeenCalled();
+  });
+
   it("an element with bauMounted only can be removed", async () => {
     const bauMounted = vi.fn();
     const el = mount(div({ bauMounted }));

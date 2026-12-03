@@ -8,12 +8,13 @@ import modal from "@grucloud/bau-ui/modal";
 import type { State } from "@grucloud/bau";
 import type { AppContext } from "../context";
 
-// Opens a dialog with a new content. bau renders the content at the next
-// frame: showModal() comes after it, so that the field with the autofocus
-// attribute gets the focus.
+// Opens a dialog with a new content. bau renders the content in a
+// microtask: showModal() comes in the next one, so that the field with the
+// autofocus attribute gets the focus, and the dialog never shows its
+// previous content.
 export const openDialog = <T>(dialog: HTMLDialogElement, content: State<T | undefined>, value: T) => {
   content.val = value;
-  requestAnimationFrame(() => dialog.showModal());
+  queueMicrotask(() => dialog.showModal());
 };
 
 // Closes the dialog of the element of an event, like a button in it

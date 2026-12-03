@@ -45,9 +45,9 @@ export default function Bau(input) {
   };
 
   // Drop the bindings of the elements not in the document. An element
-  // created between two frames may not be inserted yet: it is inserted by
-  // the update of the frame, which runs after this clean up. A binding is
-  // dropped when its element is still not in the document at the next one.
+  // created but not inserted yet may be inserted by a later update: a
+  // binding is dropped when its element is still not in the document at the
+  // next clean up, a frame later.
   let _cleanUpCount = 0;
   let isBindingAlive = (binding) => {
     let { element } = binding;
@@ -58,24 +58,36 @@ export default function Bau(input) {
     binding.detachedAt ??= _cleanUpCount;
     return binding.detachedAt == _cleanUpCount;
   };
-  // Called at the end of processDom only. processDom runs at most once a
-  // frame: it is scheduled when no state change is pending, and the changes
-  // made while it runs are scheduled for the next frame. A clean up runs at
-  // most once a frame too, so a binding is dropped only when its element
-  // has been out of the document for a frame.
-  let bindingCleanUp = () =>
+  // Called at the end of processDom, which can run several times a frame:
+  // a single clean up is pending at a time, so a binding is dropped only
+  // when its element has been out of the document for a frame.
+  let _cleanUpPending = false;
+  let bindingCleanUp = () => {
+    if (_cleanUpPending) return;
+    _cleanUpPending = true;
     _window.requestAnimationFrame(() => {
+      _cleanUpPending = false;
       _cleanUpCount++;
       stateSet.forEach((state) => {
         state.bindings = state.bindings.filter(isBindingAlive);
         !state.bindings.length && !state.computed && stateSet.delete(state);
       });
     });
+  };
   // The number of state changes so far: a binding ignores the changes made
   // before it was created, its element already shows them
   let _opCount = 0;
+  // The DOM is updated in a microtask, once the code that changed the states
+  // is done: the changes made together are applied at once, before the next
+  // paint. A state changed by a render while updating the DOM is applied at
+  // the next frame: a render changing a state each time can not block the
+  // page.
+  let _updating = false;
   let updateDom = (state, op) => {
-    !_stateOps.length && _window.requestAnimationFrame(processDom);
+    !_stateOps.length &&
+      (_updating
+        ? _window.requestAnimationFrame(processDom)
+        : queueMicrotask(processDom));
     _stateOps.push([state, op, ++_opCount]);
     for (let l of state.listeners) l.state.dirty = true;
   };
@@ -95,6 +107,7 @@ export default function Bau(input) {
     // at the next frame
     let stateOps = _stateOps;
     _stateOps = [];
+    _updating = true;
     // Group the ops of this frame by binding, keeping their order
     let opsByBinding = new Map();
     for (let [state, op, count] of stateOps)
@@ -134,6 +147,7 @@ export default function Bau(input) {
         update(binding, ["assign", toItems(state.rawVal)]);
       }
     }
+    _updating = false;
     bindingCleanUp();
   };
 
