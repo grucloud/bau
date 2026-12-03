@@ -3,8 +3,8 @@ import { TRACE_CATEGORIES } from "./trace.ts";
 
 // The start-up of a page, as the startup metrics of js-framework-benchmark: a
 // cold load with a 4x CPU slowdown, in a new browser context (no cache, no
-// code cache). First paint: when the app is shown, the pages other than the
-// reference render it all from JavaScript. Script bootup: the time the main
+// code cache). First paint: when the app is shown, the pages other than
+// Vanilla JS render it all from JavaScript. Script bootup: the time the main
 // thread runs JavaScript while loading, compiling and evaluating.
 
 export const STARTUP_THROTTLE = 4;
@@ -17,7 +17,7 @@ export const startupMetrics = [
   },
   {
     id: "32_script-bootup",
-    label: "script bootup",
+    label: "script boot-up",
     description: `the time running JavaScript while loading: compile and evaluate (${STARTUP_THROTTLE}× cpu slowdown)`,
   },
 ];

@@ -78,7 +78,7 @@ const createClear = async (page: Page, button: string, count: number) => {
 export const benchmarks: Benchmark[] = [
   {
     id: "01_run1k",
-    label: "create rows",
+    label: "create 1,000 rows",
     description: "creating 1,000 rows (5 warmup runs)",
     throttle: 1,
     init: (page) => createClear(page, "#run", 1000),
@@ -89,7 +89,7 @@ export const benchmarks: Benchmark[] = [
   },
   {
     id: "02_replace1k",
-    label: "replace all rows",
+    label: "replace 1,000 rows",
     description: "updating all 1,000 rows (5 warmup runs)",
     throttle: 1,
     init: async (page) => {
@@ -105,7 +105,7 @@ export const benchmarks: Benchmark[] = [
   },
   {
     id: "03_update10th1k_x16",
-    label: "partial update",
+    label: "update every 10th row",
     description: "updating every 10th row for 1,000 rows (3 warmup runs)",
     throttle: 16,
     init: async (page) => {
@@ -122,7 +122,7 @@ export const benchmarks: Benchmark[] = [
   },
   {
     id: "04_select1k",
-    label: "select row",
+    label: "select a row",
     description: "highlighting a selected row (5 warmup runs)",
     throttle: 16,
     init: async (page) => {
@@ -139,7 +139,7 @@ export const benchmarks: Benchmark[] = [
   },
   {
     id: "05_swap1k",
-    label: "swap rows",
+    label: "swap 2 rows",
     description: "swapping 2 rows of a table of 1,000 rows (5 warmup runs)",
     throttle: 4,
     init: async (page) => {
@@ -156,7 +156,7 @@ export const benchmarks: Benchmark[] = [
   },
   {
     id: "06_remove-one-1k",
-    label: "remove row",
+    label: "remove a row",
     description: "removing one row (5 warmup runs)",
     throttle: 2,
     init: async (page) => {
@@ -175,7 +175,7 @@ export const benchmarks: Benchmark[] = [
   },
   {
     id: "07_create10k",
-    label: "create many rows",
+    label: "create 10,000 rows",
     description: "creating 10,000 rows (5 warmup runs)",
     throttle: 1,
     init: (page) => createClear(page, "#runlots", 10000),
@@ -186,7 +186,7 @@ export const benchmarks: Benchmark[] = [
   },
   {
     id: "08_create1k-after1k_x2",
-    label: "append rows to large table",
+    label: "append 1,000 rows to 1,000",
     description: "appending 1,000 rows to a table of 1,000 rows (5 warmup runs)",
     throttle: 2,
     init: async (page) => {
@@ -206,7 +206,7 @@ export const benchmarks: Benchmark[] = [
   },
   {
     id: "09_clear1k_x8",
-    label: "clear rows",
+    label: "clear 1,000 rows",
     description: "clearing a table of 1,000 rows (5 warmup runs)",
     throttle: 8,
     init: async (page) => {

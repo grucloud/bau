@@ -2,9 +2,10 @@
 
 The CPU, memory and start-up benchmarks of [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark),
 reproduced here, and the size of each framework: the same operations, warmup runs, CPU slowdowns and
-measure, without depending on it. Bau.js is compared to a hand-optimized
-vanilla JS implementation, the reference, and to the React (`react-hooks`)
-and Vue (`vue`) keyed implementations of js-framework-benchmark.
+measure, without depending on it. Bau.js, the reference, is compared to
+the React (`react-hooks`) and Vue (`vue`) keyed implementations of
+js-framework-benchmark, and to a hand-optimized vanilla JS implementation,
+the fastest possible.
 
 ```sh
 pnpm bench                                  # build, run, write the report
