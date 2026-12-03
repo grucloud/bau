@@ -53,6 +53,9 @@ let LIFECYCLE_PROPS = [
   "bauChildMutated",
 ];
 
+// The props of a tag without any
+let NO_PROPS = Object.freeze({});
+
 export const toPropsAndChildren = (args) =>
   !isState(args[0]) && isObject(args[0])
     ? [args[0], args.slice(1)]
@@ -108,17 +111,27 @@ export default function Bau(input) {
   let bindingCleanUp = () => {
     if (_cleanUpPending) return;
     _cleanUpPending = true;
-    _window.requestAnimationFrame(() => {
-      _cleanUpPending = false;
-      _cleanUpCount++;
-      _keptDetached = false;
-      stateSet.forEach((state) => {
-        state.bindings = state.bindings.filter(isBindingAlive);
-        !state.bindings.length && !state.computed && stateSet.delete(state);
-      });
-      // A binding is kept detached by one clean up only: this ends
-      _keptDetached && bindingCleanUp();
-    });
+    // After the paint of the next frame, not in its animation frame: the
+    // clean up, long after many elements are removed, must not delay the
+    // paint of the update. Still once a frame.
+    _window.requestAnimationFrame(() =>
+      _window.setTimeout(() => {
+        _cleanUpPending = false;
+        _cleanUpCount++;
+        _keptDetached = false;
+        stateSet.forEach((state) => {
+          // In place: no array allocated for each state
+          let { bindings } = state;
+          let kept = 0;
+          for (let binding of bindings)
+            isBindingAlive(binding) && (bindings[kept++] = binding);
+          bindings.length = kept;
+          !kept && !state.computed && stateSet.delete(state);
+        });
+        // A binding is kept detached by one clean up only: this ends
+        _keptDetached && bindingCleanUp();
+      })
+    );
   };
   // The number of state changes so far: a binding ignores the changes made
   // before it was created, its element already shows them
@@ -526,8 +539,10 @@ export default function Bau(input) {
     return state;
   };
 
-  let add = (element, children) => {
-    for (let child of children) {
+  // The children from start: the arguments of a tag after its props
+  let add = (element, children, start = 0) => {
+    for (let i = start; i < children.length; i++) {
+      let child = children[i];
       if (Array.isArray(child)) {
         add(element, child);
       } else if (child != null) {
@@ -592,14 +607,19 @@ export default function Bau(input) {
   let tagsNS = (namespace) =>
     new Proxy(
       function createTag(name, ...args) {
-        let [props, children] = toPropsAndChildren(args);
+        // As toPropsAndChildren, without allocating: the props when the
+        // first argument is a plain object, the children after them
+        let hasProps = !isState(args[0]) && isObject(args[0]);
+        let props = hasProps ? args[0] : NO_PROPS;
         let element = namespace
           ? document.createElementNS(namespace, name)
           : h(name);
         // Autofocus comes from a prop, in any case as an attribute: the
         // element is checked only then, reading element.autofocus is slow
         let autofocus = false;
-        for (let k of Object.keys(props)) {
+        for (let k in props) {
+          // Own props only, as Object.keys, without its array
+          if (!Object.hasOwn(props, k)) continue;
           let v = props[k];
           if (k == "bauUpdate") element[k] = v;
           if (v == null || LIFECYCLE_PROPS.includes(k)) continue;
@@ -654,7 +674,7 @@ export default function Bau(input) {
         }
         props.bauChildMutated &&
           observerChildNode(element, props.bauChildMutated);
-        add(element, children);
+        add(element, args, hasProps ? 1 : 0);
         autofocus &&
           element.autofocus &&
           element.focus &&
