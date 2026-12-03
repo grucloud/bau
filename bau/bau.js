@@ -21,6 +21,8 @@ export default function Bau(input) {
   let _stateOps = [];
   let _curDeps;
   let h = (tag) => document.createElement(tag);
+  // The items of a loop: a value that is not an array has none
+  let toItems = (v) => (Array.isArray(v) ? v : []);
   let runAndCaptureDeps = (render, deps, arg) => {
     let prevDeps = _curDeps;
     _curDeps = deps;
@@ -90,27 +92,34 @@ export default function Bau(input) {
           opsByBinding.set(binding, { state, ops: [] });
         opsByBinding.get(binding).ops.push(op);
       }
+    // A render that throws is logged: it must not stop the other bindings,
+    // nor the next frames
+    let update = (binding, op) => {
+      binding.op = op;
+      try {
+        updateBinding(binding);
+      } catch (e) {
+        console.error(e);
+      }
+    };
     for (let [binding, { state, ops }] of opsByBinding) {
       if (!binding.renderItem) {
         // Plain bindings re-render from the current value: once is enough
-        binding.op = ops[ops.length - 1];
-        updateBinding(binding);
+        update(binding, ops[ops.length - 1]);
         continue;
       }
-      // Loop bindings: ops on a nested array are not for this loop
-      ops = ops.filter(
-        (op = []) => !(op[0] && op[0] != "setItem" && op[4]?.length)
-      );
-      if (ops.length <= 1 || ops.every((op = []) => op[0] == "setItem")) {
+      // Loop bindings: a state set to a value that is not an array (null
+      // while loading...) has no item. Ops on a nested array are not for
+      // this loop.
+      ops = ops
+        .map((op) => op ?? ["assign", []])
+        .filter((op) => !(op[0] != "setItem" && op[4]?.length));
+      if (ops.length <= 1 || ops.every((op) => op[0] == "setItem")) {
         // setItem reads the current item, so applying each one is safe
-        for (let op of ops) {
-          binding.op = op;
-          updateBinding(binding);
-        }
+        for (let op of ops) update(binding, op);
       } else {
         // Different kinds of ops in one frame: redraw from the current array
-        binding.op = ["assign", state.rawVal];
-        updateBinding(binding);
+        update(binding, ["assign", toItems(state.rawVal)]);
       }
     }
     _stateOps = [];
@@ -547,6 +556,7 @@ export default function Bau(input) {
       render:
         ({ renderItem }) =>
         (arr) => {
+          arr = toItems(arr);
           for (let i = 0; i < arr.length; i++)
             container.appendChild(renderItem(arr[i], i));
           return container;
