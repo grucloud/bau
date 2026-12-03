@@ -56,17 +56,22 @@ const select = ({ id, event }) => {
   selectedState.val = id;
 };
 
-const Row = ({ id, label }) =>
-  tr(
+const Row = ({ id, label }) => {
+  const labelLink = a(
+    { href: "", onclick: (event) => select({ id, event }) },
+    label
+  );
+  return tr(
     {
       class: () => (selectedState.val == id ? "danger" : ""),
+      // The label of the item changed: only its text is updated, the row is
+      // not rendered again
+      bauUpdate: (element, item) => {
+        labelLink.firstChild.nodeValue = item.label;
+      },
     },
-
     td({ class: "col-md-1" }, id),
-    td(
-      { class: "col-md-4" },
-      a({ href: "", onclick: (event) => select({ id, event }) }, label)
-    ),
+    td({ class: "col-md-4" }, labelLink),
     td(
       { class: "col-md-1" },
       a(
@@ -76,6 +81,7 @@ const Row = ({ id, label }) =>
     ),
     td({ class: "col-md-6" })
   );
+};
 
 const Button = ({ id, title, onclick }) =>
   div(
