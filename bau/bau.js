@@ -6,6 +6,32 @@ let protoOf = Object.getPrototypeOf;
 let toVal = (state) => (isState(state) ? state.rawVal : state);
 let toArray = (el) => (Array.isArray(el) ? el : [el]);
 let isState = (state) => state?.__isState;
+// The array methods a loop applies to its children as is
+let INCREMENTAL = ["push", "pop", "shift", "unshift", "splice"];
+// An item of a state, without the proxy that tracks its changes
+let toRaw = (v) => v?._bauRaw ?? v;
+
+// The indexes of the longest increasing subsequence of the positions, the
+// negative ones left out: stay[i] is true for the indexes in it
+let longestIncreasing = (positions) => {
+  let tails = [];
+  let prev = [];
+  positions.forEach((p, i) => {
+    if (p < 0) return;
+    let lo = 0;
+    let hi = tails.length;
+    while (lo < hi) {
+      let mid = (lo + hi) >> 1;
+      positions[tails[mid]] < p ? (lo = mid + 1) : (hi = mid);
+    }
+    prev[i] = tails[lo - 1];
+    tails[lo] = i;
+  });
+  let stay = [];
+  for (let i = tails[tails.length - 1]; i != undefined; i = prev[i])
+    stay[i] = true;
+  return stay;
+};
 let METHODS = ["splice", "push", "pop", "shift", "unshift", "sort", "reverse"];
 // Props handled by bau, not set on the element
 let LIFECYCLE_PROPS = [
@@ -61,6 +87,8 @@ export default function Bau(input) {
   // Called at the end of processDom, which can run several times a frame:
   // a single clean up is pending at a time, so a binding is dropped only
   // when its element has been out of the document for a frame.
+  // The objects whose properties changed since the last update
+  let _changedItems = new Set();
   let _cleanUpPending = false;
   let bindingCleanUp = () => {
     if (_cleanUpPending) return;
@@ -107,6 +135,8 @@ export default function Bau(input) {
     // at the next frame
     let stateOps = _stateOps;
     _stateOps = [];
+    let changedItems = _changedItems;
+    _changedItems = new Set();
     _updating = true;
     // Group the ops of this frame by binding, keeping their order
     let opsByBinding = new Map();
@@ -139,12 +169,17 @@ export default function Bau(input) {
       ops = ops
         .map((op) => op ?? ["assign", []])
         .filter((op) => !(op[0] != "setItem" && op[4]?.length));
-      if (ops.length <= 1 || ops.every((op) => op[0] == "setItem")) {
-        // setItem reads the current item, so applying each one is safe
+      if (ops.every((op) => op[0] == "setItem" && op[4].length > 1)) {
+        // Properties of items changed: each one updates its item
         for (let op of ops) update(binding, op);
+      } else if (ops.length == 1 && INCREMENTAL.includes(ops[0][0])) {
+        // One push, splice...: applied as is
+        update(binding, ops[0]);
       } else {
-        // Different kinds of ops in one frame: redraw from the current array
-        update(binding, ["assign", toItems(state.rawVal)]);
+        // A new array, sort, reverse, items set, or several changes: the
+        // children follow the array. The items whose properties changed,
+        // here or in the state a derived array comes from, are rendered again.
+        update(binding, ["assign", toItems(state.rawVal), changedItems]);
       }
     }
     _updating = false;
@@ -199,7 +234,8 @@ export default function Bau(input) {
           (...args) => toDom(renderItem(...args)),
           result,
           data,
-          parentProp
+          parentProp,
+          renderItem.key
         )[method]?.call();
     } else {
       let newElement = renderInferred
@@ -234,6 +270,7 @@ export default function Bau(input) {
     get(target, prop, receiver) {
       _curDeps?.g?.add(state);
       if (prop === "_isProxy") return true;
+      if (prop === "_bauRaw") return target;
       if (
         !target[prop]?._isProxy &&
         !isState(target[prop]) &&
@@ -255,6 +292,10 @@ export default function Bau(input) {
     },
     set(target, prop, value, receiver) {
       let result = Reflect.set(target, prop, value, receiver);
+      // The objects holding the changed property: a loop showing one of
+      // them, a derived one included, renders it again
+      let obj = data;
+      for (let p of parentProp) _changedItems.add((obj = toRaw(toRaw(obj)[p])));
       updateDom(state, [
         "setItem",
         result,
@@ -274,37 +315,63 @@ export default function Bau(input) {
     renderDomItem,
     result,
     data,
-    parentProp
+    parentProp,
+    key
   ) => {
     // Update an item element with its bauUpdate, or render it again
     let updateItem = (oldEl, value, index) =>
       oldEl.bauUpdate
         ? oldEl.bauUpdate(oldEl, value)
         : oldEl.replaceWith(renderDomItem(value, index));
-    // The children are walked with nextElementSibling: element.children[i]
-    // after a change of the children walks the list from its start again,
-    // quadratic on a long list
-    let replaceChildren = () => {
+    // Keyed: the children follow the items. The element of an item already
+    // rendered is kept, and moved if needed; the other items are rendered.
+    let reconcile = () => {
       // Clearing a list: textContent is the fastest
       if (!result.length) return (element.textContent = "");
-      let i = 0;
-      let el = element.firstElementChild;
-      for (let next; el && i < result.length; i++, el = next) {
-        next = el.nextElementSibling;
-        updateItem(el, result[i], i);
+      let old = [...element.children];
+      // The old positions of each key: several for duplicates
+      let byKey = new Map();
+      old.forEach((el, i) => {
+        let k = el._bauKey;
+        byKey.has(k) ? byKey.get(k).push(i) : byKey.set(k, [i]);
+      });
+      let kept = [];
+      // The items whose properties changed: updated with bauUpdate, else
+      // rendered again
+      let changed = args;
+      // For each item, the old position of its element, -1 for a new one
+      let from = [];
+      // Array.from: the holes of a sparse array are items too
+      let els = Array.from(result, (item, i) => {
+        let k = key(item);
+        let at = byKey.get(k)?.shift();
+        if (at != undefined && changed.has(toRaw(item)))
+          old[at].bauUpdate
+            ? old[at].bauUpdate(old[at], item)
+            : (at = undefined);
+        if (at == undefined) {
+          from[i] = -1;
+          return renderDomItem(item, i);
+        }
+        kept[at] = true;
+        from[i] = at;
+        return old[at];
+      });
+      if (from.every((at) => at < 0)) {
+        // No element kept: replace them all at once
+        element.textContent = "";
+        return element.append(...els);
       }
-      // Remove the extra children, or append the new items
-      for (let next; el; el = next) {
-        next = el.nextSibling;
-        el.remove();
-      }
-      for (; i < result.length; i++)
-        element.appendChild(renderDomItem(result[i], i));
+      old.forEach((el, i) => kept[i] || el.remove());
+      // The elements in the longest run of increasing old positions stay in
+      // place, the others are moved: as few moves as possible
+      let stay = longestIncreasing(from);
+      for (let i = els.length - 1, next = null; i >= 0; next = els[i--])
+        stay[i] || element.insertBefore(els[i], next);
     };
     return {
-      assign: replaceChildren,
-      sort: replaceChildren,
-      reverse: replaceChildren,
+      assign: reconcile,
+      // A property of an item changed: its element is updated
       setItem: () => {
         let index = parentProp[0];
         let oldEl = element.children[index];
@@ -338,7 +405,9 @@ export default function Bau(input) {
           let elementNewItems = newItems.map((item, index) =>
             renderDomItem(item, start + index)
           );
-          el ? el.before(...elementNewItems) : element.append(...elementNewItems);
+          el
+            ? el.before(...elementNewItems)
+            : element.append(...elementNewItems);
         }
       },
     };
@@ -556,8 +625,17 @@ export default function Bau(input) {
       isAttribute
     );
 
-  let loop = (stateArray, container, renderItem) =>
-    bind({
+  // key: the key of an item, the item itself by default
+  let loop = (stateArray, container, renderItem, { key = toRaw } = {}) => {
+    // The element of an item knows the key of its item: a property, a
+    // WeakMap is slower once it holds thousands of elements
+    let renderKeyed = (item, i) => {
+      let el = toDom(renderItem(item, i));
+      el._bauKey = key(item);
+      return el;
+    };
+    renderKeyed.key = key;
+    return bind({
       deps: [stateArray],
       render:
         ({ renderItem }) =>
@@ -566,8 +644,9 @@ export default function Bau(input) {
             container.appendChild(renderItem(item, i));
           return container;
         },
-      renderItem,
+      renderItem: renderKeyed,
     });
+  };
 
   return {
     tags: tagsNS(),
