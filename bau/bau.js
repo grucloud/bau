@@ -1,8 +1,19 @@
 let getType = (obj) => Object.prototype.toString.call(obj ?? 0).slice(8, -1);
-let isObject = (val) => getType(val) == "Object";
-let isFunction = (obj) => getType(obj) == "Function";
-let isArrayOrObject = (obj) => ["Object", "Array"].includes(getType(obj));
 let protoOf = Object.getPrototypeOf;
+// The same answers as getType, without building a string for the common
+// cases: called for each prop and child of each element created
+let isObject = (val) => {
+  if (val == null || typeof val != "object" || Array.isArray(val)) return false;
+  let proto = protoOf(val);
+  return (proto === Object.prototype || proto === null) &&
+    typeof val[Symbol.toStringTag] != "string"
+    ? true
+    : getType(val) == "Object";
+};
+let isFunction = (obj) =>
+  typeof obj == "function" &&
+  (protoOf(obj) === Function.prototype || getType(obj) == "Function");
+let isArrayOrObject = (obj) => Array.isArray(obj) || isObject(obj);
 let toVal = (state) => (isState(state) ? state.rawVal : state);
 let toArray = (el) => (Array.isArray(el) ? el : [el]);
 let isState = (state) => state?.__isState;
@@ -539,10 +550,16 @@ export default function Bau(input) {
     (Object.getOwnPropertyDescriptor(proto, key) ??
       getPropDescriptor(protoOf(proto), key));
 
-  let isSettableProp = (tag, key, proto) =>
-    isSettablePropCache[tag + "," + key] ??
-    (isSettablePropCache[tag + "," + key] =
-      getPropDescriptor(proto, key)?.set ?? 0);
+  // Cached by tag, then by key: no string built for each prop
+  let isSettableProp = (tag, key, element) => {
+    let byKey = (isSettablePropCache[tag] ??= {});
+    return (byKey[key] ??= getPropDescriptor(protoOf(element), key)?.set ?? 0);
+  };
+
+  // The value of an attribute: a list of classes, nested lists included,
+  // is joined
+  let attributeValue = (v) =>
+    Array.isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v;
 
   // Call back once the element is in the document, in the next frame. An
   // element created between two frames may be inserted by the update of the
@@ -579,31 +596,51 @@ export default function Bau(input) {
         let element = namespace
           ? document.createElementNS(namespace, name)
           : h(name);
-        for (let [k, v] of Object.entries(props)) {
+        // Autofocus comes from a prop, in any case as an attribute: the
+        // element is checked only then, reading element.autofocus is slow
+        let autofocus = false;
+        for (let k of Object.keys(props)) {
+          let v = props[k];
           if (k == "bauUpdate") element[k] = v;
           if (v == null || LIFECYCLE_PROPS.includes(k)) continue;
+          autofocus ||= k.length == 9 && k.toLowerCase() == "autofocus";
+          let isProp = isSettableProp(name, k, element);
+          // Bound to a state, a function (not an event handler), or the
+          // states of a renderProp; else a static value
+          let kind = isState(v)
+            ? 1
+            : isFunction(v) && (!k.startsWith("on") || v.isDerived)
+            ? 2
+            : v.renderProp
+            ? 3
+            : 0;
+          if (!kind) {
+            // A static value, an event handler: set once, no setter
+            isProp
+              ? (element[k] = v)
+              : element.setAttribute(k, attributeValue(v));
+            continue;
+          }
           // An attribute is set on the first render, then only when its
           // value changes: a class bound to a state shared by many elements
           // (the selected row) is written on the few that change
           let rendered = false;
-          let setter = isSettableProp(name, k, protoOf(element))
+          let setter = isProp
             ? (v) => v !== undefined && (element[k] = v)
             : (v) => {
-                // A list of classes, nested lists included
-                if (Array.isArray(v))
-                  v = v.flat(Infinity).filter((c) => c).join(" ");
+                v = attributeValue(v);
                 (rendered && element.getAttribute(k) === "" + v) ||
                   element.setAttribute(k, v);
                 rendered = true;
               };
-          if (isState(v)) {
+          if (kind == 1) {
             bind(
               { deps: [v], render: () => () => (setter(v.val), element) },
               true
             );
-          } else if (isFunction(v) && (!k.startsWith("on") || v.isDerived)) {
+          } else if (kind == 2) {
             bindInferred(() => (setter(v({ element })), element), true);
-          } else if (v.renderProp) {
+          } else {
             bind(
               {
                 deps: v.deps,
@@ -613,14 +650,13 @@ export default function Bau(input) {
               },
               true
             );
-          } else {
-            setter(v);
           }
         }
         props.bauChildMutated &&
           observerChildNode(element, props.bauChildMutated);
         add(element, children);
-        element.autofocus &&
+        autofocus &&
+          element.autofocus &&
           element.focus &&
           whenConnected(element, () => element.focus());
         props.bauCreated?.({ element });
@@ -651,8 +687,10 @@ export default function Bau(input) {
     return binding.element;
   };
 
+  // A binding records the states it reads (g); unlike derive, not the
+  // states it sets (s): one Set less for each binding
   let bindInferred = (renderInferred, isAttribute) => {
-    let deps = { g: new Set(), s: new Set() };
+    let deps = { g: new Set() };
     let newElement = runAndCaptureDeps(renderInferred, deps, {});
     return bindFinalize({ renderInferred }, deps, newElement, isAttribute);
   };
@@ -660,7 +698,7 @@ export default function Bau(input) {
   let bind = ({ deps, element, render, renderItem }, isAttribute) =>
     bindFinalize(
       { deps, render, renderItem },
-      { g: new Set(deps), s: new Set() },
+      { g: new Set(deps) },
       render({ element, renderItem })(...deps.map(toVal)),
       isAttribute
     );
