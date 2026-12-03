@@ -391,6 +391,12 @@ export default function Bau(input) {
       oldEl.bauUpdate
         ? oldEl.bauUpdate(oldEl, value)
         : oldEl.replaceWith(renderDomItem(value, index));
+    // Move a kept element: moveBefore keeps its state (focus, iframe, video,
+    // animations), where the browser has it; a new element is inserted
+    let moveBefore = (el, next) =>
+      element.moveBefore && el.parentNode == element
+        ? element.moveBefore(el, next)
+        : element.insertBefore(el, next);
     // Keyed: the children follow the items. The element of an item already
     // rendered is kept, and moved if needed; the other items are rendered.
     let reconcile = () => {
@@ -435,7 +441,7 @@ export default function Bau(input) {
       // place, the others are moved: as few moves as possible
       let stay = longestIncreasing(from);
       for (let i = els.length - 1, next = null; i >= 0; next = els[i--])
-        stay[i] || element.insertBefore(els[i], next);
+        stay[i] || moveBefore(els[i], next);
     };
     return {
       assign: reconcile,
@@ -463,7 +469,7 @@ export default function Bau(input) {
           let el = byKey.get(k);
           byKey.delete(k);
           removed.delete(el);
-          element.insertBefore(el ?? renderDomItem(data[i], i), anchors[j]);
+          moveBefore(el ?? renderDomItem(data[i], i), anchors[j]);
         });
         for (let el of removed) el.remove();
       },

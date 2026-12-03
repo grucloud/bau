@@ -74,6 +74,8 @@ test.describe("List Drag & Drop", () => {
     await drag(page, "Card 1", "Card 3", "below");
     for (const li of await cards(page).all()) {
       await expect(li).toBeVisible();
+      // Hidden with opacity while dragged
+      await expect(li).toHaveCSS("opacity", "1");
     }
     await expect(page.locator("li.dragging")).toHaveCount(0);
   });
@@ -95,6 +97,44 @@ test.describe("List Drag & Drop", () => {
 
     await expect(titles(page)).toHaveText(["Card 1", "Card 2", "Card 3"]);
     await expect(card(page, "Card 2")).toBeVisible();
+    await expect(card(page, "Card 2")).toHaveCSS("opacity", "1");
     await expect(page.locator("li.dragging")).toHaveCount(0);
+  });
+
+  // A drop moves the elements of the cards: their inputs, with what was typed
+  // and the focus, are the same elements
+  test("the inputs keep their value after a drop", async ({ page }) => {
+    for (const n of [1, 2, 3])
+      await page.getByLabel(`Card ${n} note`).fill(`note ${n}`);
+
+    await drag(page, "Card 1", "Card 3", "below");
+    await expect(titles(page)).toHaveText(["Card 2", "Card 3", "Card 1"]);
+    for (const n of [1, 2, 3])
+      await expect(page.getByLabel(`Card ${n} note`)).toHaveValue(`note ${n}`);
+  });
+
+  // A mouse drag cannot keep the focus: the mouse down on the card moves it
+  // to the page, before the drag. The drag events are sent here without it:
+  // the input of the card moved keeps the focus.
+  test("a focused input keeps the focus when its card moves", async ({ page }) => {
+    const note = page.getByLabel("Card 1 note");
+    await note.fill("note 1");
+    await note.focus();
+
+    const below = (await card(page, "Card 3").boundingBox())!;
+    const dataTransfer = await page.evaluateHandle(() => new DataTransfer());
+    // By id: hidden while dragged, the card has no heading to find it by
+    const dragged = page.locator('li[id="1"]');
+    await dragged.dispatchEvent("dragstart", { dataTransfer });
+    await card(page, "Card 3").dispatchEvent("drop", {
+      dataTransfer,
+      clientY: below.y + below.height - 2,
+    });
+    await dragged.dispatchEvent("dragend", { dataTransfer });
+
+    await expect(titles(page)).toHaveText(["Card 2", "Card 3", "Card 1"]);
+    await expect(note).toBeFocused();
+    await page.keyboard.type(" more");
+    await expect(note).toHaveValue("note 1 more");
   });
 });

@@ -39,8 +39,10 @@ export default function (context) {
       event.target.classList.add("dragging");
       event.dataTransfer.setData("text/plain", event.target.id);
       event.dataTransfer.effectAllowed = "move";
+      // Hidden once the browser took its picture for the drag. With opacity,
+      // not visibility: a focused input in the card keeps the focus
       setTimeout(() => {
-        event.target.style.visibility = "hidden";
+        event.target.style.opacity = "0";
       }, 0);
     };
 
@@ -50,9 +52,9 @@ export default function (context) {
 
     const ondragend = (event) => {
       event.target.classList.remove("dragging");
-      // Show the item again when the drag is cancelled or dropped outside the
-      // list: a drop inside the list re-renders the items anyway
-      event.target.style.visibility = "";
+      // Show the item again: dropped in the list, its element is moved, not
+      // rendered again
+      event.target.style.opacity = "";
     };
 
     const ondrop = (event) => {
