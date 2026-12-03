@@ -412,8 +412,6 @@ export default function Bau(input) {
     (isSettablePropCache[tag + "," + key] =
       getPropDescriptor(proto, key)?.set ?? 0);
 
-  let isParent = (p, e) => e && (e === p || isParent(p, e.parentNode));
-
   // Call back once the element is in the document, in the next frame. An
   // element created between two frames may be inserted by the update of the
   // next one, which runs after this callback: then it is called a frame later.
@@ -424,19 +422,18 @@ export default function Bau(input) {
         : retries && whenConnected(element, callback, retries - 1)
     );
 
-  let observerRemovedNode = (element, bauUnmounted = () => {}) => {
+  // Call bauUnmounted once, when the element or one of its parents is removed
+  let observerRemovedNode = (element, bauUnmounted) =>
     new _window.MutationObserver((mutationList, observer) => {
-      mutationList
-        .filter((record) => record.removedNodes)
-        .forEach((record) =>
-          [...record.removedNodes].find(
-            (removedNode) =>
-              isParent(removedNode, element) &&
-              (bauUnmounted({ element }), observer.disconnect(), true)
-          )
-        );
+      if (
+        mutationList.some((record) =>
+          [...record.removedNodes].some((node) => node.contains(element))
+        )
+      ) {
+        observer.disconnect();
+        bauUnmounted?.({ element });
+      }
     }).observe(element.ownerDocument, { childList: true, subtree: true });
-  };
 
   let observerChildNode = (element, bauChildMutated) =>
     new _window.MutationObserver((mutationList, observer) =>

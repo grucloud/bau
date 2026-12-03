@@ -94,6 +94,33 @@ describe("props", () => {
     expect(bauUnmounted).toHaveBeenCalledWith({ element: el });
   });
 
+  it("bauUnmounted is called once, when a parent is removed", async () => {
+    const bauUnmounted = vi.fn();
+    const el = div({ bauUnmounted });
+    const other = div();
+    const parent = mount(div(div(el), other));
+    await nextFrame();
+    other.remove();
+    await nextFrame();
+    expect(bauUnmounted).not.toHaveBeenCalled();
+    parent.remove();
+    await nextFrame();
+    document.body.append(parent);
+    parent.remove();
+    await nextFrame();
+    expect(bauUnmounted).toHaveBeenCalledTimes(1);
+    expect(bauUnmounted).toHaveBeenCalledWith({ element: el });
+  });
+
+  it("an element with bauMounted only can be removed", async () => {
+    const bauMounted = vi.fn();
+    const el = mount(div({ bauMounted }));
+    await nextFrame();
+    el.remove();
+    await nextFrame();
+    expect(bauMounted).toHaveBeenCalledTimes(1);
+  });
+
   it("autofocus focuses the element once it is in the document", async () => {
     const el = input({ autofocus: true });
     mount(el);
