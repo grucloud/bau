@@ -267,16 +267,22 @@ export default function Bau(input) {
       oldEl.bauUpdate
         ? oldEl.bauUpdate(oldEl, value)
         : oldEl.replaceWith(renderDomItem(value, index));
+    // The children are walked with nextElementSibling: element.children[i]
+    // after a change of the children walks the list from its start again,
+    // quadratic on a long list
     let replaceChildren = () => {
       // Clearing a list: textContent is the fastest
       if (!result.length) return (element.textContent = "");
       let i = 0;
-      for (; i < result.length && i < element.children.length; i++)
-        updateItem(element.children[i], result[i], i);
+      let el = element.firstElementChild;
+      for (let next; el && i < result.length; i++, el = next) {
+        next = el.nextElementSibling;
+        updateItem(el, result[i], i);
+      }
       // Remove the extra children, or append the new items
-      for (let old = element.children[i], next; old; old = next) {
-        next = old.nextSibling;
-        old.remove();
+      for (let next; el; el = next) {
+        next = el.nextSibling;
+        el.remove();
       }
       for (; i < result.length; i++)
         element.appendChild(renderDomItem(result[i], i));
@@ -308,16 +314,17 @@ export default function Bau(input) {
         start =
           start < 0 ? Math.max(length + start, 0) : Math.min(start, length);
         deleteCount = Math.max(Math.min(deleteCount, length - start), 0);
-        for (let i = start + deleteCount - 1; i >= start; i--) {
-          element.children[i].remove();
+        // The element at start, then the one after the deleted ones
+        let el = element.children[start];
+        for (let next; deleteCount--; el = next) {
+          next = el.nextElementSibling;
+          el.remove();
         }
         if (newItems.length) {
           let elementNewItems = newItems.map((item, index) =>
             renderDomItem(item, start + index)
           );
-          element.children[start]
-            ? element.children[start].before(...elementNewItems)
-            : element.append(...elementNewItems);
+          el ? el.before(...elementNewItems) : element.append(...elementNewItems);
         }
       },
     };
