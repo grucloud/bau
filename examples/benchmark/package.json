@@ -1,16 +1,13 @@
 {
   "name": "js-framework-benchmark-bau",
   "version": "0.204.0",
-  "description": "bau demo benchmark",
+  "description": "js-framework-benchmark, reproduced: bau compared to other frameworks",
   "private": true,
-  "main": "index.js",
-  "js-framework-benchmark": {
-    "frameworkVersionFromPackage": "bau",
-    "frameworkHomeURL": "https://github.com/grucloud/bau"
-  },
+  "type": "module",
   "scripts": {
-    "build-dev": "vite",
-    "build-prod": "vite build",
+    "dev": "vite",
+    "build": "vite build",
+    "bench": "node bench/run.ts",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed"
   },
