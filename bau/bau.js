@@ -1,9 +1,10 @@
+let isArray = Array.isArray;
 let getType = (obj) => Object.prototype.toString.call(obj ?? 0).slice(8, -1);
 let protoOf = Object.getPrototypeOf;
 // The same answers as getType, without building a string for the common
 // cases: called for each prop and child of each element created
 let isObject = (val) => {
-  if (val == null || typeof val != "object" || Array.isArray(val)) return false;
+  if (val == null || typeof val != "object" || isArray(val)) return false;
   let proto = protoOf(val);
   return (proto === Object.prototype || proto === null) &&
     typeof val[Symbol.toStringTag] != "string"
@@ -13,9 +14,9 @@ let isObject = (val) => {
 let isFunction = (obj) =>
   typeof obj == "function" &&
   (protoOf(obj) === Function.prototype || getType(obj) == "Function");
-let isArrayOrObject = (obj) => Array.isArray(obj) || isObject(obj);
+let isArrayOrObject = (obj) => isArray(obj) || isObject(obj);
 let toVal = (state) => (isState(state) ? state.rawVal : state);
-let toArray = (el) => (Array.isArray(el) ? el : [el]);
+let toArray = (el) => (isArray(el) ? el : [el]);
 let isState = (state) => state?.__isState;
 // An item of a state, without the proxy that tracks its changes
 let toRaw = (v) => v?._bauRaw ?? v;
@@ -69,8 +70,9 @@ export default function Bau(input) {
   let _stateOps = [];
   let _curDeps;
   let h = (tag) => document.createElement(tag);
+  let raf = (callback) => _window.requestAnimationFrame(callback);
   // The items of a loop: a value that is not an array has none
-  let toItems = (v) => (Array.isArray(v) ? v : []);
+  let toItems = (v) => (isArray(v) ? v : []);
   let runAndCaptureDeps = (render, deps, arg) => {
     let prevDeps = _curDeps;
     _curDeps = deps;
@@ -96,7 +98,7 @@ export default function Bau(input) {
   let _keptDetached = false;
   let isBindingAlive = (binding) => {
     let { element } = binding;
-    if ((Array.isArray(element) ? element[0] : element)?.isConnected) {
+    if ((isArray(element) ? element[0] : element)?.isConnected) {
       binding.detachedAt = undefined;
       return true;
     }
@@ -115,7 +117,7 @@ export default function Bau(input) {
     // After the paint of the next frame, not in its animation frame: the
     // clean up, long after many elements are removed, must not delay the
     // paint of the update. Still once a frame.
-    _window.requestAnimationFrame(() =>
+    raf(() =>
       _window.setTimeout(() => {
         _cleanUpPending = false;
         _cleanUpCount++;
@@ -146,7 +148,7 @@ export default function Bau(input) {
   let updateDom = (state, op) => {
     !_stateOps.length &&
       (_updating
-        ? _window.requestAnimationFrame(processDom)
+        ? raf(processDom)
         : queueMicrotask(processDom));
     _stateOps.push([state, op, ++_opCount]);
     for (let l of state.listeners) l.state.dirty = true;
@@ -303,20 +305,13 @@ export default function Bau(input) {
         if (oldEls.length == 1) {
           // The most common case
           oldEls[0].replaceWith(...newEls);
-        } else if (newEls.some((el) => el.parentNode)) {
-          // Elements already in the page are reused, maybe in another
-          // order: replacing by index could replace an element just moved
+        } else {
+          // Several elements: the new ones before the old ones, then the
+          // old ones not reused removed. Elements already in the page may
+          // be reused, in another order.
           let reused = new Set(newEls);
           oldEls[0].before(...newEls);
           for (let el of oldEls) reused.has(el) || el.remove();
-        } else {
-          // New elements only, the fastest: replace the old ones by index
-          let i = 0;
-          for (; i < oldEls.length && i < newEls.length; i++)
-            oldEls[i].replaceWith(newEls[i]);
-          for (let j = i; j < newEls.length; j++)
-            newEls[j - 1].after(newEls[j]);
-          for (; i < oldEls.length; i++) oldEls[i].remove();
         }
       }
     }
@@ -434,25 +429,22 @@ export default function Bau(input) {
       setIndexes: () => {
         let indexes = [...new Set(args.map((op) => +op[4][0]))];
         let olds = indexes.map((i) => element.children[i]);
-        let byKey = new Map();
-        for (let el of olds) byKey.has(el._bauKey) || byKey.set(el._bauKey, el);
-        let news = indexes.map((i) => {
-          let k = key(data[i]);
-          let el = byKey.get(k);
-          if (!el) return renderDomItem(data[i], i);
-          byKey.delete(k);
-          return el;
-        });
+        let byKey = new Map(olds.map((el) => [el._bauKey, el]));
         // The place of each index, before moving anything: the next sibling
         // of its old element that is not replaced. A swap is two moves.
-        let replaced = new Set(olds);
+        let removed = new Set(olds);
         let anchors = olds.map((el) => {
-          while ((el = el.nextSibling) && replaced.has(el));
+          while ((el = el.nextSibling) && removed.has(el));
           return el;
         });
-        news.forEach((el, j) => element.insertBefore(el, anchors[j]));
-        let kept = new Set(news);
-        for (let el of olds) kept.has(el) || el.remove();
+        indexes.forEach((i, j) => {
+          let k = key(data[i]);
+          let el = byKey.get(k);
+          byKey.delete(k);
+          removed.delete(el);
+          element.insertBefore(el ?? renderDomItem(data[i], i), anchors[j]);
+        });
+        for (let el of removed) el.remove();
       },
       // Properties of items changed (args: their setItem ops): each item is
       // updated once. The children are walked once, in order:
@@ -492,11 +484,12 @@ export default function Bau(input) {
       shift: () => element.firstChild?.remove(),
       splice: () => {
         const { length } = element.children;
-        let [start, deleteCount = length, ...newItems] = args;
-        // Same start and count as Array.prototype.splice
+        let [start, , ...newItems] = args;
+        // Same start as Array.prototype.splice; as many elements deleted as
+        // the items it removed, its result
         start =
           start < 0 ? Math.max(length + start, 0) : Math.min(start, length);
-        deleteCount = Math.max(Math.min(deleteCount, length - start), 0);
+        let deleteCount = result.length;
         // The element at start, then the one after the deleted ones
         let el = element.children[start];
         for (let next; deleteCount--; el = next) {
@@ -568,7 +561,7 @@ export default function Bau(input) {
       return spanEl;
     } else if (v.nodeType) {
       return v;
-    } else if (Array.isArray(v)) {
+    } else if (isArray(v)) {
       return v.map(toDom);
     } else {
       return document.createTextNode(v);
@@ -601,7 +594,7 @@ export default function Bau(input) {
   let add = (element, children, start = 0) => {
     for (let i = start; i < children.length; i++) {
       let child = children[i];
-      if (Array.isArray(child)) {
+      if (isArray(child)) {
         add(element, child);
       } else if (child != null) {
         let newChild = isState(child)
@@ -609,7 +602,7 @@ export default function Bau(input) {
           : isFunction(child)
           ? bindInferred(child)
           : toDom(child);
-        Array.isArray(newChild)
+        isArray(newChild)
           ? element.append(...newChild)
           : element.appendChild(newChild);
       }
@@ -632,7 +625,7 @@ export default function Bau(input) {
   // The value of an attribute: a list of classes, nested lists included,
   // is joined
   let attributeValue = (v) =>
-    Array.isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v;
+    isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v;
 
   // Binds a prop to a state (kind 1), a function (2) or the states of a
   // renderProp (3). Outside createTag: its closures keep the element, the
@@ -675,7 +668,7 @@ export default function Bau(input) {
   // element created between two frames may be inserted by the update of the
   // next one, which runs after this callback: then it is called a frame later.
   let whenConnected = (element, callback, retries = 1) =>
-    _window.requestAnimationFrame(() =>
+    raf(() =>
       element.isConnected
         ? callback()
         : retries && whenConnected(element, callback, retries - 1)
