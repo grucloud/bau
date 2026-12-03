@@ -23,48 +23,154 @@ const escape = (s: string) =>
 
 const ms = (v: number) => (v < 10 ? v.toFixed(2) : v.toFixed(1));
 
-// The slowness of a ratio, on a log scale: 0 on par with the reference or
-// faster, 1 at MAX_RATIO times as slow or more. Each doubling counts the
-// same: 2.8× and 15× get different colors.
+// The client side of the report: the differences to the reference are
+// computed in the page, for the reference chosen there. A framework is
+// previewed as the reference on hover, chosen on click, kept in the query
+// string: ?reference=vue
+const CLIENT = String.raw`
+const data = JSON.parse(document.getElementById("data").textContent);
+const titleOf = Object.fromEntries(data.frameworks.map((f) => [f.name, f.title]));
+
+// The scale is two-sided, on a log scale: each doubling counts the same, up
+// to MAX_RATIO times as slow or as fast. Slower: green, then yellow,
+// orange, red. Faster: green, then teal, blue, violet. The further from on
+// par, the brighter the color and the stronger the background. The power
+// leaves green early: 25% slower is already yellowish.
 const MAX_RATIO = 16;
-const slowness = (ratio: number) =>
-  Math.min(1, Math.max(0, Math.log(ratio) / Math.log(MAX_RATIO)));
-// Green, then yellow, orange, red. The power leaves green early: 1.25× is
-// already yellowish, 2× orange.
-const hue = (ratio: number) =>
-  Math.round(140 * (1 - slowness(ratio) ** 0.35));
-const ratioColor = (ratio: number) =>
-  isNaN(ratio) ? "var(--dim)" : `hsl(${hue(ratio)} 80% 62%)`;
-// The background of a cell: redder and stronger as it gets slower
-const ratioBackground = (ratio: number) =>
-  `hsl(${hue(ratio)} 75% 45% / ${(0.06 + 0.34 * Math.sqrt(slowness(ratio))).toFixed(2)})`;
-
-// A ratio as a difference to the reference, in percent: 1.04 is +4%, 0.91
-// is −9%. The number, then its unit in a tag of its own: smaller.
-const percentNumber = (ratio: number) => {
-  const d = Math.round((ratio - 1) * 100);
-  return d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "0";
+// 0 on par, 1 at MAX_RATIO or more. Faster spreads more evenly: teal at 2
+// times as fast, blue at 4, violet at 16.
+const strength = (r) =>
+  Math.min(1, Math.abs(Math.log(r)) / Math.log(MAX_RATIO)) ** (r >= 1 ? 0.35 : 0.6);
+const hue = (r) =>
+  r >= 1 ? Math.round(140 * (1 - strength(r))) : Math.round(140 + 130 * strength(r));
+const color = (r) =>
+  "hsl(" + hue(r) + " " + Math.round(55 + 30 * strength(r)) + "% " +
+  Math.round(r >= 1 ? 62 : 62 + 10 * strength(r)) + "%)";
+const background = (r) =>
+  "hsl(" + hue(r) + " 75% " + (r >= 1 ? 45 : 50) + "% / " +
+  (0.04 + 0.36 * strength(r) ** (r >= 1 ? 1.5 : 1)).toFixed(2) + ")";
+const difference = (r) => Math.round((r - 1) * 100);
+// A ratio in percent: 1.04 is +4%, 0.91 is -9%
+const percent = (r) => {
+  const d = difference(r);
+  return (d > 0 ? "+" + d : d < 0 ? "−" + -d : "0") + "<small>%</small>";
 };
-const percent = (ratio: number, tag = "small") =>
-  isNaN(ratio) || ratio == null
-    ? "–"
-    : `${percentNumber(ratio)}<${tag}>%</${tag}>`;
-
-// A ratio in words, for the cards: "4% slower", "23% less", "on par"
-const difference = (ratio: number, worse: string, better: string) => {
-  if (isNaN(ratio) || ratio == null) return "–";
-  const d = Math.round((ratio - 1) * 100);
-  return d
-    ? `${Math.abs(d)}<span>%</span><wbr><small>${d > 0 ? worse : better}</small>`
-    : `0<span>%</span><wbr><small>on par</small>`;
+// A ratio in words, for the cards: 4% slower, 23% less, on par
+const inWords = (r, worse, better) => {
+  const d = difference(r);
+  return Math.abs(d) + "<span>%</span><wbr><small>" +
+    (d > 0 ? worse : d < 0 ? better : "on par") + "</small>";
 };
+const geometricMean = (values) =>
+  Math.exp(values.reduce((sum, v) => sum + Math.log(v), 0) / values.length);
+
+// The ratio of a framework to the reference on a row of a table
+const ratio = (table, name, reference, row) => {
+  const values = data.values[table];
+  const v = values[name]?.[row]?.v;
+  const base = values[reference]?.[row]?.v;
+  return v > 0 && base > 0 ? v / base : NaN;
+};
+// Over all the rows of a table: the geometric mean
+const overall = (table, name, reference) => {
+  const ratios = data.rows[table]
+    .map((row) => ratio(table, name, reference, row))
+    .filter((r) => !isNaN(r));
+  return ratios.length ? geometricMean(ratios) : NaN;
+};
+
+const paint = (element, r, html) => {
+  element.style.setProperty("--r", isNaN(r) ? "var(--dim)" : color(r));
+  element.style.setProperty("--bg-r", isNaN(r) ? "transparent" : background(r));
+  element.innerHTML = isNaN(r) ? "–" : html;
+};
+
+const render = (reference) => {
+  for (const td of document.querySelectorAll("td[data-table]")) {
+    const { table, name, row } = td.dataset;
+    const isReference = name === reference;
+    td.classList.toggle("reference", isReference);
+    if (isReference) {
+      td.style.removeProperty("--bg-r");
+      td.innerHTML = "";
+      continue;
+    }
+    const r = row
+      ? ratio(table, name, reference, row)
+      : overall(table, name, reference);
+    paint(td, r, '<div class="ratio' + (row ? "" : " big") + '">' + percent(r) + "</div>");
+  }
+  for (const metric of document.querySelectorAll(".metric")) {
+    const { table, name, row, worse, better } = metric.dataset;
+    const score = metric.querySelector(".score");
+    const isReference = name === reference;
+    metric.classList.toggle("reference", isReference);
+    if (isReference) {
+      metric.style.removeProperty("--bg-r");
+      score.innerHTML = "";
+      continue;
+    }
+    const r = row
+      ? ratio(table, name, reference, row)
+      : overall(table, name, reference);
+    paint(score, r, inWords(r, worse, better));
+    metric.style.setProperty("--bg-r", isNaN(r) ? "transparent" : background(r));
+  }
+  for (const element of document.querySelectorAll("[data-name]"))
+    element.classList.toggle("is-reference", element.dataset.name === reference);
+  for (const element of document.querySelectorAll(".versus"))
+    element.textContent = titleOf[reference];
+};
+
+// The legend: from 16 times as fast to 16 times as slow
+document.getElementById("scale").innerHTML = [1 / 16, 1 / 4, 1 / 2, 0.8, 1, 1.25, 1.5, 2, 4, 16]
+  .map((r) => {
+    const d = difference(r);
+    return '<span class="swatch" style="--r:' + color(r) + ";--bg-r:" + background(r) + '">' +
+      (d > 0 ? "+" + d : d < 0 ? "\u2212" + -d : "0") + "%" + (r === 16 ? "+" : "") + "</span>";
+  })
+  .join("");
+
+// The reference: from the query string, else the default
+const fromQuery = new URLSearchParams(location.search).get("reference");
+let chosen = titleOf[fromQuery] ? fromQuery : data.reference;
+render(chosen);
+
+for (const element of document.querySelectorAll(".card[data-name], th[data-name]")) {
+  const { name } = element.dataset;
+  element.addEventListener("mouseenter", () => render(name));
+  element.addEventListener("mouseleave", () => render(chosen));
+  element.addEventListener("click", () => {
+    chosen = name;
+    const url = new URL(location.href);
+    url.searchParams.set("reference", name);
+    history.replaceState(null, "", url);
+    render(chosen);
+  });
+}
+`;
 
 const kB = (bytes: number) => `${(bytes / 1024).toFixed(1)} kB`;
 const MB = (mb: number) => `${mb.toFixed(2)} MB`;
+const msOf = (v: number) => `${ms(v)} ms`;
+
+// A row of a table: its id, label and what it does
+type Row = { id: string; label: string; title: string };
+// A table: its rows, the value of each framework on each row (v: the
+// median, shown in the page as a difference to the reference), and a title
+// per cell for the absolute values
+type Table = {
+  key: string;
+  // The word in the corner: slower, more, larger than the reference
+  worse: string;
+  rows: Row[];
+  values: Record<string, Record<string, { v: number; title: string }>>;
+  footer: boolean;
+};
 
 export const renderReport = (results: Results) => {
   const { meta, benchmarks } = results;
-  const { cells, scores, ranked: frameworks } = summarize(results);
+  const { cells, ranked: frameworks } = summarize(results);
   const memory = summarizeMemory(results);
   const size = summarizeSize(results);
   const startup = summarizeStartup(results);
@@ -75,34 +181,147 @@ export const renderReport = (results: Results) => {
   const colorOf = Object.fromEntries(
     results.frameworks.map(({ name }, i) => [name, COLORS[i % COLORS.length]])
   );
-  const versus =
-    frameworks.find((f) => f.reference)?.title ?? "the fastest";
+  // The reference by default, else the fastest
+  const reference = (frameworks.find((f) => f.reference) ?? frameworks[0]).name;
+
+  const valuesOf = (
+    valueCells: Record<string, Record<string, ValueCell>>,
+    format: (v: number) => string
+  ) =>
+    Object.fromEntries(
+      frameworks.map(({ name }) => [
+        name,
+        Object.fromEntries(
+          Object.entries(valueCells[name] ?? {}).map(([id, c]) => [
+            id,
+            {
+              v: c.value,
+              title:
+                c.min === c.max
+                  ? format(c.value)
+                  : `${format(c.value)} median · min ${format(c.min)} · max ${format(c.max)}`,
+            },
+          ])
+        ),
+      ])
+    );
+
+  const tables: Table[] = [
+    {
+      key: "cpu",
+      worse: "slower",
+      rows: benchmarks.map(({ id, label, description, throttle }) => ({
+        id,
+        label,
+        title: `${id} · ${description}${throttle > 1 ? ` · ${throttle}× CPU slowdown` : ""}`,
+      })),
+      values: Object.fromEntries(
+        frameworks.map(({ name }) => [
+          name,
+          Object.fromEntries(
+            Object.entries(cells[name] ?? {}).map(([id, c]) => [
+              id,
+              {
+                v: c.total,
+                title: `${ms(c.total)} ms median · min ${ms(c.min)} · max ${ms(
+                  c.max
+                )} · JavaScript ${ms(c.script)} ms`,
+              },
+            ])
+          ),
+        ])
+      ),
+      footer: true,
+    },
+    ...(hasMemory
+      ? [
+          {
+            key: "memory",
+            worse: "more",
+            rows: results.memoryBenchmarks!.map(({ id, label, description }) => ({
+              id,
+              label,
+              title: `${id} · ${description}`,
+            })),
+            values: valuesOf(memory.cells, MB),
+            footer: true,
+          },
+        ]
+      : []),
+    ...(hasStartup
+      ? [
+          {
+            key: "startup",
+            worse: "slower",
+            rows: results.startupMetrics!.map(({ id, label, description }) => ({
+              id,
+              label,
+              title: `${id} · ${description}`,
+            })),
+            values: valuesOf(startup.cells, msOf),
+            footer: true,
+          },
+        ]
+      : []),
+    ...(hasSize
+      ? [
+          {
+            key: "size",
+            worse: "larger",
+            rows: [
+              { id: "minified", label: "minified", title: "the JavaScript of the page, minified" },
+              { id: "gzip", label: "gzip", title: "minified, then gzip, level 9" },
+              { id: "brotli", label: "brotli", title: "minified, then brotli, quality 11" },
+            ],
+            values: valuesOf(size.cells, kB),
+            footer: false,
+          },
+        ]
+      : []),
+  ];
+  const tableOf = Object.fromEntries(tables.map((t) => [t.key, t]));
+
+  // The data of the page: the differences are computed there
+  const data = {
+    frameworks: frameworks.map(({ name, title }) => ({ name, title })),
+    reference,
+    rows: Object.fromEntries(tables.map((t) => [t.key, t.rows.map((r) => r.id)])),
+    values: Object.fromEntries(
+      tables.map((t) => [
+        t.key,
+        Object.fromEntries(
+          Object.entries(t.values).map(([name, byRow]) => [
+            name,
+            Object.fromEntries(Object.entries(byRow).map(([id, { v }]) => [id, { v }])),
+          ])
+        ),
+      ])
+    ),
+  };
 
   // A card per framework: CPU, memory, start-up and size side by side, each
-  // its overall difference to the reference
+  // its overall difference to the reference. The size: gzip.
   const cards = frameworks
-    .map(({ name, title, reference }) => {
-      // The label, the ratio, and the words for worse and better
+    .map(({ name, title }) => {
       const metrics = [
-        ["CPU", scores[name], "slower", "faster"],
-        hasMemory && ["memory", memory.scores[name], "more", "less"],
-        hasStartup && ["start-up", startup.scores[name], "slower", "faster"],
-        hasSize && ["size", size.cells[name]?.gzip?.ratio, "larger", "smaller"],
-      ].filter((m) => m) as [string, number, string, string][];
-      return `<div class="card" style="--c:${colorOf[name]}">
-        <div class="card-title">${escape(title)}${
-          reference ? `<span class="tag">reference</span>` : ""
-        }</div>
+        ["cpu", "", "CPU", "slower", "faster"],
+        ["memory", "", "memory", "more", "less"],
+        ["startup", "", "start-up", "slower", "faster"],
+        ["size", "gzip", "size", "larger", "smaller"],
+      ].filter(([table]) => tableOf[table]);
+      return `<div class="card" data-name="${name}" style="--c:${colorOf[name]}">
+        <div class="card-title">${escape(title)}<span class="tag">reference</span></div>
         <div class="metrics">${metrics
           .map(
-            ([label, r, worse, better]) => `<div class="metric" style="--r:${ratioColor(
-              r
-            )};--bg-r:${ratioBackground(r)}">
+            ([table, row, label, worse, better]) => `<div class="metric" data-table="${table}" data-name="${name}"${
+              row ? ` data-row="${row}"` : ""
+            } data-worse="${worse}" data-better="${better}">
             <div class="metric-label">${label}</div>
-            <div class="score">${difference(r, worse, better)}</div>
+            <div class="score"></div>
           </div>`
           )
           .join("")}</div>
+        <div class="reference-note">The reference: the other frameworks are compared to it.</div>
       </div>`;
     })
     .join("");
@@ -110,137 +329,58 @@ export const renderReport = (results: Results) => {
   const head = frameworks
     .map(
       ({ name, title }) =>
-        `<th style="--c:${colorOf[name]}"><span class="fw">${escape(
+        `<th data-name="${name}" style="--c:${colorOf[name]}"><span class="fw">${escape(
           title
         )}</span></th>`
     )
     .join("");
 
-  const rows = benchmarks
-    .map(({ id, label, description, throttle }) => {
-      const tds = frameworks
-        .map(({ name }) => {
-          const cell = cells[name][id];
-          if (!cell) return `<td class="empty">–</td>`;
-          return `<td class="cell" style="--r:${ratioColor(cell.ratio)};--bg-r:${ratioBackground(
-            cell.ratio
-          )}" title="${ms(cell.total)} ms median · min ${ms(cell.min)} · max ${ms(
-            cell.max
-          )} · JavaScript ${ms(cell.script)} ms">
-            <div class="ratio">${percent(cell.ratio)}</div>
-          </td>`;
-        })
-        .join("");
-      return `<tr>
-        <th class="bench" title="${escape(
-          `${id} · ${description}${throttle > 1 ? ` · ${throttle}× CPU slowdown` : ""}`
-        )}"><div class="label">${escape(label)}</div></th>${tds}
-      </tr>`;
-    })
-    .join("");
-
-  const geo = frameworks
-    .map(({ name }) => {
-      const score = scores[name];
-      return `<td class="cell" style="--r:${ratioColor(score)};--bg-r:${ratioBackground(
-        score
-      )}"><div class="ratio big">${
-        percent(score)
-      }</div></td>`;
-    })
-    .join("");
-
-  // The color scale, from on par to twice as slow
-  const legend = [1, 1.25, 1.5, 2, 4, 8, 16]
-    .map(
-      (r) =>
-        `<span class="swatch" style="--r:${ratioColor(r)};--bg-r:${ratioBackground(
-          r
-        )}">${percentNumber(r)}%${r === MAX_RATIO ? "+" : ""}</span>`
-    )
-    .join("");
-
-  // A table of a measure other than time: memory, size
-  const valueTable = (
-    corner: string,
-    rowsOf: { id: string; label: string; description: string }[],
-    valueCells: Record<string, Record<string, ValueCell>>,
-    format: (v: number) => string,
-    footer?: { label: string; scores: Record<string, number> }
-  ) => {
-    const body = rowsOf
-      .map(({ id, label, description }) => {
+  // A table: a row per test, a cell per framework, filled in the page
+  const renderTable = ({ key, worse, rows, values, footer }: Table) => {
+    const body = rows
+      .map(({ id, label, title }) => {
         const tds = frameworks
           .map(({ name }) => {
-            const cell = valueCells[name]?.[id];
+            const cell = values[name]?.[id];
             if (!cell) return `<td class="empty">–</td>`;
-            return `<td class="cell" style="--r:${ratioColor(cell.ratio)};--bg-r:${ratioBackground(
-              cell.ratio
-            )}" title="${format(cell.value)} median · min ${format(
-              cell.min
-            )} · max ${format(cell.max)}">
-              <div class="ratio">${percent(cell.ratio)}</div>
-            </td>`;
+            return `<td class="cell" data-table="${key}" data-name="${name}" data-row="${id}" title="${escape(
+              cell.title
+            )}"></td>`;
           })
           .join("");
-        return `<tr><th class="bench" title="${escape(
-          `${id} · ${description}`
-        )}"><div class="label">${escape(label)}</div></th>${tds}</tr>`;
+        return `<tr><th class="bench" title="${escape(title)}"><div class="label">${escape(
+          label
+        )}</div></th>${tds}</tr>`;
       })
       .join("");
     const foot = footer
-      ? `<tfoot><tr><th>${escape(footer.label)}</th>${frameworks
-          .map(({ name }) => {
-            const score = footer.scores[name];
-            return `<td class="cell" style="--r:${ratioColor(score)};--bg-r:${ratioBackground(
-              score
-            )}"><div class="ratio big">${
-              percent(score)
-            }</div></td>`;
-          })
+      ? `<tfoot><tr><th>overall · geometric mean</th>${frameworks
+          .map(
+            ({ name }) =>
+              `<td class="cell" data-table="${key}" data-name="${name}"></td>`
+          )
           .join("")}</tr></tfoot>`
       : "";
     return `<div class="table-wrap"><table>
-      <thead><tr><th>${escape(corner)}</th>${head}</tr></thead>
+      <thead><tr><th>${worse} than <span class="versus"></span></th>${head}</tr></thead>
       <tbody>${body}</tbody>${foot}
     </table></div>`;
   };
 
-  const memorySection = hasMemory
-    ? `<h2>Memory</h2>
-  ${valueTable(
-    `more than ${versus}`,
-    results.memoryBenchmarks!,
-    memory.cells,
-    MB,
-    { label: "overall · geometric mean", scores: memory.scores }
-  )}`
-    : "";
-
-  const startupSection = hasStartup
-    ? `<h2>Start-up</h2>
-  ${valueTable(
-    `slower than ${versus}`,
-    results.startupMetrics!,
-    startup.cells,
-    (ms: number) => `${ms.toFixed(1)} ms`,
-    { label: "overall · geometric mean", scores: startup.scores }
-  )}`
-    : "";
-
-  const sizeSection = hasSize
-    ? `<h2>Size</h2>
-  ${valueTable(
-    `larger than ${versus}`,
-    [
-      { id: "minified", label: "minified", description: "the JavaScript of the page, minified" },
-      { id: "gzip", label: "gzip", description: "minified, then gzip, level 9" },
-      { id: "brotli", label: "brotli", description: "minified, then brotli, quality 11" },
-    ],
-    size.cells,
-    kB
-  )}`
-    : "";
+  const sections = [
+    ["cpu", "CPU"],
+    ["memory", "Memory"],
+    ["startup", "Start-up"],
+    ["size", "Size"],
+  ]
+    .filter(([key]) => tableOf[key])
+    .map(
+      ([key, title]) =>
+        `<h2>${title}</h2>\n  ${renderTable(tableOf[key])}${
+          key === "cpu" ? `\n  <div class="legend">faster, smaller <span id="scale"></span> slower, larger</div>` : ""
+        }`
+    )
+    .join("\n  ");
 
   const chips = [
     new Date(meta.date).toLocaleString("en-GB"),
@@ -303,7 +443,18 @@ export const renderReport = (results: Results) => {
     border-radius: 10px;
     background: var(--panel);
   }
+  .card { cursor: pointer; transition: border-color 0.15s; }
+  .card.is-reference { border-color: var(--c); }
   .card-title { color: var(--c); font-weight: 600; }
+  .card .tag { display: none; }
+  .card.is-reference .tag { display: inline; }
+  .reference-note { display: none; margin-top: 12px; color: var(--dim); font-size: 13px; }
+  .card.is-reference .metrics { display: none; }
+  .card.is-reference .reference-note { display: block; }
+  .hint { margin: -20px 0 8px; color: var(--dim); font-size: 12px; }
+  thead th[data-name] { cursor: pointer; }
+  thead th.is-reference .fw { text-decoration: underline; text-underline-offset: 4px; }
+  td.cell.reference { background: rgba(255, 255, 255, 0.03); cursor: default; }
   .tag {
     margin-left: 8px;
     padding: 1px 6px;
@@ -348,6 +499,7 @@ export const renderReport = (results: Results) => {
   .ratio { color: var(--r); font-size: 18px; font-weight: 700; line-height: 1.2; }
   .ratio small { font-size: 12px; margin-left: 1px; font-weight: 600; }
   .ratio.big { font-size: 22px; }
+  #scale { display: flex; gap: 6px; }
   .legend { display: flex; align-items: center; gap: 6px; margin: 16px 0 0; color: var(--dim); font-size: 12px; }
   .swatch {
     padding: 4px 10px;
@@ -369,23 +521,13 @@ export const renderReport = (results: Results) => {
   <div class="subtitle">The CPU, memory and start-up benchmarks of js-framework-benchmark, keyed, reproduced, and the size of each framework</div>
   <div class="chips">${chips}</div>
   <div class="cards">${cards}</div>
-  <h2>CPU</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>slower than ${escape(versus)}</th>${head}</tr></thead>
-      <tbody>${rows}</tbody>
-      <tfoot><tr><th>overall · geometric mean</th>${geo}</tr></tfoot>
-    </table>
-  </div>
-  <div class="legend">on par ${legend} slower, larger</div>
-  ${memorySection}
-  ${startupSection}
-  ${sizeSection}
+  <div class="hint">Hover a framework to compare to it, click to keep it.</div>
+  ${sections}
   <footer>
     <p><b>duration</b>: from the start of the click event to the end of the last
     paint, read from a Chrome trace, as js-framework-benchmark. The page is
     loaded again for each iteration; the warmup runs are not measured.</p>
-    <p><b>%</b>: the median compared to the median of ${escape(versus)}: 0% is
+    <p><b>%</b>: the median compared to the median of <span class="versus"></span>: 0% is
     on par, +100% twice as slow, −50% twice as fast. Hover a cell for the median, min
     and max, and the time running JavaScript; hover a test for what it does.</p>
     <p><b>memory</b>: the JS heap used after the operations, the page idle
@@ -398,6 +540,11 @@ export const renderReport = (results: Results) => {
     module and the chunks it preloads. The cards show the gzip size.</p>
   </footer>
 </main>
+<script type="application/json" id="data">${JSON.stringify(data).replace(
+    /</g,
+    "\\u003c"
+  )}</script>
+<script>${CLIENT}</script>
 </body>
 </html>
 `;
