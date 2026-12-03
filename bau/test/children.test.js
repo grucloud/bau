@@ -41,6 +41,13 @@ describe("children", () => {
     await nextFrame();
     assert.equal(html(), "[<span>a</span><span>b</span><span>c</span>]");
 
+    items.val = ["d", "e", "f", "g"];
+    await nextFrame();
+    assert.equal(
+      html(),
+      "[<span>d</span><span>e</span><span>f</span><span>g</span>]"
+    );
+
     items.val = ["x"];
     await nextFrame();
     assert.equal(html(), "[<span>x</span>]");
@@ -61,6 +68,24 @@ describe("children", () => {
     first.val = true;
     await nextFrame();
     assert.equal(el.innerHTML, "[<span>kept</span><span>x</span>]");
+  });
+
+  it("a render can reuse its single element in a list", async () => {
+    const kept = span("kept");
+    const many = bau.state(false);
+    const el = mount(
+      div("[", () => (many.val ? [span("y"), kept, span("z")] : kept), "]")
+    );
+    many.val = true;
+    await nextFrame();
+    assert.equal(
+      el.innerHTML,
+      "[<span>y</span><span>kept</span><span>z</span>]"
+    );
+
+    many.val = false;
+    await nextFrame();
+    assert.equal(el.innerHTML, "[<span>kept</span>]");
   });
 
   it("a render can return the same element", async () => {

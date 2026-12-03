@@ -151,14 +151,18 @@ export default function Bau(input) {
   // run is tracked once the condition becomes true. States are never
   // unsubscribed, like bau.derive.
   // States are subscribed as they are read, with a tracker created once per
-  // binding: no allocation on each render. A render that throws is logged
-  // and the binding keeps its element.
-  let renderAndTrack = (binding) =>
-    runAndCaptureDeps(
-      (element) => binding.renderInferred({ element }),
-      (binding.tracker ??= { g: { add: (dep) => subscribe(binding, dep) } }),
-      binding.element
-    );
+  // binding: no allocation on each render.
+  let renderAndTrack = (binding) => {
+    let prevDeps = _curDeps;
+    _curDeps = binding.tracker ??= {
+      g: { add: (dep) => subscribe(binding, dep) },
+    };
+    try {
+      return binding.renderInferred({ element: binding.element });
+    } finally {
+      _curDeps = prevDeps;
+    }
+  };
 
   let updateBinding = (binding) => {
     const {
@@ -188,13 +192,26 @@ export default function Bau(input) {
         ? renderAndTrack(binding)
         : render({ element, renderItem })(...deps.map(toVal));
       if (newElement !== element && !isAttribute) {
-        // Insert the new elements in place of the old ones, which may be
-        // reused in another order
         let newEls = toArray((binding.element = toDom(newElement)));
         let oldEls = toArray(element);
-        let reused = new Set(newEls);
-        oldEls[0].before(...newEls);
-        for (let el of oldEls) reused.has(el) || el.remove();
+        if (oldEls.length == 1) {
+          // The most common case
+          oldEls[0].replaceWith(...newEls);
+        } else if (newEls.some((el) => el.parentNode)) {
+          // Elements already in the page are reused, maybe in another
+          // order: replacing by index could replace an element just moved
+          let reused = new Set(newEls);
+          oldEls[0].before(...newEls);
+          for (let el of oldEls) reused.has(el) || el.remove();
+        } else {
+          // New elements only, the fastest: replace the old ones by index
+          let i = 0;
+          for (; i < oldEls.length && i < newEls.length; i++)
+            oldEls[i].replaceWith(newEls[i]);
+          for (let j = i; j < newEls.length; j++)
+            newEls[j - 1].after(newEls[j]);
+          for (; i < oldEls.length; i++) oldEls[i].remove();
+        }
       }
     }
   };
@@ -273,13 +290,13 @@ export default function Bau(input) {
         let oldEl = element.children[index];
         oldEl && updateItem(oldEl, data[index], index);
       },
-      // data already contains the pushed items
-      push: () =>
-        element.append(
-          ...args.map((item, i) =>
-            renderDomItem(item, data.length - args.length + i)
-          )
-        ),
+      push: () => {
+        for (let i = 0; i < args.length; i++)
+          // data already contains the pushed items
+          element.appendChild(
+            renderDomItem(args[i], data.length - args.length + i)
+          );
+      },
       unshift: () =>
         element.prepend(...args.map((item, i) => renderDomItem(item, i))),
       pop: () => element.lastChild?.remove(),
@@ -494,8 +511,13 @@ export default function Bau(input) {
     binding.element = toDom(newElement);
     binding.isAttribute = isAttribute;
     // The states this binding is subscribed to
-    binding.depSet = new Set();
-    for (let dep of deps.g) subscribe(binding, dep);
+    binding.depSet = deps.g;
+    for (let dep of deps.g) {
+      if (isState(dep)) {
+        stateSet.add(dep);
+        dep.bindings.push(binding);
+      }
+    }
     return binding.element;
   };
 
