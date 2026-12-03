@@ -1,10 +1,13 @@
 import type { Durations } from "./trace.ts";
 import type { Size } from "./size.ts";
+import type { Code } from "./code.ts";
 
 export type Framework = {
   name: string;
   title: string;
   keyed?: boolean;
+  // Of its logo, for the report
+  color?: string;
   reference?: boolean;
 };
 
@@ -38,6 +41,8 @@ export type Results = {
   startup?: Record<string, Record<string, number[]>>;
   // size[framework]: the size of its JavaScript
   size?: Record<string, Size>;
+  // code[framework]: the code of its implementation
+  code?: Record<string, Code>;
 };
 
 export const median = (values: number[]) => {
@@ -162,6 +167,18 @@ export const summarizeSize = ({ frameworks, size }: Results) =>
       Object.entries(size ?? {}).map(([name, s]) => [
         name,
         { minified: [s.minified], gzip: [s.gzip], brotli: [s.brotli] },
+      ])
+    )
+  );
+
+export const summarizeCode = ({ frameworks, code }: Results) =>
+  summarizeValues(
+    frameworks.filter(({ name }) => code?.[name]),
+    ["characters"],
+    Object.fromEntries(
+      Object.entries(code ?? {}).map(([name, c]) => [
+        name,
+        { characters: [c.characters] },
       ])
     )
   );

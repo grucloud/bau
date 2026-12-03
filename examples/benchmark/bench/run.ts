@@ -5,6 +5,8 @@
 //
 //   node bench/run.ts [--count 3] [--framework bau] [--benchmark 01_run1k]
 //                     [--no-build] [--port 5188]
+//
+// The code of each implementation is counted too: its characters.
 import { chromium, type Browser } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -21,10 +23,12 @@ import {
   summarizeMemory,
   summarizeStartup,
   summarizeSize,
+  summarizeCode,
   type Results,
 } from "./stats.ts";
 import { memoryBenchmarks as allMemoryBenchmarks, heapUsed } from "./memory.ts";
 import { sizeOf, type Size } from "./size.ts";
+import { codeOf, type Code } from "./code.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const vite = `${root}node_modules/.bin/vite`;
@@ -199,6 +203,9 @@ const main = async () => {
   // The size of the JavaScript of each framework, from the build
   const size: Record<string, Size> = {};
   for (const { name } of frameworks) size[name] = await sizeOf(`${root}dist/`, name);
+  // The code of each implementation, as written
+  const code: Record<string, Code> = {};
+  for (const { name } of frameworks) code[name] = await codeOf(root, name);
 
   const results: Results = {
     meta: {
@@ -225,6 +232,7 @@ const main = async () => {
     memory,
     ...(withStartup && { startupMetrics, startup }),
     size,
+    code,
   };
 
   const dir = `${root}results/`;
@@ -315,6 +323,20 @@ const main = async () => {
           .map(({ name }) => {
             const c = sz[name][id];
             return pad(`${(c.value / 1024).toFixed(1)} (${c.ratio.toFixed(2)})`, 18);
+          })
+          .join("")
+    );
+  const { cells: cd } = summarizeCode(results);
+  console.log(
+    `\n${pad("code (ratio)", 28)}${ranked.map(({ title }) => pad(title, 18)).join("")}`
+  );
+  for (const id of ["characters"])
+    console.log(
+      pad(id, 28) +
+        ranked
+          .map(({ name }) => {
+            const c = cd[name][id];
+            return pad(`${c.value} (${c.ratio.toFixed(2)})`, 18);
           })
           .join("")
     );

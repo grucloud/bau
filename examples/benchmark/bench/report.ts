@@ -3,13 +3,14 @@ import {
   summarizeMemory,
   summarizeStartup,
   summarizeSize,
+  summarizeCode,
   type Results,
   type ValueCell,
 } from "./stats.ts";
 
 // The report of a run: a standalone HTML page, dark theme
 
-// A color per framework, muted on the dark background
+// A color per framework without one of its own
 const COLORS = ["#7dd3fc", "#c4b5fd", "#86efac", "#fcd34d", "#fda4af", "#5eead4"];
 
 const escape = (s: string) =>
@@ -25,8 +26,7 @@ const ms = (v: number) => (v < 10 ? v.toFixed(2) : v.toFixed(1));
 
 // The client side of the report: the differences to the reference are
 // computed in the page, for the reference chosen there. A framework is
-// previewed as the reference on hover, chosen on click, kept in the query
-// string: ?reference=vue
+// chosen as the reference on click, kept in the query string: ?reference=vue
 const CLIENT = String.raw`
 const data = JSON.parse(document.getElementById("data").textContent);
 const titleOf = Object.fromEntries(data.frameworks.map((f) => [f.name, f.title]));
@@ -138,8 +138,6 @@ render(chosen);
 
 for (const element of document.querySelectorAll(".card[data-name], th[data-name]")) {
   const { name } = element.dataset;
-  element.addEventListener("mouseenter", () => render(name));
-  element.addEventListener("mouseleave", () => render(chosen));
   element.addEventListener("click", () => {
     chosen = name;
     const url = new URL(location.href);
@@ -174,12 +172,17 @@ export const renderReport = (results: Results) => {
   const memory = summarizeMemory(results);
   const size = summarizeSize(results);
   const startup = summarizeStartup(results);
+  const code = summarizeCode(results);
   const hasStartup = !!results.startupMetrics?.length;
   const hasMemory = !!results.memoryBenchmarks?.length;
   const hasSize = !!Object.keys(results.size ?? {}).length;
+  const hasCode = !!Object.keys(results.code ?? {}).length;
   // A framework keeps its color whatever its rank
   const colorOf = Object.fromEntries(
-    results.frameworks.map(({ name }, i) => [name, COLORS[i % COLORS.length]])
+    results.frameworks.map(({ name, color }, i) => [
+      name,
+      color ?? COLORS[i % COLORS.length],
+    ])
   );
   // The reference by default, else the fastest
   const reference = (frameworks.find((f) => f.reference) ?? frameworks[0]).name;
@@ -278,6 +281,23 @@ export const renderReport = (results: Results) => {
           },
         ]
       : []),
+    ...(hasCode
+      ? [
+          {
+            key: "code",
+            worse: "longer",
+            rows: [
+              {
+                id: "characters",
+                label: "characters",
+                title: "the characters of its html, js, jsx and vue files, without comments nor blank lines",
+              },
+            ],
+            values: valuesOf(code.cells, (v) => String(v)),
+            footer: false,
+          },
+        ]
+      : []),
   ];
   const tableOf = Object.fromEntries(tables.map((t) => [t.key, t]));
 
@@ -299,8 +319,8 @@ export const renderReport = (results: Results) => {
     ),
   };
 
-  // A card per framework: CPU, memory, start-up and size side by side, each
-  // its overall difference to the reference. The size: gzip.
+  // A card per framework: CPU, memory, start-up, size and code side by side, each
+  // its overall difference to the reference. The size: gzip; the code: characters.
   const cards = frameworks
     .map(({ name, title }) => {
       const metrics = [
@@ -308,6 +328,7 @@ export const renderReport = (results: Results) => {
         ["memory", "", "memory", "more", "less"],
         ["startup", "", "start-up", "slower", "faster"],
         ["size", "gzip", "size", "larger", "smaller"],
+        ["code", "characters", "code", "longer", "shorter"],
       ].filter(([table]) => tableOf[table]);
       return `<div class="card" data-name="${name}" style="--c:${colorOf[name]}">
         <div class="card-title">${escape(title)}<span class="tag">reference</span></div>
@@ -372,6 +393,7 @@ export const renderReport = (results: Results) => {
     ["memory", "Memory"],
     ["startup", "Start-up"],
     ["size", "Size"],
+    ["code", "Code"],
   ]
     .filter(([key]) => tableOf[key])
     .map(
@@ -467,6 +489,8 @@ export const renderReport = (results: Results) => {
   }
   .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .metric { padding: 8px 8px; border-radius: 8px; background: var(--bg-r); }
+  /* An odd one out, on the last row: the whole width */
+  .metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .metric-label { color: var(--dim); font-size: 12px; }
   .score { font-size: 20px; font-weight: 700; color: var(--r); }
   .score span { font-size: 13px; margin-left: 1px; }
@@ -518,10 +542,10 @@ export const renderReport = (results: Results) => {
 <body>
 <main>
   <h1>Benchmark</h1>
-  <div class="subtitle">The CPU, memory and start-up benchmarks of js-framework-benchmark, keyed, reproduced, and the size of each framework</div>
+  <div class="subtitle">The CPU, memory and start-up benchmarks of js-framework-benchmark, keyed, reproduced, the size of each framework, and the code of each implementation</div>
   <div class="chips">${chips}</div>
   <div class="cards">${cards}</div>
-  <div class="hint">Hover a framework to compare to it, click to keep it.</div>
+  <div class="hint">Click a framework to compare to it.</div>
   ${sections}
   <footer>
     <p><b>duration</b>: from the start of the click event to the end of the last
@@ -537,7 +561,10 @@ export const renderReport = (results: Results) => {
     bootup: the time the page's JavaScript runs while loading, compiling and
     evaluating, read from a Chrome trace.
     <b>size</b>: the JavaScript of the page in the production build: its
-    module and the chunks it preloads. The cards show the gzip size.</p>
+    module and the chunks it preloads. The cards show the gzip size.
+    <b>code</b>: the characters of the html, js, jsx and vue files of each implementation,
+    without comments, license headers included, nor blank lines; the data
+    shared by all left out.</p>
   </footer>
 </main>
 <script type="application/json" id="data">${JSON.stringify(data).replace(
