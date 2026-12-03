@@ -265,8 +265,6 @@ export default function Bau(input) {
         }
       }
     };
-    let removeChild = (key) =>
-      element[key] && element.removeChild(element[key]);
     return {
       assign: replaceChildren,
       sort: replaceChildren,
@@ -281,19 +279,17 @@ export default function Bau(input) {
             : oldEl.replaceWith(renderDomItem(value, index));
         }
       },
-      push: () => {
-        for (let i = 0; i < args.length; i++)
-          // data already contains the pushed items
-          element.appendChild(
-            renderDomItem(args[i], data.length - args.length + i)
-          );
-      },
-      unshift: () => {
-        for (let i = args.length - 1; i >= 0; i--)
-          element.prepend(renderDomItem(args[i], i));
-      },
-      pop: () => removeChild("lastChild"),
-      shift: () => removeChild("firstChild"),
+      // data already contains the pushed items
+      push: () =>
+        element.append(
+          ...args.map((item, i) =>
+            renderDomItem(item, data.length - args.length + i)
+          )
+        ),
+      unshift: () =>
+        element.prepend(...args.map((item, i) => renderDomItem(item, i))),
+      pop: () => element.lastChild?.remove(),
+      shift: () => element.firstChild?.remove(),
       splice: () => {
         const { length } = element.children;
         let [start, deleteCount = length, ...newItems] = args;
