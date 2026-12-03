@@ -85,6 +85,29 @@ describe("children", () => {
     consoleError.mockRestore();
   });
 
+  it("an error thrown while updating is logged, the element is kept", async () => {
+    const error = new Error("boom");
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    const count = bau.state(0);
+    const el = mount(
+      div(() => {
+        if (count.val == 1) throw error;
+        return span(count.val);
+      })
+    );
+    count.val = 1;
+    await nextFrame();
+    expect(consoleError).toHaveBeenCalledWith(error);
+    assert.equal(el.innerHTML, "<span>0</span>");
+
+    count.val = 2;
+    await nextFrame();
+    assert.equal(el.innerHTML, "<span>2</span>");
+    consoleError.mockRestore();
+  });
+
   it("bind passes the value of non state deps as is", () => {
     const name = bau.state("bau");
     const el = div(

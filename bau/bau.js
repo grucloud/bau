@@ -151,18 +151,14 @@ export default function Bau(input) {
   // run is tracked once the condition becomes true. States are never
   // unsubscribed, like bau.derive.
   // States are subscribed as they are read, with a tracker created once per
-  // binding: no allocation on each render.
-  let renderAndTrack = (binding) => {
-    let prevDeps = _curDeps;
-    _curDeps =
-      binding.tracker ??
-      (binding.tracker = { g: { add: (dep) => subscribe(binding, dep) } });
-    try {
-      return binding.renderInferred({ element: binding.element });
-    } finally {
-      _curDeps = prevDeps;
-    }
-  };
+  // binding: no allocation on each render. A render that throws is logged
+  // and the binding keeps its element.
+  let renderAndTrack = (binding) =>
+    runAndCaptureDeps(
+      (element) => binding.renderInferred({ element }),
+      (binding.tracker ??= { g: { add: (dep) => subscribe(binding, dep) } }),
+      binding.element
+    );
 
   let updateBinding = (binding) => {
     const {
