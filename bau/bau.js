@@ -248,16 +248,17 @@ export default function Bau(input) {
     data,
     parentProp
   ) => {
+    // Update an item element with its bauUpdate, or render it again
+    let updateItem = (oldEl, value, index) =>
+      oldEl.bauUpdate
+        ? oldEl.bauUpdate(oldEl, value)
+        : oldEl.replaceWith(renderDomItem(value, index));
     let replaceChildren = () => {
       // Clearing a list: textContent is the fastest
       if (!result.length) return (element.textContent = "");
       let i = 0;
-      for (; i < result.length && i < element.children.length; i++) {
-        const oldEl = element.children[i];
-        oldEl?.bauUpdate
-          ? oldEl.bauUpdate(oldEl, result[i])
-          : oldEl.replaceWith(renderDomItem(result[i], i));
-      }
+      for (; i < result.length && i < element.children.length; i++)
+        updateItem(element.children[i], result[i], i);
       // Remove the extra children, or append the new items
       for (let old = element.children[i], next; old; old = next) {
         next = old.nextSibling;
@@ -273,12 +274,7 @@ export default function Bau(input) {
       setItem: () => {
         let index = parentProp[0];
         let oldEl = element.children[index];
-        let value = data[index];
-        if (oldEl) {
-          oldEl?.bauUpdate
-            ? oldEl.bauUpdate(oldEl, value)
-            : oldEl.replaceWith(renderDomItem(value, index));
-        }
+        oldEl && updateItem(oldEl, data[index], index);
       },
       // data already contains the pushed items
       push: () =>
