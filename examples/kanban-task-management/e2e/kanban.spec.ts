@@ -260,7 +260,7 @@ test.describe("tasks", () => {
     await form.getByRole("button", { name: "Remove subtask 1" }).click();
     await form.getByRole("button", { name: "Add New Subtask" }).click();
     await form.getByRole("textbox", { name: "Subtask 2" }).fill("Build the dashboard");
-    await form.getByLabel("Status").selectOption("Doing");
+    await form.getByLabel("Status", { exact: true }).selectOption("Doing");
     await form.getByRole("button", { name: "Save Changes" }).click();
 
     await expect(card(page, "Set up product analytics")).toHaveCount(0);
@@ -420,7 +420,7 @@ test.describe("mobile", () => {
     await expect(dialog(page)).toHaveCount(1);
     await expect(dialog(page).getByLabel("Board Name")).toBeFocused();
     await dialog(page).getByLabel("Board Name").fill("Side project");
-    await dialog(page).getByRole("button", { name: "Create New Board" }).click();
+    await dialog(page).getByRole("button", { name: "Create New Board", exact: true }).click();
     await expect(page.getByRole("button", { name: "Side project" })).toBeVisible();
   });
 
