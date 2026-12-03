@@ -145,11 +145,18 @@ export default function Bau(input) {
     let changedItems = _changedItems;
     _changedItems = new Set();
     _updating = true;
-    // Group the ops of this frame by binding, keeping their order
+    // Group the ops of this frame by binding, keeping their order. A plain
+    // binding re-renders from the current value: only its last op is kept,
+    // without allocating for each binding, as a state read by many
+    // elements has as many bindings.
     let opsByBinding = new Map();
     for (let [state, op, count] of stateOps)
       for (let binding of state.bindings) {
         if (count <= binding.since) continue;
+        if (!binding.renderItem) {
+          opsByBinding.set(binding, op);
+          continue;
+        }
         opsByBinding.has(binding) ||
           opsByBinding.set(binding, { state, ops: [] });
         opsByBinding.get(binding).ops.push(op);
@@ -164,12 +171,13 @@ export default function Bau(input) {
         console.error(e);
       }
     };
-    for (let [binding, { state, ops }] of opsByBinding) {
+    for (let [binding, entry] of opsByBinding) {
       if (!binding.renderItem) {
         // Plain bindings re-render from the current value: once is enough
-        update(binding, ops[ops.length - 1]);
+        update(binding, entry);
         continue;
       }
+      let { state, ops } = entry;
       // Loop bindings: a state set to a value that is not an array (null
       // while loading...) has no item. Ops on a nested array are not for
       // this loop.
@@ -574,14 +582,20 @@ export default function Bau(input) {
         for (let [k, v] of Object.entries(props)) {
           if (k == "bauUpdate") element[k] = v;
           if (v == null || LIFECYCLE_PROPS.includes(k)) continue;
+          // An attribute is set on the first render, then only when its
+          // value changes: a class bound to a state shared by many elements
+          // (the selected row) is written on the few that change
+          let rendered = false;
           let setter = isSettableProp(name, k, protoOf(element))
             ? (v) => v !== undefined && (element[k] = v)
-            : (v) =>
-                element.setAttribute(
-                  k,
-                  // A list of classes, nested lists included
-                  Array.isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v
-                );
+            : (v) => {
+                // A list of classes, nested lists included
+                if (Array.isArray(v))
+                  v = v.flat(Infinity).filter((c) => c).join(" ");
+                (rendered && element.getAttribute(k) === "" + v) ||
+                  element.setAttribute(k, v);
+                rendered = true;
+              };
           if (isState(v)) {
             bind(
               { deps: [v], render: () => () => (setter(v.val), element) },
