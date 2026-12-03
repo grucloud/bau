@@ -17,8 +17,6 @@ let isArrayOrObject = (obj) => Array.isArray(obj) || isObject(obj);
 let toVal = (state) => (isState(state) ? state.rawVal : state);
 let toArray = (el) => (Array.isArray(el) ? el : [el]);
 let isState = (state) => state?.__isState;
-// The array methods a loop applies to its children as is
-let INCREMENTAL = ["push", "pop", "shift", "unshift", "splice"];
 // An item of a state, without the proxy that tracks its changes
 let toRaw = (v) => v?._bauRaw ?? v;
 
@@ -43,7 +41,10 @@ let longestIncreasing = (positions) => {
     stay[i] = true;
   return stay;
 };
-let METHODS = ["splice", "push", "pop", "shift", "unshift", "sort", "reverse"];
+// The array methods that change a state: the first five, a loop applies
+// to its children as is
+let METHODS = ["push", "pop", "shift", "unshift", "splice", "sort", "reverse"];
+let INCREMENTAL = METHODS.slice(0, 5);
 // Props handled by bau, not set on the element
 let LIFECYCLE_PROPS = [
   "bauUpdate",
@@ -211,6 +212,14 @@ export default function Bau(input) {
       if (ops.every((op) => op[0] == "setItem" && op[4].length > 1)) {
         // Properties of items changed: their elements are updated at once
         update(binding, ["setItems", undefined, ops]);
+      } else if (
+        !changedItems.size &&
+        ops.every((op) => op[0] == "setItem" && op[4].length == 1) &&
+        toItems(state.rawVal).length == binding.element.children.length
+      ) {
+        // Items set by index (a swap), the length unchanged: only the
+        // elements at these indexes change
+        update(binding, ["setIndexes", undefined, ops, state.rawVal]);
       } else if (ops.length == 1 && INCREMENTAL.includes(ops[0][0])) {
         // One push, splice...: applied as is
         update(binding, ops[0]);
@@ -225,10 +234,18 @@ export default function Bau(input) {
     bindingCleanUp();
   };
 
-  // Subscribe a binding to a state, once
+  // Subscribe a binding to a state, once. The states of a binding: most
+  // have one, kept in dep; a Set only from the second one, as a Set for
+  // each binding is most of its memory.
   let subscribe = (binding, dep) => {
-    if (isState(dep) && !binding.depSet.has(dep)) {
-      binding.depSet.add(dep);
+    if (
+      isState(dep) &&
+      binding.dep !== dep &&
+      !binding.depSet?.has(dep)
+    ) {
+      binding.dep === undefined
+        ? (binding.dep = dep)
+        : (binding.depSet ??= new Set()).add(dep);
       stateSet.add(dep);
       dep.bindings.push(binding);
     }
@@ -410,6 +427,33 @@ export default function Bau(input) {
     };
     return {
       assign: reconcile,
+      // Items set by index (args: their setItem ops, data: the array), the
+      // length unchanged. The element of an item already at one of these
+      // indexes is moved, the other items rendered: the elements at the
+      // other indexes are not even looked at.
+      setIndexes: () => {
+        let indexes = [...new Set(args.map((op) => +op[4][0]))];
+        let olds = indexes.map((i) => element.children[i]);
+        let byKey = new Map();
+        for (let el of olds) byKey.has(el._bauKey) || byKey.set(el._bauKey, el);
+        let news = indexes.map((i) => {
+          let k = key(data[i]);
+          let el = byKey.get(k);
+          if (!el) return renderDomItem(data[i], i);
+          byKey.delete(k);
+          return el;
+        });
+        // The place of each index, before moving anything: the next sibling
+        // of its old element that is not replaced. A swap is two moves.
+        let replaced = new Set(olds);
+        let anchors = olds.map((el) => {
+          while ((el = el.nextSibling) && replaced.has(el));
+          return el;
+        });
+        news.forEach((el, j) => element.insertBefore(el, anchors[j]));
+        let kept = new Set(news);
+        for (let el of olds) kept.has(el) || el.remove();
+      },
       // Properties of items changed (args: their setItem ops): each item is
       // updated once. The children are walked once, in order:
       // element.children[i] after a change of the children walks the list
@@ -471,40 +515,49 @@ export default function Bau(input) {
     };
   };
 
-  let createState = (initVal, { onUpdate, name } = {}) => ({
-    name,
-    rawVal: initVal,
-    bindings: [],
-    listeners: [],
-    dirty: false,
-    __isState: true,
+  // A state: its accessors are shared by all the states of this bau, on
+  // the prototype, not two closures for each state
+  class State {
+    constructor(initVal, options) {
+      this.name = options?.name;
+      this.onUpdate = options?.onUpdate;
+      this.rawVal = initVal;
+      this.valProxy = undefined;
+      this.bindings = [];
+      this.listeners = [];
+      this.dirty = false;
+      // Set by derive: here too, all the states have the same shape
+      this.computed = undefined;
+    }
     get val() {
-      let _state = this;
-      _curDeps?.g?.add(_state);
-      if (_state.computed && _state.dirty) {
-        deriveInternal(_state.computed, _state);
+      _curDeps?.g?.add(this);
+      if (this.computed && this.dirty) {
+        deriveInternal(this.computed, this);
       }
-      return _state.valProxy !== undefined
-        ? _state.valProxy
-        : (_state.valProxy = isArrayOrObject(initVal)
-            ? createProxy(_state, initVal)
-            : initVal);
-    },
+      // The proxy of an array or an object is created on the first read
+      return this.valProxy !== undefined
+        ? this.valProxy
+        : (this.valProxy = isArrayOrObject(this.rawVal)
+            ? createProxy(this, this.rawVal)
+            : this.rawVal);
+    }
     set val(value) {
-      let state = this;
-      let oldVal = state.rawVal;
-      _curDeps?.s?.add(state);
-      onUpdate?.(oldVal, value);
-      state.rawVal = value;
+      let oldVal = this.rawVal;
+      _curDeps?.s?.add(this);
+      this.onUpdate?.(oldVal, value);
+      this.rawVal = value;
       if (isArrayOrObject(value)) {
-        state.valProxy = createProxy(state, value);
-        updateDom(state, ["assign", value]);
+        this.valProxy = createProxy(this, value);
+        updateDom(this, ["assign", value]);
       } else if (value !== oldVal) {
-        state.valProxy = value;
-        state.bindings.length + state.listeners.length && updateDom(state);
+        this.valProxy = value;
+        this.bindings.length + this.listeners.length && updateDom(this);
       }
-    },
-  });
+    }
+  }
+  // On the prototype: true for every state, not a field of each
+  State.prototype.__isState = true;
+  let createState = (initVal, options) => new State(initVal, options);
 
   let toDom = (v) => {
     if (v == null || v === false) {
@@ -539,6 +592,9 @@ export default function Bau(input) {
     return state;
   };
 
+  // The render of a state child: its value. Shared, not a closure keeping
+  // the children of the tag
+  let renderValue = () => (v) => v;
   // The children from start: the arguments of a tag after its props
   let add = (element, children, start = 0) => {
     for (let i = start; i < children.length; i++) {
@@ -547,7 +603,7 @@ export default function Bau(input) {
         add(element, child);
       } else if (child != null) {
         let newChild = isState(child)
-          ? bind({ deps: [child], render: () => (v) => v })
+          ? bind({ deps: [child], render: renderValue })
           : isFunction(child)
           ? bindInferred(child)
           : toDom(child);
@@ -575,6 +631,39 @@ export default function Bau(input) {
   // is joined
   let attributeValue = (v) =>
     Array.isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v;
+
+  // Binds a prop to a state (kind 1), a function (2) or the states of a
+  // renderProp (3). Outside createTag: its closures keep the element, the
+  // key and the value only, not the arguments and props of the tag.
+  let bindProp = (element, k, v, isProp, kind) => {
+    // An attribute is set on the first render, then only when its value
+    // changes: a class bound to a state shared by many elements (the
+    // selected row) is written on the few that change
+    let rendered = false;
+    let setter = isProp
+      ? (v) => v !== undefined && (element[k] = v)
+      : (v) => {
+          v = attributeValue(v);
+          (rendered && element.getAttribute(k) === "" + v) ||
+            element.setAttribute(k, v);
+          rendered = true;
+        };
+    if (kind == 1) {
+      bind({ deps: [v], render: () => () => (setter(v.val), element) }, true);
+    } else if (kind == 2) {
+      bindInferred(() => (setter(v({ element })), element), true);
+    } else {
+      bind(
+        {
+          deps: v.deps,
+          render: () => (...values) => (
+            setter(v.renderProp({ element })(...values)), element
+          ),
+        },
+        true
+      );
+    }
+  };
 
   // Call back once the element is in the document, in the next frame. An
   // element created between two frames may be inserted by the update of the
@@ -641,36 +730,7 @@ export default function Bau(input) {
               : element.setAttribute(k, attributeValue(v));
             continue;
           }
-          // An attribute is set on the first render, then only when its
-          // value changes: a class bound to a state shared by many elements
-          // (the selected row) is written on the few that change
-          let rendered = false;
-          let setter = isProp
-            ? (v) => v !== undefined && (element[k] = v)
-            : (v) => {
-                v = attributeValue(v);
-                (rendered && element.getAttribute(k) === "" + v) ||
-                  element.setAttribute(k, v);
-                rendered = true;
-              };
-          if (kind == 1) {
-            bind(
-              { deps: [v], render: () => () => (setter(v.val), element) },
-              true
-            );
-          } else if (kind == 2) {
-            bindInferred(() => (setter(v({ element })), element), true);
-          } else {
-            bind(
-              {
-                deps: v.deps,
-                render: () => (...values) => (
-                  setter(v.renderProp({ element })(...values)), element
-                ),
-              },
-              true
-            );
-          }
+          bindProp(element, k, v, isProp, kind);
         }
         props.bauChildMutated &&
           observerChildNode(element, props.bauChildMutated);
@@ -692,33 +752,38 @@ export default function Bau(input) {
       }
     );
 
-  let bindFinalize = (binding, deps, newElement, isAttribute) => {
+  // states: the states read while rendering, the binding is subscribed to
+  let bindFinalize = (binding, states, newElement, isAttribute) => {
     binding.since = _opCount;
     binding.element = toDom(newElement);
     binding.isAttribute = isAttribute;
-    // The states this binding is subscribed to
-    binding.depSet = deps.g;
-    for (let dep of deps.g) {
-      if (isState(dep)) {
-        stateSet.add(dep);
-        dep.bindings.push(binding);
-      }
-    }
+    for (let dep of states) subscribe(binding, dep);
     return binding.element;
   };
 
+  // The trackers of the states read by a render, reused: a Set for each
+  // binding left as garbage costs a GC when creating many elements
+  let trackers = [];
   // A binding records the states it reads (g); unlike derive, not the
-  // states it sets (s): one Set less for each binding
+  // states it sets (s)
   let bindInferred = (renderInferred, isAttribute) => {
-    let deps = { g: new Set() };
+    let deps = trackers.pop() ?? { g: new Set() };
     let newElement = runAndCaptureDeps(renderInferred, deps, {});
-    return bindFinalize({ renderInferred }, deps, newElement, isAttribute);
+    let element = bindFinalize(
+      { renderInferred },
+      deps.g,
+      newElement,
+      isAttribute
+    );
+    deps.g.clear();
+    trackers.push(deps);
+    return element;
   };
 
   let bind = ({ deps, element, render, renderItem }, isAttribute) =>
     bindFinalize(
       { deps, render, renderItem },
-      { g: new Set(deps) },
+      deps,
       render({ element, renderItem })(...deps.map(toVal)),
       isAttribute
     );

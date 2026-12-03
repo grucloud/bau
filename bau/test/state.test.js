@@ -24,6 +24,24 @@ describe("state", () => {
     assert.strictEqual(bau.state().val, undefined);
   });
 
+  it("reads undefined once set to undefined, not its first value", () => {
+    const state = bau.state(5);
+    state.val = undefined;
+    assert.equal(state.val, undefined);
+    state.val = 6;
+    assert.equal(state.val, 6);
+  });
+
+  it("states share their accessors", () => {
+    const a = bau.state(1);
+    const b = bau.state(2);
+    assert.isFalse(Object.hasOwn(a, "val"));
+    assert.equal(
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(a), "val").get,
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), "val").get
+    );
+  });
+
   it("updates the elements showing it", async () => {
     const count = bau.state(0);
     const el = mount(p(count));
