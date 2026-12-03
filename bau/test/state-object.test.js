@@ -41,4 +41,19 @@ describe("state object", () => {
     await nextFrame();
     assert.equal(el.textContent, '{"name":"jane"}');
   });
+
+  // A proxy kept of a property replaced since: setting it changes the old
+  // object, no longer in the state, and renders the state again
+  it("a proxy kept of a replaced property", async () => {
+    const state = bau.state({ user: { name: "a" } });
+    const { el } = show(state);
+    const old = state.val.user;
+    state.val.user = { name: "b" };
+    await nextFrame();
+
+    old.name = "c";
+    await nextFrame();
+
+    assert.equal(el.textContent, '{"user":{"name":"b"}}');
+  });
 });

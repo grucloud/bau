@@ -87,4 +87,65 @@ describe("loop setItem", () => {
 
     assert.deepEqual(texts(el), ["a !!!", "b"]);
   });
+
+  // The proxy of an item knows its index: after a sort, a reverse, a
+  // splice..., a change of its properties is still at its index now
+  it("updates a property of an item after it moved", async () => {
+    const state = items("a", "b", "c");
+    const el = render(state);
+    // Its proxy, made at index 0
+    state.val[0].label;
+    state.val.reverse();
+    await nextFrame();
+
+    state.val[2].label = "a !!!";
+    await nextFrame();
+
+    assert.deepEqual(texts(el), ["c", "b", "a !!!"]);
+  });
+
+  it("updates an item through a proxy kept since it moved", async () => {
+    const state = items("a", "b", "c");
+    const el = render(state);
+    const first = state.val[0];
+    state.val.reverse();
+    await nextFrame();
+
+    first.label = "a !!!";
+    await nextFrame();
+
+    assert.deepEqual(texts(el), ["c", "b", "a !!!"]);
+  });
+
+  it("a proxy of an item removed changes nothing", async () => {
+    const state = items("a", "b", "c");
+    const el = render(state);
+    const first = state.val[0];
+    state.val.shift();
+    await nextFrame();
+
+    first.label = "a !!!";
+    await nextFrame();
+
+    assert.deepEqual(texts(el), ["b", "c"]);
+  });
+
+  // Set the last index first: the two elements are placed before the same
+  // next sibling, in the order of their indexes
+  it("swaps two adjacent items, the last index set first", async () => {
+    const state = items("a", "b", "c", "d");
+    const el = render(state);
+
+    const second = state.val[1];
+    state.val[1] = state.val[2];
+    state.val[2] = second;
+    await nextFrame();
+    assert.deepEqual(texts(el), ["a", "c", "b", "d"]);
+
+    const third = state.val[2];
+    state.val[2] = state.val[1];
+    state.val[1] = third;
+    await nextFrame();
+    assert.deepEqual(texts(el), ["a", "b", "c", "d"]);
+  });
 });

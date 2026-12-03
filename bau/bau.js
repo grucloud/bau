@@ -324,19 +324,27 @@ export default function Bau(input) {
     }
   };
 
-  let proxyHandler = (state, data, parentProp = []) => ({
+  // The proxy of a value of a state. parentProp: the path from the value of
+  // the state; top: the item of the state's array it is in, the path can
+  // change when the items move (sort, splice...)
+  let proxyHandler = (state, data, parentProp = [], top) => ({
     get(target, prop, receiver) {
       _curDeps?.g?.add(state);
-      if (prop === "_isProxy") return true;
       if (prop === "_bauRaw") return target;
+      if (prop === "_bauPath") return parentProp;
+      let value = target[prop];
+      let path = value?._bauPath;
       if (
-        !target[prop]?._isProxy &&
-        !isState(target[prop]) &&
-        isArrayOrObject(target[prop])
+        path
+          ? // An item moved since its proxy was made: a new one, its index
+            // in the path
+            !parentProp.length && path[0] !== prop
+          : !isState(value) && isArrayOrObject(value)
       ) {
+        let raw = toRaw(value);
         target[prop] = new Proxy(
-          target[prop],
-          proxyHandler(state, data, [...parentProp, prop])
+          raw,
+          proxyHandler(state, data, [...parentProp, prop], top ?? raw)
         );
       } else if (METHODS.includes(prop)) {
         let origMethod = target[prop];
@@ -350,17 +358,20 @@ export default function Bau(input) {
     },
     set(target, prop, value, receiver) {
       let result = Reflect.set(target, prop, value, receiver);
+      let path = [...parentProp, prop];
+      // A proxy kept since its item moved: the index of the item now
+      let items = toRaw(data);
+      if (top && toRaw(items[path[0]]) !== top) {
+        let at = items.findIndex?.((it) => toRaw(it) === top);
+        // No longer in the array: the loops follow the array
+        if (!(at >= 0)) return updateDom(state), result;
+        path[0] = "" + at;
+      }
       // The objects holding the changed property: a loop showing one of
       // them, a derived one included, renders it again
-      let obj = data;
-      for (let p of parentProp) _changedItems.add((obj = toRaw(toRaw(obj)[p])));
-      updateDom(state, [
-        "setItem",
-        result,
-        { prop, value },
-        data,
-        [...parentProp, prop],
-      ]);
+      let obj = items;
+      for (let p of path.slice(0, -1)) _changedItems.add((obj = toRaw(obj[p])));
+      updateDom(state, ["setItem", result, { prop, value }, data, path]);
       return result;
     },
   });
@@ -433,7 +444,11 @@ export default function Bau(input) {
       // indexes is moved, the other items rendered: the elements at the
       // other indexes are not even looked at.
       setIndexes: () => {
-        let indexes = [...new Set(args.map((op) => +op[4][0]))];
+        // In order: the elements placed before the same anchor, adjacent
+        // ones, are inserted in their order
+        let indexes = [...new Set(args.map((op) => +op[4][0]))].sort(
+          (a, b) => a - b
+        );
         let olds = indexes.map((i) => element.children[i]);
         let byKey = new Map(olds.map((el) => [el._bauKey, el]));
         // The place of each index, before moving anything: the next sibling
