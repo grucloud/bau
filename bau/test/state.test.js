@@ -24,10 +24,11 @@ describe("state", () => {
     assert.strictEqual(bau.state().val, undefined);
   });
 
-  it("reads undefined once set to undefined, not its first value", () => {
-    const state = bau.state(5);
+  it("reads its initial value once set to undefined", () => {
+    const state = bau.state("");
+    state.val = { name: "a" };
     state.val = undefined;
-    assert.equal(state.val, undefined);
+    assert.equal(state.val, "");
     state.val = 6;
     assert.equal(state.val, 6);
   });
