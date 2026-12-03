@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import os from "node:os";
 import { frameworks as allFrameworks } from "../frameworks.js";
+import { withVersions } from "./versions.ts";
 import { benchmarks as allBenchmarks, type Benchmark } from "./benchmarks.ts";
 import { durations, TRACE_CATEGORIES, type Durations } from "./trace.ts";
 import { measureStartup, startupMetrics } from "./startup.ts";
@@ -216,7 +217,8 @@ const main = async () => {
       node: process.versions.node,
       count,
     },
-    frameworks,
+    // With the versions measured
+    frameworks: withVersions(frameworks),
     benchmarks: benchmarks.map(({ id, label, description, throttle }) => ({
       id,
       label,
