@@ -197,3 +197,72 @@ describe("loop bauUpdate", () => {
     assert.deepEqual(texts(el), ["x", "b"]);
   });
 });
+
+// Properties of several items changed in one update: each item is updated
+// once, the children walked once in order, whatever the order of the changes
+describe("loop, properties of several items", () => {
+  const bau = Bau();
+  const { ul, li } = bau.tags;
+  let el;
+  let renders;
+
+  const items = (count) =>
+    Array.from({ length: count }, (_, i) => ({ label: `${i}` }));
+
+  const render = (data, { inPlace = false } = {}) => {
+    const state = bau.state(data);
+    renders = 0;
+    el = mount(
+      bau.loop(state, ul(), (item) => {
+        renders++;
+        return li(
+          inPlace
+            ? {
+                bauUpdate: (element, value) => {
+                  element.textContent = value.label;
+                },
+              }
+            : {},
+          item.label
+        );
+      })
+    );
+    renders = 0;
+    return state;
+  };
+
+  it("renders the changed items again, in any order", async () => {
+    const state = render(items(30));
+    const before = [...el.children];
+    for (const i of [25, 3, 17, 0, 29]) state.val[i].label += "!";
+    // The same item twice: rendered once, with its last value
+    state.val[3].label += "?";
+    await nextFrame();
+    assert.equal(renders, 5);
+    const changed = [0, 3, 17, 25, 29];
+    assert.deepEqual(
+      texts(el),
+      items(30).map(({ label }, i) =>
+        i == 3 ? "3!?" : changed.includes(i) ? `${label}!` : label
+      )
+    );
+    before.forEach((row, i) =>
+      changed.includes(i)
+        ? assert.notEqual(el.children[i], row)
+        : assert.equal(el.children[i], row)
+    );
+  });
+
+  it("updates the changed items in place with bauUpdate", async () => {
+    const state = render(items(30), { inPlace: true });
+    const before = [...el.children];
+    for (let i = 0; i < 30; i += 10) state.val[i].label += "!";
+    await nextFrame();
+    assert.equal(renders, 0);
+    before.forEach((row, i) => assert.equal(el.children[i], row));
+    assert.deepEqual(
+      [0, 10, 20].map((i) => el.children[i].textContent),
+      ["0!", "10!", "20!"]
+    );
+  });
+});

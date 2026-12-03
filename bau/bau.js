@@ -177,8 +177,8 @@ export default function Bau(input) {
         .map((op) => op ?? ["assign", []])
         .filter((op) => !(op[0] != "setItem" && op[4]?.length));
       if (ops.every((op) => op[0] == "setItem" && op[4].length > 1)) {
-        // Properties of items changed: each one updates its item
-        for (let op of ops) update(binding, op);
+        // Properties of items changed: their elements are updated at once
+        update(binding, ["setItems", undefined, ops]);
       } else if (ops.length == 1 && INCREMENTAL.includes(ops[0][0])) {
         // One push, splice...: applied as is
         update(binding, ops[0]);
@@ -378,6 +378,25 @@ export default function Bau(input) {
     };
     return {
       assign: reconcile,
+      // Properties of items changed (args: their setItem ops): each item is
+      // updated once. The children are walked once, in order:
+      // element.children[i] after a change of the children walks the list
+      // from its start again, quadratic for many items.
+      setItems: () => {
+        let items = new Map();
+        for (let [, , , data, [index]] of args) items.set(+index, data[index]);
+        let indexes = [...items.keys()].sort((a, b) => a - b);
+        let el = element.firstElementChild;
+        let at = 0;
+        for (let index of indexes) {
+          for (; el && at < index; at++) el = el.nextElementSibling;
+          if (!el) break;
+          let next = el.nextElementSibling;
+          updateItem(el, items.get(index), index);
+          el = next;
+          at++;
+        }
+      },
       // A property of an item changed: its element is updated
       setItem: () => {
         let index = parentProp[0];
