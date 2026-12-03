@@ -1,5 +1,6 @@
 // Runs the benchmarks of js-framework-benchmark on the frameworks of
-// frameworks.js, in headless Chromium, and writes results/results.json and
+// frameworks.js, in headless Chromium: the CPU benchmarks, the memory ones,
+// and the size of their JavaScript. Writes results/results.json and
 // results/report.html.
 //
 //   node bench/run.ts [--count 3] [--framework bau] [--benchmark 01_run1k]
@@ -14,7 +15,14 @@ import { frameworks as allFrameworks } from "../frameworks.js";
 import { benchmarks as allBenchmarks, type Benchmark } from "./benchmarks.ts";
 import { durations, TRACE_CATEGORIES, type Durations } from "./trace.ts";
 import { renderReport } from "./report.ts";
-import { summarize, type Results } from "./stats.ts";
+import {
+  summarize,
+  summarizeMemory,
+  summarizeSize,
+  type Results,
+} from "./stats.ts";
+import { memoryBenchmarks as allMemoryBenchmarks, heapUsed } from "./memory.ts";
+import { sizeOf, type Size } from "./size.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const vite = `${root}node_modules/.bin/vite`;
@@ -33,12 +41,17 @@ const count = Number(args.count);
 const frameworks = allFrameworks.filter(
   ({ name }) => !args.framework || args.framework.includes(name)
 );
-// A benchmark is chosen by its id or its prefix: --benchmark 01
-const benchmarks = allBenchmarks.filter(
-  ({ id }) =>
-    !args.benchmark || args.benchmark.some((prefix) => id.startsWith(prefix))
-);
-if (!frameworks.length || !benchmarks.length || !(count > 0)) {
+// A benchmark is chosen by its id or its prefix: --benchmark 01, or 2 for
+// the memory ones
+const chosen = ({ id }: { id: string }) =>
+  !args.benchmark || args.benchmark.some((prefix) => id.startsWith(prefix));
+const benchmarks = allBenchmarks.filter(chosen);
+const memoryBenchmarks = allMemoryBenchmarks.filter(chosen);
+if (
+  !frameworks.length ||
+  !(benchmarks.length + memoryBenchmarks.length) ||
+  !(count > 0)
+) {
   console.error("Nothing to run: check --framework, --benchmark and --count");
   process.exit(1);
 }
@@ -108,6 +121,7 @@ const main = async () => {
   const browser = await chromium.launch({ headless: true });
   const browserName = `Chromium ${browser.version()}`;
   const samples: Results["samples"] = {};
+  const memory: NonNullable<Results["memory"]> = {};
   try {
     for (const { name, title } of frameworks) {
       samples[name] = {};
@@ -126,10 +140,40 @@ const main = async () => {
         );
       }
     }
+    // Memory: a fresh page per iteration, the operations, then the heap
+    for (const { name, title } of frameworks) {
+      memory[name] = {};
+      for (const benchmark of memoryBenchmarks) {
+        const runs: number[] = [];
+        for (let i = 0; i < count; i++) {
+          const page = await browser.newPage();
+          try {
+            const cdp = await page.context().newCDPSession(page);
+            await cdp.send("Performance.enable");
+            await page.goto(`${server.url}frameworks/${name}/`);
+            await page.waitForSelector("#run");
+            await benchmark.run(page);
+            runs.push(await heapUsed(page, cdp));
+          } finally {
+            await page.close();
+          }
+        }
+        memory[name][benchmark.id] = runs;
+        console.log(
+          `${pad(title, 12)} ${pad(benchmark.id, 24)} ${runs
+            .map((r) => r.toFixed(2).padStart(7))
+            .join(" ")} MB`
+        );
+      }
+    }
   } finally {
     await browser.close();
     server.close();
   }
+
+  // The size of the JavaScript of each framework, from the build
+  const size: Record<string, Size> = {};
+  for (const { name } of frameworks) size[name] = await sizeOf(`${root}dist/`, name);
 
   const results: Results = {
     meta: {
@@ -148,6 +192,13 @@ const main = async () => {
       throttle,
     })),
     samples,
+    memoryBenchmarks: memoryBenchmarks.map(({ id, label, description }) => ({
+      id,
+      label,
+      description,
+    })),
+    memory,
+    size,
   };
 
   const dir = `${root}results/`;
@@ -179,6 +230,44 @@ const main = async () => {
         .map(({ name }) => pad(`${scores[name].toFixed(2)}`, 18))
         .join("")
   );
+  if (memoryBenchmarks.length) {
+    const { cells: mem, scores: memScores } = summarizeMemory(results);
+    console.log(
+      `\n${pad("memory MB (ratio)", 28)}${ranked
+        .map(({ title }) => pad(title, 18))
+        .join("")}`
+    );
+    for (const { id } of memoryBenchmarks)
+      console.log(
+        pad(id, 28) +
+          ranked
+            .map(({ name }) => {
+              const c = mem[name][id];
+              return pad(`${c.value.toFixed(2)} (${c.ratio.toFixed(2)})`, 18);
+            })
+            .join("")
+      );
+    console.log(
+      pad("geometric mean", 28) +
+        ranked.map(({ name }) => pad(memScores[name].toFixed(2), 18)).join("")
+    );
+  }
+  const { cells: sz } = summarizeSize(results);
+  console.log(
+    `\n${pad("size kB (ratio)", 28)}${ranked
+      .map(({ title }) => pad(title, 18))
+      .join("")}`
+  );
+  for (const id of ["minified", "gzip", "brotli"])
+    console.log(
+      pad(id, 28) +
+        ranked
+          .map(({ name }) => {
+            const c = sz[name][id];
+            return pad(`${(c.value / 1024).toFixed(1)} (${c.ratio.toFixed(2)})`, 18);
+          })
+          .join("")
+    );
   console.log(`\nReport: ${dir}report.html`);
 };
 

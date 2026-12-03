@@ -1,4 +1,10 @@
-import { summarize, type Results } from "./stats.ts";
+import {
+  summarize,
+  summarizeMemory,
+  summarizeSize,
+  type Results,
+  type ValueCell,
+} from "./stats.ts";
 
 // The report of a run: a standalone HTML page, dark theme
 
@@ -30,9 +36,16 @@ const ratioColor = (ratio: number) =>
 const ratioBackground = (ratio: number) =>
   `hsl(${hue(ratio)} 75% 45% / ${(0.06 + 0.34 * Math.sqrt(slowness(ratio))).toFixed(2)})`;
 
+const kB = (bytes: number) => `${(bytes / 1024).toFixed(1)} kB`;
+const MB = (mb: number) => `${mb.toFixed(2)} MB`;
+
 export const renderReport = (results: Results) => {
   const { meta, benchmarks } = results;
   const { cells, scores, ranked: frameworks } = summarize(results);
+  const memory = summarizeMemory(results);
+  const size = summarizeSize(results);
+  const hasMemory = !!results.memoryBenchmarks?.length;
+  const hasSize = !!Object.keys(results.size ?? {}).length;
   // A framework keeps its color whatever its rank
   const colorOf = Object.fromEntries(
     results.frameworks.map(({ name }, i) => [name, COLORS[i % COLORS.length]])
@@ -58,6 +71,18 @@ export const renderReport = (results: Results) => {
               ? `faster than ${escape(versus)}`
               : `slower than ${escape(versus)}`
         }</div>
+        <div class="card-more">${[
+          hasMemory && ["memory", memory.scores[name]],
+          hasSize && ["size", size.cells[name]?.gzip?.ratio],
+        ]
+          .filter((m) => m)
+          .map(
+            ([label, r]) =>
+              `<span>${label} <b style="--r:${ratioColor(r as number)}">${
+                isNaN(r as number) || r == null ? "–" : `${(r as number).toFixed(2)}×`
+              }</b></span>`
+          )
+          .join("")}</div>
       </div>`;
     })
     .join("");
@@ -121,6 +146,78 @@ export const renderReport = (results: Results) => {
         )}">${r === MAX_RATIO ? `${r}×+` : `${r}×`}</span>`
     )
     .join("");
+
+  // A table of a measure other than time: memory, size
+  const valueTable = (
+    corner: string,
+    rowsOf: { id: string; label: string; description: string }[],
+    valueCells: Record<string, Record<string, ValueCell>>,
+    format: (v: number) => string,
+    footer?: { label: string; scores: Record<string, number> }
+  ) => {
+    const body = rowsOf
+      .map(({ id, label, description }) => {
+        const tds = frameworks
+          .map(({ name }) => {
+            const cell = valueCells[name]?.[id];
+            if (!cell) return `<td class="empty">–</td>`;
+            return `<td class="cell" style="--r:${ratioColor(cell.ratio)};--bg-r:${ratioBackground(
+              cell.ratio
+            )}" title="min ${format(cell.min)} · max ${format(cell.max)}">
+              <div class="ratio">${cell.ratio.toFixed(2)}<small>×</small></div>
+              <div class="detail">${format(cell.value)}</div>
+            </td>`;
+          })
+          .join("");
+        return `<tr><th class="bench"><div class="label">${escape(
+          label
+        )}</div><div class="id">${escape(id)}</div><div class="desc">${escape(
+          description
+        )}</div></th>${tds}</tr>`;
+      })
+      .join("");
+    const foot = footer
+      ? `<tfoot><tr><th>${escape(footer.label)}</th>${frameworks
+          .map(({ name }) => {
+            const score = footer.scores[name];
+            return `<td class="cell" style="--r:${ratioColor(score)};--bg-r:${ratioBackground(
+              score
+            )}"><div class="ratio big">${
+              isNaN(score) ? "–" : `${score.toFixed(2)}<small>×</small>`
+            }</div></td>`;
+          })
+          .join("")}</tr></tfoot>`
+      : "";
+    return `<div class="table-wrap"><table>
+      <thead><tr><th>${escape(corner)}</th>${head}</tr></thead>
+      <tbody>${body}</tbody>${foot}
+    </table></div>`;
+  };
+
+  const memorySection = hasMemory
+    ? `<h2>Memory</h2>
+  ${valueTable(
+    `more than ${versus}`,
+    results.memoryBenchmarks!,
+    memory.cells,
+    MB,
+    { label: "overall · geometric mean", scores: memory.scores }
+  )}`
+    : "";
+
+  const sizeSection = hasSize
+    ? `<h2>Size</h2>
+  ${valueTable(
+    `larger than ${versus}`,
+    [
+      { id: "minified", label: "minified", description: "the JavaScript of the page, minified" },
+      { id: "gzip", label: "gzip", description: "minified, then gzip, level 9" },
+      { id: "brotli", label: "brotli", description: "minified, then brotli, quality 11" },
+    ],
+    size.cells,
+    kB
+  )}`
+    : "";
 
   const chips = [
     new Date(meta.date).toLocaleString("en-GB"),
@@ -197,6 +294,9 @@ export const renderReport = (results: Results) => {
   .score { margin-top: 8px; font-size: 40px; font-weight: 700; color: var(--r); }
   .score span { font-size: 20px; margin-left: 2px; }
   .card-sub { color: var(--dim); font-size: 12px; }
+  .card-more { display: flex; gap: 14px; margin-top: 8px; color: var(--dim); font-size: 12px; }
+  .card-more b { color: var(--r); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  h2 { margin: 36px 0 12px; font-size: 20px; font-weight: 650; }
   .table-wrap {
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -252,9 +352,10 @@ export const renderReport = (results: Results) => {
 <body>
 <main>
   <h1>Benchmark</h1>
-  <div class="subtitle">The CPU benchmarks of js-framework-benchmark, keyed, reproduced</div>
+  <div class="subtitle">The CPU and memory benchmarks of js-framework-benchmark, keyed, reproduced, and the size of each framework</div>
   <div class="chips">${chips}</div>
   <div class="cards">${cards}</div>
+  <h2>CPU</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>slower than ${escape(versus)}</th>${head}</tr></thead>
@@ -262,7 +363,9 @@ export const renderReport = (results: Results) => {
       <tfoot><tr><th>overall · geometric mean</th>${geo}</tr></tfoot>
     </table>
   </div>
-  <div class="legend">on par ${legend} slower</div>
+  <div class="legend">on par ${legend} slower, larger</div>
+  ${memorySection}
+  ${sizeSection}
   <footer>
     <p><b>duration</b>: from the start of the click event to the end of the last
     paint, read from a Chrome trace, as js-framework-benchmark. The page is
@@ -271,6 +374,10 @@ export const renderReport = (results: Results) => {
     1.00× is on par, 2.00× twice as slow. Below it, the median in ms, <b>±</b>
     half the spread between the fastest and slowest iteration, and <b>js</b>
     the time running JavaScript. Hover a cell for min and max.</p>
+    <p><b>memory</b>: the JS heap used after the operations, the page idle
+    for a few frames, then garbage collected, read from Chrome.
+    <b>size</b>: the JavaScript of the page in the production build: its
+    module and the chunks it preloads. The cards show the gzip ratio.</p>
   </footer>
 </main>
 </body>
