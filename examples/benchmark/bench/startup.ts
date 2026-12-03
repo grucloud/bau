@@ -96,8 +96,19 @@ export const measureStartup = async (browser: Browser, url: string) => {
     await browser.startTracing(page, {
       categories: [...TRACE_CATEGORIES, "v8"],
     });
+    // The first paint, from the browser: no script run in the page before
+    // it. A selector waited for injects the script of Playwright, which
+    // could run between the layout of the app and its paint, delaying it.
+    await cdp.send("Page.enable");
+    await cdp.send("Page.setLifecycleEventsEnabled", { enabled: true });
+    const painted = new Promise<void>((resolve) =>
+      cdp.on("Page.lifecycleEvent", ({ name }) => {
+        if (name === "firstContentfulPaint") resolve();
+      })
+    );
     await page.goto(url);
-    await page.waitForSelector("#run");
+    await painted;
+    await page.waitForSelector("#run", { state: "attached" });
     // The work started by the load: done once idle a little
     await page.waitForTimeout(100);
     const trace = await browser.stopTracing();
