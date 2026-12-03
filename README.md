@@ -122,7 +122,31 @@ The [Publish workflow](./.github/workflows/publish.yml) then builds, tests and p
 
 ## Benchmark
 
-Bau has been measured with [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark), see the [preliminary results](https://github.com/krausest/js-framework-benchmark/pull/1271).
+Bau.js 0.301.0 compared to vanilla JS and the most used frameworks, on the operations of [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark): create, update, swap, select and remove the rows of a table, keyed.
+
+**[See the full report](https://grucloud.github.io/bau/benchmark/)**: every test, the memory and start-up details, tooltips with the measured values, and any framework as the reference.
+
+Each framework compared to Bau.js:
+
+|  | CPU | memory | start-up | size (gzip) | code |
+|---|---|---|---|---|---|
+| Vanilla JS | 7% faster | 22% less | 38% faster | 3.7× smaller | 11% longer |
+| SolidJS 2.0.4 | 4% faster | 18% more | 29% slower | 4.7× larger | 8% shorter |
+| Svelte 5.60.0 | 1% faster | 30% more | 44% slower | 3.2× larger | 10% shorter |
+| Vue 3.5.46 | 2% slower | 52% more | 51% slower | 5.0× larger | 6% longer |
+| Angular 22.3.2 | 41% slower | 43% more | 2.1× slower | 7.3× larger | 13% longer |
+| React 19.3.1 | 43% slower | 75% more | 3.2× slower | 13.3× larger | 7% longer |
+
+Vanilla JS, hand-written DOM manipulation, is the baseline: the fastest possible. Among the frameworks:
+
+- **Memory:** Bau.js uses the least: SolidJS, the next one, uses 18% more, React 75% more.
+- **Start-up:** Bau.js starts the fastest: SolidJS, the next one, starts 29% slower, React 3.2 times slower.
+- **CPU:** Bau.js is almost as fast as SolidJS and Svelte, within 4%, without a compiler: they compile their components, Bau.js runs plain JavaScript functions.
+- **Size:** Bau.js is the smallest, 3.2 times smaller than Svelte, the next one.
+- **Code:** the Bau.js implementation is shorter than the vanilla JS, Vue, Angular and React ones; Svelte and SolidJS are slightly shorter, 10% and 8%, with the syntax of their compilers.
+- **React, Vue and Angular:** Bau.js beats them on every measure: CPU (Vue within 2%), memory, start-up, size and code.
+
+CPU, memory and start-up: the geometric mean over their tests. Size: the JavaScript of the page. Code: the characters of each implementation. Measured on an Apple M2 with Chromium 159, 3 iterations, on 3 December 2026; the benchmark is in [examples/benchmark](./examples/benchmark).
 
 Chrome Lighthouse gives a performance score of 100 to an app built with all the Bau UI components.
 
