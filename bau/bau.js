@@ -249,29 +249,22 @@ export default function Bau(input) {
     parentProp
   ) => {
     let replaceChildren = () => {
-      if (result.length == 0) {
-        element.textContent = "";
-      } else {
-        for (var i = 0; i < result.length && i < element.children.length; i++) {
-          const oldEl = element.children[i];
-          oldEl?.bauUpdate
-            ? oldEl.bauUpdate(oldEl, result[i])
-            : oldEl.replaceWith(renderDomItem(result[i], i));
-        }
-
-        let old = element.children[i];
-        if (old) {
-          while (old) {
-            const next = old.nextSibling;
-            old.remove();
-            old = next;
-          }
-        } else {
-          for (; i < result.length; i++) {
-            element.appendChild(renderDomItem(result[i], i));
-          }
-        }
+      // Clearing a list: textContent is the fastest
+      if (!result.length) return (element.textContent = "");
+      let i = 0;
+      for (; i < result.length && i < element.children.length; i++) {
+        const oldEl = element.children[i];
+        oldEl?.bauUpdate
+          ? oldEl.bauUpdate(oldEl, result[i])
+          : oldEl.replaceWith(renderDomItem(result[i], i));
       }
+      // Remove the extra children, or append the new items
+      for (let old = element.children[i], next; old; old = next) {
+        next = old.nextSibling;
+        old.remove();
+      }
+      for (; i < result.length; i++)
+        element.appendChild(renderDomItem(result[i], i));
     };
     return {
       assign: replaceChildren,
