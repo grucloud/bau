@@ -184,21 +184,12 @@ export default function Bau(input) {
         ? renderAndTrack(binding)
         : render({ element, renderItem })(...deps.map(toVal));
       if (newElement !== element && !isAttribute) {
+        // Insert the new elements in place of the old ones, which may be
+        // reused in another order
         let newEls = toArray((binding.element = toDom(newElement)));
         let oldEls = toArray(element);
-        let i = 0;
-        for (; i < oldEls.length && i < newEls.length; i++) {
-          oldEls[i].replaceWith(toDom(newEls[i]));
-        }
-        let newI = i;
-        while (newEls.length > newI) {
-          newEls[newI - 1].after(newEls[newI]);
-          newI++;
-        }
-        while (oldEls.length > i) {
-          oldEls[i].remove();
-          i++;
-        }
+        oldEls[0].before(...newEls);
+        for (let el of oldEls) newEls.includes(el) || el.remove();
       }
     }
   };

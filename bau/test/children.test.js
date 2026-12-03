@@ -46,6 +46,32 @@ describe("children", () => {
     assert.equal(html(), "[<span>x</span>]");
   });
 
+  it("a render can reuse its elements in another order", async () => {
+    const kept = span("kept");
+    const first = bau.state(true);
+    const el = mount(
+      div("[", () => (first.val ? [kept, span("x")] : [span("y"), kept]), "]")
+    );
+    assert.equal(el.innerHTML, "[<span>kept</span><span>x</span>]");
+
+    first.val = false;
+    await nextFrame();
+    assert.equal(el.innerHTML, "[<span>y</span><span>kept</span>]");
+
+    first.val = true;
+    await nextFrame();
+    assert.equal(el.innerHTML, "[<span>kept</span><span>x</span>]");
+  });
+
+  it("a render can return the same element", async () => {
+    const kept = span("kept");
+    const count = bau.state(0);
+    const el = mount(div(() => (count.val, kept)));
+    count.val = 1;
+    await nextFrame();
+    assert.equal(el.innerHTML, "<span>kept</span>");
+  });
+
   it("an error thrown while rendering is logged", () => {
     const error = new Error("boom");
     const consoleError = vi
