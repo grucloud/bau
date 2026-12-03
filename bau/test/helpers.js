@@ -10,6 +10,15 @@ import { onTestFinished } from "vitest";
 export const nextFrame = () =>
   new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
+// Wait until bau has cleaned up the bindings of the elements out of the
+// document: the first clean up a frame after an update, then, for the
+// bindings it kept, a second one on a timer, 100 ms later
+export const cleanedUp = async () => {
+  await nextFrame();
+  await nextFrame();
+  await new Promise((resolve) => setTimeout(resolve, 150));
+};
+
 // Put an element in the document for the current test, removed when the test
 // ends, even when it fails. bau drops the bindings of the elements not in the
 // document: an element must be mounted to receive updates.
