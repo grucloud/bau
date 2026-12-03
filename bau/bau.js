@@ -88,20 +88,24 @@ export default function Bau(input) {
   };
 
   // Drop the bindings of the elements not in the document. An element
-  // created but not inserted yet may be inserted by a later update: a
-  // binding is dropped when its element is still not in the document at the
-  // next clean up, a frame later.
+  // removed from the document: at once. An element created but not
+  // inserted yet may be inserted by a later update: its binding is dropped
+  // when its element is still not in the document at the next clean up.
   let _cleanUpCount = 0;
-  // A binding kept by this clean up while its element is out of the
-  // document: another clean up must follow to drop it, even when no state
-  // changes anymore (a list cleared, then nothing else)
+  // A binding kept by this clean up while its element, never in the
+  // document yet, is out of it: another clean up must follow to drop it,
+  // even when no state changes anymore
   let _keptDetached = false;
+  // detachedAt: -1 once a clean up found the element in the document. Out
+  // of it after that, the element was removed: its binding is dropped at
+  // once, without waiting for another clean up.
   let isBindingAlive = (binding) => {
     let { element } = binding;
     if ((isArray(element) ? element[0] : element)?.isConnected) {
-      binding.detachedAt = undefined;
+      binding.detachedAt = -1;
       return true;
     }
+    if (binding.detachedAt === -1) return false;
     binding.detachedAt ??= _cleanUpCount;
     return binding.detachedAt == _cleanUpCount && (_keptDetached = true);
   };
@@ -117,24 +121,28 @@ export default function Bau(input) {
     // After the paint of the next frame, not in its animation frame: the
     // clean up, long after many elements are removed, must not delay the
     // paint of the update. Still once a frame.
-    raf(() =>
-      _window.setTimeout(() => {
-        _cleanUpPending = false;
-        _cleanUpCount++;
-        _keptDetached = false;
-        stateSet.forEach((state) => {
-          // In place: no array allocated for each state
-          let { bindings } = state;
-          let kept = 0;
-          for (let binding of bindings)
-            isBindingAlive(binding) && (bindings[kept++] = binding);
-          bindings.length = kept;
-          !kept && !state.computed && stateSet.delete(state);
-        });
-        // A binding is kept detached by one clean up only: this ends
-        _keptDetached && bindingCleanUp();
-      })
-    );
+    raf(() => _window.setTimeout(cleanUp));
+  };
+  let cleanUp = () => {
+    _cleanUpPending = false;
+    _cleanUpCount++;
+    _keptDetached = false;
+    stateSet.forEach((state) => {
+      // In place: no array allocated for each state
+      let { bindings } = state;
+      let kept = 0;
+      for (let binding of bindings)
+        isBindingAlive(binding) && (bindings[kept++] = binding);
+      bindings.length = kept;
+      !kept && !state.computed && stateSet.delete(state);
+    });
+    // A binding is kept detached by one clean up only: the next one drops
+    // it. On a timer, not a frame: requesting a frame paints once more,
+    // after the update that removed the elements.
+    if (_keptDetached) {
+      _cleanUpPending = true;
+      _window.setTimeout(cleanUp, 100);
+    }
   };
   // The number of state changes so far: a binding ignores the changes made
   // before it was created, its element already shows them

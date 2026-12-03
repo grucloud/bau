@@ -1,7 +1,7 @@
 import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
-import { mount, nextFrame } from "./helpers";
+import { cleanedUp, mount, nextFrame } from "./helpers";
 
 // An element created before it is in the document, then inserted by the
 // render of a state, keeps its bindings.
@@ -52,12 +52,10 @@ describe("an element inserted later", () => {
     const text = bau.state("a");
     div(() => text.val);
     assert.equal(text.bindings.length, 1);
-    // Two clean ups: one per update of the DOM
-    for (let i = 1; i <= 3; i++) {
-      trigger.val = i;
-      await nextFrame();
-      await nextFrame();
-    }
+    // Never in the document: the first clean up after an update of the DOM
+    // keeps it, the next one, on a timer, drops it
+    trigger.val = 1;
+    await cleanedUp();
     assert.equal(text.bindings.length, 0);
   });
 
@@ -76,12 +74,50 @@ describe("an element inserted later", () => {
     assert.equal(selected.bindings.length, 3);
 
     items.val = [];
-    await nextFrame();
-    await nextFrame();
-    await nextFrame();
+    await cleanedUp();
     assert.equal(list.children.length, 0);
     assert.equal(selected.bindings.length, 0);
     assert(!bau.stateSet.has(selected), "the state is not held anymore");
+  });
+
+  // Rows removed from the document: their bindings are dropped by the first
+  // clean up. Another clean up, for the bindings of elements never inserted,
+  // runs on a timer: requesting a frame for it would paint once more after
+  // the update that removed the rows, a frame measured by the benchmarks.
+  it("a removed element loses its bindings without another frame", async () => {
+    // Its own bau: no clean up of the other tests pending
+    const bau = Bau();
+    const { div, p } = bau.tags;
+    const selected = bau.state(0);
+    const items = bau.state([1, 2, 3]);
+    mount(
+      bau.loop(items, div(), (id) =>
+        p({ class: () => (selected.val == id ? "danger" : "") }, id)
+      )
+    );
+    // An update: its clean up finds the rows in the document
+    selected.val = 1;
+    await nextFrame();
+    await nextFrame();
+    // The frames requested from now on: waiting on timers only
+    const { requestAnimationFrame } = window;
+    let frames = 0;
+    window.requestAnimationFrame = (callback) => {
+      frames++;
+      return requestAnimationFrame(callback);
+    };
+    try {
+      items.val = [];
+      // The first clean up, after the next frame, drops the bindings of the
+      // rows: they were in the document
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      assert.equal(selected.bindings.length, 0);
+      await new Promise((resolve) => setTimeout(resolve, 240));
+    } finally {
+      window.requestAnimationFrame = requestAnimationFrame;
+    }
+    // One frame: for the first clean up
+    assert.equal(frames, 1);
   });
 
   it("is mounted and focused", async () => {
