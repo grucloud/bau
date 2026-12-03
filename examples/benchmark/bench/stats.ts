@@ -32,6 +32,10 @@ export type Results = {
   // heap used, one per iteration
   memoryBenchmarks?: { id: string; label: string; description: string }[];
   memory?: Record<string, Record<string, number[]>>;
+  // The start-up metrics, and startup[framework][metric]: in ms, one per
+  // iteration
+  startupMetrics?: { id: string; label: string; description: string }[];
+  startup?: Record<string, Record<string, number[]>>;
   // size[framework]: the size of its JavaScript
   size?: Record<string, Size>;
 };
@@ -135,12 +139,19 @@ export const summarizeValues = (
   return { cells, scores };
 };
 
-// The memory and size of each framework, summarized as the CPU benchmarks
+// The memory, start-up and size of each framework, summarized as the CPU benchmarks
 export const summarizeMemory = ({ frameworks, memoryBenchmarks, memory }: Results) =>
   summarizeValues(
     frameworks,
     (memoryBenchmarks ?? []).map(({ id }) => id),
     memory ?? {}
+  );
+
+export const summarizeStartup = ({ frameworks, startupMetrics, startup }: Results) =>
+  summarizeValues(
+    frameworks,
+    (startupMetrics ?? []).map(({ id }) => id),
+    startup ?? {}
   );
 
 export const summarizeSize = ({ frameworks, size }: Results) =>

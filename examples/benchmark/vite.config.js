@@ -30,4 +30,8 @@ export default defineConfig({
   server: {
     open: true,
   },
+  // Served for the benchmark, run headless: no browser to open
+  preview: {
+    open: false,
+  },
 });

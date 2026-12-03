@@ -1,7 +1,7 @@
 // Runs the benchmarks of js-framework-benchmark on the frameworks of
 // frameworks.js, in headless Chromium: the CPU benchmarks, the memory ones,
-// and the size of their JavaScript. Writes results/results.json and
-// results/report.html.
+// the start-up, and the size of their JavaScript. Writes
+// results/results.json and results/report.html.
 //
 //   node bench/run.ts [--count 3] [--framework bau] [--benchmark 01_run1k]
 //                     [--no-build] [--port 5188]
@@ -14,10 +14,12 @@ import os from "node:os";
 import { frameworks as allFrameworks } from "../frameworks.js";
 import { benchmarks as allBenchmarks, type Benchmark } from "./benchmarks.ts";
 import { durations, TRACE_CATEGORIES, type Durations } from "./trace.ts";
+import { measureStartup, startupMetrics } from "./startup.ts";
 import { renderReport } from "./report.ts";
 import {
   summarize,
   summarizeMemory,
+  summarizeStartup,
   summarizeSize,
   type Results,
 } from "./stats.ts";
@@ -41,15 +43,17 @@ const count = Number(args.count);
 const frameworks = allFrameworks.filter(
   ({ name }) => !args.framework || args.framework.includes(name)
 );
-// A benchmark is chosen by its id or its prefix: --benchmark 01, or 2 for
-// the memory ones
+// A benchmark is chosen by its id or its prefix: --benchmark 01, 2 for the
+// memory ones, 3 for the start-up
 const chosen = ({ id }: { id: string }) =>
   !args.benchmark || args.benchmark.some((prefix) => id.startsWith(prefix));
 const benchmarks = allBenchmarks.filter(chosen);
 const memoryBenchmarks = allMemoryBenchmarks.filter(chosen);
+// The start-up metrics are measured together: --benchmark 3
+const withStartup = startupMetrics.some(chosen);
 if (
   !frameworks.length ||
-  !(benchmarks.length + memoryBenchmarks.length) ||
+  !(benchmarks.length + memoryBenchmarks.length || withStartup) ||
   !(count > 0)
 ) {
   console.error("Nothing to run: check --framework, --benchmark and --count");
@@ -122,6 +126,7 @@ const main = async () => {
   const browserName = `Chromium ${browser.version()}`;
   const samples: Results["samples"] = {};
   const memory: NonNullable<Results["memory"]> = {};
+  const startup: NonNullable<Results["startup"]> = {};
   try {
     for (const { name, title } of frameworks) {
       samples[name] = {};
@@ -166,6 +171,26 @@ const main = async () => {
         );
       }
     }
+    // Start-up: a cold load per iteration
+    if (withStartup)
+      for (const { name, title } of frameworks) {
+        startup[name] = {};
+        for (const { id } of startupMetrics) startup[name][id] = [];
+        for (let i = 0; i < count; i++) {
+          const metrics = await measureStartup(
+            browser,
+            `${server.url}frameworks/${name}/`
+          );
+          for (const { id } of startupMetrics)
+            startup[name][id].push(metrics[id as keyof typeof metrics]);
+        }
+        for (const { id } of startupMetrics)
+          console.log(
+            `${pad(title, 12)} ${pad(id, 24)} ${startup[name][id]
+              .map((r) => r.toFixed(1).padStart(7))
+              .join(" ")} ms`
+          );
+      }
   } finally {
     await browser.close();
     server.close();
@@ -198,6 +223,7 @@ const main = async () => {
       description,
     })),
     memory,
+    ...(withStartup && { startupMetrics, startup }),
     size,
   };
 
@@ -208,28 +234,30 @@ const main = async () => {
 
   // The summary, fastest first: median in ms, and the ratio to the reference
   const { cells, scores, ranked } = summarize(results);
-  console.log(
-    `\n${pad("median ms (ratio)", 28)}${ranked
-      .map(({ title }) => pad(title, 18))
-      .join("")}`
-  );
-  for (const { id } of benchmarks) {
+  if (benchmarks.length) {
     console.log(
-      pad(id, 28) +
+      `\n${pad("median ms (ratio)", 28)}${ranked
+        .map(({ title }) => pad(title, 18))
+        .join("")}`
+    );
+    for (const { id } of benchmarks) {
+      console.log(
+        pad(id, 28) +
+          ranked
+            .map(({ name }) => {
+              const c = cells[name][id];
+              return pad(`${c.total.toFixed(1)} (${c.ratio.toFixed(2)})`, 18);
+            })
+            .join("")
+      );
+    }
+    console.log(
+      pad("geometric mean", 28) +
         ranked
-          .map(({ name }) => {
-            const c = cells[name][id];
-            return pad(`${c.total.toFixed(1)} (${c.ratio.toFixed(2)})`, 18);
-          })
+          .map(({ name }) => pad(`${scores[name].toFixed(2)}`, 18))
           .join("")
     );
   }
-  console.log(
-    pad("geometric mean", 28) +
-      ranked
-        .map(({ name }) => pad(`${scores[name].toFixed(2)}`, 18))
-        .join("")
-  );
   if (memoryBenchmarks.length) {
     const { cells: mem, scores: memScores } = summarizeMemory(results);
     console.log(
@@ -250,6 +278,28 @@ const main = async () => {
     console.log(
       pad("geometric mean", 28) +
         ranked.map(({ name }) => pad(memScores[name].toFixed(2), 18)).join("")
+    );
+  }
+  if (withStartup) {
+    const { cells: st, scores: stScores } = summarizeStartup(results);
+    console.log(
+      `\n${pad("startup ms (ratio)", 28)}${ranked
+        .map(({ title }) => pad(title, 18))
+        .join("")}`
+    );
+    for (const { id } of startupMetrics)
+      console.log(
+        pad(id, 28) +
+          ranked
+            .map(({ name }) => {
+              const c = st[name][id];
+              return pad(`${c.value.toFixed(1)} (${c.ratio.toFixed(2)})`, 18);
+            })
+            .join("")
+      );
+    console.log(
+      pad("geometric mean", 28) +
+        ranked.map(({ name }) => pad(stScores[name].toFixed(2), 18)).join("")
     );
   }
   const { cells: sz } = summarizeSize(results);

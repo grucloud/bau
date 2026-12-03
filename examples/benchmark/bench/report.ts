@@ -1,6 +1,7 @@
 import {
   summarize,
   summarizeMemory,
+  summarizeStartup,
   summarizeSize,
   type Results,
   type ValueCell,
@@ -22,14 +23,16 @@ const escape = (s: string) =>
 
 const ms = (v: number) => (v < 10 ? v.toFixed(2) : v.toFixed(1));
 
-// The slowness of a ratio, 0 on par with the reference or faster, 1 at
-// twice as slow or more: green, then yellow, orange, red
-const MAX_RATIO = 2;
+// The slowness of a ratio, on a log scale: 0 on par with the reference or
+// faster, 1 at MAX_RATIO times as slow or more. Each doubling counts the
+// same: 2.8× and 15× get different colors.
+const MAX_RATIO = 16;
 const slowness = (ratio: number) =>
-  Math.min(1, Math.max(0, (ratio - 1) / (MAX_RATIO - 1)));
-// The square root leaves green early: a small slowness already shows
+  Math.min(1, Math.max(0, Math.log(ratio) / Math.log(MAX_RATIO)));
+// Green, then yellow, orange, red. The power leaves green early: 1.25× is
+// already yellowish, 2× orange.
 const hue = (ratio: number) =>
-  Math.round(140 * (1 - Math.sqrt(slowness(ratio))));
+  Math.round(140 * (1 - slowness(ratio) ** 0.35));
 const ratioColor = (ratio: number) =>
   isNaN(ratio) ? "var(--dim)" : `hsl(${hue(ratio)} 80% 62%)`;
 // The background of a cell: redder and stronger as it gets slower
@@ -44,6 +47,8 @@ export const renderReport = (results: Results) => {
   const { cells, scores, ranked: frameworks } = summarize(results);
   const memory = summarizeMemory(results);
   const size = summarizeSize(results);
+  const startup = summarizeStartup(results);
+  const hasStartup = !!results.startupMetrics?.length;
   const hasMemory = !!results.memoryBenchmarks?.length;
   const hasSize = !!Object.keys(results.size ?? {}).length;
   // A framework keeps its color whatever its rank
@@ -73,6 +78,7 @@ export const renderReport = (results: Results) => {
         }</div>
         <div class="card-more">${[
           hasMemory && ["memory", memory.scores[name]],
+          hasStartup && ["start-up", startup.scores[name]],
           hasSize && ["size", size.cells[name]?.gzip?.ratio],
         ]
           .filter((m) => m)
@@ -138,7 +144,7 @@ export const renderReport = (results: Results) => {
     .join("");
 
   // The color scale, from on par to twice as slow
-  const legend = [1, 1.25, 1.5, 1.75, 2]
+  const legend = [1, 1.25, 1.5, 2, 4, 8, 16]
     .map(
       (r) =>
         `<span class="swatch" style="--r:${ratioColor(r)};--bg-r:${ratioBackground(
@@ -202,6 +208,17 @@ export const renderReport = (results: Results) => {
     memory.cells,
     MB,
     { label: "overall · geometric mean", scores: memory.scores }
+  )}`
+    : "";
+
+  const startupSection = hasStartup
+    ? `<h2>Start-up</h2>
+  ${valueTable(
+    `slower than ${versus}`,
+    results.startupMetrics!,
+    startup.cells,
+    (ms: number) => `${ms.toFixed(1)} ms`,
+    { label: "overall · geometric mean", scores: startup.scores }
   )}`
     : "";
 
@@ -352,7 +369,7 @@ export const renderReport = (results: Results) => {
 <body>
 <main>
   <h1>Benchmark</h1>
-  <div class="subtitle">The CPU and memory benchmarks of js-framework-benchmark, keyed, reproduced, and the size of each framework</div>
+  <div class="subtitle">The CPU, memory and start-up benchmarks of js-framework-benchmark, keyed, reproduced, and the size of each framework</div>
   <div class="chips">${chips}</div>
   <div class="cards">${cards}</div>
   <h2>CPU</h2>
@@ -365,6 +382,7 @@ export const renderReport = (results: Results) => {
   </div>
   <div class="legend">on par ${legend} slower, larger</div>
   ${memorySection}
+  ${startupSection}
   ${sizeSection}
   <footer>
     <p><b>duration</b>: from the start of the click event to the end of the last
@@ -376,6 +394,10 @@ export const renderReport = (results: Results) => {
     the time running JavaScript. Hover a cell for min and max.</p>
     <p><b>memory</b>: the JS heap used after the operations, the page idle
     for a few frames, then garbage collected, read from Chrome.
+    <b>start-up</b>: a cold load in a new browser context, the CPU slowed
+    down 4×. First paint: the first contentful paint, the app shown. Script
+    bootup: the time the page's JavaScript runs while loading, compiling and
+    evaluating, read from a Chrome trace.
     <b>size</b>: the JavaScript of the page in the production build: its
     module and the chunks it preloads. The cards show the gzip ratio.</p>
   </footer>
