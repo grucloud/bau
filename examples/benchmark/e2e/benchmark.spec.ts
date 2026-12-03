@@ -83,6 +83,37 @@ test.describe("Bau benchmark", () => {
     await expect(idOf(page, 998)).toHaveText("2");
   });
 
+  // The isKeyed checks of js-framework-benchmark: the rows keep their
+  // element when they are moved or another row is removed
+  test("is keyed: swapping rows moves their elements", async ({ page }) => {
+    await click(page, "run");
+    await page.evaluate(() => {
+      const trs = document.querySelectorAll("tbody tr");
+      (trs[1] as any).__mark = "a";
+      (trs[998] as any).__mark = "b";
+    });
+    await click(page, "swaprows");
+    await expect(idOf(page, 1)).toHaveText("999");
+    const marks = await page.evaluate(() => {
+      const trs = document.querySelectorAll("tbody tr");
+      return [(trs[1] as any).__mark, (trs[998] as any).__mark];
+    });
+    expect(marks).toEqual(["b", "a"]);
+  });
+
+  test("is keyed: removing a row keeps the others", async ({ page }) => {
+    await click(page, "run");
+    await page.evaluate(() => {
+      (document.querySelectorAll("tbody tr")[2] as any).__mark = "c";
+    });
+    await row(page, 1).locator("td:nth-child(3) a").click();
+    await expect(rows(page)).toHaveCount(999);
+    const mark = await page.evaluate(
+      () => (document.querySelectorAll("tbody tr")[1] as any).__mark
+    );
+    expect(mark).toBe("c");
+  });
+
   test("clears all rows", async ({ page }) => {
     await click(page, "run");
     await click(page, "clear");
