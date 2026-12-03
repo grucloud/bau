@@ -137,15 +137,17 @@ describe("loop array methods", () => {
     assert.deepEqual(texts(el), ["x", "b", "z"]);
   });
 
-  it("setItem past the rendered items does nothing", async () => {
+  it("setItem past the end: the list follows the array, holes included", async () => {
     const state = render(["a"]);
-    state.val[5] = "f";
+    state.val[3] = "d";
     await nextFrame();
-    assert.deepEqual(texts(el), ["a"]);
+    assert.deepEqual(texts(el), ["a", "", "", "d"]);
   });
 });
 
-// An item with bauUpdate is updated in place instead of being replaced
+// Keyed: an element belongs to its item. A changed property of an item
+// updates its element in place with bauUpdate, else renders it again; a new
+// item gets a new element.
 describe("loop bauUpdate", () => {
   const bau = Bau();
   const { ul, li } = bau.tags;
@@ -167,22 +169,31 @@ describe("loop bauUpdate", () => {
     return state;
   };
 
-  it("setItem keeps the element", async () => {
+  it("a changed property keeps the element", async () => {
+    const state = render([{ label: "a" }, { label: "b" }]);
+    const first = el.children[0];
+    state.val[0].label = "x";
+    await nextFrame();
+    assert.equal(el.children[0], first);
+    assert.deepEqual(texts(el), ["x", "b"]);
+  });
+
+  it("a changed property with other changes keeps the element", async () => {
+    const state = render([{ label: "a" }, { label: "b" }]);
+    const first = el.children[0];
+    state.val[0].label = "x";
+    state.val.unshift({ label: "z" });
+    await nextFrame();
+    assert.equal(el.children[1], first);
+    assert.deepEqual(texts(el), ["z", "x", "b"]);
+  });
+
+  it("a new item gets a new element", async () => {
     const state = render([{ label: "a" }, { label: "b" }]);
     const first = el.children[0];
     state.val[0] = { label: "x" };
     await nextFrame();
-    assert.equal(el.children[0], first);
-    assert.equal(first.textContent, "x");
-  });
-
-  it("assign keeps the elements", async () => {
-    const state = render([{ label: "a" }, { label: "b" }]);
-    const [first, second] = el.children;
-    state.val = [{ label: "x" }, { label: "y" }];
-    await nextFrame();
-    assert.equal(el.children[0], first);
-    assert.equal(el.children[1], second);
-    assert.deepEqual(texts(el), ["x", "y"]);
+    assert.notEqual(el.children[0], first);
+    assert.deepEqual(texts(el), ["x", "b"]);
   });
 });
