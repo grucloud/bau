@@ -61,6 +61,29 @@ describe("an element inserted later", () => {
     assert.equal(text.bindings.length, 0);
   });
 
+  // A list cleared, then nothing else changes: the clean up that finds the
+  // rows out of the document must not be the last one, or their bindings,
+  // and the rows they hold, are never released.
+  it("an element removed loses its bindings without other updates", async () => {
+    const selected = bau.state(0);
+    const items = bau.state([1, 2, 3]);
+    const list = mount(
+      bau.loop(items, div(), (id) =>
+        p({ class: () => (selected.val == id ? "danger" : "") }, id)
+      )
+    );
+    await nextFrame();
+    assert.equal(selected.bindings.length, 3);
+
+    items.val = [];
+    await nextFrame();
+    await nextFrame();
+    await nextFrame();
+    assert.equal(list.children.length, 0);
+    assert.equal(selected.bindings.length, 0);
+    assert(!bau.stateSet.has(selected), "the state is not held anymore");
+  });
+
   it("is mounted and focused", async () => {
     const page = bau.state();
     const main = div(() => page.val ?? "");

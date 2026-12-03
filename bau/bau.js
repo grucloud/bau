@@ -75,6 +75,10 @@ export default function Bau(input) {
   // binding is dropped when its element is still not in the document at the
   // next clean up, a frame later.
   let _cleanUpCount = 0;
+  // A binding kept by this clean up while its element is out of the
+  // document: another clean up must follow to drop it, even when no state
+  // changes anymore (a list cleared, then nothing else)
+  let _keptDetached = false;
   let isBindingAlive = (binding) => {
     let { element } = binding;
     if ((Array.isArray(element) ? element[0] : element)?.isConnected) {
@@ -82,7 +86,7 @@ export default function Bau(input) {
       return true;
     }
     binding.detachedAt ??= _cleanUpCount;
-    return binding.detachedAt == _cleanUpCount;
+    return binding.detachedAt == _cleanUpCount && (_keptDetached = true);
   };
   // Called at the end of processDom, which can run several times a frame:
   // a single clean up is pending at a time, so a binding is dropped only
@@ -96,10 +100,13 @@ export default function Bau(input) {
     _window.requestAnimationFrame(() => {
       _cleanUpPending = false;
       _cleanUpCount++;
+      _keptDetached = false;
       stateSet.forEach((state) => {
         state.bindings = state.bindings.filter(isBindingAlive);
         !state.bindings.length && !state.computed && stateSet.delete(state);
       });
+      // A binding is kept detached by one clean up only: this ends
+      _keptDetached && bindingCleanUp();
     });
   };
   // The number of state changes so far: a binding ignores the changes made
