@@ -5,7 +5,7 @@ name: Publish
 # grucloud/bau, no npm token or one-time password is needed.
 #
 # Run it by pushing a version tag, after `lerna version`:
-#   npx lerna version 0.202.0 --no-push --yes --force-publish -m "v%s"
+#   npx lerna version 0.202.0 --no-push --yes --force-publish -m "%s"
 #   git push origin main --follow-tags
 # or from the Actions tab, with "Run workflow".
 #
