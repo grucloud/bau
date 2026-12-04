@@ -17,8 +17,10 @@ Used to:
 
 ## React and Bau.js
 
-React gives each component instance an id, the same on the server and in the browser. Bau.js
-renders in the browser only: a counter gives the ids, one per element created.
+React gives each component instance an id, the same on the server and in the browser, so that
+hydration matches them. Bau.js renders on the server too, in Node with a happy-dom or jsdom window,
+or with [bau-astro](../../../../bau-astro), but it does not hydrate: the browser renders the page
+again, with its own ids. A counter gives them, one per element created.
 
 ```jsx
 // React
