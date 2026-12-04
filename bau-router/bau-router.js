@@ -52,23 +52,27 @@ const LeanRouter = ({ routes = [], notFoundRoute }) => {
 //   at /api/v1/auth/github
 // - a link to another origin: //example.com
 // - a link to an anchor of the current page
+// The anchor gives the parts of its url, resolved by the browser; an invalid
+// url has no origin.
+
+// A url starting with a scheme: http:, mailto:, blob:... After the spaces and
+// control characters, as the browser strips them first
+const absoluteUrl = /^[\0-\x20]*[a-z][a-z\d+.-]*:/i;
+
 export const isRouterLink = (event, anchor) => {
-  if (event.defaultPrevented || event.button !== 0) return false;
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
-  const target = anchor.getAttribute("target");
-  if ((target && target !== "_self") || anchor.hasAttribute("download")) return false;
+  const { defaultPrevented, button, metaKey, ctrlKey, shiftKey, altKey } = event;
+  if (defaultPrevented || button || metaKey || ctrlKey || shiftKey || altKey) return false;
   const href = anchor.getAttribute("href");
-  if (!href || /^[a-z][a-z\d+.-]*:/i.test(href)) return false;
-  let url;
-  try {
-    url = new URL(href, window.location.href);
-  } catch {
-    return false;
-  }
-  if (url.origin !== window.location.origin) return false;
-  const samePage =
-    url.pathname === window.location.pathname && url.search === window.location.search;
-  return !(samePage && url.hash);
+  const { target, origin, pathname, search, hash } = anchor;
+  const { location } = window;
+  return (
+    !!href &&
+    !absoluteUrl.test(href) &&
+    (!target || target == "_self") &&
+    !anchor.hasAttribute("download") &&
+    origin == location.origin &&
+    !(hash && pathname == location.pathname && search == location.search)
+  );
 };
 
 export default function Router({ routes, notFoundRoute, onLocationChange }) {

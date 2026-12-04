@@ -15,6 +15,7 @@ export default defineConfig(({ command, mode, ssrBuild }) => {
     },
     test: {
       environment: "happy-dom",
+      include: ["test/**/*.test.js"],
     },
   };
 });
