@@ -19,15 +19,12 @@ The reference files:
 - [components.md](reference/components.md): JSX, elements and components, Fragment, children,
   props that change.
 - [rendering.md](reference/rendering.md): conditional rendering, lists and keys, events and forms.
-- [state.md](reference/state.md): useState, useReducer, useMemo, useCallback, memo, Context.
-- [effects.md](reference/effects.md): useEffect, useLayoutEffect, useRef.
-- [external-stores.md](reference/external-stores.md): useSyncExternalStore, for the online
-  status, a media query, Redux.
+- [hooks.md](reference/hooks.md): every hook in a file of its own, `hook-useState.md`,
+  `hook-useEffect.md`…: state, effects, refs, context, external stores, transitions, forms.
 - [async.md](reference/async.md): lazy and Suspense, portals, the React 18 and 19 APIs.
 - [styling.md](reference/styling.md): CSS-in-JS, CSS modules, style objects, Tailwind.
 - [routing.md](reference/routing.md): React Router, routing without a library, the other ways,
   coming back to a page.
-- [hooks.md](reference/hooks.md): the hooks, a file each: `hook-useState.md`, `hook-useEffect.md`…
 - [running-both.md](reference/running-both.md): React and Bau.js in the same page, during the
   migration.
 

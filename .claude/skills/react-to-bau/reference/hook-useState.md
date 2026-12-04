@@ -159,4 +159,5 @@ export default function todos(context) {
   `==`.
 - The list is rendered again when it changes. For a long list, `bau.loop(todos, ul(), renderItem)`
   updates only the rows concerned: see [rendering.md](rendering.md).
-- A state shared by several components goes to a store: see [state.md](state.md).
+- A state shared by several components goes to a store: see
+  [hook-useContext.md](hook-useContext.md#a-value-that-changes-a-store).

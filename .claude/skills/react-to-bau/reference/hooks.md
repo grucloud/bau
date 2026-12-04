@@ -1,8 +1,8 @@
 # The main hooks
 
-The hooks found in most React apps, and those of React 18 and 19, a file each with a React example.
-Their Bau.js way is being written one by one; until then, each file links to the section that gives
-it. Part of the [React to Bau.js skill](../SKILL.md).
+The hooks found in most React apps, and those of React 18 and 19, a file each: the problem the
+hook solves and its use cases, then a React example and its Bau.js way. Part of the [React to
+Bau.js skill](../SKILL.md).
 
 - [useState](hook-useState.md): A value that changes, and renders the component again when it does.
 - [useEffect](hook-useEffect.md): Code run after a render, when one of its dependencies changed.
@@ -27,3 +27,8 @@ it. Part of the [React to Bau.js skill](../SKILL.md).
 - [useActionState](hook-useActionState.md): The result of a form action, and whether it is pending.
 - [useFormStatus](hook-useFormStatus.md): The status of the form a component is in, without props.
 - [use](hook-use.md): The value of a promise, read while rendering, with `Suspense`.
+- [useInsertionEffect](hook-useInsertionEffect.md): Styles inserted before the layout is read, for
+  CSS-in-JS libraries.
+- [useEffectEvent](hook-useEffectEvent.md): A function an effect calls to read the latest values,
+  without depending on them.
+- [useDebugValue](hook-useDebugValue.md): A label for a custom hook in React DevTools.
