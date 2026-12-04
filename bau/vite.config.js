@@ -34,6 +34,8 @@ export default defineConfig(({ command, mode, ssrBuild }) => {
         // no chromedriver download needed.
         provider: playwright({ launchOptions: { channel: "chrome" } }),
         enabled: true,
+        // No browser window: the tests run the same locally and in CI
+        headless: true,
         instances: [{ browser: "chromium" }],
       },
     },
