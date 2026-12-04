@@ -69,7 +69,7 @@ test.describe("Documentation", () => {
   test("a page has its table of contents and breadcrumbs", async ({ page }) => {
     await page.goto("./docs/Installation");
     await expect(heading(page)).toHaveText("Installation");
-    const toc = page.getByRole("navigation").nth(1);
+    const toc = page.getByRole("navigation", { name: "Table of contents" });
     await expect(toc.getByRole("link")).toHaveText([
       "Grab the boilerplate code",
       "Install the dependencies",
