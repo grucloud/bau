@@ -103,7 +103,8 @@ export default function (context, options = {}) {
         bauMounted: () => {
           const search = new URLSearchParams(window.location.search);
           const modalId = search.get("modal");
-          if (modalId == (props.id ?? "modal")) {
+          // Without an id, or an empty one: "modal", as when it opens
+          if (modalId == (props.id || "modal")) {
             dialogEl.showModal();
           }
         },
@@ -124,7 +125,8 @@ export default function (context, options = {}) {
       const search = new URLSearchParams(window.location.search);
       if (events[0].attributeName == "open") {
         if (dialogEl.open) {
-          search.set("modal", dialogEl.id ?? "modal");
+          // Without an id, the id is "": the one read when mounted
+          search.set("modal", dialogEl.id || "modal");
         } else {
           search.delete("modal");
         }

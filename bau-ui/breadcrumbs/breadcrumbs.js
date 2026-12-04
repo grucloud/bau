@@ -3,7 +3,7 @@ import button from "../button/button.js";
 
 export default function (context, options = {}) {
   const { bau, css, config } = context;
-  const { ul, li, span } = bau.tags;
+  const { nav, ul, li, span } = bau.tags;
   const { separator = "\u3009" } = options;
   const Button = button(context);
 
@@ -18,7 +18,8 @@ export default function (context, options = {}) {
       align-items: center;
       font-size: 0.9rem;
       &::after {
-        content: "${separator}";
+        /* Shown, not read: the list tells the structure */
+        content: "${separator}" / "";
         padding: 0.5rem;
       }
       &:last-child {
@@ -50,22 +51,30 @@ export default function (context, options = {}) {
       },
       children,
     ] = toPropsAndChildren(args);
-    return ul(
-      {
-        ...props,
-        class: [className, options?.class, props?.class],
-      },
-      items.map(({ href, name }) =>
-        li(
-          (href != undefined ? Button : span)(
-            {
-              href: `${config.base}${href}`,
-              color,
-              variant,
-              size,
-              class: [color, variant, size],
-            },
-            name
+    return nav(
+      { "aria-label": "Breadcrumb" },
+      ul(
+        {
+          ...props,
+          class: [className, options?.class, props?.class],
+        },
+        items.map(({ href, name }, index) =>
+          li(
+            (href != undefined ? Button : span)(
+              {
+                // The last item is the current page
+                "aria-current": index == items.length - 1 ? "page" : undefined,
+                href:
+                  href != undefined
+                    ? `${config?.base ?? ""}${href}`
+                    : undefined,
+                color,
+                variant,
+                size,
+                class: [color, variant, size],
+              },
+              name
+            )
           )
         )
       )

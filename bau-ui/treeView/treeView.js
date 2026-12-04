@@ -43,6 +43,31 @@ const createStyles = ({ css, createGlobalStyles }) => {
         background: inherit;
         & .header {
           width: 100%;
+          /* The chevron is the button */
+          &::before {
+            display: none;
+          }
+          & .toggle {
+            border: none;
+            background: none;
+            color: inherit;
+            font: inherit;
+            line-height: 1rem;
+            padding: 0.5rem;
+            cursor: pointer;
+            &::before {
+              content: "\u203A";
+              display: inline-block;
+              transition: transform var(--transition-fast) linear;
+            }
+            &[aria-expanded="true"]::before {
+              transform: rotate(90deg);
+            }
+            &:focus-visible {
+              outline: 2px solid var(--color-primary);
+              outline-offset: -2px;
+            }
+          }
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -71,10 +96,10 @@ const createStyles = ({ css, createGlobalStyles }) => {
   };
 };
 
-export default function (context, options = {}) {
+export default function (context, options) {
   const { bau, css, createGlobalStyles } = context;
   const { renderMenuItem } = options;
-  const { ul, li, nav, div } = bau.tags;
+  const { ul, li, nav, div, button } = bau.tags;
 
   const styles = createStyles({ css, createGlobalStyles });
 
@@ -84,26 +109,31 @@ export default function (context, options = {}) {
     ({ depth = 1, maxDepth, parent, color, variant, size }) =>
     (item) => {
       const { children, expanded } = item;
-      const closeState = bau.state(!expanded);
+      const expandable = children.length > 0 && depth < maxDepth;
 
-      const Header = () =>
-        div(
+      // The item, and the button that expands its children: the item can be
+      // a link, or hold a checkbox
+      const Header = () => {
+        const itemEl = renderMenuItem({ item, parent, depth });
+        return div(
           {
             class: css`
-              cursor: ${children ? "pointer" : "auto"};
+              cursor: ${expandable ? "pointer" : "auto"};
               display: inline-flex;
               justify-content: flex-start;
               align-items: center;
               width: 100%;
             `,
-            onclick: (event) => {
-              if (children) {
-                closeState.val = !closeState.val;
-              }
-            },
           },
-          renderMenuItem({ item, parent, depth })
+          expandable &&
+            button({
+              type: "button",
+              class: "toggle",
+              "aria-label": itemEl.textContent.trim() || "Toggle",
+            }),
+          itemEl
         );
+      };
 
       const Content = () =>
         ul(
@@ -113,13 +143,7 @@ export default function (context, options = {}) {
           children.map(Tree({ depth: depth + 1, maxDepth, parent: item }))
         );
       return li(
-        children.length
-          ? Collapsible({
-              expanded,
-              Header,
-              Content: children && depth < maxDepth && Content,
-            })
-          : Header()
+        expandable ? Collapsible({ expanded, Header, Content }) : Header()
       );
     };
 

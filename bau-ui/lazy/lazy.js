@@ -44,11 +44,14 @@ export default function (context, options = {}) {
         errorState.val = error.message;
       });
 
-    return div(() => {
-      if (errorState.val) {
-        return error({ message: errorState.val });
+    return div(
+      { "aria-busy": () => !componentState.val && !errorState.val },
+      () => {
+        if (errorState.val) {
+          return error({ message: errorState.val });
+        }
+        return componentState.val ?? loading();
       }
-      return componentState.val ?? loading();
-    });
+    );
   };
 }

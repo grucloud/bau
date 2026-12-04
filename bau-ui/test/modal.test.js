@@ -1,0 +1,89 @@
+import { describe, it, expect, afterEach } from "vitest";
+import { userEvent } from "vitest/browser";
+
+import modal from "../modal";
+import button from "../button";
+import { context, mount, nextFrame, expectAccessible } from "./helpers";
+
+describe("modal", () => {
+  const { div, h2, header, footer, input, label } = context.bau.tags;
+  const Modal = modal(context);
+  const Button = button(context);
+  afterEach(() => history.replaceState({}, "", location.pathname));
+
+  const open = () => {
+    const dialog = Modal(
+      { id: "edit", "aria-labelledby": "edit-title" },
+      header(h2({ id: "edit-title" }, "Edit")),
+      label("Name ", input({ name: "name", autofocus: true })),
+      footer(Button({ onclick: () => dialog.close() }, "Close"))
+    );
+    const opener = Button({ onclick: () => dialog.showModal() }, "Open");
+    mount(div(opener, dialog));
+    return { dialog, opener };
+  };
+
+  it("a modal dialog, named by its title", async () => {
+    const { dialog } = open();
+    expect(dialog.tagName).toBe("DIALOG");
+    dialog.showModal();
+    await expectAccessible(dialog);
+  });
+
+  it("opened from a button: the focus goes in, Escape closes, the focus comes back", async () => {
+    const { dialog, opener } = open();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(opener);
+    await userEvent.keyboard("{Enter}");
+    expect(dialog.open).toBe(true);
+    expect(document.activeElement.name).toBe("name");
+    // The page behind is inert: Tab goes to the next control of the dialog,
+    // then to the browser, never to the page
+    await userEvent.tab();
+    expect(document.activeElement.textContent).toBe("Close");
+    await userEvent.tab();
+    expect(opener.contains(document.activeElement)).toBe(false);
+    await userEvent.keyboard("{Escape}");
+    expect(dialog.open).toBe(false);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("the url tells the modal open, for the back button", async () => {
+    const { dialog } = open();
+    dialog.showModal();
+    await nextFrame();
+    expect(new URLSearchParams(location.search).get("modal")).toBe("edit");
+    dialog.close();
+    await nextFrame();
+    expect(location.search).toBe("");
+  });
+
+  it("a modal without an id: modal in the url, opened from it", async () => {
+    const first = mount(Modal({ "aria-label": "Info" }, "Info"));
+    first.showModal();
+    await nextFrame();
+    expect(new URLSearchParams(location.search).get("modal")).toBe("modal");
+    first.close();
+    await nextFrame();
+    history.replaceState({}, "", "?modal=modal");
+    const second = mount(Modal({ "aria-label": "Info" }, "Info"));
+    await nextFrame();
+    expect(second.open).toBe(true);
+    second.close();
+    await nextFrame();
+    // An empty id is no id
+    history.replaceState({}, "", "?modal=modal");
+    const third = mount(Modal({ id: "", "aria-label": "Info" }, "Info"));
+    await nextFrame();
+    expect(third.open).toBe(true);
+    third.close();
+  });
+
+  it("another attribute changed: the url stays", async () => {
+    const { dialog } = open();
+    await nextFrame();
+    dialog.setAttribute("title", "Edit");
+    await nextFrame();
+    expect(location.search).toBe("");
+  });
+});

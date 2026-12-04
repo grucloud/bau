@@ -1,4 +1,7 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
+import { focusable } from "../utils/control.js";
+
+let tooltipCount = 0;
 
 export default function (context, options = {}) {
   const { bau, css, window } = context;
@@ -99,12 +102,17 @@ export default function (context, options = {}) {
       children,
     ] = toPropsAndChildren(args);
 
+    const tooltipId = `tooltip-${++tooltipCount}`;
     const tooltipContentEl = div(
       {
         class: ["container", ...side.split("-")],
       },
       div(
-        { class: ["content", color, variant, size], role: "tooltip" },
+        {
+          id: tooltipId,
+          class: ["content", color, variant, size],
+          role: "tooltip",
+        },
         titleEl
       )
     );
@@ -159,19 +167,41 @@ export default function (context, options = {}) {
       {
         ...props,
         class: ["tooltip", className, options?.class, props?.class],
-        bauMounted: ({ element }) => {
+        // At once, not when mounted: it can get the focus before the next
+        // frame
+        bauCreated: ({ element }) => {
           element.addEventListener("mouseover", mouseover);
           element.addEventListener("mouseout", mouseout);
+          // The keyboard shows it too
+          element.addEventListener("focusin", mouseover);
+          element.addEventListener("focusout", mouseout);
         },
         bauUnmounted: ({ element }) => {
           element.removeEventListener("mouseover", mouseover);
           element.removeEventListener("mouseout", mouseout);
+          element.removeEventListener("focusin", mouseover);
+          element.removeEventListener("focusout", mouseout);
+        },
+        // Dismissed without moving the pointer or the focus
+        // A block: a handler returning false would cancel every other key
+        onkeydown: (event) => {
+          event.key == "Escape" && mouseout();
         },
       },
 
       children,
       tooltipContentEl
     );
+
+    // The tooltip describes its trigger, the first control in it, or the
+    // tooltip itself, made focusable
+    const triggerEl = rootEl.querySelector(focusable);
+    if (triggerEl && !tooltipContentEl.contains(triggerEl)) {
+      triggerEl.setAttribute("aria-describedby", tooltipId);
+    } else {
+      rootEl.setAttribute("tabindex", "0");
+      rootEl.setAttribute("aria-describedby", tooltipId);
+    }
 
     return rootEl;
   };

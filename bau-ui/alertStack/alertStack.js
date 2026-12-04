@@ -54,9 +54,10 @@ export default (context, options = {}) => {
       }
     };
 
-    const add = ({ Component }) => {
+    // The id given, to remove it with alert.remove, else its own
+    const add = ({ id, Component }) => {
       const message = {
-        id: Math.random().toString(10).split(".")[1],
+        id: id ?? Math.random().toString(10).split(".")[1],
         Component,
         status: "inserting",
       };
@@ -79,11 +80,20 @@ export default (context, options = {}) => {
         message.Component()
       );
 
-    document.addEventListener("alert.add", (event) => add(event.detail));
-    document.addEventListener("alert.remove", (event) => remove(event.detail));
+    const onAdd = (event) => add(event.detail);
+    const onRemove = (event) => remove(event.detail);
 
     return div(
       {
+        // Listening from its creation, until it leaves the page
+        bauCreated: () => {
+          document.addEventListener("alert.add", onAdd);
+          document.addEventListener("alert.remove", onRemove);
+        },
+        bauUnmounted: () => {
+          document.removeEventListener("alert.add", onAdd);
+          document.removeEventListener("alert.remove", onRemove);
+        },
         class: [styles.stack, options?.class, props.class],
       },
       bau.loop(messagesState, div(), AlertItem)

@@ -12,6 +12,8 @@
   ],
   "author": "Frederic Heem",
   "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "typedoc": "typedoc --exclude myComponent/index.d.ts *.d.ts **/*.d.ts "
   },
   "repository": {
@@ -24,6 +26,12 @@
     "@grucloud/bau-css": "^0.301.0"
   },
   "devDependencies": {
-    "typedoc": "0.24.8"
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-istanbul": "^5.1.2",
+    "axe-core": "^4.14.1",
+    "playwright": "1.65.1",
+    "typedoc": "0.24.8",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

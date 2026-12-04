@@ -44,12 +44,17 @@ export default function (context, options = {}) {
         name,
         oninput,
         radios = [],
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledby,
         ...props
       },
     ] = toPropsAndChildren(args);
 
     return div(
       {
+        role: "radiogroup",
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledby,
         class: [
           "radioButtonGroup",
           size,
@@ -67,7 +72,7 @@ export default function (context, options = {}) {
             size,
             variant,
             color,
-            id: value,
+            id: name ? `${name}-${value}` : undefined,
             name,
             checked: value == props.value,
             value,

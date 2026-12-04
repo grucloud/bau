@@ -54,7 +54,8 @@ export default function (context, options = {}) {
           variant,
           size,
           options?.class,
-          Array.isArray(props.class) ? props.class.join(" ") : props.class,
+          // An array is flattened, its empty values left out
+          props.class,
         ],
       },
       children

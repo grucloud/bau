@@ -63,11 +63,14 @@ export default function (context, options) {
 
     const dialogEl = dialog(
       {
-        role: "presentation",
+        ...props,
         class: ["popover", className, options?.class, props?.class],
+        // A click on the backdrop, outside the content
         onclick: (event) => {
-          event.target === dialogEl && (closeDialog(), onClose?.call());
+          event.target === dialogEl && closeDialog();
         },
+        // Closed by a click outside, Escape or closeDialog
+        onclose: () => onClose?.call(),
       },
       contentEl
     );

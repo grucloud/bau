@@ -69,6 +69,7 @@ export default function (context, options = {}) {
     ] = toPropsAndChildren(args);
 
     return div({
+      "aria-label": "Loading",
       ...props,
       role: "progressbar",
       class: {

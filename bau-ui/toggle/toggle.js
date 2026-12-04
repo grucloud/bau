@@ -32,11 +32,13 @@ export default function (context, options = {}) {
     transition: all var(--transition-slow);
     box-sizing: border-box;
     cursor: pointer;
-    &[selected="true"] {
+    &[selected="true"],
+    &[aria-pressed="true"] {
       background-color: var(--toggle-background-color);
       box-shadow: var(--shadow-lg);
     }
-    &[selected="true"].solid {
+    &[selected="true"].solid,
+    &[aria-pressed="true"].solid {
       filter: brightness(80%) !important;
     }
     &.outline,
@@ -71,6 +73,9 @@ export default function (context, options = {}) {
         variant = options.variant ?? "outline",
         color = options.color ?? "neutral",
         onclick,
+        selected,
+        // Controlled by selected, a boolean or a state, or pressed at first
+        "aria-pressed": pressed = selected ?? "false",
         ...props
       },
       children,
@@ -80,14 +85,17 @@ export default function (context, options = {}) {
       {
         type: "button",
         ...props,
+        selected,
+        "aria-pressed": pressed,
         onclick: (event) => {
-          const { target } = event;
-          //debugger;
-          const pressed = target.getAttribute("aria-pressed");
-          target.setAttribute(
-            "aria-pressed",
-            pressed == "true" ? "false" : "true"
-          );
+          // The button, not the icon clicked in it. Pressed or released by
+          // itself, unless selected drives it.
+          const button = event.currentTarget;
+          selected === undefined &&
+            button.setAttribute(
+              "aria-pressed",
+              button.getAttribute("aria-pressed") == "true" ? "false" : "true"
+            );
           onclick && onclick(event);
         },
 

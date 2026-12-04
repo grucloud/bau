@@ -58,6 +58,7 @@ export default function (context, options = {}) {
 
     return div(
       {
+        role: "group",
         ...props,
         class: [
           "button-group",

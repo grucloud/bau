@@ -1,4 +1,5 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
+import { onkeydownButton } from "../utils/control.js";
 
 export default function (context, options = {}) {
   const { bau, css } = context;
@@ -42,6 +43,12 @@ export default function (context, options = {}) {
 
     return span(
       {
+        // Clickable: focused with Tab, pressed with Enter or Space
+        ...(onclick && {
+          role: "button",
+          tabindex: "0",
+          onkeydown: onkeydownButton((event) => event.currentTarget.click()),
+        }),
         ...props,
         onclick,
         class: [

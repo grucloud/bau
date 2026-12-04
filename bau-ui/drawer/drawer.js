@@ -1,4 +1,5 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
+import { focusable } from "../utils/control.js";
 
 export default function (context, options) {
   const { bau, css } = context;
@@ -50,8 +51,27 @@ export default function (context, options) {
   return function Drawer(...args) {
     let [{ color, variant = "outline", size, openState, ...props }, children] =
       toPropsAndChildren(args);
+    // The element focused when the drawer opened, focused again when it
+    // closes
+    let openerEl;
+    const onOpenChange = (element, open) => {
+      if (open) {
+        openerEl = document.activeElement;
+        requestAnimationFrame(() => element.querySelector(focusable)?.focus());
+      } else if (element.contains(document.activeElement)) {
+        openerEl?.focus();
+      }
+    };
+
     return div(
-      { class: [className, options?.class, props.class] },
+      {
+        class: [className, options?.class, props.class],
+        onkeydown: (event) => {
+          if (event.key == "Escape" && openState.val) {
+            openState.val = false;
+          }
+        },
+      },
       // Overlay
       div({
         class: () => ["overlay", openState.val && "overlay-open"],
@@ -62,7 +82,14 @@ export default function (context, options) {
       // Content
       div(
         {
+          ...props,
           class: () => ["content", openState.val && "content-open"],
+          // Closed: out of the screen, of the Tab order and of the readers
+          inert: ({ element }) => {
+            const open = openState.val;
+            onOpenChange(element, open);
+            return !open;
+          },
         },
         children
       )

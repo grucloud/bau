@@ -11,6 +11,10 @@ export default function (context, options = {}) {
     }
     & .handle {
       position: relative;
+      &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -2px;
+      }
       width: 1px;
       cursor: col-resize;
       display: flex;
@@ -72,6 +76,7 @@ export default function (context, options = {}) {
     let _x = 0;
     let _y = 0;
     let _panelGroup;
+    let _handle;
     let _nextPanel;
     let _nextPanelRect;
     let _previousPanel;
@@ -105,6 +110,7 @@ export default function (context, options = {}) {
     };
 
     const mouseUpHandler = () => {
+      _handle && updateValue(_handle);
       _nextPanel = null;
       _previousPanel = null;
       _nextPanelRect = null;
@@ -122,6 +128,7 @@ export default function (context, options = {}) {
 
       const { target } = event;
       const handleEl = target.closest(".handle");
+      _handle = handleEl;
       _panelGroup = target.closest(".resizablePanelGroup");
       _panelGroup.style.cursor = isHorizontal() ? "col-resize" : "row-resize";
       _panelGroup.style["user-select"] = "none";
@@ -139,13 +146,62 @@ export default function (context, options = {}) {
       document.addEventListener("mouseup", mouseUpHandler);
     };
 
+    // The keyboard moves the handle too: the arrow keys of its direction
+    const keyStep = 10;
+    const keys = isHorizontal()
+      ? { ArrowLeft: -keyStep, ArrowRight: keyStep }
+      : { ArrowUp: -keyStep, ArrowDown: keyStep };
+
+    // The size of the first panel, in percent of both, for the readers
+    const sizeOf = (element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return isHorizontal() ? width : height;
+    };
+    const updateValue = (handleEl) => {
+      const previous = handleEl.previousElementSibling;
+      const next = handleEl.nextElementSibling;
+      if (!previous || !next) return;
+      const total = sizeOf(previous) + sizeOf(next);
+      total &&
+        handleEl.setAttribute(
+          "aria-valuenow",
+          String(Math.round((100 * sizeOf(previous)) / total))
+        );
+    };
+
+    const onkeydown = (event) => {
+      const delta = keys[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      const handleEl = event.currentTarget;
+      const previous = handleEl.previousElementSibling;
+      const next = handleEl.nextElementSibling;
+      const property = isHorizontal() ? "width" : "height";
+      const previousSize = sizeOf(previous);
+      const nextSize = sizeOf(next);
+      // Within the two panels
+      const move = Math.max(-previousSize, Math.min(nextSize, delta));
+      previous.style[property] = `${previousSize + move}px`;
+      next.style[property] = `${nextSize - move}px`;
+      updateValue(handleEl);
+    };
+
     return div(
       {
+        // Reached with Tab, named; its orientation is the one of the line,
+        // across the direction of the panels
+        tabindex: "0",
+        "aria-label": "Resize",
+        "aria-orientation": isHorizontal() ? "vertical" : "horizontal",
+        "aria-valuemin": "0",
+        "aria-valuemax": "100",
+        onkeydown,
         ...props,
         class: ["handle", direction],
         role: "separator",
         bauMounted: ({ element }) => {
           element.addEventListener("mousedown", mouseDownHandler);
+          updateValue(element);
         },
         bauUnmounted: ({ element }) => {
           element.removeEventListener("mousedown", mouseDownHandler);

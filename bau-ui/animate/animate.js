@@ -19,6 +19,8 @@ export default function (context, options = {}) {
             const nodeCloned = childNode.cloneNode(true);
             window.requestAnimationFrame(() => {
               nodeCloned.setAttribute("cloned", true);
+              // A picture leaving: not reached by the keyboard or the readers
+              nodeCloned.inert = true;
               nodeCloned.style.top = 0;
               nodeCloned.style.left = 0;
               nodeCloned.style.width = childNode.getAttribute("width");
