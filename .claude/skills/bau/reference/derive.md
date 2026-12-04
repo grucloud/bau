@@ -1,6 +1,7 @@
-# Bau Derive
+# Derived states and side effects: bau.derive
 
-`bau.derive` creates a state whose value is computed from other states. When one of them changes, the value is computed again. `bau.derive` also handles _side effects_.
+`bau.derive` creates a state whose value is computed from other states. When one of them changes,
+the value is computed again. `bau.derive` also handles _side effects_.
 
 ```js
 const myState = bau.state("");
@@ -16,11 +17,14 @@ myState.val = "my text";
 console.log(myDerivedState.val); // false
 ```
 
-The derived value is up to date as soon as the state changes; the DOM that shows it is updated once the code that changed the state returns, before the next paint.
+The derived value is up to date as soon as the state changes; the DOM that shows it is updated
+once the code that changed the state returns, before the next paint.
 
-> For Vue developers, `bau.derive` is the equivalent of [computed](https://vuejs.org/guide/essentials/computed.html).
+> For Vue developers, `bau.derive` is the equivalent of
+> [computed](https://vuejs.org/guide/essentials/computed.html).
 
-Like a [reactive function](./BauReactivity.md#reactive-function), the derivation records the states it reads on every run: a state read behind a condition is recorded once the condition is true.
+Like a [reactive function](reactivity.md#reactive-function), the derivation records the states it
+reads on every run: a state read behind a condition is recorded once the condition is true.
 
 Two rules:
 
@@ -30,7 +34,9 @@ Two rules:
    myDerivedState.val = false; // DON'T
    ```
 
-2. Do not write, inside the derivation, to a state it reads. Bau doesn't loop forever: a state written by the derivation is left out of its dependencies. So the derivation no longer runs when that state changes:
+2. Do not write, inside the derivation, to a state it reads. Bau doesn't loop forever: a state
+   written by the derivation is left out of its dependencies. So the derivation no longer runs
+   when that state changes:
 
    ```js
    const countState = bau.state(0);
@@ -54,6 +60,9 @@ Two rules:
    countState.val = 10;
    console.log(nextState.val); // 11
    ```
+
+A derivation is never unsubscribed: create it once, in a component factory or a store, not in a
+function that runs on every render.
 
 ## Use cases
 
@@ -86,15 +95,16 @@ const TestDerived = () => {
           /* do stuff */
         },
       },
-      "Login"
-    )
+      "Login",
+    ),
   );
 };
 ```
 
 ### Derive a value or an array from an array
 
-In the [todoapp](https://github.com/grucloud/bau/tree/main/examples/todoapp) example, the number of completed todos and the list of the todos shown are derived from the todos:
+In the [todoapp](../../../../examples/todoapp) example, the number of completed todos and the list
+of the todos shown are derived from the todos:
 
 ```js
 const nowShowingState = bau.state("all");
@@ -102,12 +112,12 @@ const todosState = bau.state([]);
 
 // The number of completed todos
 const completedCountState = bau.derive(
-  () => todosState.val.filter(({ completed }) => completed).length
+  () => todosState.val.filter(({ completed }) => completed).length,
 );
 
 // The todos shown: all, active or completed
 const todosShowingState = bau.derive(() =>
-  todosState.val.filter(showTodos(nowShowingState.val))
+  todosState.val.filter(showTodos(nowShowingState.val)),
 );
 ```
 
@@ -124,4 +134,6 @@ bau.derive(() => {
 
 The function runs when `bau.derive` is called, then on every change of the states it reads.
 
-> For React developers, `bau.derive` is similar to [useEffect](https://react.dev/reference/react/useEffect), without a list of dependencies: they are recorded when the function runs.
+> For React developers, `bau.derive` is similar to
+> [useEffect](https://react.dev/reference/react/useEffect), without a list of dependencies: they
+> are recorded when the function runs.

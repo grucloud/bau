@@ -26,7 +26,7 @@ div(
 );
 ```
 
-See [Bau Lifecycle](../../doc/BauLifecycle.md) for the details and examples of each method.
+See [Bau Lifecycle](../../.claude/skills/bau/reference/lifecycle.md) for the details and examples of each method.
 
 ## Workflow
 

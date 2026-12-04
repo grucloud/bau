@@ -126,7 +126,7 @@ export default function app(context) {
 ## Subscribe on mount, clean up on unmount
 
 A listener, a timer, a socket: `bauMounted` and `bauUnmounted` on the element. See
-[Lifecycle](../../../../doc/BauLifecycle.md).
+[Lifecycle](../../bau/reference/lifecycle.md).
 
 ```jsx
 // React

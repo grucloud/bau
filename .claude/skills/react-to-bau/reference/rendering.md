@@ -58,7 +58,7 @@ export default function app(context) {
 
 The function runs again when `user` changes. It returns an element, an array or text; returning
 `div()` for nothing keeps the markup explicit. See [Conditional
-rendering](../../../../doc/BauConditionalRendering.md).
+rendering](../../bau/reference/conditional-rendering.md).
 
 ## Lists and keys
 

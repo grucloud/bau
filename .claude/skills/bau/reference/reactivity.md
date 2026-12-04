@@ -1,8 +1,10 @@
-# Bau Reactivity
+# Reactivity: bau.state
 
-`bau.state` creates a reactive state, built on a JavaScript Proxy: Bau intercepts the changes of the state and updates the DOM that depends on it.
+`bau.state` creates a reactive state, built on a JavaScript Proxy: Bau intercepts the changes of
+the state and updates the DOM that depends on it.
 
-> For Vue developers, `bau.state` is the equivalent of [ref](https://vuejs.org/guide/essentials/reactivity-fundamentals.html).
+> For Vue developers, `bau.state` is the equivalent of
+> [ref](https://vuejs.org/guide/essentials/reactivity-fundamentals.html).
 
 The examples below use these tags:
 
@@ -50,7 +52,7 @@ console.log(myObjectState.val.rank); // 3
 
 ### Array
 
-See the [dedicated documentation for arrays](./BauStateArray.md).
+See [arrays.md](arrays.md).
 
 ## Reactive state
 
@@ -66,14 +68,15 @@ const TestReactiveStateNumber = () => {
   return article(
     h1("State Number"),
     button({ onclick: () => counterState.val++ }, "Increment"),
-    div(counterState)
+    div(counterState),
   );
 };
 ```
 
 ### Reactive string
 
-_messageState_ holds a string and is placed inside a _span_. When the _button_ is clicked, the value of _messageState_ changes, and so does the text of the _span_:
+_messageState_ holds a string and is placed inside a _span_. When the _button_ is clicked, the
+value of _messageState_ changes, and so does the text of the _span_:
 
 ```js
 const TestReactiveStateString = () => {
@@ -82,16 +85,30 @@ const TestReactiveStateString = () => {
     h1("State String"),
     button(
       { onclick: () => (messageState.val = `${messageState.val} Bello`) },
-      "Add Bello"
+      "Add Bello",
     ),
-    span(messageState)
+    span(messageState),
   );
 };
 ```
 
+### A state among other children
+
+Prefer a state as a child, between strings, to a function building a template string: only the
+text of the state is updated.
+
+```js
+// Prefer
+p("Clicked ", counterState, " times");
+// Rather than
+p(() => `Clicked ${counterState.val} times`);
+```
+
 ## Reactive function
 
-A function can be placed in the element tree. Bau records the states it reads; when one of them changes, the function runs again and its result replaces the previous one. It can return an element, a string, an array of them, or nothing (`false`, `null`, `undefined`, `""`).
+A function can be placed in the element tree. Bau records the states it reads; when one of them
+changes, the function runs again and its result replaces the previous one. It can return an
+element, a string, an array of them, or nothing (`false`, `null`, `undefined`, `""`).
 
 ```js
 const TestReactiveFunction = () => {
@@ -99,14 +116,15 @@ const TestReactiveFunction = () => {
   return article(
     h1("Reactive Function"),
     button({ onclick: () => (showState.val = !showState.val) }, () =>
-      showState.val ? "HIDE" : "SHOW"
+      showState.val ? "HIDE" : "SHOW",
     ),
-    () => showState.val && "Stuff to show"
+    () => showState.val && "Stuff to show",
   );
 };
 ```
 
-The states are recorded on every run, not only the first one. In the next example, _textState_ is not read while _showState_ is false; it is recorded once _showState_ becomes true:
+The states are recorded on every run, not only the first one. In the next example, _textState_ is
+not read while _showState_ is false; it is recorded once _showState_ becomes true:
 
 ```js
 const TestConditionalDependency = () => {
@@ -116,7 +134,11 @@ const TestConditionalDependency = () => {
 };
 ```
 
-A function only reads the states it needs: everything it reads makes it run again. Keep the creation of a large component out of a function that reads a frequently changing state.
+A function only reads the states it needs: everything it reads makes it run again. Keep the
+creation of a large component out of a function that reads a frequently changing state.
+
+Reading `.val` outside a reactive function, in the plain code of a component, reads the value
+once and subscribes to nothing.
 
 ## Reactive property
 
@@ -130,9 +152,9 @@ const TestReactiveDisabled = () => {
   return article(
     button(
       { onclick: () => (disabledState.val = !disabledState.val) },
-      "Toggle"
+      "Toggle",
     ),
-    button({ disabled: disabledState }, "Save")
+    button({ disabled: disabledState }, "Save"),
   );
 };
 ```
@@ -153,10 +175,10 @@ const TestReactiveStyle = () => {
       },
       button(
         { onclick: () => (colorState.val = !colorState.val) },
-        "Click to change the style"
+        "Click to change the style",
       ),
-      p("My Text")
-    )
+      p("My Text"),
+    ),
   );
 };
 ```
@@ -188,10 +210,10 @@ const TestReactiveClass = () => {
       },
       button(
         { onclick: () => (colorState.val = !colorState.val) },
-        "Click to change the class"
+        "Click to change the class",
       ),
-      p("My Text")
-    )
+      p("My Text"),
+    ),
   );
 };
 ```
@@ -204,6 +226,10 @@ div({ class: () => ["card", colorState.val && "active"] });
 
 ## When the DOM is updated
 
-A state changes at once. The DOM is updated in a microtask, once the code that changed the states returns, before the next paint: several changes in a row update the DOM once. A state changed by a render, while the DOM is being updated, is applied at the next frame: a render that changes a state each time cannot block the page.
+A state changes at once. The DOM is updated in a microtask, once the code that changed the states
+returns, before the next paint: several changes in a row update the DOM once. A state changed by
+a render, while the DOM is being updated, is applied at the next frame: a render that changes a
+state each time cannot block the page.
 
-An element updates only while it is in the document. Bau drops the bindings of the elements removed from the document, so that they can be garbage collected.
+An element updates only while it is in the document. Bau drops the bindings of the elements
+removed from the document, so that they can be garbage collected.
