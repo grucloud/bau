@@ -42,7 +42,7 @@ div(
 ```
 
 - Reading `.val` inside a reactive function or `derive` subscribes to it. Reading it in plain component code (outside those functions) does not.
-- bau renders on the next animation frame, not synchronously.
+- bau does not render synchronously: the changes are applied together in a microtask, once the code that made them returns, before the next paint.
 - States holding objects are proxies: reading a nested property of an object taken from a state (`boards.val[0].columns`) subscribes to that state, wherever the object was passed. When a render must only depend on one state, use `bau.bind({ deps: [thatState], render: () => (value) => ... })`: with explicit deps, the reads inside are not tracked.
 - Functions that only *assign* states must not read them, or a component calling them while rendering subscribes by accident.
 - A reactive child must return an element (use `div()` for nothing).
@@ -88,8 +88,11 @@ export default function pageFeedView(context: AppContext) {
 }
 ```
 
-- The factory runs once: create styles, sub-components and local states there.
-- The returned function runs per render; it gets props (route named groups for pages).
+A component is made in two phases:
+
+1. **The factory** takes the context and runs once, usually in the factory of its parent, like `const Icon = icon(context)` above (pages are made by `Lazy`): create styles, sub-components and local states there. It returns the component function.
+2. **The component function** takes props (route named groups for pages) and children, and returns a DOM element. It runs for each element created, and is not called again when a state changes: only the functions inside it that read a state (reactive children and props) run again. Reading `.val` directly in its body does not subscribe.
+
 - Local state that only this component needs: `const open = bau.state(false)` in the factory function.
 - When the factory returns functions to drive the component instead (`showToast`), the component's state, markup and CSS stay private to the file.
 - A component takes one argument, an object of props, not several positional arguments: `InputWithError({ id, control })`, not `InputWithError(id, control)`.
@@ -163,8 +166,8 @@ export default function taskDialog(context: AppContext) {
 const taskContent = bau.state<TaskDialogInput | undefined>(undefined);
 const taskDialogEl = TaskDialog({ content: taskContent });
 
-// bau renders the content at the next frame: showModal() comes after it,
-// so that the field with autofocus gets the focus
+// bau renders the content once this function returns: showModal() comes
+// after it, so that the field with autofocus gets the focus
 export const openDialog = <T>(dialog: HTMLDialogElement, content: State<T | undefined>, value: T) => {
   content.val = value;
   requestAnimationFrame(() => dialog.showModal());

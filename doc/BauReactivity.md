@@ -204,6 +204,6 @@ div({ class: () => ["card", colorState.val && "active"] });
 
 ## When the DOM is updated
 
-A state changes at once, the DOM is updated in the next animation frame: several changes in a row update the DOM once.
+A state changes at once. The DOM is updated in a microtask, once the code that changed the states returns, before the next paint: several changes in a row update the DOM once. A state changed by a render, while the DOM is being updated, is applied at the next frame: a render that changes a state each time cannot block the page.
 
 An element updates only while it is in the document. Bau drops the bindings of the elements removed from the document, so that they can be garbage collected.

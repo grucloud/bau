@@ -122,6 +122,30 @@ describe("props", () => {
     expect(bauMounted).toHaveBeenCalledWith({ element: el });
   });
 
+  it("bauMounted gets the layout, and a state set there is rendered before the paint", async () => {
+    const width = bau.state(0);
+    let measured;
+    const el = div(
+      {
+        style: "width: 200px",
+        bauMounted: ({ element }) => {
+          measured = element.getBoundingClientRect().width;
+          width.val = measured;
+        },
+      },
+      () => `${width.val}`
+    );
+    mount(el);
+    assert.equal(el.textContent, "0");
+    // Registered after bauMounted's frame callback: runs after it, in the
+    // same frame, before the paint
+    const textBeforePaint = await new Promise((resolve) =>
+      requestAnimationFrame(() => resolve(el.textContent))
+    );
+    assert.equal(measured, 200);
+    assert.equal(textBeforePaint, "200");
+  });
+
   it("bauMounted is not called for an element never inserted", async () => {
     const bauMounted = vi.fn();
     div({ bauMounted });
