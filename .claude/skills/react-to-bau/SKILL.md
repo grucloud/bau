@@ -23,12 +23,11 @@ The reference files:
 - [effects.md](reference/effects.md): useEffect, useLayoutEffect, useRef.
 - [external-stores.md](reference/external-stores.md): useSyncExternalStore, for the online
   status, a media query, Redux.
-- [async.md](reference/async.md): lazy and Suspense, portals, the React 18 and 19 APIs,
-  transitions, useOptimistic.
+- [async.md](reference/async.md): lazy and Suspense, portals, the React 18 and 19 APIs.
 - [styling.md](reference/styling.md): CSS-in-JS, CSS modules, style objects, Tailwind.
 - [routing.md](reference/routing.md): React Router, routing without a library, the other ways,
   coming back to a page.
-- [hooks.md](reference/hooks.md): the ten main hooks, a React example each.
+- [hooks.md](reference/hooks.md): the hooks, a file each: `hook-useState.md`, `hook-useEffect.md`…
 - [running-both.md](reference/running-both.md): React and Bau.js in the same page, during the
   migration.
 
@@ -121,7 +120,7 @@ show the target structure: context, stores, routes, pages and dialogs.
 | `useRef` for a value                | a `let` in the component function                |
 | `forwardRef`, `useImperativeHandle` | the parent keeps the element it created          |
 | `createContext`, `useContext`       | the context, given to each factory               |
-| `useId`                             | a counter in the factory                         |
+| `useId`                             | a counter in the module                          |
 | `useSyncExternalStore`              | a state set by the source's events               |
 | `lazy`, `Suspense`                  | `Lazy` from `@grucloud/bau-ui/lazy`              |
 | error boundary                      | `Lazy`'s `error`, or `try` / `catch`             |
