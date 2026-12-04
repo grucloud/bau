@@ -4,7 +4,7 @@ A small JavaScript library to build reactive user interfaces for the web: about 
 
 No JSX, no templates, no virtual DOM, no compiler. A component is a plain function that returns a real DOM element.
 
-Bau is reactive: the views derive from the state. A state is a JavaScript proxy; when its value changes, the parts of the DOM that read it are updated, in the next animation frame.
+Bau is reactive: the views derive from the state. A state is a JavaScript proxy; when its value changes, the parts of the DOM that read it are updated, once the code that changed it returns, before the next paint.
 
 ```js
 import Bau from "@grucloud/bau";

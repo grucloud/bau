@@ -16,7 +16,7 @@ myState.val = "my text";
 console.log(myDerivedState.val); // false
 ```
 
-The derived value is up to date as soon as the state changes; the DOM that shows it is updated in the next animation frame.
+The derived value is up to date as soon as the state changes; the DOM that shows it is updated once the code that changed the state returns, before the next paint.
 
 > For Vue developers, `bau.derive` is the equivalent of [computed](https://vuejs.org/guide/essentials/computed.html).
 
