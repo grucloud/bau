@@ -14,7 +14,7 @@ The reference apps are in the grucloud/bau monorepo: `examples/feed-reader` and 
 - **Minimal code, no extra layers.** No wrapper, registry or module that only passes things through. Import what you need, straight from where it lives.
 - **No speculative options.** Add a parameter or an options argument only when a caller needs it.
 - **The context is the one object passed around.** Every component factory takes it and destructures what it needs.
-- **States go in stores only when several components share them.** A state used by one component stays local to that component (or to the module that owns it). If several instances need one state, create the factory once and share it.
+- **States go in stores only when several components share them.** A state used by one component is created in its factory function. If several instances need one state, create the factory once and share it.
 - **Stores hold states, the context holds the rest.** A function that acts for the whole app, like `navigate` (go to a path) or `refresher` (fetch the feeds), is not state: put it on the context, `context.navigate(path)`, not in `stores`. A store keeps the functions that change its own states, like `addBoard` in the board store.
 - **No element variables, no DOM manipulation** (see below). Render from states; let the browser keep the state it already has.
 - **One top-level component per file.** Its factory usually returns the component function, which returns an element. In some cases the factory returns an object with functions that drive the component, like a toaster returning `{ showToast, hideToast }`. Small helpers used only by that component can stay in the same file.
@@ -90,7 +90,7 @@ export default function pageFeedView(context: AppContext) {
 
 - The factory runs once: create styles, sub-components and local states there.
 - The returned function runs per render; it gets props (route named groups for pages).
-- Local state that only this component needs: `const open = bau.state(false)` inside the factory (shared across renders) or inside the render function (per instance).
+- Local state that only this component needs: `const open = bau.state(false)` in the factory function.
 - When the factory returns functions to drive the component instead (`showToast`), the component's state, markup and CSS stay private to the file.
 - A component takes one argument, an object of props, not several positional arguments: `InputWithError({ id, control })`, not `InputWithError(id, control)`.
 - Forward the props a component doesn't use itself: `function TextField({ label, multiline, ...props })` then `input({ ...props })`.
