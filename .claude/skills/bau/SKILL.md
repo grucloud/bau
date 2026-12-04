@@ -27,6 +27,8 @@ The reference files:
 - [arrays.md](reference/arrays.md): array states, their mutations, `bau.loop`.
 - [conditional-rendering.md](reference/conditional-rendering.md): `&&`, ternary, a map of views,
   hiding without removing.
+- [styling.md](reference/styling.md): bau-css, the class as an array, conditional CSS, custom
+  CSS for bau-ui components.
 - [events.md](reference/events.md): `onclick`, inputs, forms, checkbox, radio, select.
 - [lifecycle.md](reference/lifecycle.md): `bauCreated`, `bauMounted`, `bauUnmounted`,
   `bauChildMutated`.
