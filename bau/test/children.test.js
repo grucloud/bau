@@ -53,6 +53,28 @@ describe("children", () => {
     assert.equal(html(), "[<span>x</span>]");
   });
 
+  it("a function child can render nested arrays, like a fragment per item", async () => {
+    const { dl, dt, dd } = bau.tags;
+    const items = bau.state([{ term: "a", description: "1" }]);
+    const el = mount(
+      dl(() => items.val.map(({ term, description }) => [dt(term), dd(description)]))
+    );
+    assert.equal(el.innerHTML, "<dt>a</dt><dd>1</dd>");
+
+    items.val.push({ term: "b", description: "2" });
+    await nextFrame();
+    assert.equal(el.innerHTML, "<dt>a</dt><dd>1</dd><dt>b</dt><dd>2</dd>");
+
+    items.val.shift();
+    await nextFrame();
+    assert.equal(el.innerHTML, "<dt>b</dt><dd>2</dd>");
+
+    // Any depth, with text
+    items.val = [];
+    const deep = mount(div(() => [[span("1"), [span("2")]], items.val.length]));
+    assert.equal(deep.innerHTML, "<span>1</span><span>2</span>0");
+  });
+
   it("a render can reuse its elements in another order", async () => {
     const kept = span("kept");
     const first = bau.state(true);

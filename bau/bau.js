@@ -583,10 +583,17 @@ export default function Bau(input) {
     } else if (v.nodeType) {
       return v;
     } else if (isArray(v)) {
-      return v.map(toDom);
+      // Flat, whatever the depth: [dt(), dd()] per item of a list
+      let els = [];
+      pushDom(els, v);
+      return els;
     } else {
       return document.createTextNode(v);
     }
+  };
+
+  let pushDom = (els, v) => {
+    for (let c of v) isArray(c) ? pushDom(els, c) : els.push(toDom(c));
   };
 
   let deriveInternal = (computed, state) => {
