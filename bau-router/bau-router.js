@@ -112,7 +112,9 @@ export default function Router({ routes, notFoundRoute, onLocationChange }) {
     // Beware: anchor.href and anchor.getAttribute("href") are different !
     const href = anchor.getAttribute("href");
     history.pushState({}, null, href);
-    if (!["?", "#"].includes(href[0])) {
+    // Another query of the same page keeps the scroll. A link to an anchor of
+    // the current page, "#section", is left to the browser by isRouterLink
+    if (href[0] != "?") {
       window.scrollTo({
         top: 0,
         left: 0,

@@ -327,6 +327,9 @@ importers:
         specifier: ^0.301.0
         version: link:../bau
     devDependencies:
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-istanbul@5.1.2)(@vitest/ui@5.1.2)(jsdom@22.1.0(supports-color@7.2.0))(vitest@5.1.2)
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
