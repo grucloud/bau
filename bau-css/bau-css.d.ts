@@ -1,6 +1,8 @@
 export default function BauCss(input?: {
-  window?: Window;
-  target?: HTMLElement;
+  // The window whose document gets the styles; default: the global window
+  window?: { document: Document };
+  // Where the styles are inserted; default: the head of the document
+  target?: HTMLElement | ShadowRoot | null;
 }): {
   css: (
     tag: TemplateStringsArray,
@@ -13,7 +15,7 @@ export default function BauCss(input?: {
   createGlobalStyles: (
     tag: TemplateStringsArray,
     ...tagArgs: TagArgs
-  ) => any;
+  ) => string;
 };
 
-type TagArgs = (string | number)[]
+type TagArgs = (string | number | null | undefined)[];

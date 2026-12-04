@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/bau-css",
-  "description": "A CSS in JS library in 35 lines of code",
+  "description": "A CSS-in-JS library in about 35 lines of code",
   "version": "0.301.0",
   "type": "module",
   "module": "./bau-css.js",
@@ -25,9 +25,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "bundle-visualizer": "vite-bundle-visualizer",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
     "happy-dom": "^21.0.4",
     "vite": "^8.4.1",
     "vite-bundle-visualizer": "1.2.1",

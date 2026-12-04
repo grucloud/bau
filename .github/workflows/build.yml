@@ -45,6 +45,16 @@ jobs:
           name: bau-coverage
           path: bau/coverage/
           retention-days: 14
+      - name: bau-css coverage
+        working-directory: bau-css
+        run: npm run test:coverage
+      - name: Upload bau-css coverage report
+        if: ${{ !cancelled() && hashFiles('bau-css/coverage/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bau-css-coverage
+          path: bau-css/coverage/
+          retention-days: 14
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@v4

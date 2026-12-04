@@ -36,6 +36,8 @@ export default defineConfig(({ command, mode, ssrBuild }) => {
         enabled: true,
         // No browser window: the tests run the same locally and in CI
         headless: true,
+        // No screenshot of a failed test: they were left in .vitest/
+        screenshotFailures: false,
         instances: [{ browser: "chromium" }],
       },
     },

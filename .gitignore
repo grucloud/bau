@@ -25,3 +25,6 @@ dist-ssr
 coverage
 .replit
 replit.nix
+
+# Vitest browser mode: screenshots and attachments
+.vitest
