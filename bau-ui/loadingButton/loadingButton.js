@@ -17,7 +17,7 @@ export default function (context, options = {}) {
 
   const className = css`
     position: relative;
-    &:hover.loading {
+    &:hover[aria-busy="true"] {
       cursor: default;
     }
     & .spinner {
@@ -49,34 +49,34 @@ export default function (context, options = {}) {
 
     const Button = button(context);
     const Spinner = spinner(context);
+    // A state, or a boolean
+    const isLoading = () =>
+      loading && typeof loading == "object" ? loading.val : loading;
 
-    return bau.bind({
-      deps: [loading],
-      render: () => (loading) =>
-        Button(
-          {
-            ...props,
-            "aria-busy": loading ? "true" : "false",
-            class: [
-              "loadingButton",
-              size,
-              variant,
-              color,
-              className,
-              loading && "loading",
-              options?.class,
-              props?.class,
-            ],
-          },
-          Spinner({
-            size,
-            variant,
-            color,
-            visibility: loading,
-            "aria-hidden": "true",
-          }),
-          span({ class: loading && "loading" }, children)
-        ),
-    });
+    // One button, its attributes follow the state: re-created, it would lose
+    // the focus of the keyboard
+    return Button(
+      {
+        ...props,
+        "aria-busy": () => String(!!isLoading()),
+        class: [
+          "loadingButton",
+          size,
+          variant,
+          color,
+          className,
+          options?.class,
+          props?.class,
+        ],
+      },
+      Spinner({
+        size,
+        variant,
+        color,
+        visibility: loading,
+        "aria-hidden": "true",
+      }),
+      span({ class: () => [isLoading() && "loading"] }, children)
+    );
   };
 }

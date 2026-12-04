@@ -22,4 +22,28 @@ describe("inputSearch", () => {
     const el = mount(InputSearch({ "aria-label": "Search", variant: "solid" }));
     expect(el.classList.contains("solid")).toBe(true);
   });
+
+  // The icon is an svg in a data url, with the color of the theme
+  const iconLoads = (el) =>
+    new Promise((resolve) => {
+      // url("..."), its quotes escaped
+      const url = getComputedStyle(el)
+        .backgroundImage.slice(5, -2)
+        .replace(/\\(.)/g, "$1");
+      const image = new Image();
+      image.onload = () => resolve(true);
+      image.onerror = () => resolve(false);
+      image.src = url;
+    });
+
+  it("the icon with a theme color in hex", async () => {
+    const root = document.documentElement.style;
+    root.setProperty("--color-content-secondary", "#5a5a5a");
+    try {
+      const el = mount(InputSearch({ "aria-label": "Search" }));
+      expect(await iconLoads(el)).toBe(true);
+    } finally {
+      root.removeProperty("--color-content-secondary");
+    }
+  });
 });

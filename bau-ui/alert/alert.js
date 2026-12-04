@@ -110,7 +110,8 @@ export default function (context, options = {}) {
         ],
         role: "alert",
       },
-      span({ class: "icon" }, severityMap[color]),
+      // The color tells the severity: the icon is not read
+      span({ class: "icon", "aria-hidden": "true" }, severityMap[color]),
       div({ class: "content" }, children),
       onRemove && CloseIcon({ onclick: onRemove })
     );

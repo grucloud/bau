@@ -11,6 +11,8 @@ describe("alert", () => {
     const el = mount(Alert({ color: "danger" }, "Disk full"));
     expect(el.getAttribute("role")).toBe("alert");
     expect(el.querySelector(".content").textContent).toBe("Disk full");
+    // The icon is decoration: only the message is read
+    expect(el.querySelector(".icon").getAttribute("aria-hidden")).toBe("true");
   });
 
   it("onRemove: a Close button, reached with Tab, pressed with Enter", async () => {
@@ -26,9 +28,17 @@ describe("alert", () => {
 
   it("is accessible, in every color and variant", async () => {
     for (const variant of ["plain", "outline", "solid"])
-      for (const color of ["neutral", "primary", "success", "danger", "warning"])
+      for (const color of [
+        "neutral",
+        "primary",
+        "success",
+        "danger",
+        "warning",
+      ])
         await expectAccessible(
-          mount(Alert({ variant, color, onRemove: () => {} }, `${variant} ${color}`))
+          mount(
+            Alert({ variant, color, onRemove: () => {} }, `${variant} ${color}`)
+          )
         );
   });
 });

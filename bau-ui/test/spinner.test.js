@@ -14,11 +14,21 @@ describe("spinner", () => {
   });
 
   it("another name", () => {
-    expect(mount(Spinner({ "aria-label": "Saving" })).getAttribute("aria-label")).toBe("Saving");
+    expect(
+      mount(Spinner({ "aria-label": "Saving" })).getAttribute("aria-label")
+    ).toBe("Saving");
   });
 
   it("hidden: not visible, not read", () => {
     const el = mount(Spinner({ visibility: false }));
     expect(getComputedStyle(el).visibility).toBe("hidden");
+  });
+
+  it("with a class: its own classes kept", () => {
+    const Spinner = spinner(context);
+    const el = mount(Spinner({ class: "custom" }));
+    expect(el.classList.contains("custom")).toBe(true);
+    expect(el.classList.contains("spinner")).toBe(true);
+    expect(el.classList.contains("visibility")).toBe(true);
   });
 });

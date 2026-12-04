@@ -84,6 +84,9 @@ export default function (context, options = {}) {
 
     return svg(
       {
+        "aria-label": "Loading",
+        // First: its class is added to the ones of the spinner
+        ...otherProps,
         class: {
           deps: [visibility],
           renderProp: () => (visibility) =>
@@ -98,7 +101,6 @@ export default function (context, options = {}) {
             ],
         },
         role: "progressbar",
-        "aria-label": "Loading",
         version: "1.1",
         x: "0px",
         y: "0px",
@@ -106,7 +108,6 @@ export default function (context, options = {}) {
         height: sizeToPixel[size],
         viewBox: `0 0 50 50`,
         enableBackground: `new 0 0 50 50`,
-        ...otherProps,
       },
       circle({
         class: "path",

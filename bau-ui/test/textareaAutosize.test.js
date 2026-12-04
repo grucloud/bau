@@ -26,4 +26,35 @@ describe("textareaAutosize", () => {
     const el = mount(TextareaAutosize());
     expect(el.querySelector("textarea")).not.toBe(null);
   });
+
+  it("sized to its first value; the oninput given is called too", async () => {
+    const lines = "a\nb\nc\nd\ne";
+    const empty = mount(TextareaAutosize({ "aria-label": "Empty" }));
+    let typed;
+    const el = mount(
+      TextareaAutosize({
+        "aria-label": "Message",
+        value: lines,
+        oninput: (event) => (typed = event.target.value),
+      })
+    );
+    const textarea = el.querySelector("textarea");
+    expect(textarea.offsetHeight).toBeGreaterThan(
+      empty.querySelector("textarea").offsetHeight
+    );
+    textarea.focus();
+    await userEvent.keyboard("f");
+    expect(typed).toBe(`${lines}f`);
+  });
+
+  it("its value a state: the size follows it", async () => {
+    const value = context.bau.state("");
+    const el = mount(TextareaAutosize({ "aria-label": "Message", value }));
+    const textarea = el.querySelector("textarea");
+    const height = textarea.offsetHeight;
+    value.val = "a\nb\nc\nd";
+    await new Promise(requestAnimationFrame);
+    expect(textarea.value).toBe("a\nb\nc\nd");
+    expect(textarea.offsetHeight).toBeGreaterThan(height);
+  });
 });

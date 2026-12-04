@@ -97,16 +97,30 @@ export default function (context, options = {}) {
       children,
     ] = toPropsAndChildren(args);
 
+    // The modal open is in the url, "?modal=" its id: the back button closes
+    // it, a link opens it
+    const modalName = () => dialogEl.id || "modal";
+    const inUrl = () =>
+      new URLSearchParams(window.location.search).get("modal") == modalName();
+
+    // The url changed: the modal follows
+    const onUrlChange = () => {
+      if (inUrl() && !dialogEl.open) {
+        dialogEl.showModal();
+      } else if (!inUrl() && dialogEl.open) {
+        dialogEl.close();
+      }
+    };
+
     const dialogEl = dialog(
       {
         ...props,
         bauMounted: () => {
-          const search = new URLSearchParams(window.location.search);
-          const modalId = search.get("modal");
-          // Without an id, or an empty one: "modal", as when it opens
-          if (modalId == (props.id || "modal")) {
-            dialogEl.showModal();
-          }
+          onUrlChange();
+          window.addEventListener("popstate", onUrlChange);
+        },
+        bauUnmounted: () => {
+          window.removeEventListener("popstate", onUrlChange);
         },
         class: [
           "modal",
@@ -121,26 +135,25 @@ export default function (context, options = {}) {
       children
     );
 
+    // Opened or closed: the url follows, unless it already tells it
     const observer = new MutationObserver((events) => {
+      if (!events.some(({ attributeName }) => attributeName == "open")) return;
+      if (dialogEl.open == inUrl()) return;
       const search = new URLSearchParams(window.location.search);
-      if (events[0].attributeName == "open") {
-        if (dialogEl.open) {
-          // Without an id, the id is "": the one read when mounted
-          search.set("modal", dialogEl.id || "modal");
-        } else {
-          search.delete("modal");
-        }
-        // Without a dangling "?" once the last parameter is removed
-        const query = search.toString();
-        window.history.pushState(
-          "",
-          "",
-          query ? `?${query}` : window.location.pathname + window.location.hash
-        );
+      if (dialogEl.open) {
+        search.set("modal", modalName());
+      } else {
+        search.delete("modal");
       }
+      // Without a dangling "?" once the last parameter is removed
+      const query = search.toString();
+      window.history.pushState(
+        "",
+        "",
+        query ? `?${query}` : window.location.pathname + window.location.hash
+      );
     });
     observer.observe(dialogEl, { attributes: true });
-
     return dialogEl;
   };
 }

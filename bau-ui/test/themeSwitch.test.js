@@ -53,10 +53,15 @@ describe("themeSwitch", () => {
 
   it("no storage: the theme of the system", () => {
     prefers("dark");
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    const denied = () => {
       throw new Error("denied");
-    });
-    themeSwitch(context);
+    };
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(denied);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(denied);
+    const el = mount(themeSwitch(context)());
     expect(document.documentElement.dataset.theme).toBe("dark");
+    // Switched, without storage
+    el.click();
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 });

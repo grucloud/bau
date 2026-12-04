@@ -22,10 +22,12 @@ export default (context: Context) => {
             document.dispatchEvent(
               new CustomEvent("alert.add", {
                 detail: {
-                  Component: () =>
+                  // onRemove: a Close button, for the keyboard
+                  Component: ({ onRemove }: { onRemove: () => void }) =>
                     Alert(
                       {
                         color: "success",
+                        onRemove,
                       },
                       tr("Infrastructure Created")
                     ),
