@@ -1,0 +1,22 @@
+{
+  "name": "bau-router-example-routes",
+  "description": "A home page, a page per user with its id in the path, and a page for the other paths, routed by bau-router.",
+  "private": true,
+  "version": "0.301.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@grucloud/bau-router": "^0.301.0",
+    "@grucloud/bau": "^0.301.0"
+  }
+}

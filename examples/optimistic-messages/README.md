@@ -5,7 +5,7 @@ A message is shown at once, marked as being sent, before the server answers: the
 - [thread.js](./thread.js): the messages, the form and the optimistic update.
 - [deliverMessage.js](./deliverMessage.js): a mock of the server. It answers after one second, and refuses the message "fail".
 
-See [Migrating a React app to Bau.js](../../doc/MigrateFromReact.md#useoptimistic) for the React version side by side.
+See [Migrating a React app to Bau.js](../../.claude/skills/react-to-bau/reference/async.md#useoptimistic) for the React version side by side.
 
 ## Workflow
 
