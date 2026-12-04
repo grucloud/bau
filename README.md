@@ -50,21 +50,23 @@ The API is a handful of functions on the object returned by `Bau()`:
 
 A function given as a child or as a property is reactive: `() => (show.val ? "ON" : "OFF")`. Bau tracks the states it reads and runs it again when one of them changes.
 
-The properties `bauCreated`, `bauMounted`, `bauUnmounted` and `bauChildMutated` are [lifecycle methods](./doc/BauLifecycle.md).
+The properties `bauCreated`, `bauMounted`, `bauUnmounted` and `bauChildMutated` are [lifecycle methods](./.claude/skills/bau/reference/lifecycle.md).
 
 TypeScript definitions are included.
 
 ## Guide
 
-- [Component pattern](./doc/BauComponent.md)
-- [Reactivity with bau.state](./doc/BauReactivity.md)
-- [Event handling](./doc/BauEventHandling.md)
-- [Conditional rendering](./doc/BauConditionalRendering.md)
-- [Arrays: bau.loop](./doc/BauStateArray.md)
-- [State derivation and side effects: bau.derive](./doc/BauDerive.md)
-- [Explicit dependencies: bau.bind](./doc/BauBind.md)
-- [Lifecycle methods](./doc/BauLifecycle.md)
-- [A hash based router](./doc/BauRouting.md)
+The guide is written as a [skill for AI coding agents](./.claude/skills/bau/SKILL.md), readable as plain Markdown too:
+
+- [Component pattern](./.claude/skills/bau/reference/components.md)
+- [Reactivity with bau.state](./.claude/skills/bau/reference/reactivity.md)
+- [Event handling](./.claude/skills/bau/reference/events.md)
+- [Conditional rendering](./.claude/skills/bau/reference/conditional-rendering.md)
+- [Arrays: bau.loop](./.claude/skills/bau/reference/arrays.md)
+- [State derivation and side effects: bau.derive](./.claude/skills/bau/reference/derive.md)
+- [Explicit dependencies: bau.bind](./.claude/skills/bau/reference/bind.md)
+- [Lifecycle methods](./.claude/skills/bau/reference/lifecycle.md)
+- [A hash based router](./.claude/skills/bau/reference/hash-routing.md)
 
 ## Ecosystem
 

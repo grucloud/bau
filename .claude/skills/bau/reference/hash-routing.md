@@ -1,10 +1,13 @@
-# Hash Based Routing
+# Hash based routing
 
 A minimal router, built on the **hashchange** event.
 
-> For nested routes, clean urls and pages loaded on demand, use [bau-router](https://github.com/grucloud/bau/tree/main/bau-router). The [feed-reader](../examples/feed-reader) and [gccd](../examples/gccd) examples show how.
+> For nested routes, clean urls and pages loaded on demand, use
+> [bau-router](../../../../bau-router). The [feed-reader](../../../../examples/feed-reader) example
+> shows how, and the [bau-app skill](../../bau-app/SKILL.md) describes the structure.
 
-A link sets the hash of the url, such as `#/contact`. The **hashchange** listener writes the new path into _pathnameState_, and a reactive function shows the view of that path:
+A link sets the hash of the url, such as `#/contact`. The **hashchange** listener writes the new
+path into _pathnameState_, and a reactive function shows the view of that path:
 
 ```js
 const { article, h1, nav, a, div } = bau.tags;
@@ -22,6 +25,7 @@ const pathOfHash = () => window.location.hash.slice(1) || "/";
 
 const Router = () => {
   const pathnameState = bau.state(pathOfHash());
+  const onHashChange = () => (pathnameState.val = pathOfHash());
 
   return article(
     {
@@ -38,18 +42,15 @@ const Router = () => {
       " | ",
       a({ href: "#/contact" }, "Contact"),
       " | ",
-      a({ href: "#/page-not-exist" }, "Other")
+      a({ href: "#/page-not-exist" }, "Other"),
     ),
     () => {
       const View = routes[pathnameState.val] ?? NotFound;
       return View();
-    }
+    },
   );
-
-  function onHashChange() {
-    pathnameState.val = pathOfHash();
-  }
 };
 ```
 
-The initial view is the one of the current url, so a link to `#/contact` opens the contact view directly.
+The initial view is the one of the current url, so a link to `#/contact` opens the contact view
+directly.

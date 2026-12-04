@@ -1,8 +1,10 @@
-# Component Pattern
+# Components
 
-A Bau component is a function that returns a real DOM element. To share the Bau instance, the CSS functions and the configuration without global variables, components are created with dependency injection: a function takes a _context_ and returns the component.
+A Bau component is a function that returns a real DOM element. To share the Bau instance, the CSS
+functions and the configuration without global variables, components are created with dependency
+injection: a function takes a _context_ and returns the component.
 
-CSS comes from [bau-css](https://github.com/grucloud/bau/tree/main/bau-css), a CSS in JS library in about 35 lines of code.
+CSS comes from [bau-css](../../../../bau-css), a CSS-in-JS library in about 35 lines of code.
 
 Let's start with a simple example and refactor it step by step.
 
@@ -31,7 +33,8 @@ document.getElementById("app")?.replaceChildren(element);
 
 Let's move the creation of Bau and BauCss into a function called `createContext`.
 
-The context also gets a function `t`, short for translate. For now it returns its input; if the site needs translations, replace it with your implementation.
+The context also gets a function `t`, short for translate. For now it returns its input; if the
+site needs translations, replace it with your implementation.
 
 It also holds a _config_ object for static information.
 
@@ -73,7 +76,8 @@ document
 
 ## A component in its own file
 
-Let's move _MyMainComponent_ into its own file. The component is wrapped in a function that takes the context: the _component factory_.
+Let's move _MyMainComponent_ into its own file. The component is wrapped in a function that takes
+the context: the _component factory_.
 
 ```js
 // MyMainComponent.js
@@ -108,6 +112,10 @@ document
   .getElementById("app")
   ?.replaceChildren(MyMainComponent({ city: "Fortaleza" }));
 ```
+
+The factory runs once: the styles, the sub-components and the states shared by all the instances
+are created there. The component runs for each instance: a state created in it belongs to that
+instance.
 
 ## Composing components
 
@@ -148,12 +156,15 @@ export default function (context) {
   return function MyMainComponent({ city }) {
     return div(
       Header({ title: config.title }),
-      div({ class: className }, label(t("City:")), city)
+      div({ class: className }, label(t("City:")), city),
     );
   };
 }
 ```
 
-Every component can follow this pattern. For React developers, it replaces [createContext](https://react.dev/reference/react/createContext) and [useContext](https://react.dev/reference/react/useContext).
+Every component can follow this pattern. For React developers, it replaces
+[createContext](https://react.dev/reference/react/createContext) and
+[useContext](https://react.dev/reference/react/useContext).
 
-To make these components reactive, see [Bau Reactivity](./BauReactivity.md).
+To make these components reactive, see [reactivity.md](reactivity.md). For the structure of a
+whole app, with stores, routes and dialogs, see the [bau-app skill](../../bau-app/SKILL.md).

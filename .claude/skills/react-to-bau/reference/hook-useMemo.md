@@ -170,4 +170,4 @@ export default function todos(context) {
 
 A value used once, cheap to compute, needs no derive: compute it in the reactive function, `() =>
 ul(todoList.val.filter((todo) => !todo.done).map((todo) => li(todo.title)))`. A derive is for a
-value read in several places, or expensive. See [Derive](../../../../doc/BauDerive.md).
+value read in several places, or expensive. See [Derive](../../bau/reference/derive.md).

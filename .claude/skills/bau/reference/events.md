@@ -1,12 +1,23 @@
-# Event Handling
+# Event handling
 
-An event handler is a property named after the native DOM event handler: `onclick`, `oninput`, `onkeyup`, `onchange` and so on. It receives the native event.
+An event handler is a property named after the native DOM event handler: `onclick`, `oninput`,
+`onkeyup`, `onchange`, `onsubmit` and so on. It receives the native event.
 
 The examples below use these tags:
 
 ```js
-const { article, section, h1, div, label, button, input, select, option } =
-  bau.tags;
+const {
+  article,
+  section,
+  h1,
+  div,
+  form,
+  label,
+  button,
+  input,
+  select,
+  option,
+} = bau.tags;
 ```
 
 ## Button
@@ -25,8 +36,8 @@ const TestButtonClickInline = () =>
           alert("Clicked");
         },
       },
-      "Click me"
-    )
+      "Click me",
+    ),
   );
 ```
 
@@ -42,7 +53,7 @@ const TestButtonClickMethod = () => {
 
   return section(
     h1("Button onclick method"),
-    button({ onclick: buttonOnclick }, "Click me")
+    button({ onclick: buttonOnclick }, "Click me"),
   );
 };
 ```
@@ -60,7 +71,7 @@ const TestButtonClickMethodCurried = () => {
   return section(
     h1("Button onclick method curried"),
     button({ onclick: say("Hello") }, "Say hello"),
-    button({ onclick: say("Bye") }, "Say bye")
+    button({ onclick: say("Bye") }, "Say bye"),
   );
 };
 ```
@@ -82,33 +93,42 @@ const TestInputOninput = () => {
       value: inputState,
       oninput: ({ target }) => (inputState.val = target.value),
     }),
-    button({ onclick: () => alert(inputState.val) }, "Login")
+    button({ onclick: () => alert(inputState.val) }, "Login"),
   );
 };
 ```
 
-### onkeyup without bau.state
+### A form, without bau.state
 
-The input element is kept in a variable, _inputEl_, and the handlers read its value:
+The input keeps what the user typed: no state is needed to read it once, when the form is
+submitted. The form is submitted by the button or by the Enter key; `onsubmit` reads the fields
+by their name from `form.elements`:
 
 ```js
-const TestInputOnkeyupElement = () => {
-  const inputEl = input({
-    placeholder: "Enter username",
-    onkeyup: ({ key }) => {
-      if (key == "Enter") {
-        alert(inputEl.value);
-      }
-    },
-  });
+const TestFormOnsubmit = () => {
+  const onsubmit = (event) => {
+    event.preventDefault();
+    const { username } = event.currentTarget.elements;
+    alert(username.value);
+  };
 
   return article(
-    h1("Input onkeyup without bau.state"),
-    inputEl,
-    button({ onclick: () => alert(inputEl.value) }, "Login")
+    h1("A form, without bau.state"),
+    form(
+      { onsubmit },
+      input({
+        name: "username",
+        placeholder: "Enter username",
+        required: true,
+      }),
+      button("Login"),
+    ),
   );
 };
 ```
+
+Do not keep the input in a variable to read its value from another handler: the handler gets what
+it needs from its event.
 
 ### Checkbox
 
@@ -125,7 +145,7 @@ const TestInputCheckboxOninput = () => {
       checked: checkedState,
       oninput: ({ target }) => (checkedState.val = target.checked),
     }),
-    div("Is checked: ", () => (checkedState.val ? "Checked" : "Not Checked"))
+    div("Is checked: ", () => (checkedState.val ? "Checked" : "Not Checked")),
   );
 };
 ```
@@ -152,7 +172,7 @@ const TestInputRadio = () => {
     label({ for: "one" }, "One"),
     input({ type: "radio", id: "two", name: "radio", value: "two", oninput }),
     label({ for: "two" }, "Two"),
-    div("Choice: ", choiceState)
+    div("Choice: ", choiceState),
   );
 };
 ```
@@ -174,16 +194,17 @@ const TestSelect = () => {
       { name: "cars", id: "cars", onchange },
       option({ value: "audi" }, "Audi"),
       option({ value: "volvo", selected: true }, "Volvo"),
-      option({ value: "saab" }, "Saab")
+      option({ value: "saab" }, "Saab"),
     ),
-    div("Selected: ", selectState)
+    div("Selected: ", selectState),
   );
 };
 ```
 
 ## TypeScript
 
-The handlers are typed: the event of `oninput` is an `InputEvent`, and its `target` is the element itself, so `target.value` needs no cast.
+The handlers are typed: the event of `oninput` is an `InputEvent`, and its `target` is the element
+itself, so `target.value` needs no cast.
 
 ```ts
 input({

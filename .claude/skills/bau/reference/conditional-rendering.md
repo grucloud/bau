@@ -1,6 +1,7 @@
-# Conditional Rendering
+# Conditional rendering
 
-How to render an element depending on a state. Each pattern is a [reactive function](./BauReactivity.md#reactive-function), or a reactive property.
+How to render an element depending on a state. Each pattern is a
+[reactive function](reactivity.md#reactive-function), or a reactive property.
 
 The examples below use these tags:
 
@@ -18,7 +19,7 @@ const TestConditionalAnd = () => {
   return section(
     h1("Logical &&"),
     button({ onclick: () => (showState.val = !showState.val) }, "Toggle"),
-    p(() => showState.val && "ON")
+    p(() => showState.val && "ON"),
   );
 };
 ```
@@ -33,7 +34,7 @@ const TestConditionalTernary = () => {
   return section(
     h1("Conditional with a ternary operator"),
     button({ onclick: () => (showState.val = !showState.val) }, "Toggle"),
-    () => (showState.val ? p("ON") : p("OFF"))
+    () => (showState.val ? p("ON") : p("OFF")),
   );
 };
 ```
@@ -54,7 +55,7 @@ const TestConditionalIfElse = () => {
       } else {
         return p("OFF");
       }
-    }
+    },
   );
 };
 ```
@@ -78,14 +79,16 @@ const TestConditionalMap = () => {
     h1("Conditional with a map"),
     button({ onclick: () => (showViewState.val = "admin") }, "Admin"),
     button({ onclick: () => (showViewState.val = "user") }, "User"),
-    () => viewMap[showViewState.val]()
+    () => viewMap[showViewState.val](),
   );
 };
 ```
 
 ## style: "display:none"
 
-The element stays in the DOM but is taken out of the layout, with the CSS property _display_ set to _none_. Unlike the patterns above, the element is not created again: it keeps its state, such as the text typed in an input.
+The element stays in the DOM but is taken out of the layout, with the CSS property _display_ set
+to _none_. Unlike the patterns above, the element is not created again: it keeps its state, such
+as the text typed in an input.
 
 ```js
 const TestConditionalDisplayNone = () => {
@@ -93,14 +96,15 @@ const TestConditionalDisplayNone = () => {
   return section(
     h1('Conditional with style: "display:none"'),
     button({ onclick: () => (hideState.val = !hideState.val) }, "Toggle"),
-    p({ style: () => (hideState.val ? "display:none" : "") }, "ON")
+    p({ style: () => (hideState.val ? "display:none" : "") }, "ON"),
   );
 };
 ```
 
 ## style: "visibility:hidden"
 
-The element is hidden with the CSS property _visibility_ set to _hidden_. It keeps its place in the layout.
+The element is hidden with the CSS property _visibility_ set to _hidden_. It keeps its place in
+the layout.
 
 ```js
 const TestConditionalVisibilityHidden = () => {
@@ -108,7 +112,7 @@ const TestConditionalVisibilityHidden = () => {
   return article(
     h1('Conditional with style: "visibility:hidden"'),
     button({ onclick: () => (hideState.val = !hideState.val) }, "Toggle"),
-    p({ style: () => (hideState.val ? "visibility:hidden" : "") }, "ON")
+    p({ style: () => (hideState.val ? "visibility:hidden" : "") }, "ON"),
   );
 };
 ```
@@ -122,7 +126,7 @@ const TestConditionalHidden = () => {
   const hideState = bau.state(false);
   return section(
     button({ onclick: () => (hideState.val = !hideState.val) }, "Toggle"),
-    p({ hidden: hideState }, "ON")
+    p({ hidden: hideState }, "ON"),
   );
 };
 ```
