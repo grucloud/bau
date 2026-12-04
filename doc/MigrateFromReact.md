@@ -41,7 +41,7 @@ The [kanban](../examples/kanban-task-management) and [feed-reader](../examples/f
 | `useRef` to an element | `bauCreated` / `bauMounted` `({ element })`, `event.currentTarget` |
 | `useRef` for a value | a `let` in the closure of the component |
 | `forwardRef`, `useImperativeHandle` | the parent keeps the element it created, or the factory returns functions |
-| `createContext`, `useContext` | the context object passed to every component factory |
+| `createContext`, `useContext` | the context object passed to every component factory: stores for data, CSS variables for a theme |
 | `useId` | a counter in the factory |
 | `useSyncExternalStore` | a state set by the source's events: `bauMounted` / `bauUnmounted`, or a store |
 | `lazy`, `Suspense` | `Lazy` from `@grucloud/bau-ui/lazy` |
@@ -276,7 +276,137 @@ A cache like React Query's is a store: a state per key, filled on first use.
 
 ### Context
 
-React's `createContext` and `useContext` pass values down the tree. In Bau.js, the context is an object given to every component factory: `{ bau, css, config, stores, navigate }`. A value that differs per subtree is a prop, or a factory option: `button(context, { variant: "outline" })`.
+React's `createContext` and `useContext` pass values down the tree. In Bau.js, the context is an object given to every component factory: `{ bau, css, config, stores, navigate }`. There is no Provider: what a React context holds goes elsewhere, depending on what it is. Data goes to a store; a theme goes to CSS.
+
+#### A context of data: a store
+
+```jsx
+// React
+const UserContext = createContext(null);
+
+function App() {
+  const [user, setUser] = useState({ name: "Ada" });
+  return (
+    <UserContext.Provider value={{ user, setUser }}>
+      <Toolbar />
+    </UserContext.Provider>
+  );
+}
+
+function Toolbar() {
+  const { user } = useContext(UserContext);
+  return <span>Hello {user.name}</span>;
+}
+```
+
+```js
+// Bau.js
+// stores/userStore.js
+export default function userStore({ bau }) {
+  return { user: bau.state({ name: "Ada" }) };
+}
+
+// main.js
+context.stores = { user: userStore(context) };
+
+// ui/toolbar.js
+export default function toolbar(context) {
+  const { bau, stores } = context;
+  const { span } = bau.tags;
+  const { user } = stores.user;
+
+  return function Toolbar() {
+    return span(() => `Hello ${user.val.name}`);
+  };
+}
+```
+
+- `UserContext.Provider` is the store, created once in `main.js`; `useContext(UserContext)` is `stores.user`, destructured in the factory.
+- `setUser` is setting the state: `user.val = { name: "Grace" }`, or `user.val.name = "Grace"`. Only the text reading `user.val.name` is updated, not every component under the Provider.
+
+#### A theme context: CSS
+
+```jsx
+// React
+const ThemeContext = createContext(null);
+
+function App() {
+  const [theme, setTheme] = useState("light");
+  return (
+    <ThemeContext.Provider value={{ theme, setTheme }}>
+      <ThemeSwitch />
+      {/* A subtree with another theme */}
+      <ThemeContext.Provider value={{ theme: "dark" }}>
+        <Button>Always dark</Button>
+      </ThemeContext.Provider>
+    </ThemeContext.Provider>
+  );
+}
+
+function ThemeSwitch() {
+  const { theme, setTheme } = useContext(ThemeContext);
+  return (
+    <Button onClick={() => setTheme(theme == "light" ? "dark" : "light")}>
+      Toggle theme
+    </Button>
+  );
+}
+
+function Button({ children, ...props }) {
+  const { theme } = useContext(ThemeContext);
+  return <button {...props} className={`button ${theme}`}>{children}</button>;
+}
+```
+
+The theme is not given to the components. A `data-theme` attribute on `<html>` switches CSS variables, which the components use; this is how bau-ui's `themeSwitch` and global style work. A subtree with another theme, a nested Provider in React, gets the attribute; the cascade does the rest:
+
+```css
+/* Bau.js: style.css, the global CSS of the app */
+:root {
+  --bg: white;
+  --fg: black;
+}
+[data-theme="dark"] {
+  --bg: #121212;
+  --fg: #e3e3e3;
+}
+```
+
+```js
+// ui/button.js: no theme here, the variables
+export default function button(context) {
+  const { bau, css } = context;
+  const className = css`
+    background: var(--bg);
+    color: var(--fg);
+  `;
+  return function Button(props, ...children) {
+    return bau.tags.button({ ...props, class: className }, ...children);
+  };
+}
+
+// ui/themeSwitch.js
+export default function themeSwitch(context) {
+  const { window } = context;
+  const Button = button(context);
+
+  const toggle = () => {
+    const root = window.document.documentElement;
+    root.dataset.theme = root.dataset.theme == "dark" ? "light" : "dark";
+  };
+
+  return function ThemeSwitch() {
+    return Button({ onclick: toggle }, "Toggle theme");
+  };
+}
+
+// A dark subtree
+section({ "data-theme": "dark" }, Button({}, "Always dark"));
+```
+
+- `ThemeContext` is CSS variables; no component reads the theme, none renders again when it changes: the browser repaints.
+- A nested Provider of the theme is `data-theme="dark"` on the element of the subtree.
+- Another value for a subtree, not a theme, is a prop, or a factory option: `button(context, { variant: "outline" })`.
 
 ### useSyncExternalStore
 
