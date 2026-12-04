@@ -77,6 +77,8 @@ export default function (context, options = {}) {
       () => loadingState.val && Skeleton(),
       () => errorState.val && alt,
       img({
+        // First: its class is added to the one that shows the image loaded
+        ...props,
         alt,
         width,
         height,
@@ -92,7 +94,6 @@ export default function (context, options = {}) {
           options?.class,
           props.class,
         ],
-        ...props,
       })
     );
   };

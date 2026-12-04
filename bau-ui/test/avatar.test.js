@@ -10,7 +10,9 @@ const broken = "data:image/png;base64,broken";
 
 const loaded = (img) =>
   new Promise((resolve) => {
-    img.complete ? resolve() : img.addEventListener("load", resolve, { once: true });
+    img.complete
+      ? resolve()
+      : img.addEventListener("load", resolve, { once: true });
     img.addEventListener("error", resolve, { once: true });
   });
 
@@ -29,7 +31,10 @@ describe("avatar", () => {
   it("each avatar its own state: a broken image does not hide the others", async () => {
     const ok = mount(Avatar({ src: pixel, alt: "Ada" }));
     const ko = mount(Avatar({ src: broken, alt: "Bob" }));
-    await Promise.all([loaded(ok.querySelector("img")), loaded(ko.querySelector("img"))]);
+    await Promise.all([
+      loaded(ok.querySelector("img")),
+      loaded(ko.querySelector("img")),
+    ]);
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
     expect(ok.querySelector("img").classList.contains("hide")).toBe(false);
@@ -37,5 +42,15 @@ describe("avatar", () => {
     expect(ko.querySelector("img").classList.contains("hide")).toBe(true);
     // The alt text is shown instead of the broken image
     expect(ko.textContent).toBe("Bob");
+  });
+
+  it("with a class: the image is shown once loaded", async () => {
+    const el = mount(Avatar({ src: pixel, alt: "Ada", class: "custom" }));
+    const img = el.querySelector("img");
+    await loaded(img);
+    await new Promise(requestAnimationFrame);
+    expect(img.classList.contains("visible")).toBe(true);
+    expect(img.classList.contains("custom")).toBe(true);
+    expect(getComputedStyle(img).visibility).toBe("visible");
   });
 });

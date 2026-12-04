@@ -17,9 +17,12 @@ export default function (context, options = {}) {
   const { bau, css, window } = context;
   const { input } = bau.tags;
 
+  // The theme is kept for the next visit, when the storage is allowed
   const setDataThemeAttribute = (theme) => {
     window.document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
+    try {
+      localStorage.setItem("theme", theme);
+    } catch (err) {}
   };
 
   const getStoredTheme = () => {
@@ -122,7 +125,9 @@ export default function (context, options = {}) {
           props.class,
         ],
         type: "checkbox",
-        checked: getStoredTheme() == "dark",
+        // The theme shown, stored or the one of the system
+        checked:
+          window.document.documentElement.getAttribute("data-theme") == "dark",
         onclick: (event) => {
           setDataThemeAttribute(event.target.checked ? "dark" : "light");
         },

@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import modal from "../modal";
@@ -85,5 +85,44 @@ describe("modal", () => {
     dialog.setAttribute("title", "Edit");
     await nextFrame();
     expect(location.search).toBe("");
+  });
+
+  it("the back button closes it, forward opens it again", async () => {
+    const { dialog } = open();
+    await nextFrame();
+    const length = history.length;
+    dialog.showModal();
+    await nextFrame();
+    expect(history.length).toBe(length + 1);
+    history.back();
+    await vi.waitFor(() => expect(dialog.open).toBe(false));
+    expect(location.search).toBe("");
+    // Closed by the back button: no new page in the history
+    await nextFrame();
+    expect(history.length).toBe(length + 1);
+    history.forward();
+    await vi.waitFor(() => expect(dialog.open).toBe(true));
+    dialog.close();
+  });
+
+  it("opened from the url: no page added to the history", async () => {
+    history.replaceState({}, "", "?modal=edit");
+    const length = history.length;
+    const { dialog } = open();
+    await nextFrame();
+    expect(dialog.open).toBe(true);
+    await nextFrame();
+    expect(history.length).toBe(length);
+    dialog.close();
+  });
+
+  it("opened along another change of attribute: the url follows", async () => {
+    const { dialog } = open();
+    await nextFrame();
+    dialog.setAttribute("title", "Edit");
+    dialog.showModal();
+    await nextFrame();
+    expect(new URLSearchParams(location.search).get("modal")).toBe("edit");
+    dialog.close();
   });
 });
