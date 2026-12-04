@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterAll } from "vitest";
+import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 
 import BauRouter, { isRouterLink } from "../bau-router";
 
@@ -14,6 +14,8 @@ const router = BauRouter({
       action: () => "items",
       children: [{ path: "([^/]+)", action: ({ match }) => `item ${decodeURIComponent(match[1])}` }],
     },
+    // A path given as a RegExp, with a named group
+    { path: /users\/(?<id>\d+)/, action: ({ match }) => `user ${match.groups.id}` },
   ],
   notFoundRoute: "not found",
   onLocationChange: ({ router }) =>
@@ -53,6 +55,8 @@ describe("BauRouter", () => {
     expect(router.resolve({ pathname: "/about" })).toBe("about");
     expect(router.resolve({ pathname: "/items" })).toBe("items");
     expect(router.resolve({ pathname: "/items/a%20b" })).toBe("item a b");
+    expect(router.resolve({ pathname: "/users/7" })).toBe("user 7");
+    expect(router.resolve({ pathname: "/users/abc" })).toBe("not found");
     expect(router.resolve({ pathname: "/nowhere" })).toBe("not found");
   });
 
@@ -257,6 +261,17 @@ describe("a click on a link", () => {
     expect(click(icon)).toBe(true);
     expect(window.location.pathname).toBe("/about");
     expect(resolved).toEqual(["about"]);
+  });
+
+  it("scrolls to the top for another path, not for another query", () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    click(link({ href: "/about" }));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0 });
+    click(link({ href: "?tab=2" }));
+    expect(window.location.search).toBe("?tab=2");
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    scrollTo.mockRestore();
   });
 
   it("outside a link is left alone", () => {
