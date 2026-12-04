@@ -17,13 +17,15 @@ const compile = (strings, args) =>
 
 export default function BauCss(input) {
   let { document } = input?.window ?? window;
+  // A shadow root, given as target, has its own ids: look the styles up there
+  let root = input?.target?.getElementById ? input.target : document;
 
   const doIt =
     (styleMake) =>
     (strings, ...args) => {
       const compiled = compile(strings, args);
       const name = toHash(compiled);
-      !document.getElementById(name) &&
+      !root.getElementById(name) &&
         addStyle(document, input?.target, name, styleMake(name, compiled));
       return name;
     };
