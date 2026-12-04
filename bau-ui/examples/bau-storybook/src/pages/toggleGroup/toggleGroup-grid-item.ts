@@ -23,18 +23,16 @@ export default (context: Context, options?: any) => {
 
     return ToggleGroup(
       { ...props, onChange },
-      groups.map(
-        ({ label, value }) =>
-          () =>
-            Toggle(
-              {
-                ...props,
-                value,
-                selected: selectedState.val.includes(value),
-                "area-label": label,
-              },
-              label
-            )
+      groups.map(({ label, value }) =>
+        Toggle(
+          {
+            ...props,
+            value,
+            selected: () => selectedState.val.includes(value),
+            "aria-label": label,
+          },
+          label
+        )
       )
     );
   };

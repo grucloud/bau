@@ -22,6 +22,9 @@ const colorsToCss = () =>
 `
   ).join("\n");
 
+// The ids of the listboxes and their options
+let selectCount = 0;
+
 export default function (context, componentOptions = {}) {
   const { bau, css } = context;
   const { div, li, select, option } = bau.tags;
@@ -80,96 +83,120 @@ export default function (context, componentOptions = {}) {
       defaultOption ? getOptionLabel(defaultOption) : label
     );
     const openState = bau.state(false);
-    const itemIndexActive = bau.state(0);
+    const indexOf = (option) =>
+      option
+        ? options.findIndex(
+            (opt) => getOptionValue(opt) == getOptionValue(option)
+          )
+        : -1;
+    // The option chosen, and the one the arrow keys are on
+    const selectedIndex = bau.state(indexOf(defaultOption));
+    const itemIndexActive = bau.state(Math.max(selectedIndex.val, 0));
 
+    const id = `select-${++selectCount}`;
+    const optionId = (index) => `${id}-option-${index}`;
+
+    // The focus goes to the list of options, which tells the active one with
+    // aria-activedescendant; closing the dialog gives it back to the button
     const dialogOpen = () => {
+      itemIndexActive.val = Math.max(selectedIndex.val, 0);
       popoverEl.openDialog();
-      popoverEl.focus();
+      listEl.focus();
       openState.val = true;
     };
-
     const dialogClose = () => {
       popoverEl.closeDialog();
       openState.val = false;
     };
-
+    // Closed by Escape or a click outside too
     const onClose = () => {
       openState.val = false;
     };
-
     const onclickButton = (event) => {
       popoverEl.open ? dialogClose() : dialogOpen();
       event.preventDefault();
     };
 
-    const onclickItem =
-      ({ option, index }) =>
-      (event) => {
-        inputState.val = getOptionLabel(option);
-        selectEl.value = getOptionValue(option);
-        selectEl.setCustomValidity("");
-        itemIndexActive.val = index;
-        dialogClose();
-        onSelect(option);
-        event.preventDefault();
-      };
+    const choose = (index) => {
+      const option = options[index];
+      inputState.val = getOptionLabel(option);
+      selectEl.value = getOptionValue(option);
+      selectEl.setCustomValidity("");
+      selectedIndex.val = index;
+      itemIndexActive.val = index;
+      dialogClose();
+      onSelect(option);
+    };
 
+    const onclickItem = (index) => (event) => {
+      choose(index);
+      event.preventDefault();
+    };
+
+    const last = () => options.length - 1;
     const onkeydown = (event) => {
       if (!popoverEl.open) {
+        // The arrow keys open it too; Enter and Space click the button
+        if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+          event.preventDefault();
+          dialogOpen();
+        }
+        return;
+      }
+      const moves = {
+        ArrowDown: () =>
+          itemIndexActive.val < last() ? itemIndexActive.val + 1 : 0,
+        ArrowUp: () =>
+          itemIndexActive.val <= 0 ? last() : itemIndexActive.val - 1,
+        Home: () => 0,
+        End: last,
+      };
+      if (moves[event.key]) {
+        itemIndexActive.val = moves[event.key]();
+        listEl
+          .querySelector(`#${optionId(itemIndexActive.val)}`)
+          ?.scrollIntoView({ block: "nearest" });
+      } else if (event.key == "Enter" || event.key == " ") {
+        choose(itemIndexActive.val);
+      } else if (event.key == "Escape") {
+        dialogClose();
+      } else {
+        // Tab and the other keys keep their default
         return;
       }
       event.preventDefault();
-      switch (event.key) {
-        case "Escape":
-          dialogClose();
-          break;
-        case "ArrowDown":
-          if (itemIndexActive.val < options.length - 1) {
-            itemIndexActive.val++;
-          } else {
-            itemIndexActive.val = 0;
-          }
-          break;
-        case "ArrowUp":
-          if (itemIndexActive.val <= 0) {
-            itemIndexActive.val = options.length - 1;
-          } else {
-            itemIndexActive.val--;
-          }
-          break;
-        case "Enter":
-          if (popoverEl.open) {
-            inputState.val = getOptionLabel(options[itemIndexActive.val]);
-            selectEl.value = getOptionValue(options[itemIndexActive.val]);
-            onSelect(options[itemIndexActive.val]);
-            dialogClose();
-          } else {
-            dialogOpen();
-          }
-          break;
-      }
     };
 
-    const Content = () =>
-      List(
-        { tabindex: "0", class: [color, variant] },
-        options.map((option, index) =>
-          li(
-            {
-              class: () => itemIndexActive.val == index && "active",
-              onclick: onclickItem({ option, index }),
-            },
-            Option(option)
-          )
+    const listEl = List(
+      {
+        id: `${id}-listbox`,
+        role: "listbox",
+        tabindex: "-1",
+        "aria-label": label,
+        "aria-activedescendant": () => optionId(itemIndexActive.val),
+        class: [color, variant],
+      },
+      options.map((option, index) =>
+        li(
+          {
+            id: optionId(index),
+            role: "option",
+            "aria-selected": () => String(selectedIndex.val == index),
+            class: () => [itemIndexActive.val == index && "active"],
+            onclick: onclickItem(index),
+          },
+          Option(option)
         )
-      );
+      )
+    );
 
     const buttonEl = Button(
       {
         type: "button",
         role: "combobox",
-        "aria-autocomplete": "list",
-        "aria-expanded": openState,
+        "aria-haspopup": "listbox",
+        "aria-controls": `${id}-listbox`,
+        "aria-expanded": () => String(openState.val),
         "aria-label": label,
         onclick: onclickButton,
         color,
@@ -178,17 +205,18 @@ export default function (context, componentOptions = {}) {
         class: loading == true && "loading",
         disabled: loading,
       },
-      () => !inputState.val && label,
+      // The label, until an option is selected
       inputState,
       () => loading == true && Spinner({ visibility: loading })
     );
 
     const popoverEl = Popover({
-      // id,
+      "aria-label": label,
       triggerEl: buttonEl,
-      contentEl: Content(),
+      contentEl: listEl,
       onClose,
     });
+
     // Hidden select, required to save the value.
     const selectEl = select(
       // Hidden from assistive technologies too: the button is the combobox

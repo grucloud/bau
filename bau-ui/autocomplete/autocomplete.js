@@ -20,6 +20,9 @@ const colorsToCss = () =>
   `
   ).join("\n");
 
+// The ids of the listboxes and their options
+let autocompleteCount = 0;
+
 export default function (context, componentOptions = {}) {
   const { bau, css } = context;
   const { div, li } = bau.tags;
@@ -120,9 +123,12 @@ export default function (context, componentOptions = {}) {
     const oninput = (event) => {
       const { value } = event.target;
       inputState.val = value;
+      itemIndexActive.val = 0;
       if (value) {
+        // The text as typed, not a regular expression: "(" is a character
+        const text = value.toLowerCase();
         optionsFilteredState.val = options.filter((option) =>
-          getOptionLabel(option).match(new RegExp(`${value}`, "i"))
+          getOptionLabel(option).toLowerCase().includes(text)
         );
       } else {
         optionsFilteredState.val = options;
@@ -157,6 +163,7 @@ export default function (context, componentOptions = {}) {
       switch (event.key) {
         case "Escape":
           dialogClose();
+          event.preventDefault();
           break;
         case "ArrowDown":
           if (itemIndexActive.val < optionsFilteredState.val.length - 1) {
@@ -174,30 +181,32 @@ export default function (context, componentOptions = {}) {
           }
           scrollIntoView();
           break;
-        case "Enter":
-          if (popoverEl.open) {
-            saveOption(optionsFilteredState.val[itemIndexActive.val]);
-            dialogClose();
-          } else {
-            dialogOpen();
-          }
+        case "Enter": {
+          // The input is in the dialog: it is open. No option when none
+          // matches the text
+          const option = optionsFilteredState.val[itemIndexActive.val];
+          option && saveOption(option);
+          dialogClose();
           event.preventDefault();
           break;
+        }
       }
     };
 
+    const listboxId = `${id ?? `autocomplete-${++autocompleteCount}`}-listbox`;
+    const optionId = (index) => `${listboxId}-option-${index}`;
+
+    // Opens the dialog of the combobox, the input with its listbox
     const buttonEl = Button(
       {
         type: "button",
-        role: "combobox",
-        "aria-autocomplete": "list",
-        "aria-expanded": openState,
-        "aria-label": label,
+        "aria-haspopup": "dialog",
+        "aria-expanded": () => String(openState.val),
         onclick: onclickButton,
         variant,
         color,
         size,
-        class: loading == true && "loading",
+        class: [loading == true && "loading"],
         disabled: loading,
       },
       () => (selectedState.val ? getOptionLabel(selectedState.val) : label),
@@ -213,8 +222,15 @@ export default function (context, componentOptions = {}) {
       autocapitalize: "none",
       spellcheck: false,
       role: "combobox",
+      "aria-label": label,
       "aria-autocomplete": "list",
-      "aria-expanded": openState,
+      "aria-controls": listboxId,
+      // The listbox is shown with the input
+      "aria-expanded": "true",
+      "aria-activedescendant": () =>
+        optionsFilteredState.val.length && itemIndexActive.val >= 0
+          ? optionId(itemIndexActive.val)
+          : "",
       oninput,
       onkeydown,
       ...props,
@@ -231,8 +247,8 @@ export default function (context, componentOptions = {}) {
       tabindex: -1,
       defaultValue: defaultOption && getOptionValue(defaultOption),
       required,
-      "aria-hidden": false,
-      "aria-label": name,
+      // For the form only: the combobox is the input of the dialog
+      "aria-hidden": "true",
       name,
     });
 
@@ -241,10 +257,19 @@ export default function (context, componentOptions = {}) {
       inputEl,
       () =>
         List(
-          { class: [variant, color, size] },
+          {
+            id: listboxId,
+            role: "listbox",
+            "aria-label": label,
+            class: [variant, color, size],
+          },
           optionsFilteredState.val.map((option, index) =>
             li(
               {
+                id: optionId(index),
+                role: "option",
+                "aria-selected": () =>
+                  String(!!isOptionSelected(selectedState)(option)),
                 class: () => [
                   itemIndexActive.val == index && "active",
                   isOptionSelected(selectedState)(option) && "selected",
@@ -259,6 +284,7 @@ export default function (context, componentOptions = {}) {
 
     const popoverEl = Popover({
       id,
+      "aria-label": label,
       triggerEl: buttonEl,
       contentEl,
       onClose,

@@ -97,6 +97,8 @@ export default function (context, options = {}) {
               otherProps.class,
             ],
         },
+        role: "progressbar",
+        "aria-label": "Loading",
         version: "1.1",
         x: "0px",
         y: "0px",

@@ -32,6 +32,7 @@ export default function (context, options = {}) {
     ] = toPropsAndChildren(args);
     return div(
       {
+        ...(!children?.length && { role: "separator" }),
         ...props,
         class: ["divider", size, className, options?.class, props?.class],
       },

@@ -68,6 +68,7 @@ export default function (context, options = {}) {
       // Use options to set the component size,
       variant = options.variant ?? "outline",
       color = options.color ?? "neutral",
+      size = options.size ?? "md",
       ...otherProps
     } = props;
 
@@ -77,11 +78,12 @@ export default function (context, options = {}) {
       class: [
         "input",
         options.class,
-        options.size ?? "md",
+        size,
         color,
         variant,
         className,
-        Array.isArray(props.class) ? props.class?.join(" ") : props.class,
+        // An array is flattened, its empty values left out
+        props.class,
       ],
     });
   };

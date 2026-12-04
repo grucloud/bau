@@ -48,7 +48,7 @@ export default function (context, options = {}) {
     ({ text }) =>
     ({ name, label, href }) =>
       a(
-        { href: `${config.base}${href}` },
+        { href: `${config?.base ?? ""}${href}` },
         span({ class: "sublabel" }, text),
         div({ class: `label ${text}` }, label ?? name)
       );

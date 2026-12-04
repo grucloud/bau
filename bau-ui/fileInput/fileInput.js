@@ -28,6 +28,10 @@ export default function (context, options = {}) {
           filter: brightness(var(--brightness-hover));
         }
       }
+      & label:has(input:focus-visible) {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+      }
     `,
     disabled: css`
       & label {

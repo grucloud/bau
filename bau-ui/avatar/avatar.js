@@ -5,16 +5,6 @@ export default function (context, options = {}) {
   const { bau, css } = context;
   const { div, img } = bau.tags;
 
-  const loadingState = bau.state(true);
-  const errorState = bau.state(false);
-
-  const onload = () => (loadingState.val = false);
-
-  const onerror = (event) => {
-    loadingState.val = false;
-    errorState.val = true;
-  };
-
   const className = css`
     display: inline-flex;
     justify-content: center;
@@ -58,6 +48,16 @@ export default function (context, options = {}) {
       },
       children,
     ] = toPropsAndChildren(args);
+
+    // Each avatar loads its own image
+    const loadingState = bau.state(true);
+    const errorState = bau.state(false);
+    const onload = () => (loadingState.val = false);
+    const onerror = () => {
+      loadingState.val = false;
+      errorState.val = true;
+    };
+
     const Skeleton = skeleton(context, {
       class: [
         css`

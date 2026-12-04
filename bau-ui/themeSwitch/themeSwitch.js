@@ -106,7 +106,9 @@ export default function (context, options = {}) {
 
     return input(
       {
-        required: "required",
+        // Read as "Dark theme, switch, on"
+        role: "switch",
+        "aria-label": "Dark theme",
         title: "Switch Theme",
         name: "theme-switch",
         ...props,

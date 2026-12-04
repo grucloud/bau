@@ -71,6 +71,10 @@ export default function (context, options = {}) {
       content: "";
       transform: translate(0%, -50%);
     }
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
     &:hover {
       filter: brightness(var(--brightness-hover));
     }
@@ -119,6 +123,7 @@ export default function (context, options = {}) {
     ] = toPropsAndChildren(args);
     return input(
       {
+        role: "switch",
         ...props,
         class: [
           "switch",

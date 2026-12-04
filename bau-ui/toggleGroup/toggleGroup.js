@@ -59,7 +59,9 @@ export default function (context, options = {}) {
     const selectedSet = new Set();
 
     const onclick = (event) => {
-      const { value } = event.target;
+      const toggle = event.target.closest("button");
+      if (!toggle) return;
+      const { value } = toggle;
       if (exclusive) {
         selectedSet.clear();
         selectedSet.add(value);
@@ -75,6 +77,7 @@ export default function (context, options = {}) {
 
     return div(
       {
+        role: "group",
         ...props,
         class: [
           "toggle-group",

@@ -1,4 +1,8 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
+import { controlIn, onkeydownButton } from "../utils/control.js";
+
+// The ids of the contents, for aria-controls
+let contentCount = 0;
 
 export default function (context, options = {}) {
   const { bau, css } = context;
@@ -31,13 +35,15 @@ export default function (context, options = {}) {
       background-color: inherit;
       will-change: height;
       transition: height var(--transition-fast) ease-out;
-      overflow-y: scroll;
+      /* Clipped while it opens or closes: not a scroll area, which the
+         keyboard would stop on */
+      overflow: hidden;
     }
   `;
 
-  const collapseOrExpandSection = ({ element, closeState }) => {
+  const collapseOrExpandSection = ({ element, open }) => {
     if (element.scrollHeight == 0) return;
-    closeState.val ? collapseSection(element) : expandSection(element);
+    open ? expandSection(element) : collapseSection(element);
   };
 
   function collapseSection(element) {
@@ -69,11 +75,43 @@ export default function (context, options = {}) {
         Header,
         Content,
         expanded = false,
+        // Open or closed: a state of the caller, like an accordion, or its own
+        openState = bau.state(expanded),
+        onToggle,
         ...props
       },
     ] = toPropsAndChildren(args);
 
-    const closeState = bau.state(!expanded);
+    const contentId = `collapsible-content-${++contentCount}`;
+    const toggle = () => {
+      openState.val = !openState.val;
+      onToggle?.({ open: openState.val });
+    };
+
+    // The keyboard reaches the header through its control, a button or a
+    // link, which tells whether the content is shown. A header without one,
+    // a text, is the button itself. A button first: a header with a link and
+    // a button to expand, like a menu.
+    const headerContent = Header();
+    const control =
+      Content &&
+      (controlIn(headerContent, "button") ??
+        controlIn(headerContent, "button, a[href]"));
+    if (control) {
+      control.setAttribute("aria-controls", contentId);
+      bau.derive(() =>
+        control.setAttribute("aria-expanded", String(openState.val))
+      );
+    }
+    const headerButtonProps = Content &&
+      !control && {
+        role: "button",
+        tabindex: "0",
+        "aria-controls": contentId,
+        "aria-expanded": () => String(openState.val),
+        onkeydown: onkeydownButton(toggle),
+      };
+
     return div(
       {
         ...props,
@@ -81,27 +119,31 @@ export default function (context, options = {}) {
       },
       div(
         {
+          ...headerButtonProps,
           class: () => [
             "header",
-            Content ? (closeState.val ? "close" : "open") : "",
+            Content ? (openState.val ? "open" : "close") : "",
           ],
           onclick: (event) => {
-            closeState.val = !closeState.val;
+            toggle();
+            // A collapsible in a collapsible: only the one clicked
             event.stopPropagation();
           },
         },
-        Header()
+        headerContent
       ),
       div(
         {
+          id: contentId,
           class: "content",
-          role: "region",
+          // Closed: out of the Tab order and of the screen readers
+          inert: () => !openState.val,
           bauMounted: ({ element }) => {
-            closeState.val && (element.style.height = "0px");
+            !openState.val && (element.style.height = "0px");
           },
-          "aria-expanded": ({ element }) => {
-            collapseOrExpandSection({ element, closeState });
-            return !closeState.val;
+          "data-open": ({ element }) => {
+            collapseOrExpandSection({ element, open: openState.val });
+            return openState.val;
           },
         },
         Content && Content()

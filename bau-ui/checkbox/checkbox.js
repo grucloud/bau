@@ -14,6 +14,10 @@ export default function (context, options = {}) {
     transition: all var(--transition-fast) ease-in-out;
     box-shadow: var(--shadow-s);
     position: relative;
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
     &:hover {
       transform: scale(1.05);
       filter: brightness(var(--brightness-hover));

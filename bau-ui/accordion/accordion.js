@@ -78,55 +78,44 @@ export default function (context, options = {}) {
       },
     ] = toPropsAndChildren(args);
 
-    const itemNameState = bau.state("");
-
     const Collapsible = collapsible(context, { size, variant, color });
 
-    const onclick = (name) => (event) => {
-      if (itemNameState.val == name) {
-        itemNameState.val = "";
-      } else {
-        itemNameState.val = name;
-      }
-    };
+    // One section open at a time
+    const openStates = data.map(() => bau.state(false));
+    const onToggle =
+      (index) =>
+      ({ open }) =>
+        open &&
+        openStates.forEach((state, i) => i != index && (state.val = false));
 
-    const AccordionItem = (item) => {
+    const AccordionItem = (item, index) => {
       const { Header, Content, name } = item;
+      const openState = openStates[index];
+
+      // The collapsible gives the button aria-expanded and aria-controls
       const AccordionHeader = () =>
         h3(
-          {
-            class: () => itemNameState.val == name && "active",
-          },
-          button(
-            {
-              type: "button",
-              "aria-controls": `bau-${name}`,
-              "aria-expanded": ({ element }) => itemNameState.val == name,
-            },
-            Header(item)
-          )
+          { class: () => [openState.val && "active"] },
+          button({ type: "button" }, Header(item))
         );
 
       const AccordionContent = () =>
         div(
-          {
-            id: `bau-${name}`,
-            "data-state": ({ element }) => {
-              const open = itemNameState.val == name;
-              return open;
-            },
-          },
+          { id: `bau-${name}`, "data-state": () => openState.val },
           Content(item)
         );
 
       return li(
-        {
-          class: [color, variant, size],
-          onclick: onclick(name),
-        },
-        Collapsible({ Header: AccordionHeader, Content: AccordionContent })
+        { class: [color, variant, size] },
+        Collapsible({
+          Header: AccordionHeader,
+          Content: AccordionContent,
+          openState,
+          onToggle: onToggle(index),
+        })
       );
     };
+
     return div(
       {
         class: ["accordion", className, options?.class, props.class],

@@ -108,7 +108,8 @@ export default function (context, options = {}) {
           color,
           className,
           options.class,
-          Array.isArray(props.class) ? props.class?.join(" ") : props.class,
+          // An array is flattened, its empty values left out
+          props.class,
         ],
         href,
       },

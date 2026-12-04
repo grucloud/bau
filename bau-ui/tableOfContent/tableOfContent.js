@@ -58,10 +58,12 @@ export default function (context, options = {}) {
     }
   `;
 
-  const TocItem = ({ value, id, children = [] }) => {
+  const TocItem = ({ value, id, children }) => {
     const link = a({
       class: () => (activeHeadingId.val == id ? "active" : ""),
-      href: `#${id}`,
+      href: `#${encodeURIComponent(id)}`,
+      // The section read
+      "aria-current": () => (activeHeadingId.val == id ? "location" : "false"),
     });
     link.innerHTML = value;
     return li(
@@ -83,14 +85,17 @@ export default function (context, options = {}) {
     let parents = [parentNode];
     [...headings].forEach((heading) => {
       const level = headerLevel(heading);
-      heading.setAttribute("id", heading.textContent);
+      // The id of the heading, else its text: the target of the link
+      if (!heading.id) {
+        heading.setAttribute("id", heading.textContent);
+      }
       //TODO
       if (heading.innerHTML.includes("<button")) {
         return;
       }
       newNode = {
         value: heading.innerHTML,
-        id: heading.id ?? heading.textContent,
+        id: heading.id,
         children: [],
       };
       if (levelCurrent == level) {
@@ -101,7 +106,8 @@ export default function (context, options = {}) {
         parentNode = nodeCurrent;
         nodeCurrent.children.push(newNode);
         nodeCurrent = newNode;
-      } else if (levelCurrent > level) {
+      } else {
+        // Up a level
         parentNode = parents[level - 1];
         parents = parents.slice(0, level - 1);
         parentNode.children.push(newNode);
@@ -128,20 +134,19 @@ export default function (context, options = {}) {
 
     const handleScroll = debounce(() => {
       const headings = contentEl.querySelectorAll(headerSelector);
+      // The first heading not scrolled out at the top
       const activeHeading = [...headings].find((heading) => {
         const { top, height } = heading.getBoundingClientRect();
-        //TODO
-        if (top + height > 60) {
-          return true;
-        }
+        return top + height > 60;
       });
       if (activeHeading) {
-        activeHeadingId.val = activeHeading?.id;
+        activeHeadingId.val = activeHeading.id;
       }
     }, 100);
 
     return nav(
       {
+        "aria-label": "Table of contents",
         ...props,
         class: [
           "tableOfContent",

@@ -1,6 +1,7 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 
 import { Colors } from "../constants.js";
+import { onUrlChange } from "../utils/urlChange.js";
 
 const colorsToCss = () => Colors.map((color) => ``).join("\n");
 
@@ -97,7 +98,7 @@ export default function (context, options = {}) {
         color,
         variant = "plain",
         size,
-        stepperDefs = [],
+        stepperDefs,
         stepperName,
         activeStepIndex = bau.state(0),
         ...props
@@ -110,16 +111,6 @@ export default function (context, options = {}) {
 
     const stepsCreatedState = bau.state([]);
 
-    window.history.pushState = new Proxy(window.history.pushState, {
-      apply: (target, thisArg, argArray) => {
-        target.apply(thisArg, argArray);
-        const url = argArray[2] ?? "";
-        if (["?", "#"].includes(url[0])) {
-          hashchange();
-        }
-      },
-    });
-
     const stepperCurrentState = bau.derive(
       () => stepperState.val[activeStepIndex.val]
     );
@@ -128,6 +119,9 @@ export default function (context, options = {}) {
       const { Header, disabled, name, index } = stepper;
       return li(
         {
+          // The current step, for the screen readers
+          "aria-current": () =>
+            stepperCurrentState.val.name == name ? "step" : "false",
           class: () => [
             stepperCurrentState.val.name == name && "active",
             activeStepIndex.val < index && "not-completed",
@@ -160,15 +154,14 @@ export default function (context, options = {}) {
     };
 
     hashchange();
+    let removeUrlListener;
 
     return div(
       {
-        bauMounted: ({ element }) => {
-          window.addEventListener("popstate", hashchange);
+        bauMounted: () => {
+          removeUrlListener = onUrlChange(window, hashchange);
         },
-        bauUnmounted: () => {
-          window.removeEventListener("popstate", hashchange);
-        },
+        bauUnmounted: () => removeUrlListener?.(),
         class: [
           "stepper",
           variant,

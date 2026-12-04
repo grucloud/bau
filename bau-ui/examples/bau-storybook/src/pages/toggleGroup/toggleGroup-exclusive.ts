@@ -42,17 +42,15 @@ export default (context: Context) => {
       article(
         ToggleGroup(
           { exclusive: true, onChange },
-          groups.map(
-            ({ label, value }) =>
-              () =>
-                Toggle(
-                  {
-                    value,
-                    name: label,
-                    selected: selectedState.val.includes(value),
-                  },
-                  label
-                )
+          groups.map(({ label, value }) =>
+            Toggle(
+              {
+                value,
+                name: label,
+                selected: () => selectedState.val.includes(value),
+              },
+              label
+            )
           )
         )
       ),

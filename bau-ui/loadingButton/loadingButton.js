@@ -56,6 +56,7 @@ export default function (context, options = {}) {
         Button(
           {
             ...props,
+            "aria-busy": loading ? "true" : "false",
             class: [
               "loadingButton",
               size,
@@ -67,7 +68,13 @@ export default function (context, options = {}) {
               props?.class,
             ],
           },
-          Spinner({ size, variant, color, visibility: loading }),
+          Spinner({
+            size,
+            variant,
+            color,
+            visibility: loading,
+            "aria-hidden": "true",
+          }),
           span({ class: loading && "loading" }, children)
         ),
     });

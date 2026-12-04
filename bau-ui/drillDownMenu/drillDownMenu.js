@@ -65,7 +65,7 @@ const createStyles = ({ keyframes }) => {
 export default function (context, options = {}) {
   const { bau, css, window, config } = context;
   const { base = "", hashBased = false } = options;
-  const baseUrl = `${config.base}${base}`;
+  const baseUrl = `${config?.base ?? ""}${base}`;
   const backHref = (currentTree) =>
     currentTree.parentTree.data?.href ??
     currentTree.parentTree.children[0].data.href;
@@ -82,6 +82,7 @@ export default function (context, options = {}) {
             flex-grow: 0;
           `,
           "data-buttonback": true,
+          "aria-label": "Back",
         },
         "\u2190"
       ),
@@ -106,12 +107,14 @@ export default function (context, options = {}) {
       data: { name, href },
       children = [],
     },
+    isCurrent,
   }) =>
     Button(
       {
         size,
         href: `${baseUrl}${href}`,
         "data-ischild": !children.length,
+        "aria-current": () => (isCurrent() ? "page" : "false"),
       },
       name
     );
@@ -182,17 +185,20 @@ export default function (context, options = {}) {
   }) =>
     List(
       { class: [variant, color, size] },
-      children.map((subTree) =>
-        li(
+      children.map((subTree) => {
+        // The page shown
+        const isCurrent = () =>
+          isActive({ pathname: pathnameState.val, subTree });
+        return li(
           {
             class: () => [
               subTree.children && "has-children",
-              isActive({ pathname: pathnameState.val, subTree }) && "active",
+              isCurrent() && "active",
             ],
           },
-          renderMenuItem({ variant, color, size, subTree })
-        )
-      )
+          renderMenuItem({ variant, color, size, subTree, isCurrent })
+        );
+      })
     );
 
   const Menu = ({ variant, color, size, currentTree, pathnameState }) => {
@@ -255,9 +261,10 @@ export default function (context, options = {}) {
     const nodeNameState = bau.state(JSON.stringify(_currentTree.data));
 
     let _direction;
-    window.document.addEventListener("click", (event) => {
+    // A link of the menu, or of the page, shows the menu of its page
+    const onclickDocument = (navEl) => (event) => {
       const { target } = event;
-      const anchor = target.closest("a");
+      const anchor = target.closest?.("a");
       if (!anchor) return;
       const href = anchor.getAttribute("href");
       if (
@@ -266,15 +273,40 @@ export default function (context, options = {}) {
         !href.startsWith("#") &&
         !href.startsWith("?")
       ) {
+        const previousTree = _currentTree;
+        const previousNodeName = nodeNameState.val;
         _currentTree = findInitialTree({
           tree,
           pathname: pathFromHref(event),
         });
         nodeNameState.val = JSON.stringify(_currentTree.data);
         pathnameState.val = pathFromHref({ target });
+        // Another menu is shown
+        if (
+          nodeNameState.val != previousNodeName &&
+          navEl.contains(window.document.activeElement)
+        ) {
+          focusAfterRender({ navEl, previousTree });
+        }
       }
-    });
+    };
 
+    // The link that had the focus is gone with its menu: the focus goes to
+    // the item left when going back, else to the first item
+    const focusAfterRender = ({ navEl, previousTree }) =>
+      window.requestAnimationFrame(() => {
+        const menuEl = navEl.querySelector(".drillDownMenu:not([cloned])");
+        const links = [...menuEl.querySelectorAll("li a[href]")];
+        const previousHref = `${baseUrl}${previousTree.data?.href}`;
+        const linkEl =
+          (_direction == -1 &&
+            links.find((link) => link.getAttribute("href") == previousHref)) ||
+          links[0] ||
+          menuEl.querySelector("a[href]");
+        linkEl?.focus();
+      });
+
+    let removeListener;
     const onclick = (event) => {
       const { buttonback, ischild } = event.target.dataset;
       if (buttonback == "true") {
@@ -310,6 +342,8 @@ export default function (context, options = {}) {
 
     return nav(
       {
+        "aria-label": "Menu",
+        ...otherProps,
         class: [
           className,
           variant,
@@ -319,6 +353,13 @@ export default function (context, options = {}) {
           otherProps.class,
         ],
         onclick,
+        bauMounted: ({ element }) => {
+          const listener = onclickDocument(element);
+          window.document.addEventListener("click", listener);
+          removeListener = () =>
+            window.document.removeEventListener("click", listener);
+        },
+        bauUnmounted: () => removeListener?.(),
       },
       Animate(
         {

@@ -1,6 +1,7 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 
 import { Colors } from "../constants.js";
+import { onUrlChange } from "../utils/urlChange.js";
 
 const colorsToCss = () =>
   Colors.map(
@@ -11,7 +12,9 @@ const colorsToCss = () =>
 `
   ).join("\n");
 
-export default function (context, options = {}) {
+let tabsCount = 0;
+
+export default function (context, options) {
   const { bau, css, window } = context;
   const { tabDefs } = options;
   const { div, ul, li, a } = bau.tags;
@@ -39,6 +42,11 @@ export default function (context, options = {}) {
           padding: 0.6rem 1rem 0.6rem 1rem;
           color: inherit;
           text-decoration: none;
+          /* Inside the li, which hides its overflow */
+          &:focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: -2px;
+          }
         }
         text-align: center;
         color: inherit;
@@ -95,31 +103,25 @@ export default function (context, options = {}) {
     const tabByName = (name) => tabsState.val.find((tab) => tab.name == name);
     const tabCurrentState = bau.state(tabDefs[0]);
 
+    const tabsId = `tabs-${++tabsCount}`;
+    const panelId = `${tabsId}-panel`;
+    // An id has no space: the name is encoded
+    const tabId = (name) => `${tabsId}-tab-${encodeURIComponent(name)}`;
+
     const hashchange = () => {
-      //console.log("tabs hashchange");
       const search = new URLSearchParams(window.location.search);
       const tabName = search.get(tabsKey) ?? tabDefs[0].name;
+      const nextTab = tabByName(tabName);
 
-      if (tabName != tabCurrentState.val.name) {
-        const nextTab = tabByName(tabName);
+      if (nextTab && tabName != tabCurrentState.val.name) {
         tabCurrentState.val.exit?.call();
         tabCurrentState.val = nextTab;
-        nextTab?.enter?.call();
+        nextTab.enter?.call();
       }
     };
 
     hashchange();
-
-    window.history.pushState = new Proxy(window.history.pushState, {
-      apply: (target, thisArg, argArray) => {
-        target.apply(thisArg, argArray);
-        const url = argArray[2] ?? "";
-        //console.log("tabs pushState ", url);
-        if (["?", "#"].includes(url[0])) {
-          hashchange();
-        }
-      },
-    });
+    let removeUrlListener;
 
     const buildHref = (nextTab) => {
       const search = new URLSearchParams(window.location.search);
@@ -128,17 +130,64 @@ export default function (context, options = {}) {
       return `?${search.toString()}`;
     };
 
+    // The tab is in the url, for the back button and the links
+    const selectTab = ({ name, disabled }) => {
+      if (!disabled && name != tabCurrentState.val.name) {
+        window.history.pushState({}, "", buildHref(name));
+      }
+    };
+
     const TabHeader = (tab) => {
       const { Header, disabled, name } = tab;
+      const selected = () => tabCurrentState.val.name == name;
       return li(
         {
-          class: () => [
-            tabCurrentState.val.name == name && "active",
-            disabled && "disabled",
-          ],
+          role: "presentation",
+          class: () => [selected() && "active", disabled && "disabled"],
         },
-        a({ href: buildHref(name) }, Header(tab))
+        a(
+          {
+            role: "tab",
+            id: tabId(name),
+            href: buildHref(name),
+            "aria-controls": panelId,
+            "aria-selected": () => String(selected()),
+            "aria-disabled": disabled ? "true" : undefined,
+            // One Tab stop: the selected tab; the arrow keys move between them
+            tabindex: () => (selected() ? "0" : "-1"),
+            onclick: (event) => {
+              const { button, metaKey, ctrlKey, shiftKey, altKey } = event;
+              // Opened in another tab or window by the browser
+              if (button || metaKey || ctrlKey || shiftKey || altKey) return;
+              event.preventDefault();
+              selectTab(tab);
+            },
+          },
+          Header(tab)
+        )
       );
+    };
+
+    // The arrow keys, Home and End select a tab, the disabled ones are skipped
+    const onkeydown = (event) => {
+      const enabled = tabsState.val.filter(({ disabled }) => !disabled);
+      const index = enabled.findIndex(
+        ({ name }) => name == tabCurrentState.val.name
+      );
+      const last = enabled.length - 1;
+      const nextIndex = {
+        ArrowRight: index >= last ? 0 : index + 1,
+        ArrowDown: index >= last ? 0 : index + 1,
+        ArrowLeft: index <= 0 ? last : index - 1,
+        ArrowUp: index <= 0 ? last : index - 1,
+        Home: 0,
+        End: last,
+      }[event.key];
+      if (nextIndex == undefined || !enabled[nextIndex]) return;
+      event.preventDefault();
+      const nextTab = enabled[nextIndex];
+      selectTab(nextTab);
+      document.getElementById(tabId(nextTab.name))?.focus();
     };
 
     const rootEl = div(
@@ -152,22 +201,27 @@ export default function (context, options = {}) {
           options?.class,
           props.class,
         ],
-        bauMounted: ({ element }) => {
-          window.addEventListener("popstate", hashchange);
+        bauMounted: () => {
+          removeUrlListener = onUrlChange(window, hashchange);
         },
-        bauUnmounted: () => {
-          window.removeEventListener("popstate", hashchange);
-        },
+        bauUnmounted: () => removeUrlListener?.(),
       },
       // Header
-      bau.loop(tabsState, ul(), TabHeader),
-      bau.bind({
-        deps: [tabCurrentState],
-        render:
-          () =>
-          ({ Content }) =>
-            Content ? Content(props) : "",
-      })
+      bau.loop(tabsState, ul({ role: "tablist", onkeydown }), TabHeader),
+      div(
+        {
+          role: "tabpanel",
+          id: panelId,
+          "aria-labelledby": () => tabId(tabCurrentState.val.name),
+        },
+        bau.bind({
+          deps: [tabCurrentState],
+          render:
+            () =>
+            ({ Content }) =>
+              Content ? Content(props) : "",
+        })
+      )
     );
 
     rootEl.addEventListener(

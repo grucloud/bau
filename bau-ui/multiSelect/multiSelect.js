@@ -19,6 +19,9 @@ const colorsToCss = () =>
 `
   ).join("\n");
 
+// The ids of the listboxes and their options
+let multiSelectCount = 0;
+
 export default function (context, componentOptions = {}) {
   const { bau, css } = context;
   const { div, li, select } = bau.tags;
@@ -41,7 +44,7 @@ export default function (context, componentOptions = {}) {
         display: none;
       }
     }
-    & label {
+    & .option {
       display: flex;
       gap: 0.5rem;
       align-items: center;
@@ -73,113 +76,124 @@ export default function (context, componentOptions = {}) {
 
     const Spinner = spinner(context, { variant, color, size });
 
+    const valueOf = (option) => getOptionValue(option);
     const selectedState = bau.state(defaultValue);
+    const isSelected = (option) =>
+      selectedState.val.some((v) => valueOf(v) == valueOf(option));
     const openState = bau.state(false);
     const itemIndexActive = bau.state(0);
 
+    const id = `multiSelect-${++multiSelectCount}`;
+    const optionId = (index) => `${id}-option-${index}`;
+
+    // The focus goes to the list of options, which tells the active one with
+    // aria-activedescendant; closing the dialog gives it back to the button
     const dialogOpen = () => {
       popoverEl.openDialog();
-      popoverEl.focus();
+      listEl.focus();
       openState.val = true;
     };
-
     const dialogClose = () => {
       popoverEl.closeDialog();
       openState.val = false;
     };
-
+    // Closed by Escape or a click outside too
     const onClose = () => {
       openState.val = false;
     };
-
     const onclickButton = (event) => {
       popoverEl.open ? dialogClose() : dialogOpen();
       event.preventDefault();
     };
 
-    const findOptions = () =>
-      Array.from(selectEl.selectedOptions).map(({ value }) =>
-        options.find((option) => getOptionValue(option) == value)
-      );
+    // Selected or not, in the state and in the hidden select of the form
+    const toggle = (index) => {
+      const option = options[index];
+      selectedState.val = isSelected(option)
+        ? selectedState.val.filter((v) => valueOf(v) != valueOf(option))
+        : [...selectedState.val, option];
+      selectEl.options[index + 1].selected = isSelected(option);
+      itemIndexActive.val = index;
+      onSelect(selectedState.val);
+    };
 
+    const last = () => options.length - 1;
     const onkeydown = (event) => {
-      event.preventDefault();
-      switch (event.key) {
-        case "Escape":
-          dialogClose();
-          break;
-        case "ArrowDown":
-          if (itemIndexActive.val < options.length - 1) {
-            itemIndexActive.val++;
-          } else {
-            itemIndexActive.val = 0;
-          }
-          break;
-        case "ArrowUp":
-          if (itemIndexActive.val <= 0) {
-            itemIndexActive.val = options.length - 1;
-          } else {
-            itemIndexActive.val--;
-          }
-          break;
-        case "Enter":
-          if (popoverEl.open) {
-            const checkbox =
-              event.currentTarget.querySelectorAll("input")[
-                itemIndexActive.val
-              ];
-            checkbox.checked = !checkbox.checked;
-            const currentOption = selectEl.options[itemIndexActive.val + 1];
-            currentOption.selected = !currentOption.selected;
-            selectedState.val = findOptions();
-          } else {
-            dialogOpen();
-          }
-          break;
+      if (!popoverEl.open) {
+        // The arrow keys open it too; Enter and Space click the button
+        if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+          event.preventDefault();
+          dialogOpen();
+        }
+        return;
       }
-    };
-
-    const onChangeCheckbox = (opt) => (event) => {
-      const option = [...selectEl.options].find(
-        ({ value }) => value == getOptionValue(opt)
-      );
-      if (event.target.checked) {
-        option.selected = true;
+      const moves = {
+        ArrowDown: () =>
+          itemIndexActive.val < last() ? itemIndexActive.val + 1 : 0,
+        ArrowUp: () =>
+          itemIndexActive.val <= 0 ? last() : itemIndexActive.val - 1,
+        Home: () => 0,
+        End: last,
+      };
+      if (moves[event.key]) {
+        itemIndexActive.val = moves[event.key]();
+        listEl
+          .querySelector(`#${optionId(itemIndexActive.val)}`)
+          ?.scrollIntoView({ block: "nearest" });
+      } else if (event.key == "Enter" || event.key == " ") {
+        toggle(itemIndexActive.val);
+      } else if (event.key == "Escape") {
+        dialogClose();
       } else {
-        option.selected = false;
+        // Tab and the other keys keep their default
+        return;
       }
-      selectedState.val = findOptions();
+      event.preventDefault();
     };
 
-    const Content = () => {
-      return List(
-        { tabindex: "0", class: [color, variant] },
-        options.map((option, index) =>
-          li(
-            {
-              class: () => itemIndexActive.val == index && "active",
+    const listEl = List(
+      {
+        id: `${id}-listbox`,
+        role: "listbox",
+        tabindex: "-1",
+        "aria-multiselectable": "true",
+        "aria-label": label,
+        "aria-activedescendant": () => optionId(itemIndexActive.val),
+        class: [color, variant],
+      },
+      options.map((option, index) =>
+        li(
+          {
+            id: optionId(index),
+            role: "option",
+            "aria-selected": () => String(isSelected(option)),
+            class: () => [itemIndexActive.val == index && "active"],
+            onclick: (event) => {
+              toggle(index);
+              event.preventDefault();
             },
-            bau.tags.label(
-              Checkbox({
-                checked: defaultValue.find(
-                  (v) => getOptionValue(v) == getOptionValue(option)
-                ),
-                name: `${name}-${getOptionValue(option)}`,
-                onchange: onChangeCheckbox(option),
-              }),
-              Option(option)
-            )
+          },
+          div(
+            { class: "option" },
+            // Shows the choice: the option says it to the screen readers,
+            // the click on it toggles it
+            Checkbox({
+              checked: () => isSelected(option),
+              inert: true,
+            }),
+            Option(option)
           )
         )
-      );
-    };
+      )
+    );
 
     const buttonEl = Button(
       {
         type: "button",
         role: "combobox",
-        "aria-autocomplete": "list",
-        "aria-expanded": openState,
+        "aria-haspopup": "listbox",
+        "aria-controls": `${id}-listbox`,
+        "aria-expanded": () => String(openState.val),
         "aria-label": label,
         onclick: onclickButton,
         color,
@@ -193,22 +207,26 @@ export default function (context, componentOptions = {}) {
     );
 
     const popoverEl = Popover({
+      "aria-label": label,
       triggerEl: buttonEl,
-      contentEl: Content(),
+      contentEl: listEl,
       onClose,
     });
-    // Hidden select, required to save the value.
+
+    // Hidden select, required to save the value; hidden from the keyboard
+    // and the screen readers: the button is the combobox
     const selectEl = select(
-      { name, multiple: true, ...props },
+      {
+        name,
+        multiple: true,
+        ...props,
+        tabindex: "-1",
+        "aria-hidden": "true",
+      },
       bau.tags.option({ value: "" }, "--Category--"),
       options.map((option) =>
         bau.tags.option(
-          {
-            value: getOptionValue(option),
-            selected: defaultValue.find(
-              (v) => getOptionValue(v) == getOptionValue(option)
-            ),
-          },
+          { value: valueOf(option), selected: isSelected(option) },
           getOptionLabel(option)
         )
       )
