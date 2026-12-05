@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Interactive Rating Component code challenge](https://www.frontendmentor.io/challenges/interactive-rating-component-koxpeBUmI)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/interactive-rating-component/)
+
 ## Workflow
 
 Install the dependencies:

@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor News Homepage code challenge](https://www.frontendmentor.io/challenges/news-homepage-H6SWTa1MFl)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/news-homepage/)
+
 ## Features
 
 - Main article with a hero image, picked for the screen width (desktop or mobile)

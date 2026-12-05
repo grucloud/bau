@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Result Summary Component code challenge](https://www.frontendmentor.io/challenges/results-summary-component-CE_K6s0maV)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/result-summary-component/)
+
 ## Workflow
 
 Install the dependencies:

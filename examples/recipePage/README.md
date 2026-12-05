@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Recipe Page code challenge](https://www.frontendmentor.io/challenges/https://www.frontendmentor.io/challenges/recipe-page-KiTsR8QQKm)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/recipePage/)
+
 ## Workflow
 
 Install the dependencies:

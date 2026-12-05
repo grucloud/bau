@@ -2,6 +2,8 @@
 
 The [Frontend Mentor](https://www.frontendmentor.io) Guru challenge "Kanban task management web app", built with [Bau.js](https://github.com/grucloud/bau) from the challenge brief. The design and the sample data are our own.
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/kanban-task-management/)
+
 Users can:
 
 - see the layout that fits their screen, from a phone to a desktop;

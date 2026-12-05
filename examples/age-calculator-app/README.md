@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend MentorAge Calculator App code challenge](https://www.frontendmentor.io/challenges/age-calculator-app-with-success-message-3FC1AZbNrv/hub)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/age-calculator-app/)
+
 ## Workflow
 
 Install the dependencies:

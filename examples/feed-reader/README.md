@@ -2,6 +2,8 @@
 
 The [Frontend Mentor](https://www.frontendmentor.io) product challenge "RSS feed reader", built with [Bau.js](https://github.com/grucloud/bau): a reading dashboard for RSS and Atom feeds.
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/feed-reader/)
+
 The specification, brand kit and sample data are in [challenge](./challenge).
 
 ## Workflow

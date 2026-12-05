@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Social Link Profile code challenge](https://www.frontendmentor.io/challenges/social-links-profile-UG32l9m6dQ/hub)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/social-link-profile/)
+
 ## Workflow
 
 Install the dependencies:

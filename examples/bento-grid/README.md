@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Bento Grid code challenge](https://www.frontendmentor.io/challenges/bento-grid-RMydElrlOj)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/bento-grid/)
+
 ## Workflow
 
 Install the dependencies:

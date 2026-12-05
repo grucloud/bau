@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Ip Address Tracker code challenge](https://www.frontendmentor.io/challenges/ip-address-tracker-I8-0yYAH0)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/ip-address-tracker/)
+
 ## Workflow
 
 Install the dependencies:

@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Multi Step Form code challenge](https://www.frontendmentor.io/challenges/multistep-form-YVAnSdqQBJ)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/multi-step-form/)
+
 ## Workflow
 
 Install the dependencies:

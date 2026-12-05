@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Job Listings With Filtering code challenge](https://www.frontendmentor.io/challenges/job-listings-with-filtering-ivstIPCt)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/job-listings-with-filtering/)
+
 ## Workflow
 
 Install the dependencies:

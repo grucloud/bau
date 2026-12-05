@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Faq Accordion code challenge](https://www.frontendmentor.io/challenges/faq-accordion-wyfFdeBwBz)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/faq-accordion/)
+
 ## Workflow
 
 Install the dependencies:

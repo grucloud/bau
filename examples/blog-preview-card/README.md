@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Blog Preview Card code challenge](https://www.frontendmentor.io/challenges/blog-preview-card-ckPaj01IcS)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/blog-preview-card/)
+
 ## Workflow
 
 Install the dependencies:
