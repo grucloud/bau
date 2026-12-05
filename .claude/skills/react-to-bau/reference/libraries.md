@@ -40,6 +40,11 @@ and ARIA, and meet WCAG 2.2 AA in light and dark themes. See them in the
 | Card, Paper, Separator                         | `paper`, `divider`                                                                       |
 | Carousel, TreeView, Resizable panels           | `carousel`, `treeView`, `resizable`                                                      |
 | Virtualized list: react-window, react-virtuoso | `virtualList`                                                                            |
+| File tree, changed files of a diff             | `fileTree`                                                                               |
+| Copy to clipboard button                       | `copyButton`                                                                             |
+| Large text, log, file viewer                   | `textViewer`                                                                             |
+| Zoomable image, image viewer                   | `zoomableImage`                                                                          |
+| "5m ago": date-fns `formatDistanceToNow`       | `relativeTime`: see [Relative time](#relative-time-date-fns-dayjs-timeago)               |
 | Theme toggle                                   | `themeSwitch`                                                                            |
 | `lazy` and `Suspense`                          | `lazy`: see [async.md](async.md)                                                         |
 | Framer Motion `AnimatePresence`                | `animate`: see [Animation](#animation-framer-motion-react-spring-react-transition-group) |
@@ -328,6 +333,42 @@ around, are in the page.
 - [virtual-list-chat.md](virtual-list-chat.md): a chat thread, react-virtuoso to `virtualList`:
   rows of different heights, opening at the end and following a streamed reply, older messages
   loaded above without moving the view, performance.
+
+## Relative time: date-fns, dayjs, timeago
+
+React needs a component, or a hook with a timer for each date, to render "5m ago" again as time
+passes. In bau, a reactive function does it: `relativeTime` from bau-ui returns a function that
+reads one clock, a state updated every 30s. Create it once for the app.
+
+```jsx
+// React
+function RelativeTime({ date }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <time dateTime={date}>
+      {formatDistanceToNow(date, { addSuffix: true })}
+    </time>
+  );
+}
+```
+
+```js
+// Bau, once for the app: one timer for all the dates
+import relativeTime from "@grucloud/bau-ui/relativeTime";
+const ago = relativeTime(context);
+
+// In a component: computed again on each tick
+time({ datetime: message.createdAt }, () => ago(message.createdAt));
+```
+
+The text comes from `Intl.RelativeTimeFormat`: "now", "5m ago", "yesterday", "in 2d", in the
+browser's language, or with `relativeTime(context, { locale, style: "long" })`.
+`formatRelativeTime({ date, now })` is the function alone, without the clock: for a test, or a
+text computed once.
 
 ## Forms: react-hook-form, Formik, zod
 
