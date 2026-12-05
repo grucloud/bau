@@ -104,6 +104,7 @@ export default function (context) {
             data: { name: "DrillDown Menu", href: "/components/drillDownMenu" },
           },
           { data: { name: "File Input", href: "/components/fileInput" } },
+          { data: { name: "File Tree", href: "/components/fileTree" } },
           { data: { name: "Form", href: "/components/form" } },
           { data: { name: "Input", href: "/components/input" } },
           { data: { name: "Input Search", href: "/components/inputSearch" } },
