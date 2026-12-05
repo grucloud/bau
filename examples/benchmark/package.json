@@ -10,6 +10,7 @@
     "build": "vite build",
     "bench": "node bench/run.ts",
     "test:e2e": "playwright test",
+    "test:e2e:all": "E2E_ALL=1 playwright test && node e2e/save-verified.ts",
     "test:e2e:headed": "playwright test --headed",
     "pages": "pnpm report && rm -rf ../../dist/benchmark && mkdir -p ../../dist/benchmark && cp results/report.html ../../dist/benchmark/index.html && cp public/favicon-32x32.png ../../dist/benchmark/",
     "deploy": "pnpm pages && gh-pages -d ../../dist/benchmark -e benchmark",
