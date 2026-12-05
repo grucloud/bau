@@ -21,10 +21,16 @@ The reference files:
 - [rendering.md](reference/rendering.md): conditional rendering, lists and keys, events and forms.
 - [hooks.md](reference/hooks.md): every hook in a file of its own, `hook-useState.md`,
   `hook-useEffect.md`…: state, effects, refs, context, external stores, transitions, forms.
+- [custom-hooks.md](reference/custom-hooks.md): the hooks an app writes, as functions returning
+  states; `useFetch`, `useLocalStorage`, `useDebounce`, `useMediaQuery`, `useOnClickOutside` in a
+  file each.
 - [async.md](reference/async.md): lazy and Suspense, portals, the React 18 and 19 APIs.
 - [styling.md](reference/styling.md): CSS-in-JS, CSS modules, style objects, Tailwind.
 - [routing.md](reference/routing.md): React Router, routing without a library, the other ways,
   coming back to a page.
+- [libraries.md](reference/libraries.md): UI kits (MUI, Radix, shadcn) and bau-ui, React Query,
+  i18n, animation, clsx, long lists, form libraries, Next.js.
+- [testing.md](reference/testing.md): React Testing Library to Vitest in browser mode.
 - [running-both.md](reference/running-both.md): React and Bau.js in the same page, during the
   migration.
 
@@ -86,7 +92,7 @@ An example using a store adds it to the context in `main.js`, before the factori
    dialogs) first, or bau-ui's. Each step ships.
 5. **Move the tests.** End to end tests (Playwright, Cypress) keep working if they use roles, labels
    and text. Component tests written with React Testing Library are rewritten with Vitest in browser
-   mode, as in `bau/test`.
+   mode: see [testing.md](reference/testing.md).
 6. **Remove React** once no island is left.
 
 The [kanban](../../../examples/kanban-task-management) and
@@ -119,6 +125,8 @@ show the target structure: context, stores, routes, pages and dialogs.
 | `createContext`, `useContext`       | the context, given to each factory               |
 | `useId`                             | a counter in the module                          |
 | `useSyncExternalStore`              | a state set by the source's events               |
+| custom hooks, `useFetch`…           | functions returning states                       |
+| `key` changed to reset a component  | `() => Form({ id: id.val })`: a new instance     |
 | `lazy`, `Suspense`                  | `Lazy` from `@grucloud/bau-ui/lazy`              |
 | error boundary                      | `Lazy`'s `error`, or `try` / `catch`             |
 | `createPortal`                      | `<dialog>` and `showModal()`: the top layer      |
@@ -129,6 +137,55 @@ show the target structure: context, stores, routes, pages and dialogs.
 | `style={{ color }}`                 | a string: `style: "color: red"`                  |
 | CSS modules, styled-components      | `css` from bau-css: a class name                 |
 | React Router                        | `@grucloud/bau-router`                           |
+| MUI, Radix, shadcn/ui               | `@grucloud/bau-ui` components                    |
+| React Query, SWR                    | a store of requests                              |
+| react-i18next                       | `tr` on the context                              |
+| Framer Motion                       | CSS transitions, `keyframes`, bau-ui `animate`   |
+| `clsx`, `classnames`                | a class list: `["btn", active && "active"]`      |
+| React Testing Library, Jest         | Vitest in browser mode, `page.getByRole`         |
+
+## TypeScript
+
+The types come with the packages: `State<T>` from `@grucloud/bau`, `Context` from
+`@grucloud/bau-ui/context`. The context of the app adds its config and stores:
+
+```ts
+// context.ts
+import type { Context } from "@grucloud/bau-ui/context";
+import type { UserStore } from "./stores/userStore";
+
+export type AppContext = Omit<Context, "config" | "stores"> & {
+  config: { base: string };
+  stores: { user: UserStore };
+};
+
+// stores/userStore.ts: the type of a store is the return type of its function
+export type UserStore = ReturnType<typeof userStore>;
+```
+
+```ts
+// ui/userCard.ts
+import type { State } from "@grucloud/bau";
+import type { AppContext } from "../context";
+
+// React.FC<Props> becomes the type of the props object
+type UserCardProps = { name: State<string>; onSelect: (event: MouseEvent) => void };
+
+export default function userCard(context: AppContext) {
+  const { bau } = context;
+  const { button } = bau.tags;
+
+  return function UserCard({ name, onSelect }: UserCardProps) {
+    return button({ onclick: onSelect }, name);
+  };
+}
+```
+
+- `useState<T>` becomes `bau.state<T>(initial)`; a state passed as a prop is typed `State<T>`.
+- `React.ChangeEvent<HTMLInputElement>` becomes the DOM event: `(event: Event) => (event.target as
+  HTMLInputElement).value`; a submit, `SubmitEvent` and `event.currentTarget as HTMLFormElement`.
+- `ReactNode` for children: the rest arguments of the component, elements or strings.
+- Cast the context once in `main.ts`: `createContext({ config }) as AppContext`.
 
 ## Pitfalls
 

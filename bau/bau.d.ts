@@ -123,7 +123,9 @@ declare function derive<T>(
 declare function loop<T, TElement extends HTMLElement>(
   stateArray: ReadonlyState<T[]>,
   container: TElement,
-  renderItem: typeof RenderItem<T>
+  renderItem: typeof RenderItem<T>,
+  // key: the key of an item, the item itself by default
+  options?: { key?: (item: T) => unknown }
 ): TElement;
 
 export type BauInstance = {
