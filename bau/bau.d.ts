@@ -116,7 +116,7 @@ declare function state<T>(initVal?: T, options?: StateOptions<T>): State<T>;
 declare function tagsNS(namespaceURI: string): Tags;
 declare function bind(input: BindInput): HTMLElement;
 declare function derive<T>(
-  computed: () => T,
+  computed: (previous: T | undefined) => T,
   options?: StateOptions<T>
 ): ReadonlyState<T>;
 
@@ -137,6 +137,10 @@ export type BauInstance = {
   loop: typeof loop;
 };
 
-export default function Bau(input?: { window?: Window }): BauInstance;
+export default function Bau(input?: {
+  window?: Window;
+  // An error thrown by a derivation or a render; console.error by default
+  onError?: (input: { error: unknown }) => void;
+}): BauInstance;
 
 export function toPropsAndChildren(...args: any): any[];

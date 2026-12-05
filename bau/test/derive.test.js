@@ -115,6 +115,26 @@ describe("derive", () => {
     });
   }
 
+  it("is given its previous value", () => {
+    const a = bau.state(1);
+    const total = bau.derive((previous = 0) => previous + a.val);
+    assert.equal(total.val, 1);
+    a.val = 2;
+    assert.equal(total.val, 3);
+  });
+
+  it("keeps its value when it throws, computes it again on the next change", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const text = bau.state('{"a":1}');
+    const parsed = bau.derive(() => JSON.parse(text.val));
+    text.val = "{bad";
+    assert.equal(parsed.val.a, 1);
+    expect(error).toHaveBeenCalledTimes(1);
+    text.val = '{"a":2}';
+    assert.equal(parsed.val.a, 2);
+    error.mockRestore();
+  });
+
   it("tracks the states read on each run", () => {
     const a = bau.state(false);
     const b = bau.state(false);
