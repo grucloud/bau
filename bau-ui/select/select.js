@@ -1,23 +1,7 @@
 import popupList from "../utils/popupList.js";
 import spinner from "../spinner/spinner.js";
 
-import { Colors } from "../constants.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-& button.plain {
-  color: var(--font-color-secondary);
-}
-& button.plain.${color}::after {
-  color: var(--font-color-secondary);
-}
-& button.outline.${color}::after {
-  color: var(--color-${color});
-}
-`
-  ).join("\n");
+import { ofColor } from "../constants.js";
 
 export default function (context, componentOptions = {}) {
   const { bau, css } = context;
@@ -46,7 +30,15 @@ export default function (context, componentOptions = {}) {
         display: none;
       }
     }
-    ${colorsToCss()}
+    & button.plain {
+      color: var(--font-color-secondary);
+    }
+    & button.plain${ofColor}::after {
+      color: var(--font-color-secondary);
+    }
+    & button.outline${ofColor}::after {
+      color: var(--accent);
+    }
   `;
 
   return function Select({
@@ -61,6 +53,11 @@ export default function (context, componentOptions = {}) {
     getOptionValue,
     onSelect = () => {},
     loading,
+    // For the hidden select of the form; the rest for the component
+    name,
+    required,
+    value,
+    oninvalid,
     ...props
   }) {
     const Spinner = spinner(context, { variant, color, size });
@@ -117,15 +114,20 @@ export default function (context, componentOptions = {}) {
     // Hidden select, required to save the value; hidden from assistive
     // technologies too: the button is the combobox
     const selectEl = select(
-      { ...props, "aria-label": label, tabindex: "-1", "aria-hidden": "true" },
+      {
+        name,
+        required,
+        oninvalid,
+        "aria-label": label,
+        tabindex: "-1",
+        "aria-hidden": "true",
+      },
       option({ value: "" }, "--Select Category--"),
       options.map((opt) =>
         option({ value: getOptionValue(opt) }, getOptionLabel(opt))
       )
     );
-    selectEl.value = defaultOption
-      ? getOptionValue(defaultOption)
-      : props.value;
+    selectEl.value = defaultOption ? getOptionValue(defaultOption) : value;
 
     return div(
       {

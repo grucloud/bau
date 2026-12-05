@@ -1,18 +1,8 @@
-import { Colors } from "../constants.js";
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css, keyframes } = context;
   const { div } = bau.tags;
-
-  const colorsToCss = () =>
-    Colors.map(
-      (color) =>
-        `
-&.${color}{
-  background-color: var(--color-${color});
-}
-  `
-    ).join("\n");
 
   const stripes = keyframes`
     0% {
@@ -53,7 +43,9 @@ export default function (context, options = {}) {
       height: 1rem;
     }
 
-    ${colorsToCss()}
+    &${ofColor} {
+      background-color: var(--accent);
+    }
   `;
 
   return function LinearProgress({

@@ -1,37 +1,10 @@
-import { Colors } from "../constants.js";
+import { ofColor } from "../constants.js";
 
 const sizeToPixel = {
   sm: 12,
   md: 16,
   lg: 24,
 };
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-&.${color} {
-  background-color:transparent;
-}
-&.plain.${color} {
-  & .path {
-    stroke: var(--color-${color});
-  }
-}
-&.outline.${color} {
-  border: none;
-  & .path {
-    stroke: var(--color-${color});
-  }
-}
-&.solid.${color} {
-  background-color: transparent;
-  & .path {
-    stroke: var(--font-color-inverse);
-  }
-}
-`
-  ).join("\n");
 
 export default function (context, options = {}) {
   const { bau, css, keyframes } = context;
@@ -70,7 +43,21 @@ export default function (context, options = {}) {
       stroke-linecap: round;
       animation: ${dash} 1.5s ease-in-out infinite;
     }
-    ${colorsToCss()}
+    &${ofColor} {
+      background-color: transparent;
+    }
+    &:is(.plain, .outline)${ofColor} .path {
+      stroke: var(--accent);
+    }
+    &.outline${ofColor} {
+      border: none;
+    }
+    &.solid${ofColor} {
+      background-color: transparent;
+      & .path {
+        stroke: var(--font-color-inverse);
+      }
+    }
   `;
 
   return function Spinner({

@@ -1,21 +1,5 @@
 import collapsible from "../collapsible";
-import { Colors } from "../constants.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-& li.plain.${color} h3::after {
-  color: var(--color-${color});
-}
-& li.outline.${color} h3::after {
-  color: var(--color-${color});
-}
-& h3.solid.${color}:hover {
-  filter: brightness(var(--brightness-hover-always));
-}
-`
-  ).join("\n");
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css } = context;
@@ -63,7 +47,12 @@ export default function (context, options = {}) {
         }
       }
     }
-    ${colorsToCss()}
+    & li:is(.plain, .outline)${ofColor} h3::after {
+      color: var(--accent);
+    }
+    & h3.solid${ofColor}:hover {
+      filter: brightness(var(--brightness-hover-always));
+    }
   `;
 
   return function Accordion({

@@ -172,6 +172,30 @@ describe("select", () => {
     expect(combobox.getAttribute("class")).not.toContain("false");
   });
 
+  it("the props: the ones of the form on its hidden select, the others on it", () => {
+    const oninvalid = vi.fn();
+    const el = mount(
+      Select({
+        id: "country-select",
+        title: "Country",
+        name: "country",
+        required: true,
+        oninvalid,
+        label: "Country",
+        options,
+        Option: (option) => span(option.label),
+        getOptionLabel: ({ label }) => label,
+        getOptionValue: ({ code }) => code,
+      })
+    );
+    const hidden = el.querySelector("select");
+    expect([...document.querySelectorAll("#country-select")]).toEqual([el]);
+    expect([el.title, hidden.title]).toEqual(["Country", ""]);
+    expect([el.getAttribute("name"), hidden.name]).toEqual([null, "country"]);
+    expect(hidden.checkValidity()).toBe(false);
+    expect(oninvalid).toHaveBeenCalled();
+  });
+
   itMeetsWcag((design) =>
     Select({
       ...design,

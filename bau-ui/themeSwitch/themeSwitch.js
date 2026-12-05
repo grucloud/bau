@@ -1,15 +1,5 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-import { Colors } from "../constants.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-&.theme-switch.outline.${color} {
-  color: var(--color-${color})
-}
-`
-  ).join("\n");
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css, window } = context;
@@ -79,7 +69,9 @@ export default function (context, options = {}) {
     &.lg::after {
       font-size: 2.3rem;
     }
-    ${colorsToCss()}
+    &.theme-switch.outline${ofColor} {
+      color: var(--accent);
+    }
   `;
 
   return function ThemeSwitch(...args) {

@@ -1,40 +1,4 @@
-import { Colors } from "../constants.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-&.input.${color} {
-  border: 2px solid transparent;
-}
-&.input.plain.${color} {
-  &:focus {
-    border-color: var(--color-${color});
-  };
-}
-&.input.outline.${color} {
-  border: 1px solid var(--color-${color});
-  /* The edge of the field seen on the dark background, WCAG 1.4.11 */
-  [data-theme="dark"] & {
-    border-color: hsl(var(--color-${color}-h), var(--color-${color}-s), 60%);
-  }
-  &:focus {
-    outline: 4px auto var(--color-${color});
-  };
-}
-&.input.solid.${color} {
-  &:focus {
-    outline: 4px auto var(--color-${color}-lightest);
-  };
-  &::placeholder {
-    color: var(--font-color-inverse-secondary);
-  }
-  &:hover {
-    background-color: var(--color-${color}-light);
-  }
-}
-`
-  ).join("\n");
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css } = context;
@@ -68,7 +32,35 @@ export default function (context, options = {}) {
     &.lg {
       padding: 0.8rem;
     }
-    ${colorsToCss()}
+    &.input${ofColor} {
+      border: 2px solid transparent;
+    }
+    &.input.plain${ofColor} {
+      &:focus {
+        border-color: var(--accent);
+      }
+    }
+    &.input.outline${ofColor} {
+      border: 1px solid var(--accent);
+      /* The edge of the field seen on the dark background, WCAG 1.4.11 */
+      [data-theme="dark"] & {
+        border-color: hsl(var(--accent-h), var(--accent-s), 60%);
+      }
+      &:focus {
+        outline: 4px auto var(--accent);
+      }
+    }
+    &.input.solid${ofColor} {
+      &:focus {
+        outline: 4px auto var(--accent-lightest);
+      }
+      &::placeholder {
+        color: var(--font-color-inverse-secondary);
+      }
+      &:hover {
+        background-color: var(--accent-light);
+      }
+    }
   `;
 
   return function Input(props) {

@@ -1,30 +1,5 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-import { Colors } from "../constants.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-&.button-group.${color} {
-  & .button:not(:last-child) { 
-    border-right: 1px solid var(--color-${color}) !important;
-  }
-  & .button:not(:first-child) { 
-    border-left: 1px solid var(--color-${color}) !important;
-  }
-}
-
-&.button-group.outline.${color} {
-  border: none;
-}
-
-&.button-group.solid.${color} {
-  & .button:not(:last-child) { 
-    border-right: 1px solid var(--color-${color}-lightest) !important;
-  }
-}
-`
-  ).join("\n");
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css } = context;
@@ -42,7 +17,24 @@ export default function (context, options = {}) {
       border-top-left-radius: 0;
       border-bottom-left-radius: 0;
     }
-    ${colorsToCss()}
+    &.button-group${ofColor} {
+      & .button:not(:last-child) {
+        border-right: 1px solid var(--accent) !important;
+      }
+      & .button:not(:first-child) {
+        border-left: 1px solid var(--accent) !important;
+      }
+    }
+
+    &.button-group.outline${ofColor} {
+      border: none;
+    }
+
+    &.button-group.solid${ofColor} {
+      & .button:not(:last-child) {
+        border-right: 1px solid var(--accent-lightest) !important;
+      }
+    }
   `;
 
   return function ButtonGroup(...args) {

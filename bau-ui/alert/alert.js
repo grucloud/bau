@@ -1,5 +1,5 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-import { Colors } from "../constants.js";
+import { ofColor } from "../constants.js";
 
 import button from "../button";
 
@@ -10,27 +10,6 @@ const severityMap = {
   primary: "\u24D8",
   neutral: "\u24D8",
 };
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-&.alert {
-  &.plain.${color} {
-    & .icon {
-      color: var(--color-${color});
-      
-    }
-  }
-  &.outline.${color} {
-    & .icon {
-      color: var(--color-${color});
-    }
-    border: 2px solid var(--color-${color});
-  }
-}
-  `
-  ).join("\n");
 
 export default function (context, options = {}) {
   const { bau, css } = context;
@@ -72,7 +51,14 @@ export default function (context, options = {}) {
       background: none;
       color: inherit;
     }
-    ${colorsToCss()}
+    &.alert {
+      &:is(.plain, .outline)${ofColor} .icon {
+        color: var(--accent);
+      }
+      &.outline${ofColor} {
+        border: 2px solid var(--accent);
+      }
+    }
   `;
   const Button = button(context);
 
