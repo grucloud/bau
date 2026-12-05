@@ -24,13 +24,36 @@ describe("state", () => {
     assert.strictEqual(bau.state().val, undefined);
   });
 
-  it("reads its initial value once set to undefined", () => {
+  it("reads undefined once set to undefined", () => {
     const state = bau.state("");
     state.val = { name: "a" };
     state.val = undefined;
-    assert.equal(state.val, "");
+    assert.strictEqual(state.val, undefined);
     state.val = 6;
     assert.equal(state.val, 6);
+  });
+
+  // A list replaced: its first array is not kept by the state
+  it("does not keep its initial value", async () => {
+    let first = [{ name: "a" }];
+    const collected = new FinalizationRegistry((resolve) => resolve());
+    const done = new Promise((resolve) => collected.register(first, resolve));
+    const state = bau.state(first);
+    assert.equal(state.val[0].name, "a");
+    first = undefined;
+    state.val = [{ name: "b" }];
+    assert.equal(state.val[0].name, "b");
+    await Promise.race([
+      done,
+      (async () => {
+        // Allocations until the first array is collected
+        for (let i = 0; i < 200; i++) {
+          new Array(1e5).fill({});
+          await new Promise((resolve) => setTimeout(resolve));
+        }
+        throw Error("the first array is still alive");
+      })(),
+    ]);
   });
 
   it("states share their accessors", () => {
