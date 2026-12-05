@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Kanban: boards, columns and tasks, with subtasks, drag and drop and a dark theme." />
+    <link rel="icon" type="image/svg+xml" href="/bau/frontendmentor/kanban-task-management/favicon.svg" />
+    <title>Kanban</title>
+    <script>
+      // The theme, before the first paint: the saved one, else the system's
+      try {
+        const saved = localStorage.getItem("kanban:theme");
+        const dark = saved ? saved == "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <script type="module" crossorigin src="/bau/frontendmentor/kanban-task-management/assets/index-BYCSRtE-.js"></script>
+    <link rel="stylesheet" crossorigin href="/bau/frontendmentor/kanban-task-management/assets/index-CkIvEBVq.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

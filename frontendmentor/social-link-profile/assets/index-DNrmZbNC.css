@@ -1,0 +1,1 @@
+@import "https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap";*{box-sizing:border-box;margin:0}:root{--green:#c5f82a;--white:#fff;--grey-700:#333;--grey-800:#1f1f1f;--grey-900:#141414}body{background-color:var(--grey-900);color:var(--white);min-height:100vh;padding:2rem;font-family:Inter,sans-serif}@media (width<=600px){body{padding:.4rem}}

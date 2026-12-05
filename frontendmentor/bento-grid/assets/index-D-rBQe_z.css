@@ -1,0 +1,1 @@
+*{box-sizing:border-box;margin:0}:root{--clr-background:#f2f2f2;--clr-primary-100:#dacffc;--clr-primary-500:#7650dc;--clr-secondary-100:#f9eee1;--clr-secondary-500:#ffcb6b;--clr-white:#fff;--clr-black:#121212;font-family:DM Sans,sans-serif}body{background-color:var(--clr-background)}main{place-items:center;display:grid}

@@ -1,0 +1,1 @@
+@import "https://fonts.googleapis.com/css2?family=Figtree:wght@500;800&display=swap";*{box-sizing:border-box;margin:0}:root{--Yellow:#f4d04e;--White:#fff;--Grey:gray;--Black:#121212}body{background-color:var(--Yellow);place-items:center;min-height:100vh;padding:1.5rem;font-family:Figtree,sans-serif;font-weight:500;display:grid}
