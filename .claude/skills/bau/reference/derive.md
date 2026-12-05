@@ -64,6 +64,18 @@ Two rules:
 A derivation is never unsubscribed: create it once, in a component factory or a store, not in a
 function that runs on every render.
 
+The derivation is given its previous value, `undefined` on the first run. When it throws, the error
+goes to the `onError` of `Bau({ onError })`, `console.error` by default, and the derived state
+keeps its previous value; it is computed again when a state read before the throw changes. Read
+the states first: a derivation that throws before reading any never runs again.
+
+```js
+const text = bau.state('{"a":1}');
+const parsed = bau.derive(() => JSON.parse(text.val));
+text.val = "{bad"; // logged; parsed.val is still { a: 1 }
+text.val = '{"a":2}'; // parsed.val is { a: 2 }
+```
+
 ## Use cases
 
 The examples below use these tags:

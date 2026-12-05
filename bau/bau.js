@@ -66,6 +66,8 @@ export const toPropsAndChildren = (args) =>
 
 export default function Bau(input) {
   let _window = input?.window ?? window;
+  // Told of an error thrown by a derivation or a render; logged by default
+  let onError = input?.onError ?? (({ error }) => console.error(error));
   let { document } = _window;
   let stateSet = new Set();
   let _stateOps = [];
@@ -80,8 +82,8 @@ export default function Bau(input) {
 
     try {
       return render(arg);
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      onError({ error });
       return arg;
     } finally {
       _curDeps = prevDeps;
@@ -203,8 +205,8 @@ export default function Bau(input) {
       binding.op = op;
       try {
         updateBinding(binding);
-      } catch (e) {
-        console.error(e);
+      } catch (error) {
+        onError({ error });
       }
     };
     for (let [binding, entry] of opsByBinding) {
@@ -600,7 +602,8 @@ export default function Bau(input) {
 
   let deriveInternal = (computed, state) => {
     let deps = { g: new Set(), s: new Set() };
-    state.val = runAndCaptureDeps(computed, deps);
+    // Given the previous value, which a derivation that throws keeps
+    state.val = runAndCaptureDeps(computed, deps, state.rawVal);
 
     let listener = { computed, state };
     // Never itself: the items of the array it returned become proxies of its

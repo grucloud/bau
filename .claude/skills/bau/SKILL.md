@@ -42,6 +42,8 @@ The reference files:
 import Bau from "@grucloud/bau";
 
 const bau = Bau(); // On the server: Bau({ window }), with a happy-dom or jsdom window
+// An error thrown by a derivation or a render: console.error by default
+// Bau({ onError: ({ error }) => report(error) })
 const { div, p, button } = bau.tags;
 
 const count = bau.state(0);
