@@ -52,6 +52,7 @@ import tableExamples from "./pages/table/table.examples";
 import tableOfContentExamples from "./pages/tableOfContent/tableOfContent.examples";
 import tablePaginationExamples from "./pages/table/tablePagination.examples";
 import textareaAutosizeExamples from "./pages/textareaAutosize/textareaAutosize.examples";
+import textViewerExamples from "./pages/textViewer/textViewer.examples";
 import toggleExamples from "./pages/toggle/toggle.examples";
 import toggleGroupExamples from "./pages/toggleGroup/toggleGroup.examples";
 import tooltipExamples from "./pages/tooltip/tooltip.examples";
@@ -430,6 +431,13 @@ export const createRoutes = ({ context }) => {
           action: () => ({
             title: "Textarea Autosize",
             component: textareaAutosizeExamples(context),
+          }),
+        },
+        {
+          path: "textViewer",
+          action: () => ({
+            title: "Text Viewer",
+            component: textViewerExamples(context),
           }),
         },
         {
