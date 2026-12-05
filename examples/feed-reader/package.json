@@ -2,7 +2,7 @@
   "name": "frontendmentor-feed-reader",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/feed-reader/",
   "private": true,
-  "version": "0.301.0",
+  "version": "0.302.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -18,9 +18,9 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.301.0",
-    "@grucloud/bau-css": "^0.301.0",
-    "@grucloud/bau-router": "^0.301.0",
-    "@grucloud/bau-ui": "^0.301.0"
+    "@grucloud/bau": "^0.302.0",
+    "@grucloud/bau-css": "^0.302.0",
+    "@grucloud/bau-router": "^0.302.0",
+    "@grucloud/bau-ui": "^0.302.0"
   }
 }
