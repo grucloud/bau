@@ -182,6 +182,9 @@ export default function (context) {
           { data: { name: "Theme Switch", href: "/components/themeSwitch" } },
           { data: { name: "Tree View", href: "/components/treeView" } },
           { data: { name: "Virtual List", href: "/components/virtualList" } },
+          {
+            data: { name: "Zoomable Image", href: "/components/zoomableImage" },
+          },
         ],
       },
       // {
