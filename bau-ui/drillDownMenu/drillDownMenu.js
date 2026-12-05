@@ -29,41 +29,16 @@ const findSubTree = (initialPathname) => (tree) => {
   if (!tree.children) {
     return;
   }
-  for (let index = 0; index < tree.children.length; index++) {
-    const result = findSubTree(initialPathname)(tree.children[index]);
+  for (const child of tree.children) {
+    const result = findSubTree(initialPathname)(child);
     if (result) {
       return result;
     }
   }
 };
 
-const createStyles = ({ keyframes }) => {
-  return {
-    hideToLeft: keyframes`
-  from {
-    transform: translateX(0%);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  `,
-    hideToRight: keyframes`
-   from {
-     transform: translateX(0%);
-     opacity: 1;
-   }
-   to {
-     transform: translateX(100%);
-     opacity: 0;
-   }
-   `,
-  };
-};
-
 export default function (context, options = {}) {
-  const { bau, css, window, config } = context;
+  const { bau, css, keyframes, window, config } = context;
   const { base = "", hashBased = false } = options;
   const baseUrl = `${config?.base ?? ""}${base}`;
   const backHref = (currentTree) =>
@@ -139,7 +114,38 @@ export default function (context, options = {}) {
       }
     `,
   });
-  const { hideToLeft, hideToRight } = createStyles(context);
+  const hideToLeft = keyframes`
+    from {
+      transform: translateX(0%);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+  `;
+  const hideToRight = keyframes`
+    from {
+      transform: translateX(0%);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  `;
+  // By direction, 1 to a child, -1 back: the menu that hides, the one that
+  // shows. None for 0, a leaf.
+  const animations = {
+    1: [
+      `${hideToLeft} ${animationDuration}`,
+      `${hideToRight} ${animationDuration} reverse`,
+    ],
+    [-1]: [
+      `${hideToRight} ${animationDuration}`,
+      `${hideToLeft} ${animationDuration} reverse`,
+    ],
+  };
 
   const className = css`
     font-weight: var(--font-weight-semibold);
@@ -306,37 +312,14 @@ export default function (context, options = {}) {
         linkEl?.focus();
       });
 
-    let removeListener;
+    let documentListener;
+    // The direction of the link clicked: back, to a child, or a leaf
     const onclick = (event) => {
       const { buttonback, ischild } = event.target.dataset;
       if (buttonback == "true") {
         _direction = -1;
-      } else if (ischild == "false") {
-        _direction = 1;
-      } else if (ischild == "true") {
-        _direction = 0;
-      }
-    };
-
-    const animationHide = (direction) => {
-      switch (direction) {
-        case 1:
-          return `${hideToLeft} ${animationDuration}`;
-        case -1:
-          return `${hideToRight} ${animationDuration}`;
-        default:
-          return "";
-      }
-    };
-
-    const animationShow = (direction) => {
-      switch (direction) {
-        case 1:
-          return `${hideToRight} ${animationDuration} reverse`;
-        case -1:
-          return `${hideToLeft} ${animationDuration} reverse`;
-        default:
-          return "";
+      } else if (ischild != undefined) {
+        _direction = ischild == "true" ? 0 : 1;
       }
     };
 
@@ -354,17 +337,16 @@ export default function (context, options = {}) {
         ],
         onclick,
         bauMounted: ({ element }) => {
-          const listener = onclickDocument(element);
-          window.document.addEventListener("click", listener);
-          removeListener = () =>
-            window.document.removeEventListener("click", listener);
+          documentListener = onclickDocument(element);
+          window.document.addEventListener("click", documentListener);
         },
-        bauUnmounted: () => removeListener?.(),
+        bauUnmounted: () =>
+          window.document.removeEventListener("click", documentListener),
       },
       Animate(
         {
-          animationHide: () => animationHide(_direction),
-          animationShow: () => animationShow(_direction),
+          animationHide: () => animations[_direction]?.[0] ?? "",
+          animationShow: () => animations[_direction]?.[1] ?? "",
         },
         bau.bind({
           deps: [nodeNameState],

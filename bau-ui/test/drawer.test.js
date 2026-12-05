@@ -74,4 +74,19 @@ describe("drawer", () => {
     await nextFrame();
     expect(document.activeElement).toBe(next);
   });
+
+  it("open: Tab goes round its links, the focus stays in", async () => {
+    const { el } = App();
+    mount(el);
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await nextFrame();
+    expect(document.activeElement.textContent).toBe("Home");
+    await userEvent.tab();
+    expect(document.activeElement.textContent).toBe("About");
+    await userEvent.tab();
+    expect(document.activeElement.textContent).toBe("Home");
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement.textContent).toBe("About");
+  });
 });

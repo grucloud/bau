@@ -7,6 +7,7 @@ import {
   mount,
   expectAccessible,
   expectFocusVisible,
+  itMeetsWcag,
 } from "./helpers";
 
 describe("themeSwitch", () => {
@@ -64,4 +65,6 @@ describe("themeSwitch", () => {
     el.click();
     expect(document.documentElement.dataset.theme).toBe("light");
   });
+
+  itMeetsWcag(themeSwitch(context));
 });

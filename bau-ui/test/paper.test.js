@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 
 import paper from "../paper";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("paper", () => {
   const Paper = paper(context);
@@ -19,4 +19,6 @@ describe("paper", () => {
     expect(mount(Paper("Large")).classList.contains("lg")).toBe(true);
     expect(mount(paper(context)("Medium")).classList.contains("md")).toBe(true);
   });
+
+  itMeetsWcag((design) => Paper(design, "Paper"));
 });

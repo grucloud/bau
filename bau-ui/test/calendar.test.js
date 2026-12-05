@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import calendar from "../calendar";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("calendar", () => {
   const { label } = context.bau.tags;
@@ -20,4 +20,6 @@ describe("calendar", () => {
     expect(input.value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await expectAccessible(el);
   });
+
+  itMeetsWcag((design) => Calendar({ ...design, "aria-label": "Date" }));
 });

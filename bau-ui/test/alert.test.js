@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import alert from "../alert";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("alert", () => {
   const Alert = alert(context);
@@ -41,4 +41,6 @@ describe("alert", () => {
           )
         );
   });
+
+  itMeetsWcag((design) => Alert({ ...design, onRemove: () => {} }, "Alert"));
 });

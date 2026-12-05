@@ -8,6 +8,7 @@ import {
   nextFrame,
   expectAccessible,
   expectFocusVisible,
+  itMeetsWcag,
 } from "./helpers";
 
 describe("tabs", () => {
@@ -210,5 +211,13 @@ describe("tabs", () => {
     window.history.pushState({}, "", `${path}&other`);
     window.history.pushState({}, "");
     expect(tabEls[0].getAttribute("aria-selected")).toBe("true");
+  });
+
+  // Without the first tab: its button, the browser's own, is out of the
+  // scope of the component
+  itMeetsWcag(tabs(context, { tabDefs: tabDefs.slice(1) }));
+
+  it("without props: the defaults", () => {
+    expect(mount(Tabs()).isConnected).toBe(true);
   });
 });

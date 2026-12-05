@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 
 import keyValueList from "../keyValueList";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("keyValueList", () => {
   const { li, label, span } = context.bau.tags;
@@ -15,4 +15,6 @@ describe("keyValueList", () => {
     expect(el.querySelectorAll("li")).toHaveLength(2);
     await expectAccessible(el);
   });
+
+  itMeetsWcag((design) => KeyValueList(design, li(span("Key"), span("Value"))));
 });

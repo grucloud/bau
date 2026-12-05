@@ -14,6 +14,10 @@ const colorsToCss = () =>
 }
 &.input.outline.${color} {
   border: 1px solid var(--color-${color});
+  /* The edge of the field seen on the dark background, WCAG 1.4.11 */
+  [data-theme="dark"] & {
+    border-color: hsl(var(--color-${color}-h), var(--color-${color}-s), 60%);
+  }
   &:focus {
     outline: 4px auto var(--color-${color});
   };
@@ -44,6 +48,10 @@ export default function (context, options = {}) {
     outline: none;
     color: inherit;
     transition: background-color var(--transition-fast) ease-in-out;
+    /* Readable, WCAG 1.4.3; on solid, the inverse one */
+    &::placeholder {
+      color: var(--font-color-secondary);
+    }
     &.input:hover {
       background-color: var(--color-emphasis-100);
     }

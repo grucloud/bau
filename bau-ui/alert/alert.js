@@ -68,6 +68,9 @@ export default function (context, options = {}) {
     }
     & .button-close {
       margin: 1rem;
+      /* On the color of the alert: its text color, no background of its own */
+      background: none;
+      color: inherit;
     }
     ${colorsToCss()}
   `;

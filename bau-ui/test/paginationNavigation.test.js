@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import paginationNavigation from "../paginationNavigation";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("paginationNavigation", () => {
   const PaginationNavigation = paginationNavigation(context);
@@ -34,4 +34,14 @@ describe("paginationNavigation", () => {
     const el = mount(PaginationNavigation());
     expect(el.querySelectorAll("a")).toHaveLength(0);
   });
+
+  itMeetsWcag((design) =>
+    PaginationNavigation({
+      ...design,
+      data: {
+        previous: { href: "/a", label: "A" },
+        next: { href: "/b", label: "B" },
+      },
+    })
+  );
 });

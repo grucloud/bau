@@ -57,6 +57,22 @@ export default function (context, options = {}) {
 }
   `;
 
+  const className = css`
+    visibility: hidden;
+    opacity: 0;
+    transition: all var(--transition-slow) ease-in-out;
+    &.visibility {
+      visibility: visible;
+      opacity: 1;
+    }
+    animation: ${rotate} 2s linear infinite;
+    & .path {
+      stroke-linecap: round;
+      animation: ${dash} 1.5s ease-in-out infinite;
+    }
+    ${colorsToCss()}
+  `;
+
   return function Spinner({
     size = options.size ?? "md",
     color = options.color ?? "primary",
@@ -64,24 +80,6 @@ export default function (context, options = {}) {
     visibility = true,
     ...otherProps
   } = {}) {
-    const className = css`
-      visibility: hidden;
-      opacity: 0;
-      transition: all var(--transition-slow) ease-in-out;
-      &.visibility {
-        visibility: visible;
-        opacity: 1;
-      }
-      animation: ${rotate} 2s linear infinite;
-      width: ${sizeToPixel[size]};
-      height: ${sizeToPixel[size]};
-      & .path {
-        stroke-linecap: round;
-        animation: ${dash} 1.5s ease-in-out infinite;
-      }
-      ${colorsToCss()}
-    `;
-
     return svg(
       {
         "aria-label": "Loading",
@@ -96,18 +94,14 @@ export default function (context, options = {}) {
               color,
               variant,
               visibility == false ? "" : "visibility",
-              options?.class,
+              options.class,
               otherProps.class,
             ],
         },
         role: "progressbar",
-        version: "1.1",
-        x: "0px",
-        y: "0px",
         width: sizeToPixel[size],
         height: sizeToPixel[size],
-        viewBox: `0 0 50 50`,
-        enableBackground: `new 0 0 50 50`,
+        viewBox: "0 0 50 50",
       },
       circle({
         class: "path",

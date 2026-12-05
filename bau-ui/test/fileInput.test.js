@@ -2,7 +2,13 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import fileInput from "../fileInput";
-import { context, mount, expectAccessible, expectFocusVisible } from "./helpers";
+import {
+  context,
+  mount,
+  expectAccessible,
+  expectFocusVisible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("fileInput", () => {
   const { span } = context.bau.tags;
@@ -23,4 +29,6 @@ describe("fileInput", () => {
     const el = mount(FileInput({ Component, disabled: true }));
     expect(el.querySelector("input").disabled).toBe(true);
   });
+
+  itMeetsWcag((design) => FileInput({ ...design, Component }));
 });

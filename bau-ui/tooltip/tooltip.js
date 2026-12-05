@@ -43,49 +43,34 @@ export default function (context, options = {}) {
       right: 100%;
       padding-right: 0.3rem;
     }
-    & .top.start.container {
-      left: 0%;
+    /* Along the side: at its start, centered or at its end */
+    & .top.container,
+    & .bottom.container {
+      &.start {
+        left: 0%;
+      }
+      &.centered {
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      &.end {
+        left: 100%;
+        transform: translateX(-100%);
+      }
     }
-    & .top.centered.container {
-      left: 50%;
-      transform: translateX(-50%);
-    }
-    & .top.end.container {
-      left: 100%;
-      transform: translateX(-100%);
-    }
-    & .bottom.start.container {
-      left: 0%;
-    }
-    & .bottom.centered.container {
-      left: 50%;
-      transform: translateX(-50%);
-    }
-    & .bottom.end.container {
-      left: 100%;
-      transform: translateX(-100%);
-    }
-    & .right.start.container {
-      top: 0%;
-    }
-    & .right.centered.container {
-      top: 50%;
-      transform: translateY(-50%);
-    }
-    & .right.end.container {
-      top: 100%;
-      transform: translateY(-100%);
-    }
-    & .left.start.container {
-      top: 0%;
-    }
-    & .left.centered.container {
-      top: 50%;
-      transform: translateY(-50%);
-    }
-    & .left.end.container {
-      top: 100%;
-      transform: translateY(-100%);
+    & .left.container,
+    & .right.container {
+      &.start {
+        top: 0%;
+      }
+      &.centered {
+        top: 50%;
+        transform: translateY(-50%);
+      }
+      &.end {
+        top: 100%;
+        transform: translateY(-100%);
+      }
     }
   `;
 
@@ -117,78 +102,48 @@ export default function (context, options = {}) {
       )
     );
 
-    const toMovedClass = (add) => `move-to-${add}`;
-
-    const addClassMoved = (cond, add, remove) => {
-      if (cond()) {
-        const movedClass = toMovedClass(add);
-        tooltipContentEl.classList.add(movedClass);
-        tooltipContentEl.classList.add(add);
-        tooltipContentEl.classList.remove(remove);
-      }
+    // Shown in the window: past one of its edges, on the other side
+    const sideClasses = ["container", ...side.split("-")];
+    const show = () => {
+      const rect = tooltipContentEl.getBoundingClientRect();
+      const moves = [
+        rect.x < 0 && ["right", "left"],
+        rect.right > window.innerWidth && ["left", "right"],
+        rect.y < 0 && ["bottom", "top"],
+        rect.bottom > window.innerHeight && ["top", "bottom"],
+      ].filter(Boolean);
+      tooltipContentEl.className = [
+        ...sideClasses.filter(
+          (name) => !moves.some(([, from]) => from == name)
+        ),
+        ...moves.map(([to]) => to),
+        "visible",
+      ].join(" ");
     };
-
-    const removeClassMoved = (add, remove) => {
-      const movedClass = toMovedClass(add);
-      if (tooltipContentEl.classList.contains(movedClass)) {
-        tooltipContentEl.classList.remove(movedClass);
-        tooltipContentEl.classList.add(remove);
-        tooltipContentEl.classList.remove(add);
-      }
-    };
-
-    const mouseover = (event) => {
-      const tooltipRect = tooltipContentEl.getBoundingClientRect();
-      // TODO event.target["aria-describedby"]
-      addClassMoved(() => tooltipRect.x < 0, "right", "left");
-      addClassMoved(
-        () => tooltipRect.x + tooltipRect.width > window.innerWidth,
-        "left",
-        "right"
-      );
-      addClassMoved(() => tooltipRect.y < 0, "bottom", "top"),
-        addClassMoved(
-          () => tooltipRect.bottom > window.innerHeight,
-          "top",
-          "bottom"
-        );
-      tooltipContentEl.classList.add("visible");
-    };
-
-    const mouseout = (event) => {
-      tooltipContentEl.classList.remove("visible");
-      removeClassMoved("right", "left");
-      removeClassMoved("left", "right");
-      removeClassMoved("bottom", "top");
-      removeClassMoved("top", "bottom");
+    const hide = () => {
+      tooltipContentEl.className = sideClasses.join(" ");
     };
 
     const rootEl = div(
       {
         ...props,
-        class: ["tooltip", className, options?.class, props?.class],
-        // At once, not when mounted: it can get the focus before the next
-        // frame
+        class: ["tooltip", className, options.class, props.class],
+        onmouseover: show,
+        onmouseout: hide,
+        // The keyboard shows it too, at once, not when mounted: it can get
+        // the focus before the next frame
+        // addEventListener: the DOM has no onfocusin property
+        // No removeEventListener: collected with the element
         bauCreated: ({ element }) => {
-          element.addEventListener("mouseover", mouseover);
-          element.addEventListener("mouseout", mouseout);
-          // The keyboard shows it too
-          element.addEventListener("focusin", mouseover);
-          element.addEventListener("focusout", mouseout);
-        },
-        bauUnmounted: ({ element }) => {
-          element.removeEventListener("mouseover", mouseover);
-          element.removeEventListener("mouseout", mouseout);
-          element.removeEventListener("focusin", mouseover);
-          element.removeEventListener("focusout", mouseout);
+          element.addEventListener("focusin", show);
+          element.addEventListener("focusout", hide);
         },
         // Dismissed without moving the pointer or the focus
         // A block: a handler returning false would cancel every other key
         onkeydown: (event) => {
-          event.key == "Escape" && mouseout();
+          event.key == "Escape" && hide();
         },
       },
-
       children,
       tooltipContentEl
     );

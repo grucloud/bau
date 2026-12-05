@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 
 import divider from "../divider";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("divider", () => {
   const Divider = divider(context);
@@ -18,4 +18,6 @@ describe("divider", () => {
     expect(el.textContent).toBe("OR");
     await expectAccessible(el);
   });
+
+  itMeetsWcag((design) => Divider(design, "Or"));
 });

@@ -7,6 +7,8 @@ export default function (context, componentOptions = {}) {
   const className = css`
     border-radius: var(--global-radius);
     &.sm {
+      /* A target of 24px at least, WCAG 2.5.8 */
+      min-height: 24px;
     }
     &.md {
       padding: 0.5rem;

@@ -1,9 +1,4 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-
-import { Colors } from "../constants.js";
 import { onUrlChange } from "../utils/urlChange.js";
-
-const colorsToCss = () => Colors.map((color) => ``).join("\n");
 
 export const NextUrl = (context, stepperName) => (nextStep, state) => {
   const search = new URLSearchParams(context.window.location.search);
@@ -41,7 +36,8 @@ export default function (context, options = {}) {
         color: inherit;
         font-weight: var(--font-weight-semibold);
         transition: all var(--transition-slow) ease-in-out;
-        background-color: var(--background-color);
+        /* The one of the variant: the text color goes with it */
+        background-color: inherit;
         overflow: hidden;
         & .step-number {
           background-color: var(--color-primary);
@@ -80,7 +76,10 @@ export default function (context, options = {}) {
         transform: none;
       }
     }
-    ${colorsToCss()}
+    /* On the color of solid, the gray of the steps to come is not read */
+    &.solid > ul > .not-completed .step-label {
+      color: inherit;
+    }
     &.stepper > section > .content {
       visibility: hidden;
       display: none;
@@ -92,19 +91,15 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Stepper(...args) {
-    let [
-      {
-        color,
-        variant = "plain",
-        size,
-        stepperDefs,
-        stepperName,
-        activeStepIndex = bau.state(0),
-        ...props
-      },
-      children,
-    ] = toPropsAndChildren(args);
+  return function Stepper({
+    color,
+    variant = "plain",
+    size,
+    stepperDefs,
+    stepperName,
+    activeStepIndex = bau.state(0),
+    ...props
+  }) {
     const stepperState = bau.state(
       stepperDefs.map((stepper, index) => ({ ...stepper, index }))
     );

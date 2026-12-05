@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import slider from "../slider";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("slider", () => {
   const Slider = slider(context);
@@ -17,4 +17,6 @@ describe("slider", () => {
     expect(el.value).toBe("0");
     await expectAccessible(el);
   });
+
+  itMeetsWcag((design) => Slider({ ...design, "aria-label": "Volume" }));
 });

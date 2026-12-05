@@ -1,4 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import { Colors } from "../constants.js";
 
 export default function (context, options = {}) {
@@ -57,17 +56,13 @@ export default function (context, options = {}) {
     ${colorsToCss()}
   `;
 
-  return function LinearProgress(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        running,
-        ...props
-      },
-    ] = toPropsAndChildren(args);
-
+  return function LinearProgress({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    running,
+    ...props
+  } = {}) {
     return div({
       "aria-label": "Loading",
       ...props,

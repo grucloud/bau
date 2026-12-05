@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import selectNative from "../selectNative";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("selectNative", () => {
   const { option, label } = context.bau.tags;
@@ -24,4 +24,12 @@ describe("selectNative", () => {
     expect(select.value).toBe("volvo");
     await expectAccessible(el);
   });
+
+  itMeetsWcag((design) =>
+    SelectNative(
+      { ...design, "aria-label": "Car" },
+      option("Volvo"),
+      option("Saab")
+    )
+  );
 });

@@ -1,18 +1,8 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-
 export default function (context, options = {}) {
   const { bau, css, window } = context;
   const { nav, ul, li, a } = bau.tags;
   const { headerSelector = "h2,h3" } = options;
   const activeHeadingId = bau.state("no");
-
-  const debounce = (callback, wait) => {
-    let timeoutId = null;
-    return (...args) => {
-      window.clearTimeout(timeoutId);
-      timeoutId = window.setTimeout(() => callback(...args), wait);
-    };
-  };
 
   const className = css`
     grid-area: toc;
@@ -59,90 +49,70 @@ export default function (context, options = {}) {
   `;
 
   const TocItem = ({ value, id, children }) => {
+    const active = () => activeHeadingId.val == id;
     const link = a({
-      class: () => (activeHeadingId.val == id ? "active" : ""),
+      class: () => [active() && "active"],
       href: `#${encodeURIComponent(id)}`,
       // The section read
-      "aria-current": () => (activeHeadingId.val == id ? "location" : "false"),
+      "aria-current": () => (active() ? "location" : "false"),
     });
     link.innerHTML = value;
     return li(
-      { class: () => (activeHeadingId.val == id ? "active" : "") },
+      { class: () => [active() && "active"] },
       link,
       children.length > 0 && ul(children.map(TocItem))
     );
   };
 
-  const headerLevel = (el) => el.tagName.charAt(1);
-  const createToc = ({ contentEl }) => {
-    const headings = contentEl.querySelectorAll(headerSelector);
-
-    let levelCurrent = 2;
-    let newNode = {};
-    let nodeCurrent = { children: [] };
-    let parentNode = nodeCurrent;
-    const tree = parentNode;
-    let parents = [parentNode];
-    [...headings].forEach((heading) => {
-      const level = headerLevel(heading);
+  // The headings in a tree: each one under the last heading of a higher
+  // level before it
+  const createToc = (contentEl) => {
+    const root = { level: 0, children: [] };
+    const parents = [root];
+    for (const heading of contentEl.querySelectorAll(headerSelector)) {
       // The id of the heading, else its text: the target of the link
       if (!heading.id) {
-        heading.setAttribute("id", heading.textContent);
+        heading.id = heading.textContent;
       }
       //TODO
-      if (heading.innerHTML.includes("<button")) {
-        return;
-      }
-      newNode = {
+      if (heading.innerHTML.includes("<button")) continue;
+      const node = {
+        level: Number(heading.tagName[1]),
         value: heading.innerHTML,
         id: heading.id,
         children: [],
       };
-      if (levelCurrent == level) {
-        nodeCurrent = newNode;
-        parentNode.children.push(nodeCurrent);
-      } else if (levelCurrent < level) {
-        parents.push(parentNode);
-        parentNode = nodeCurrent;
-        nodeCurrent.children.push(newNode);
-        nodeCurrent = newNode;
-      } else {
-        // Up a level
-        parentNode = parents[level - 1];
-        parents = parents.slice(0, level - 1);
-        parentNode.children.push(newNode);
-        nodeCurrent = newNode;
-      }
-      levelCurrent = level;
-    });
-
-    return tree;
+      while (parents.at(-1).level >= node.level) parents.pop();
+      parents.at(-1).children.push(node);
+      parents.push(node);
+    }
+    return root.children;
   };
 
-  return function TableOfContent(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        contentEl,
-        ...props
-      },
-    ] = toPropsAndChildren(args);
-
-    const toc = createToc({ contentEl });
-
-    const handleScroll = debounce(() => {
-      const headings = contentEl.querySelectorAll(headerSelector);
-      // The first heading not scrolled out at the top
-      const activeHeading = [...headings].find((heading) => {
-        const { top, height } = heading.getBoundingClientRect();
-        return top + height > 60;
-      });
-      if (activeHeading) {
-        activeHeadingId.val = activeHeading.id;
-      }
-    }, 100);
+  return function TableOfContent({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    contentEl,
+    ...props
+  }) {
+    // The first heading not scrolled out at the top, once the scroll
+    // pauses
+    let timeoutId;
+    const onscroll = () => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        const activeHeading = [
+          ...contentEl.querySelectorAll(headerSelector),
+        ].find((heading) => {
+          const { top, height } = heading.getBoundingClientRect();
+          return top + height > 60;
+        });
+        if (activeHeading) {
+          activeHeadingId.val = activeHeading.id;
+        }
+      }, 100);
+    };
 
     return nav(
       {
@@ -154,17 +124,13 @@ export default function (context, options = {}) {
           variant,
           color,
           className,
-          options?.class,
-          props?.class,
+          options.class,
+          props.class,
         ],
-        bauMounted: (/*{ element }*/) => {
-          window.addEventListener("scroll", handleScroll);
-        },
-        bauUnmounted: (/*{ element }*/) => {
-          window.removeEventListener("scroll", handleScroll);
-        },
+        bauMounted: () => window.addEventListener("scroll", onscroll),
+        bauUnmounted: () => window.removeEventListener("scroll", onscroll),
       },
-      toc.children && ul(toc.children.map(TocItem))
+      ul(createToc(contentEl).map(TocItem))
     );
   };
 }

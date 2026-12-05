@@ -1,4 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import button from "../button/button.js";
 import buttonGroup from "../buttonGroup/buttonGroup.js";
 
@@ -26,83 +25,45 @@ export default function (context, options = {}) {
     }
   `;
 
-  const ActionButton = ({ label, icon, ...props }) =>
-    Button({ "aria-label": label, title: label, ...props }, icon);
-
+  // The rows shown, and of how many when the total is known
   const PagesNumbers = ({ count, totalCount, page, rowsPerPage }) =>
-    div(
-      { class: "pages-numbers" },
-      Number(page - 1) * Number(rowsPerPage) + (count > 0 ? 1 : 0),
-      "-",
-      Math.min(page * rowsPerPage, totalCount),
-      " of ",
-      totalCount
-    );
-
-  const PagesNumbersNoTotal = ({ count, page, rowsPerPage }) =>
     div(
       { class: "pages-numbers" },
       (page - 1) * rowsPerPage + (count > 0 ? 1 : 0),
       "-",
-      page * rowsPerPage
+      totalCount > 0
+        ? [Math.min(page * rowsPerPage, totalCount), " of ", totalCount]
+        : page * rowsPerPage
     );
 
   const isFirstPage = (page) => page <= 1;
   const isLastPage = (page, count, rowsPerPage) =>
     page >= Math.ceil(count / rowsPerPage);
 
-  return function TablePagination(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "outline",
-        color = options.color ?? "neutral",
-        count = 0,
-        totalCount = 0,
-        page = 1,
-        rowsPerPage = 50,
-        onPageChange,
-        isLoading = false,
-        disableFirst = () => isFirstPage(page),
-        disablePrevious = () => isFirstPage(page),
-        disableNext = () => isLastPage(page, totalCount, rowsPerPage),
-        disableLast = () => isLastPage(page, totalCount, rowsPerPage),
-        ...props
-      },
-    ] = toPropsAndChildren(args);
+  return function TablePagination({
+    size = options.size ?? "md",
+    variant = options.variant ?? "outline",
+    color = options.color ?? "neutral",
+    count = 0,
+    totalCount = 0,
+    page = 1,
+    rowsPerPage = 50,
+    onPageChange,
+    isLoading = false,
+    disableFirst = () => isFirstPage(page),
+    disablePrevious = () => isFirstPage(page),
+    disableNext = () => isLastPage(page, totalCount, rowsPerPage),
+    disableLast = () => isLastPage(page, totalCount, rowsPerPage),
+    ...props
+  }) {
     const maxPages = Math.max(0, Math.ceil(totalCount / rowsPerPage));
 
-    const onclickFirst = onPageChange({ page: 1 });
-    const onclickPrevious = onPageChange({ page: page - 1 });
-    const onclickNext = onPageChange({ page: page + 1 });
-    const onclickLast = onPageChange({
-      page: maxPages,
-    });
+    // Its label, icon, the page it goes to, disabled or not
     const actions = [
-      {
-        label: "First",
-        icon: "\u27EA",
-        onclick: onclickFirst,
-        disabled: disableFirst(),
-      },
-      {
-        label: "Previous",
-        icon: "\u27E8",
-        onclick: onclickPrevious,
-        disabled: disablePrevious(),
-      },
-      {
-        label: "Next",
-        icon: "\u27E9",
-        onclick: onclickNext,
-        disabled: disableNext(),
-      },
-      {
-        label: "Last",
-        icon: "\u27EB",
-        onclick: onclickLast,
-        disabled: disableLast(),
-      },
+      ["First", "\u27EA", 1, disableFirst()],
+      ["Previous", "\u27E8", page - 1, disablePrevious()],
+      ["Next", "\u27E9", page + 1, disableNext()],
+      ["Last", "\u27EB", maxPages, disableLast()],
     ];
 
     return div(
@@ -117,13 +78,22 @@ export default function (context, options = {}) {
         ],
       },
       Spinner({ class: "spinner", visibility: isLoading, size: "md" }),
-      totalCount > 0
-        ? PagesNumbers({ count, totalCount, page, maxPages, rowsPerPage })
-        : PagesNumbersNoTotal({ count, page, maxPages, rowsPerPage }),
-
+      PagesNumbers({ count, totalCount, page, rowsPerPage }),
       ButtonGroup(
         { variant, color },
-        actions.map((action) => ActionButton({ ...action, variant, color }))
+        actions.map(([label, icon, page, disabled]) =>
+          Button(
+            {
+              "aria-label": label,
+              title: label,
+              onclick: onPageChange({ page }),
+              disabled,
+              variant,
+              color,
+            },
+            icon
+          )
+        )
       )
     );
   };

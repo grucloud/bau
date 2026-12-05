@@ -63,12 +63,32 @@ export default function (context, options) {
       }
     };
 
+    // Open, Tab goes round the content: from the last element to the first,
+    // with Shift from the first to the last. The page under the overlay is out
+    // of reach.
+    const keepFocusIn = (event) => {
+      const elements = [
+        ...event.currentTarget
+          .querySelector(".content")
+          .querySelectorAll(focusable),
+      ].filter((element) => !element.disabled);
+      const [first, last] = [elements[0], elements.at(-1)];
+      const [from, to] = event.shiftKey ? [first, last] : [last, first];
+      if (document.activeElement == from) {
+        event.preventDefault();
+        to.focus();
+      }
+    };
+
     return div(
       {
         class: [className, options?.class, props.class],
+        // Closed, the drawer is inert: the keys come from it open
         onkeydown: (event) => {
-          if (event.key == "Escape" && openState.val) {
+          if (event.key == "Escape") {
             openState.val = false;
+          } else if (event.key == "Tab") {
+            keepFocusIn(event);
           }
         },
       },

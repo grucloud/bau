@@ -122,7 +122,7 @@ export default function globalStyle(
       --font-color-disabled: var(--color-emphasis-600);
       --font-color-inverse: var(--color-content-inverse);
       --font-color-secondary: var(--color-content-secondary);
-      --font-color-inverse-secondary: hsl(0, 0%, 75%);
+      --font-color-inverse-secondary: hsl(0, 0%, 85%);
       --font-family: system-ui, -apple-system, Helvetica, Arial, sans-serif;
       --font-family-monospace: Consolas, monospace;
       --font-weight-light: 300;
@@ -180,6 +180,8 @@ export default function globalStyle(
       ${darkColors()}
       --color-scheme: dark;
       --background-color: #121212;
+      /* The primary color, light enough to be read on the dark background */
+      --link-color: hsl(var(--color-primary-h), var(--color-primary-s), 70%);
       --hover-overlay: rgba(255, 255, 255, 0.05);
       --color-content: #e3e3e3;
       --color-content-secondary: rgba(255, 255, 255, 0.5);

@@ -3,7 +3,7 @@ import { userEvent } from "vitest/browser";
 
 import toggleGroup from "../toggleGroup";
 import toggle from "../toggle";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("toggleGroup", () => {
   const { bau } = context;
@@ -89,4 +89,12 @@ describe("toggleGroup", () => {
       "true"
     );
   });
+
+  itMeetsWcag((design) =>
+    ToggleGroup(
+      { ...design, "aria-label": "Align" },
+      Toggle({ ...design, value: "left" }, "Left"),
+      Toggle({ ...design, value: "right" }, "Right")
+    )
+  );
 });

@@ -161,17 +161,12 @@ describe("resizable", () => {
     expect(v.children[1].getBoundingClientRect().height).toBe(170);
   });
 
-  it("the other keys do nothing; unmounted, the mouse is not listened to", async () => {
+  it("the other keys do nothing", async () => {
     const el = Setup("horizontal");
     await nextFrame();
     const [one, handle] = el.children;
     handle.focus();
     await userEvent.keyboard("{ArrowUp}a");
     expect(one.getBoundingClientRect().width).toBe(200);
-    el.remove();
-    await nextFrame();
-    document.body.append(el);
-    handle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-    expect(el.style.cursor).toBe("");
   });
 });

@@ -2,7 +2,13 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import input from "../input";
-import { context, mount, expectAccessible, expectFocusVisible } from "./helpers";
+import {
+  context,
+  mount,
+  expectAccessible,
+  expectFocusVisible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("input", () => {
   const { label } = context.bau.tags;
@@ -35,4 +41,6 @@ describe("input", () => {
     for (const variant of ["plain", "outline", "solid"])
       await expectAccessible(mount(Input({ variant, "aria-label": variant })));
   });
+
+  itMeetsWcag((design) => Input({ ...design, "aria-label": "Name" }));
 });

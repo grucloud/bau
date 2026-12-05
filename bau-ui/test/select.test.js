@@ -2,7 +2,13 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import select from "../select";
-import { context, mount, nextFrame, expectAccessible } from "./helpers";
+import {
+  context,
+  mount,
+  nextFrame,
+  expectAccessible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("select", () => {
   const { span, form, button } = context.bau.tags;
@@ -165,4 +171,15 @@ describe("select", () => {
     expect(el.querySelector("[role=progressbar]")).not.toBe(null);
     expect(combobox.getAttribute("class")).not.toContain("false");
   });
+
+  itMeetsWcag((design) =>
+    Select({
+      ...design,
+      label: "Country",
+      options,
+      Option: (option) => span(option.label),
+      getOptionLabel: ({ label }) => label,
+      getOptionValue: ({ code }) => code,
+    })
+  );
 });

@@ -1,4 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import collapsible from "../collapsible";
 import { Colors } from "../constants.js";
 
@@ -67,17 +66,13 @@ export default function (context, options = {}) {
     ${colorsToCss()}
   `;
 
-  return function Accordion(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        data = [],
-        ...props
-      },
-    ] = toPropsAndChildren(args);
-
+  return function Accordion({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    data = [],
+    ...props
+  } = {}) {
     const Collapsible = collapsible(context, { size, variant, color });
 
     // One section open at a time

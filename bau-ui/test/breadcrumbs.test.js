@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import breadcrumbs from "../breadcrumbs";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("breadcrumbs", () => {
   const Breadcrumbs = breadcrumbs(context);
@@ -43,4 +43,11 @@ describe("breadcrumbs", () => {
     const el = mount(Breadcrumbs({ items }));
     expect(el.querySelector("a").getAttribute("href")).toBe("/app/");
   });
+
+  itMeetsWcag((design) =>
+    Breadcrumbs({
+      ...design,
+      items: [{ href: "/", name: "Home" }, { name: "Page" }],
+    })
+  );
 });

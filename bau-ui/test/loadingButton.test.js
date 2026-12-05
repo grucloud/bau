@@ -2,7 +2,13 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import loadingButton from "../loadingButton";
-import { context, mount, nextFrame, expectAccessible } from "./helpers";
+import {
+  context,
+  mount,
+  nextFrame,
+  expectAccessible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("loadingButton", () => {
   const { bau } = context;
@@ -61,4 +67,6 @@ describe("loadingButton", () => {
     const el = mount(LoadingButton({ loading: true }, "Save"));
     expect(el.getAttribute("aria-busy")).toBe("true");
   });
+
+  itMeetsWcag((design) => LoadingButton({ ...design, loading: false }, "Save"));
 });

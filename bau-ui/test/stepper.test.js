@@ -3,7 +3,13 @@ import { userEvent } from "vitest/browser";
 
 import stepper, { NextUrl } from "../stepper";
 import button from "../button";
-import { context, mount, nextFrame, expectAccessible } from "./helpers";
+import {
+  context,
+  mount,
+  nextFrame,
+  expectAccessible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("stepper", () => {
   const { div } = context.bau.tags;
@@ -106,4 +112,16 @@ describe("stepper", () => {
       "1Account"
     );
   });
+
+  itMeetsWcag((design) =>
+    Stepper({
+      ...design,
+      stepperName: "steps",
+      stepperDefs: ["One", "Two"].map((name) => ({
+        name,
+        Header: () => name,
+        Content: () => div(name),
+      })),
+    })
+  );
 });

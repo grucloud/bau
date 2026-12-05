@@ -1,4 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import popover from "../popover/popover.js";
 import button from "../button/button.js";
 import input from "../input/input.js";
@@ -26,6 +25,9 @@ let autocompleteCount = 0;
 export default function (context, componentOptions = {}) {
   const { bau, css } = context;
   const { div, li } = bau.tags;
+  const Popover = popover(context);
+  const Button = button(context);
+  const List = list(context);
   const className = css`
     position: relative;
     overflow: hidden;
@@ -53,148 +55,113 @@ export default function (context, componentOptions = {}) {
       }
     }
 
+    /* For the form only */
+    & .shadow {
+      width: 1px;
+      opacity: 0;
+      left: 0;
+      bottom: 0;
+      position: absolute;
+    }
+    & .popover {
+      overflow: hidden;
+    }
     ${colorsToCss()}
   `;
 
-  return function AutoComplete(...args) {
-    let [
-      {
-        size = componentOptions.size ?? "md",
-        variant = componentOptions.variant ?? "outline",
-        color = componentOptions.color ?? "neutral",
-        label,
-        placeholder,
-        Option,
-        options,
-        defaultOption,
-        getOptionLabel,
-        getOptionValue,
-        onSelect = () => {},
-        id,
-        required,
-        name,
-        loading,
-        ...props
-      },
-      children,
-    ] = toPropsAndChildren(args);
-
-    const Popover = popover(context);
-    const Button = button(context);
+  return function AutoComplete({
+    size = componentOptions.size ?? "md",
+    variant = componentOptions.variant ?? "outline",
+    color = componentOptions.color ?? "neutral",
+    label,
+    placeholder,
+    Option,
+    options,
+    defaultOption,
+    getOptionLabel,
+    getOptionValue,
+    onSelect = () => {},
+    id,
+    required,
+    name,
+    loading,
+    ...props
+  }) {
     const Input = input(context, { variant, color, size });
-    const List = list(context);
     const Spinner = spinner(context, { variant, color, size });
 
     const selectedState = bau.state(defaultOption);
-
+    const isSelected = (option) =>
+      selectedState.val &&
+      getOptionLabel(option) == getOptionLabel(selectedState.val);
     const inputState = bau.state(props.value);
     const openState = bau.state(false);
-    const itemIndexActive = bau.state(0);
+    // The options that match the text, and the one the arrow keys are on
+    const filteredState = bau.state(options);
+    const activeState = bau.state(0);
 
-    const onClose = () => {
-      openState.val = false;
-    };
+    const listboxId = `${id ?? `autocomplete-${++autocompleteCount}`}-listbox`;
+    const optionId = (index) => `${listboxId}-option-${index}`;
 
-    const optionsFilteredState = bau.state(options);
-
-    const isOptionSelected = (selectedState) => (options) =>
-      selectedState.val &&
-      getOptionLabel(options) == getOptionLabel(selectedState.val);
-
-    const dialogOpen = () => {
+    // The text cleared, all the options shown, the selected one active and
+    // in view
+    const open = () => {
       popoverEl.openDialog();
       openState.val = true;
       inputState.val = "";
-      optionsFilteredState.val = options;
-      itemIndexActive.val = options.findIndex(isOptionSelected(selectedState));
-      const activeEl = contentEl.querySelector("li.selected");
-      if (activeEl) {
-        activeEl.scrollIntoView({ block: "center" });
+      filteredState.val = options;
+      activeState.val = options.findIndex(isSelected);
+      const selectedEl = contentEl.querySelector("li.selected");
+      if (selectedEl) {
+        selectedEl.scrollIntoView({ block: "center" });
         inputEl.scrollIntoView({ block: "end" });
       }
     };
 
-    const dialogClose = () => {
+    const close = () => {
       popoverEl.closeDialog();
       openState.val = false;
-      itemIndexActive.val = 0;
+      activeState.val = 0;
     };
 
-    const oninput = (event) => {
-      const { value } = event.target;
-      inputState.val = value;
-      itemIndexActive.val = 0;
-      if (value) {
-        // The text as typed, not a regular expression: "(" is a character
-        const text = value.toLowerCase();
-        optionsFilteredState.val = options.filter((option) =>
-          getOptionLabel(option).toLowerCase().includes(text)
-        );
-      } else {
-        optionsFilteredState.val = options;
-      }
-    };
-
-    const onclickButton = (event) => {
-      popoverEl.open ? dialogClose() : dialogOpen();
-    };
-
-    const saveOption = (option) => {
+    // In the hidden input of the form too
+    const choose = (option) => {
       selectedState.val = option;
-      inputShadowEl.value = getOptionValue(option);
+      shadowEl.value = getOptionValue(option);
+      onSelect(option);
     };
 
-    const onclickItem =
-      ({ option, index }) =>
-      (event) => {
-        saveOption(option);
-        itemIndexActive.val = index;
-        dialogClose();
-      };
-
-    const scrollIntoView = () => {
-      const activeEl = contentEl.querySelector("li.active");
-      if (activeEl) {
-        activeEl.scrollIntoView({ block: "center", behavior: "smooth" });
-      }
+    const oninput = ({ target: { value } }) => {
+      inputState.val = value;
+      activeState.val = 0;
+      // The text as typed, not a regular expression: "(" is a character
+      const text = value.toLowerCase();
+      filteredState.val = options.filter((option) =>
+        getOptionLabel(option).toLowerCase().includes(text)
+      );
     };
 
     const onkeydown = (event) => {
-      switch (event.key) {
-        case "Escape":
-          dialogClose();
-          event.preventDefault();
-          break;
-        case "ArrowDown":
-          if (itemIndexActive.val < optionsFilteredState.val.length - 1) {
-            itemIndexActive.val++;
-          } else {
-            itemIndexActive.val = 0;
-          }
-          scrollIntoView();
-          break;
-        case "ArrowUp":
-          if (itemIndexActive.val <= 0) {
-            itemIndexActive.val = optionsFilteredState.val.length - 1;
-          } else {
-            itemIndexActive.val--;
-          }
-          scrollIntoView();
-          break;
-        case "Enter": {
-          // The input is in the dialog: it is open. No option when none
-          // matches the text
-          const option = optionsFilteredState.val[itemIndexActive.val];
-          option && saveOption(option);
-          dialogClose();
-          event.preventDefault();
-          break;
-        }
+      const active = activeState.val;
+      const last = filteredState.val.length - 1;
+      const moves = {
+        ArrowDown: active < last ? active + 1 : 0,
+        ArrowUp: active <= 0 ? last : active - 1,
+      };
+      if (event.key in moves) {
+        activeState.val = moves[event.key];
+        contentEl
+          .querySelectorAll("li")
+          [activeState.val]?.scrollIntoView({ block: "center" });
+      } else if (event.key == "Enter" || event.key == "Escape") {
+        // The input is in the dialog: it is open. Enter: no option when none
+        // matches the text
+        const option = filteredState.val[active];
+        event.key == "Enter" && option && choose(option);
+        close();
+        event.preventDefault();
       }
     };
-
-    const listboxId = `${id ?? `autocomplete-${++autocompleteCount}`}-listbox`;
-    const optionId = (index) => `${listboxId}-option-${index}`;
 
     // Opens the dialog of the combobox, the input with its listbox
     const buttonEl = Button(
@@ -202,7 +169,7 @@ export default function (context, componentOptions = {}) {
         type: "button",
         "aria-haspopup": "dialog",
         "aria-expanded": () => String(openState.val),
-        onclick: onclickButton,
+        onclick: () => (popoverEl.open ? close() : open()),
         variant,
         color,
         size,
@@ -228,26 +195,20 @@ export default function (context, componentOptions = {}) {
       // The listbox is shown with the input
       "aria-expanded": "true",
       "aria-activedescendant": () =>
-        optionsFilteredState.val.length && itemIndexActive.val >= 0
-          ? optionId(itemIndexActive.val)
+        filteredState.val.length && activeState.val >= 0
+          ? optionId(activeState.val)
           : "",
       oninput,
       onkeydown,
       ...props,
     });
 
-    const inputShadowEl = Input({
-      class: css`
-        width: 1px;
-        opacity: 0;
-        left: 0;
-        bottom: 0;
-        position: absolute;
-      `,
+    // For the form only: the combobox is the input of the dialog
+    const shadowEl = Input({
+      class: "shadow",
       tabindex: -1,
       defaultValue: defaultOption && getOptionValue(defaultOption),
       required,
-      // For the form only: the combobox is the input of the dialog
       "aria-hidden": "true",
       name,
     });
@@ -263,18 +224,20 @@ export default function (context, componentOptions = {}) {
             "aria-label": label,
             class: [variant, color, size],
           },
-          optionsFilteredState.val.map((option, index) =>
+          filteredState.val.map((option, index) =>
             li(
               {
                 id: optionId(index),
                 role: "option",
-                "aria-selected": () =>
-                  String(!!isOptionSelected(selectedState)(option)),
+                "aria-selected": () => String(!!isSelected(option)),
                 class: () => [
-                  itemIndexActive.val == index && "active",
-                  isOptionSelected(selectedState)(option) && "selected",
+                  activeState.val == index && "active",
+                  isSelected(option) && "selected",
                 ],
-                onclick: onclickItem({ option, index }),
+                onclick: () => {
+                  choose(option);
+                  close();
+                },
               },
               Option(option)
             )
@@ -287,33 +250,19 @@ export default function (context, componentOptions = {}) {
       "aria-label": label,
       triggerEl: buttonEl,
       contentEl,
-      onClose,
-      class: css`
-        overflow: hidden;
-      `,
+      onClose: () => (openState.val = false),
     });
+
+    // Told the option chosen by default
+    defaultOption && onSelect(defaultOption);
 
     return div(
       {
         ...props,
-        class: [
-          "autocomplete",
-          className,
-          componentOptions?.class,
-          props?.class,
-        ],
+        class: ["autocomplete", className, componentOptions.class, props.class],
       },
-      bau.bind({
-        deps: [selectedState],
-        render: () => (selected) => {
-          if (selected) {
-            inputShadowEl.value = getOptionValue(selected);
-            onSelect(selected);
-          }
-        },
-      }),
       buttonEl,
-      inputShadowEl,
+      shadowEl,
       popoverEl
     );
   };

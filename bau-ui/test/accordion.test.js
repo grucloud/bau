@@ -2,7 +2,13 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import accordion from "../accordion";
-import { context, mount, nextFrame, expectAccessible } from "./helpers";
+import {
+  context,
+  mount,
+  nextFrame,
+  expectAccessible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("accordion", () => {
   const { div } = context.bau.tags;
@@ -64,4 +70,13 @@ describe("accordion", () => {
     const el = mount(Accordion());
     expect(el.querySelectorAll("li")).toHaveLength(0);
   });
+
+  itMeetsWcag((design) =>
+    Accordion({
+      ...design,
+      data: [
+        { name: "a", Header: () => "Header", Content: () => div("Content") },
+      ],
+    })
+  );
 });

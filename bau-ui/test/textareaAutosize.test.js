@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import textareaAutosize from "../textareaAutosize";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("textareaAutosize", () => {
   const TextareaAutosize = textareaAutosize(context);
@@ -57,4 +57,8 @@ describe("textareaAutosize", () => {
     expect(textarea.value).toBe("a\nb\nc\nd");
     expect(textarea.offsetHeight).toBeGreaterThan(height);
   });
+
+  itMeetsWcag((design) =>
+    TextareaAutosize({ ...design, "aria-label": "Message" })
+  );
 });

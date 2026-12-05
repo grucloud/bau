@@ -2,7 +2,13 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import checkbox from "../checkbox";
-import { context, mount, expectAccessible, expectFocusVisible } from "./helpers";
+import {
+  context,
+  mount,
+  expectAccessible,
+  expectFocusVisible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("checkbox", () => {
   const { label } = context.bau.tags;
@@ -27,5 +33,11 @@ describe("checkbox", () => {
 
   it("is accessible with a label", async () => {
     await expectAccessible(mount(label(Checkbox({}), "Agree")));
+  });
+
+  itMeetsWcag((design) => label(Checkbox(design), "Checkbox"));
+
+  it("without props: the defaults", () => {
+    expect(mount(Checkbox()).isConnected).toBe(true);
   });
 });
