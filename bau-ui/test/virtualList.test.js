@@ -696,6 +696,115 @@ describe("virtualList", () => {
     });
   });
 
+  describe("higher than a browser shows: scrolled in proportion", () => {
+    const { div } = bau.tags;
+    const tops = (el) =>
+      [...el.querySelectorAll("li")].map(
+        (li) => li.getBoundingClientRect().top - el.getBoundingClientRect().top
+      );
+    const settle = async () => {
+      await nextFrame();
+      await nextFrame();
+    };
+
+    it("reaches every row of 1,000,000 rows of 40px, 40M px", async () => {
+      const items = bau.state(rowsOf(1_000_000));
+      const el = mount(VirtualList({ items, Item }));
+      await nextFrame();
+      // The highest list: 15M px
+      expect(el.scrollHeight).toBe(15_000_000);
+
+      await scrollToIndex({ index: 999_999, align: 1 });
+      await nextFrame();
+      expect(texts(el).at(-1)).toBe("row 999999 at 999999");
+      // Inside its border
+      const view = {
+        top: el.getBoundingClientRect().top + el.clientTop,
+        bottom: el.getBoundingClientRect().top + el.clientTop + el.clientHeight,
+      };
+      expect(
+        Math.abs(
+          row(el, 1_000_000).getBoundingClientRect().bottom - view.bottom
+        )
+      ).toBeLessThan(1);
+      expect(isAtEnd.val).toBe(true);
+
+      // In the middle: at the top of the view, the rows below 40px apart
+      await scrollToIndex({ index: 500_000 });
+      await nextFrame();
+      // To a px of the scroll, 2.7px of the list
+      const top = row(el, 500_001).getBoundingClientRect().top;
+      expect(Math.abs(top - view.top)).toBeLessThan(3);
+      expect(row(el, 500_002).getBoundingClientRect().top - top).toBeCloseTo(
+        40,
+        1
+      );
+      // The position in the list, not the scroll: rounded to a px of the
+      // scroll, 2.7px of the list
+      expect(Math.abs(scrollOffset.val - 20_000_000)).toBeLessThan(3);
+      expect(itemLayout(500_000).top).toBe(20_000_000);
+
+      await scrollToOffset({ offset: 10_000_000 });
+      await nextFrame();
+      expect(row(el, 250_001)).not.toBeNull();
+
+      // Scrolled by the user: the rows follow, placed from the scroll
+      el.scrollTop = 7_500_000;
+      el.dispatchEvent(new Event("scroll"));
+      await nextFrame();
+      const middle = Math.floor(
+        (7_500_000 * (40_000_000 - 320)) / (15_000_000 - 320) / 40
+      );
+      expect(row(el, middle + 1)).not.toBeNull();
+      const placed = tops(el);
+      expect(placed[1] - placed[0]).toBeCloseTo(40, 1);
+    });
+
+    it("measures its rows, higher than a browser shows", async () => {
+      const { VirtualList, scrollToIndex } = virtualList(context, {
+        estimatedItemHeight: 40,
+      });
+      const items = bau.state(Array.from({ length: 500_000 }, (_, i) => i));
+      const el = mount(
+        VirtualList({ items, Item: (i) => div({ style: "height: 20px" }, i) })
+      );
+      await settle();
+      expect(el.scrollHeight).toBe(15_000_000);
+      await scrollToIndex({ index: 400_000 });
+      await settle();
+      // Measured: 20px, the rows below it moved up
+      const top = row(el, 400_001).getBoundingClientRect().top;
+      expect(Math.abs(top - el.getBoundingClientRect().top)).toBeLessThan(1);
+      expect(row(el, 400_002).getBoundingClientRect().top - top).toBeCloseTo(
+        20,
+        1
+      );
+      // The rows above measured, the view stays on its rows
+      el.scrollTop -= 100;
+      el.dispatchEvent(new Event("scroll"));
+      await settle();
+      expect(row(el, 400_001)).not.toBeNull();
+    });
+
+    it("drops the heights of the items gone, keyed by index", async () => {
+      const { VirtualList } = virtualList(context, { estimatedItemHeight: 40 });
+      const items = bau.state(Array.from({ length: 2000 }, (_, i) => i));
+      const el = mount(
+        VirtualList({
+          items,
+          Item: (i) => div({ style: "height: 20px" }, i),
+          style: "height: 32000px",
+        })
+      );
+      await settle();
+      expect(el.querySelectorAll("li").length).toBeGreaterThan(1100);
+      items.val = items.val.slice(0, 100);
+      await settle();
+      // The 100 rows left, as measured
+      expect(el.querySelector("ul").style.height).toBe("2000px");
+    });
+  });
+
   describe("performance", () => {
     const { div } = bau.tags;
     const messagesOf = (n, from) =>

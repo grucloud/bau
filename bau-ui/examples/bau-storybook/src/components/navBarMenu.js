@@ -175,6 +175,7 @@ export default function (context) {
               href: "/components/textareaAutosize",
             },
           },
+          { data: { name: "Text Viewer", href: "/components/textViewer" } },
 
           { data: { name: "Toggle", href: "/components/toggle" } },
           { data: { name: "Toggle Group", href: "/components/toggleGroup" } },

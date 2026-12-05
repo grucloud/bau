@@ -39,6 +39,9 @@ export default function (context, options = {}) {
 
   // The key of an item: its index by default
   const byIndex = (item, index) => index;
+  // The highest list a browser shows, 33.5M px in Chrome: a list higher is
+  // that high, scrolled in proportion
+  const MAX_HEIGHT = 15_000_000;
   // An object read from a state is a proxy: the object itself, to compare
   const toRaw = (item) => item?._bauRaw ?? item;
 
@@ -79,14 +82,15 @@ export default function (context, options = {}) {
 
   // Where the list is scrolled to show the target
   const topOfTarget = () => {
-    const { element, topOf, heightAt } = list;
+    const { element, topOf, heightAt, scale } = list;
     const { index, align, offset } = target;
     const { clientHeight, scrollHeight } = element;
     return Math.max(
       0,
       Math.min(
         scrollHeight - clientHeight,
-        topOf(index) - align * (clientHeight - heightAt(index)) - offset
+        (topOf(index) - align * (clientHeight - heightAt(index)) - offset) /
+          scale()
       )
     );
   };
@@ -150,11 +154,27 @@ export default function (context, options = {}) {
     // The key of a row element, to read its height
     const keyOfElement = new WeakMap();
     const heightOf = (k) => heights.get(k) ?? estimatedItemHeight;
+    // Keyed by index, the default: no array of keys, no map, 40 bytes for
+    // each item
+    const indexKeys = key === byIndex;
+    const keyAt = (index) => (indexKeys ? index : keys[index]);
+    const indexOfKey = (k) =>
+      indexKeys ? (k < count ? k : undefined) : indexByKey.get(k);
     // Past the last item: the end of the list
     const topOf = (index) =>
       fixed ? index * itemHeight : offsets[Math.min(index, count)];
-    const heightAt = (index) => (fixed ? itemHeight : heightOf(keys[index]));
+    const heightAt = (index) => (fixed ? itemHeight : heightOf(keyAt(index)));
     const totalHeight = () => topOf(count);
+    // Its height in the page, MAX_HEIGHT at most
+    const shownHeight = () => Math.min(totalHeight(), MAX_HEIGHT);
+    // The px of the list for a px scrolled: 1, but for a list higher than
+    // MAX_HEIGHT
+    const scale = () => {
+      const total = totalHeight();
+      if (total <= MAX_HEIGHT) return 1;
+      const { clientHeight } = element;
+      return (total - clientHeight) / (MAX_HEIGHT - clientHeight);
+    };
     // The index of the row at y, by bisection on the tops
     const indexAt = (y) => {
       if (fixed) return Math.floor(y / itemHeight);
@@ -178,7 +198,7 @@ export default function (context, options = {}) {
         offsets = grown;
       }
       for (let index = from; index < count; index++)
-        offsets[index + 1] = offsets[index] + heightOf(keys[index]);
+        offsets[index + 1] = offsets[index] + heightOf(keyAt(index));
     };
     // From the items: their keys, needed to measure or to anchor by data
     const layout = () => {
@@ -188,17 +208,20 @@ export default function (context, options = {}) {
       count = all.length;
       if (fixed && !anchorData) return;
       // Kept from a layout to the next: no array, no map allocated
-      keys.length = count;
-      indexByKey.clear();
-      for (let index = 0; index < count; index++) {
-        const k = key(all[index], index);
-        keys[index] = k;
-        indexByKey.set(k, index);
+      if (!indexKeys) {
+        keys.length = count;
+        indexByKey.clear();
+        for (let index = 0; index < count; index++) {
+          const k = key(all[index], index);
+          keys[index] = k;
+          indexByKey.set(k, index);
+        }
       }
       // The heights of the items gone: dropped once they are as many as the
       // items, a log removing its old lines would keep them all
       if (heights.size > count + 1000)
-        for (const k of heights.keys()) indexByKey.has(k) || heights.delete(k);
+        for (const k of heights.keys())
+          indexOfKey(k) === undefined && heights.delete(k);
       placeRows();
     };
 
@@ -228,8 +251,10 @@ export default function (context, options = {}) {
       chasing = false;
     };
 
-    const setRow = (row, index) => {
-      const top = topOf(index);
+    // shift: from the top in the list to the top in the page, 0 but for a
+    // list scrolled in proportion
+    const setRow = (row, index, shift) => {
+      const top = topOf(index) + shift;
       if (row.top !== top) {
         row.top = top;
         row.element.style.top = `${top}px`;
@@ -269,31 +294,34 @@ export default function (context, options = {}) {
     const renderRows = (force) => {
       if (anchorPending) {
         anchorPending = false;
-        const index = indexByKey.get(anchorKey);
+        const index = indexOfKey(anchorKey);
         if (index !== undefined)
-          element.scrollTop = topOf(index) - anchorDistance;
+          element.scrollTop = (topOf(index) - anchorDistance) / scale();
       }
       if (endPending && element.isConnected) {
         endPending = false;
         toEnd(opened && smoothEnd);
         opened = true;
       }
-      const { scrollTop: top, clientHeight, scrollHeight } = element;
-      const atEnd = top + clientHeight >= scrollHeight - 1;
+      const { scrollTop, clientHeight, scrollHeight } = element;
+      const atEnd = scrollTop + clientHeight >= scrollHeight - 1;
       if (atEnd) {
         following = true;
         chasing = false;
       } else if (!chasing) following = false;
+      // Scrolled in proportion: the rows in view placed from the scroll
+      const top = scrollTop * scale();
+      const shift = scrollTop - top;
       scrollOffset.val = top;
-      isAtStart.val = top <= 0;
+      isAtStart.val = scrollTop <= 0;
       isAtEnd.val = atEnd;
       const first = indexAt(top);
       const last = indexAt(top + clientHeight) + 1;
       if (anchorData && first < count) {
-        anchorKey = keys[first];
+        anchorKey = keyAt(first);
         anchorDistance = topOf(first) - top;
       }
-      if (!force && first >= start && last <= end) return;
+      if (!force && !shift && first >= start && last <= end) return;
       start = Math.max(0, first - overscan);
       end = last + overscan;
 
@@ -322,7 +350,7 @@ export default function (context, options = {}) {
           }
           row = { element: rowEl, item };
         }
-        setRow(row, index);
+        setRow(row, index, shift);
         kept.set(k, row);
         inRange.push(row);
       }
@@ -357,7 +385,7 @@ export default function (context, options = {}) {
       // The first row changed: the tops above it stay
       let from = count;
       let shift = 0;
-      const top = element.scrollTop;
+      const top = element.scrollTop * scale();
       for (const { target, borderBoxSize } of entries) {
         const k = keyOfElement.get(target);
         const height = borderBoxSize[0].blockSize;
@@ -365,7 +393,7 @@ export default function (context, options = {}) {
         if (!target.isConnected || height == before) continue;
         heights.set(k, height);
         // Its item removed since: all the tops again
-        const index = indexByKey.get(k);
+        const index = indexOfKey(k);
         if (index === undefined) {
           from = 0;
           continue;
@@ -375,11 +403,11 @@ export default function (context, options = {}) {
       }
       if (from == count) return;
       placeRows(from);
-      listEl.style.height = `${totalHeight()}px`;
+      listEl.style.height = `${shownHeight()}px`;
       // Scrolled to an item: kept in view where it was asked to be
       if (target) scrolled || (element.scrollTop = topOfTarget());
       else if (anchorEnd && following) toEnd(smoothEnd);
-      else if (shift) element.scrollTop = top + shift;
+      else if (shift) element.scrollTop = (top + shift) / scale();
       render(true);
     };
 
@@ -393,7 +421,7 @@ export default function (context, options = {}) {
         anchorPending = anchorData && anchorKey !== undefined;
         endPending ||= anchorEnd && following;
         queueMicrotask(() => render(true));
-        return `height: ${totalHeight()}px`;
+        return `height: ${shownHeight()}px`;
       },
     });
 
@@ -444,7 +472,7 @@ export default function (context, options = {}) {
     for (const type of ["wheel", "touchstart", "pointerdown", "keydown"])
       element.addEventListener(type, stop, { passive: true });
 
-    list = { element, topOf, heightAt, render, stopFollowing };
+    list = { element, topOf, heightAt, scale, render, stopFollowing };
     return element;
   }
 
@@ -463,11 +491,12 @@ export default function (context, options = {}) {
   // shown again for instance. Resolved once there.
   const scrollToOffset = ({ offset, smooth = false }) =>
     new Promise((resolve) => {
-      const { element, stopFollowing } = list;
+      const { element, scale, stopFollowing } = list;
       stopFollowing();
       release();
       const max = element.scrollHeight - element.clientHeight;
-      scrollTop({ top: Math.max(0, Math.min(max, offset)), smooth, resolve });
+      const top = Math.max(0, Math.min(max, offset / scale()));
+      scrollTop({ top, smooth, resolve });
     });
 
   // Stops a smooth scroll where it is
