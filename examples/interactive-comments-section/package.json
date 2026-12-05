@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "deploy": "gh-pages -d ../../dist",
+    "deploy": "gh-pages -d ../../dist/frontendmentor/interactive-comments-section -e frontendmentor/interactive-comments-section",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed"
   },

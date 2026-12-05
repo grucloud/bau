@@ -6,6 +6,8 @@
   "homepage": "https://github.com/grucloud/bau",
   "scripts": {
     "build": "lerna run build",
+    "pages": "rm -rf dist && pnpm build && lerna run pages",
+    "deploy": "pnpm pages && gh-pages -d dist --nojekyll",
     "test": "pnpm -r run test",
     "test:e2e:install": "playwright install chromium",
     "test:e2e": "pnpm -r --workspace-concurrency=1 --no-bail run test:e2e",
@@ -17,6 +19,7 @@
   "license": "MIT",
   "devDependencies": {
     "@playwright/test": "1.65.1",
+    "gh-pages": "6.1.1",
     "lerna": "10.1.3"
   },
   "dependencies": {},

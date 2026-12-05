@@ -8,6 +8,7 @@
     "dev": "bausaurus dev",
     "build": "bausaurus build",
     "preview": "bausaurus preview",
+    "deploy": "gh-pages -d ../../../dist/bausaurus -e bausaurus",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed"
   },
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@grucloud/bausaurus": "^0.301.0",
-    "@playwright/test": "1.65.1"
+    "@playwright/test": "1.65.1",
+    "gh-pages": "6.1.1"
   }
 }

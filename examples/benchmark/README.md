@@ -23,16 +23,19 @@ open results/report.html
 ## GitHub Pages
 
 The report of the last run is published at
-<https://grucloud.github.io/bau/benchmark/>:
+<https://grucloud.github.io/bau/benchmark/>, with the other sites, when a
+version is released: the Pages workflow renders it from
+`results/results.json`, committed after a full run:
 
 ```sh
-pnpm bench       # a full run first: its report is published
-pnpm run deploy  # results/report.html as index.html, pushed to gh-pages/benchmark
+pnpm bench   # a full run: every framework and benchmark
+git add results/results.json
 ```
 
-`gh-pages -e benchmark` replaces only the `benchmark` folder of the
-`gh-pages` branch: the other sites stay. The numbers are those of the
-machine the benchmark ran on.
+To publish it right away, alone: `pnpm run deploy` replaces only the
+`benchmark` folder of the `gh-pages` branch.
+
+The numbers are those of the machine the benchmark ran on.
 
 ## Layout
 
