@@ -11,6 +11,9 @@ export default function (context) {
     size: "sm",
     class: css`
       margin: 0.5rem;
+      /* The width of the menu, its margins out */
+      width: calc(100% - 1rem);
+      box-sizing: border-box;
     `,
   });
 
@@ -51,7 +54,6 @@ export default function (context) {
         autofocus: true,
         value: searchTerm,
         placeholder: `Search ${result.val.length} components`,
-        size: 32,
         oninput,
       }),
       () =>

@@ -54,7 +54,7 @@ export default function (context, componentOptions = {}) {
       overflow: hidden;
     }
     & button:is(.plain, .outline)${ofColor}::after {
-      color: var(--accent);
+      color: var(--accent-text);
     }
   `;
 

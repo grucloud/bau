@@ -43,8 +43,7 @@ export default function (context, options) {
         transition: var(--transition-fast) ease-in-out;
         overflow: hidden;
         &:hover {
-          color: var(--color-primary-light);
-          background-color: var(--color-emphasis-200);
+          color: var(--color-primary-text);
         }
         &::after {
           transition: var(--transition-fast) ease-in-out;

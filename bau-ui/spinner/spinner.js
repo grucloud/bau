@@ -47,7 +47,7 @@ export default function (context, options = {}) {
       background-color: transparent;
     }
     &:is(.plain, .outline)${ofColor} .path {
-      stroke: var(--accent);
+      stroke: var(--accent-text);
     }
     &.outline${ofColor} {
       border: none;

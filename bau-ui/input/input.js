@@ -9,51 +9,40 @@ export default function (context, options = {}) {
     box-shadow: var(--shadow-s);
     border-radius: var(--global-radius);
     box-sizing: border-box;
-    outline: none;
     color: inherit;
     transition: background-color var(--transition-fast) ease-in-out;
     /* Readable, WCAG 1.4.3; on solid, the inverse one */
     &::placeholder {
       color: var(--font-color-secondary);
     }
-    &.input:hover {
-      background-color: var(--color-emphasis-100);
-    }
     &.input:disabled {
-      filter: grayscale(100%);
-      background-color: var(--color-emphasis-100);
+      opacity: 0.5;
+      cursor: not-allowed;
     }
     &.sm {
-      padding: 0.4rem;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
     }
     &.md {
-      padding: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
     }
     &.lg {
-      padding: 0.8rem;
+      padding: 0.625rem 1rem;
+      font-size: 1rem;
     }
     &.input${ofColor} {
-      border: 2px solid transparent;
+      border: 1px solid transparent;
     }
-    &.input.plain${ofColor} {
-      &:focus {
-        border-color: var(--accent);
-      }
+    /* The edge of the field, seen on the background, WCAG 1.4.11; the
+       focus ring is the global one */
+    &.input.plain${ofColor}:focus {
+      border-color: var(--accent-border);
     }
     &.input.outline${ofColor} {
-      border: 1px solid var(--accent);
-      /* The edge of the field seen on the dark background, WCAG 1.4.11 */
-      [data-theme="dark"] & {
-        border-color: hsl(var(--accent-h), var(--accent-s), 60%);
-      }
-      &:focus {
-        outline: 4px auto var(--accent);
-      }
+      border-color: var(--accent-border);
     }
     &.input.solid${ofColor} {
-      &:focus {
-        outline: 4px auto var(--accent-lightest);
-      }
       &::placeholder {
         color: var(--font-color-inverse-secondary);
       }
