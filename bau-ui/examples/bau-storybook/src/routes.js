@@ -57,6 +57,7 @@ import tooltipExamples from "./pages/tooltip/tooltip.examples";
 import themeSwitchExamples from "./pages/themeSwitch/themeSwitch.examples";
 import treeViewExamples from "./pages/treeView/treeView.examples";
 import virtualListExamples from "./pages/virtualList/virtualList.examples";
+import fileTreeExamples from "./pages/fileTree/fileTree.examples";
 import gallery from "./pages/gallery";
 
 export const createRoutes = ({ context }) => {
@@ -449,6 +450,13 @@ export const createRoutes = ({ context }) => {
           action: () => ({
             title: "Theme Switch",
             component: themeSwitchExamples(context),
+          }),
+        },
+        {
+          path: "fileTree",
+          action: () => ({
+            title: "File Tree",
+            component: fileTreeExamples(context),
           }),
         },
         {
