@@ -601,8 +601,12 @@ export default function Bau(input) {
     state.val = runAndCaptureDeps(computed, deps);
 
     let listener = { computed, state };
+    // Never itself: the items of the array it returned become proxies of its
+    // state once read, and reading them again on the next run would make it
+    // listen to itself, an update looping forever
     for (let dep of deps.g)
-      deps.s.has(dep) ||
+      dep === state ||
+        deps.s.has(dep) ||
         dep.listeners.some((l) => l.state === state) ||
         dep.listeners.push(listener);
     state.dirty = false;

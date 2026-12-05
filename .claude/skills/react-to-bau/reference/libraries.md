@@ -9,39 +9,40 @@ Use the components of `@grucloud/bau-ui` before writing one: they handle the key
 and ARIA, and meet WCAG 2.2 AA in light and dark themes. See them in the
 [storybook](https://grucloud.github.io/bau/bau-ui/).
 
-| React kit                            | bau-ui                                                                                   |
-| ------------------------------------ | ---------------------------------------------------------------------------------------- |
-| Button, IconButton, LoadingButton    | `button`, `loadingButton`                                                                |
-| ButtonGroup, ToggleGroup, Toggle     | `buttonGroup`, `toggleGroup`, `toggle`                                                   |
-| Dialog, Modal, AlertDialog           | `modal`                                                                                  |
-| Sheet, Drawer                        | `drawer`                                                                                 |
-| Popover                              | `popover`                                                                                |
-| DropdownMenu, Menu                   | `dropdownMenu`, `drillDownMenu`                                                          |
-| Tooltip                              | `tooltip`                                                                                |
-| Tabs                                 | `tabs`                                                                                   |
-| Accordion, Collapsible               | `accordion`, `collapsible`                                                               |
-| Select                               | `select`, `selectNative`                                                                 |
-| Combobox, Autocomplete               | `autocomplete`, `multiSelect`                                                            |
-| TextField, Input, Textarea           | `input`, `inputSearch`, `textareaAutosize`                                               |
-| Checkbox, Switch, RadioGroup, Slider | `checkbox`, `switch`, `radioButtonGroup`, `slider`                                       |
-| Radio                                | `radioButton`                                                                            |
-| Form, FormControl                    | `form`                                                                                   |
-| DatePicker, Calendar                 | `calendar`                                                                               |
-| File upload                          | `fileInput`                                                                              |
-| Toast, Snackbar, Sonner              | `alertStack`                                                                             |
-| Alert, Callout                       | `alert`                                                                                  |
-| Avatar, Badge, Chip                  | `avatar`, `badge`, `chip`                                                                |
-| Breadcrumb, Pagination, Stepper      | `breadcrumbs`, `paginationNavigation`, `tablePagination`, `stepper`                      |
-| Table                                | `tableContainer`                                                                         |
-| List, ListItem                       | `list`                                                                                   |
-| DescriptionList, key value pairs     | `keyValueList`                                                                           |
-| Table of contents, "On this page"    | `tableOfContent`                                                                         |
-| Progress, Spinner, Skeleton          | `linearProgress`, `spinner`, `skeleton`                                                  |
-| Card, Paper, Separator               | `paper`, `divider`                                                                       |
-| Carousel, TreeView, Resizable panels | `carousel`, `treeView`, `resizable`                                                      |
-| Theme toggle                         | `themeSwitch`                                                                            |
-| `lazy` and `Suspense`                | `lazy`: see [async.md](async.md)                                                         |
-| Framer Motion `AnimatePresence`      | `animate`: see [Animation](#animation-framer-motion-react-spring-react-transition-group) |
+| React kit                                      | bau-ui                                                                                   |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Button, IconButton, LoadingButton              | `button`, `loadingButton`                                                                |
+| ButtonGroup, ToggleGroup, Toggle               | `buttonGroup`, `toggleGroup`, `toggle`                                                   |
+| Dialog, Modal, AlertDialog                     | `modal`                                                                                  |
+| Sheet, Drawer                                  | `drawer`                                                                                 |
+| Popover                                        | `popover`                                                                                |
+| DropdownMenu, Menu                             | `dropdownMenu`, `drillDownMenu`                                                          |
+| Tooltip                                        | `tooltip`                                                                                |
+| Tabs                                           | `tabs`                                                                                   |
+| Accordion, Collapsible                         | `accordion`, `collapsible`                                                               |
+| Select                                         | `select`, `selectNative`                                                                 |
+| Combobox, Autocomplete                         | `autocomplete`, `multiSelect`                                                            |
+| TextField, Input, Textarea                     | `input`, `inputSearch`, `textareaAutosize`                                               |
+| Checkbox, Switch, RadioGroup, Slider           | `checkbox`, `switch`, `radioButtonGroup`, `slider`                                       |
+| Radio                                          | `radioButton`                                                                            |
+| Form, FormControl                              | `form`                                                                                   |
+| DatePicker, Calendar                           | `calendar`                                                                               |
+| File upload                                    | `fileInput`                                                                              |
+| Toast, Snackbar, Sonner                        | `alertStack`                                                                             |
+| Alert, Callout                                 | `alert`                                                                                  |
+| Avatar, Badge, Chip                            | `avatar`, `badge`, `chip`                                                                |
+| Breadcrumb, Pagination, Stepper                | `breadcrumbs`, `paginationNavigation`, `tablePagination`, `stepper`                      |
+| Table                                          | `tableContainer`                                                                         |
+| List, ListItem                                 | `list`                                                                                   |
+| DescriptionList, key value pairs               | `keyValueList`                                                                           |
+| Table of contents, "On this page"              | `tableOfContent`                                                                         |
+| Progress, Spinner, Skeleton                    | `linearProgress`, `spinner`, `skeleton`                                                  |
+| Card, Paper, Separator                         | `paper`, `divider`                                                                       |
+| Carousel, TreeView, Resizable panels           | `carousel`, `treeView`, `resizable`                                                      |
+| Virtualized list: react-window, react-virtuoso | `virtualList`                                                                            |
+| Theme toggle                                   | `themeSwitch`                                                                            |
+| `lazy` and `Suspense`                          | `lazy`: see [async.md](async.md)                                                         |
+| Framer Motion `AnimatePresence`                | `animate`: see [Animation](#animation-framer-motion-react-spring-react-transition-group) |
 
 Each is a factory: `button(context, options)` returns `Button(props, ...children)`. The options
 apply to every instance; `color` (`neutral`, `primary`, `success`, `danger`, `warning`), `variant`
@@ -319,59 +320,48 @@ button({ class: () => ["btn", active.val && "active"] });
 ## Long lists: react-window, react-virtuoso, TanStack Virtual
 
 First measure: `bau.loop` with a key updates only the rows that change, and renders thousands of
-rows fast. For tens of thousands, render the visible rows only: a scrolling container, a spacer of
-the full height, and the rows of the window.
+rows fast. For tens of thousands, use `virtualList` from bau-ui: only the rows in view, and a few
+around, are in the page. The rows have the same height.
+
+```jsx
+// React, with react-window
+import { FixedSizeList } from "react-window";
+
+export default function Rows({ items }) {
+  return (
+    <FixedSizeList height={320} itemCount={items.length} itemSize={40}>
+      {({ index, style }) => <div style={style}>{items[index].label}</div>}
+    </FixedSizeList>
+  );
+}
+```
 
 ```js
-// Bau.js, ui/virtualList.js
-// Rows of a fixed height: only those in view, and a few around, are in the DOM
-export default function virtualList(
-  context,
-  { rowHeight = 32, height = 400 } = {},
-) {
-  const { bau, css } = context;
-  const { div } = bau.tags;
-  const className = css`
-    overflow-y: auto;
-    position: relative;
-    & .row {
-      position: absolute;
-      left: 0;
-      right: 0;
-    }
-  `;
+// Bau.js, ui/rows.js
+import virtualList from "@grucloud/bau-ui/virtualList";
 
-  return function VirtualList({ items, Row }) {
-    const scrollTop = bau.state(0);
-    return div(
-      {
-        class: className,
-        style: `height: ${height}px`,
-        onscroll: (event) => (scrollTop.val = event.currentTarget.scrollTop),
-      },
-      div({ style: () => `height: ${items.val.length * rowHeight}px` }),
-      () => {
-        const first = Math.max(0, Math.floor(scrollTop.val / rowHeight) - 5);
-        const last = Math.min(
-          items.val.length,
-          first + Math.ceil(height / rowHeight) + 10,
-        );
-        return div(
-          items.val.slice(first, last).map((item, i) =>
-            div(
-              {
-                class: "row",
-                style: `top: ${(first + i) * rowHeight}px; height: ${rowHeight}px`,
-              },
-              Row(item),
-            ),
-          ),
-        );
-      },
-    );
+export default function rows(context) {
+  const { bau } = context;
+  const { span } = bau.tags;
+  const VirtualList = virtualList(context, { itemHeight: 40 });
+
+  return function Rows({ items }) {
+    return VirtualList({
+      // A state of an array: the list follows it
+      items,
+      Item: (item, index) => span(item.label),
+      "aria-label": "Rows",
+      style: "height: 320px",
+    });
   };
 }
 ```
+
+- `itemSize` is `itemHeight`, in px; `overscanCount` is `overscan`, 5 by default.
+- The list is focusable and scrolls with the keyboard; its rows carry `aria-setsize` and
+  `aria-posinset`.
+- Rows of different heights (`VariableSizeList`, react-virtuoso) are not supported: give the rows
+  one height, or render the list with `bau.loop`.
 
 ## Forms: react-hook-form, Formik, zod
 
