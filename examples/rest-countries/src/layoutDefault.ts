@@ -1,3 +1,4 @@
+import { type State } from "@grucloud/bau";
 import { type Context } from "@grucloud/bau-ui/context";
 import { header } from "./header";
 
@@ -6,7 +7,8 @@ export const layoutDefault = (context: Context) => {
   const { div } = bau.tags;
   const Header = header(context);
 
-  return function LayoutDefault({ componentState }: { componentState: any }) {
+  // The page in its outlet, set by the router
+  return function LayoutDefault({ outlet }: { outlet: State<HTMLElement> }) {
     return div(
       {
         class: css`
@@ -17,7 +19,7 @@ export const layoutDefault = (context: Context) => {
         `,
       },
       Header(),
-      div({ style: "flex-grow: 1" }, () => componentState.val)
+      div({ style: "flex-grow: 1" }, () => outlet.val)
     );
   };
 };

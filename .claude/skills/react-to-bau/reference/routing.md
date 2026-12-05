@@ -12,7 +12,8 @@ The ways a React app routes, and their Bau.js way. Part of the
   `popstate` for back and forward. Small apps and widgets. In Bau.js:
   [a state of the path](#without-a-router-library).
 - **Hash routing**: `#/path`, React Router's `HashRouter`, for a static host that cannot serve the
-  app for every path. To come.
+  app for every path. In Bau.js: a state of the hash, in the bau skill's
+  [routing.md](../../bau/reference/routing.md#without-bau-router-the-hash).
 - **TanStack Router**: typed routes and search params. To come.
 - **wouter**: a small router of hooks, `useRoute` and `useLocation`. To come.
 - **Files as routes**: Next.js, React Router in framework mode (formerly Remix), a file per route,
@@ -66,10 +67,8 @@ export default function App() {
 import BauRouter from "@grucloud/bau-router";
 
 export default function app(context) {
-  const { bau, window } = context;
+  const { bau } = context;
   const { div, nav, a, h1 } = bau.tags;
-  // The page of the current path
-  const page = bau.state(div());
 
   function Home() {
     return h1("Home");
@@ -83,31 +82,37 @@ export default function app(context) {
     return h1("Not found");
   }
 
-  // Paths are regexes; their named groups are the props of the page
+  // Around the pages: the page in its outlet
+  function Layout({ outlet }) {
+    return div(
+      nav(a({ href: "/" }, "Home"), " ", a({ href: "/users/1" }, "User 1")),
+      () => outlet.val,
+    );
+  }
+
+  // Paths are regexes; their named groups are the props of the page. A route
+  // without action holds a layout around its children.
   const routes = [
-    { path: "", action: () => ({ component: Home }) },
     {
-      path: "users/(?<userId>[^/]+)",
-      action: ({ match }) => ({ component: User, props: match.groups }),
+      path: "",
+      layout: Layout,
+      children: [
+        { path: "", action: () => ({ component: Home }) },
+        {
+          path: "users/(?<userId>[^/]+)",
+          action: ({ match }) => ({ component: () => User(match.groups) }),
+        },
+        // Not found: any other path
+        { path: ".*", action: () => ({ component: NotFound }) },
+      ],
     },
   ];
 
-  // Called at start, then on each navigation: a link clicked, back, forward
-  BauRouter({
-    routes,
-    notFoundRoute: { component: NotFound },
-    onLocationChange: ({ router }) => {
-      const { pathname } = window.location;
-      const { component, props = {} } = router.resolve({ pathname });
-      page.val = component(props);
-    },
-  });
-
   return function App() {
-    return div(
-      nav(a({ href: "/" }, "Home"), " ", a({ href: "/users/1" }, "User 1")),
-      () => page.val,
-    );
+    // The router shows the page of the current path in it
+    const container = div();
+    BauRouter({ context, container, routes: () => routes });
+    return container;
   };
 }
 ```
@@ -117,13 +122,20 @@ export default function app(context) {
 - `<Link to="/users/1">` is a plain `a({ href: "/users/1" })`. `BauRouter` handles the clicks on
   the links of the app, and leaves to the browser the others: another origin, a new tab, a
   download.
-- `<Route path="*">` is `notFoundRoute`.
-- `useNavigate()` is `window.history.pushState({}, "", path)`: `BauRouter` sees it, and calls
-  `onLocationChange`. In an app, it goes on the context: `context.navigate(path)`.
-- Nested routes: `children`, their paths joined to the parent's.
-- In an app, the routes are in `routes.js`, the pages loaded with `Lazy`, and `onLocationChange`
-  swaps the layout and the page: see the [bau-app skill](../../bau-app/SKILL.md). The active link:
-  `"aria-current": () => (stores.router.pathname.val == path ? "page" : "false")`.
+- `<Route path="*">` is the last route, `{ path: ".*" }`.
+- A layout route with `<Outlet />` is a route with a `layout`, which shows `() => outlet.val`. It
+  is kept, with its state, while its route stays in the path.
+- `useNavigate()` is `router.navigate(path)`, `navigate(path, { replace: true })` too. The router
+  sets itself in the context: `const { router } = context`, in a factory created in `routes()`.
+- `useLocation()` is `router.location.val`, a state: `{ pathname, search, hash, state }`.
+- `useSearchParams()` is `router.location.val.search`, validated by the `search` of the route;
+  `setSearchParams` is `router.navigate("", { search })`.
+- `<Navigate to>` and `loader` redirects are a `redirect` on the route; `useBlocker` is
+  `router.block({ when })`; `revalidate()` is `router.refresh()`.
+- In an app, the routes are in `routes.js`, the pages loaded with `Lazy`: see the
+  [bau-app skill](../../bau-app/SKILL.md). The whole API, with examples: the bau skill's
+  [routing.md](../../bau/reference/routing.md). The active link:
+  `"aria-current": () => (router.location.val.pathname == path ? "page" : "false")`.
 
 ## Without a router library
 

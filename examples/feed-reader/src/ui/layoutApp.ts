@@ -1,6 +1,7 @@
 // The app layout: top bar, sidebar with categories and feeds, the current
 // view and keyboard shortcuts.
 
+import type { State } from "@grucloud/bau";
 import type { AppContext } from "../context";
 import { feedTitle } from "../stores/dataStore";
 import { badgeCount, plural, relativeTime } from "./format";
@@ -8,8 +9,8 @@ import icon from "./icons";
 import { itemParts } from "./itemList";
 
 export default function layoutApp(context: AppContext) {
-  const { bau, css, window, config, refresher, announce, showToast, stores } = context;
-  const { data, router } = stores;
+  const { bau, css, window, config, refresher, announce, showToast, stores, router } = context;
+  const { data } = stores;
   // The mobile navigation drawer
   const navOpen = bau.state(false);
   const Icon = icon(context);
@@ -402,7 +403,7 @@ export default function layoutApp(context: AppContext) {
       {
         class: ["nav-link", linkClass],
         href: `${config.base}${path}`,
-        "aria-current": () => (router.pathname.val == path ? "page" : "false"),
+        "aria-current": () => (router.location.val.pathname == path ? "page" : "false"),
       },
       icon,
       span({ class: "label" }, text),
@@ -528,8 +529,8 @@ export default function layoutApp(context: AppContext) {
           const value = ((event.currentTarget as HTMLFormElement).elements.namedItem("q") as HTMLInputElement).value.trim();
           clearTimeout(searchTimer);
           data.addRecentSearch(value);
-          const url = value ? `${config.base}/search/${encodeURIComponent(value)}` : `${config.base}/search`;
-          if (window.location.pathname != url) window.history.pushState(null, "", url);
+          const path = value ? `/search/${encodeURIComponent(value)}` : "/search";
+          if (router.location.val.pathname != path) router.navigate(path);
         },
       },
       label({ for: "search-input", class: "visually-hidden" }, "Search articles"),
@@ -546,11 +547,11 @@ export default function layoutApp(context: AppContext) {
           clearTimeout(searchTimer);
           searchTimer = setTimeout(() => {
             const query = value.trim();
-            const url = query ? `${config.base}/search/${encodeURIComponent(query)}` : `${config.base}/search`;
-            if (window.location.pathname == url) return;
+            const path = query ? `/search/${encodeURIComponent(query)}` : "/search";
+            const { pathname } = router.location.val;
+            if (pathname == path) return;
             // Typing replaces the search in the history; the focus stays in the box
-            const onSearch = window.location.pathname.startsWith(`${config.base}/search`);
-            window.history[onSearch ? "replaceState" : "pushState"]({ keepFocus: true }, "", url);
+            router.navigate(path, { replace: pathname.startsWith("/search"), state: { keepFocus: true }, resetScroll: false });
           }, 200);
         },
       }),
@@ -706,8 +707,7 @@ export default function layoutApp(context: AppContext) {
       const destination = destinations[event.key];
       if (destination) {
         event.preventDefault();
-        const url = `${config.base}${destination}`;
-        if (window.location.pathname != url) window.history.pushState(null, "", url);
+        if (router.location.val.pathname != destination) router.navigate(destination);
       }
       return;
     }
@@ -754,8 +754,8 @@ export default function layoutApp(context: AppContext) {
     event.preventDefault();
   };
 
-  // The layout of the app; the page of the route is in componentState
-  return function LayoutApp({ componentState }: { componentState: { val: HTMLElement | undefined } }) {
+  // The layout of the app; the page of the route is in its outlet
+  return function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
     window.document.addEventListener("keydown", onKeydown);
     refresher.start();
     return div(
@@ -784,7 +784,7 @@ export default function layoutApp(context: AppContext) {
         button({ type: "button", class: "backdrop", "aria-label": "Close the menu", tabindex: "-1", onclick: () => (navOpen.val = false) }),
         main({ id: "main", tabindex: "-1" }, () => {
           selectedId = undefined;
-          return componentState.val ?? div();
+          return outlet.val;
         }),
       ),
       shortcuts,

@@ -1,12 +1,69 @@
 # BauRouter
 
-A Router for the browser in [75 lines of code](./bau-router.js) with the following features:
+The router of [Bau](https://github.com/grucloud/bau) apps, in [368 lines of code](./bau-router.js):
 
-- Nested route
-- Layout support
+- Nested routes, their paths given as regexes; the page not found is the last one, `{ path: ".*" }`
+- Nested layouts: a layout is kept, with its state, while its route stays in the path
 - Asynchronous loading
+- `router.navigate(to, { replace, state, resetScroll })`
+- `router.location`, a bau state: the path, the query, the hash and the state of the history
+- Search params: a route validates the query and gives its defaults, `navigate(to, { search })`
+- Redirects: a default page, a moved page, a guard of a route and its children, async
+- Blocking: unsaved changes, asked before leaving by a link, back, forward or a reload
+- `router.refresh()`, and a route `preload` called when a link to it is hovered
+- Events: `router.on("leave" | "show", ({ from, to }) => {})`, for the modules following the pages
+- Errors: `router.on("error", ({ error, to }) => {})`, a guard or a page that failed; the page stays
+- An app served under a base path: `base: "/my-app"`
 
-_bau-router_ is framework agnostic and integrates with Bau, React, Preact, SolidJs etc ...
+```js
+// A layout shows the level below in its outlet
+const LayoutApp = ({ outlet }) => div(nav(a({ href: "/" }, "Home")), () => outlet.val);
+
+const router = BauRouter({
+  context, // bau and window
+  base: "/my-app",
+  container: document.getElementById("app"),
+  // Called once the router is in the context: the factories of the routes
+  // can take context.router
+  routes: () => [
+    {
+      // No action: a layout around its children; "" adds nothing to the path
+      path: "",
+      layout: LayoutApp,
+      children: [
+        { path: "", action: () => ({ title: "Home", component: PageHome }) },
+        {
+          path: "users/(?<id>\\d+)",
+          action: ({ match }) => ({ title: "User", component: () => PageUser(match.groups) }),
+        },
+        // Not found: any other path
+        { path: ".*", action: () => ({ title: "Not found", component: PageNotFound }) },
+      ],
+    },
+  ],
+});
+
+// A guard: for this route and its children, a path to go to, or nothing to stay
+{ path: "admin", layout: LayoutAdmin, redirect: async () => !(await isAdmin()) && "/login", children };
+// The first page of a route
+{ path: "", redirect: "/settings/general" };
+
+// Unsaved changes: asked before leaving the page
+const unblock = router.block({ when: () => dirty.val, confirm: () => confirmDialog("Leave?") });
+
+router.navigate("/users/1");
+// The query: validated by a route, search: (raw) => ({ page: Number(raw.page ?? 1) })
+router.navigate("", { search: (query) => ({ ...query, page: query.page + 1 }) });
+router.location.val.search.page;
+
+// Before the page shown is replaced, once the new one is shown: the location of each
+const stop = router.on("leave", ({ from, to }) => saveDraft(from.pathname));
+router.on("show", ({ from, to, route }) => from?.pathname != "/inbox" && to.pathname == "/inbox" && focusInbox());
+// A guard rejected, a page threw: the page stays, the url is the one that failed
+router.on("error", ({ error, to }) => (failure.val = error));
+// In a view: reactive
+a({ href: "/", "aria-current": () => (router.location.val.pathname == "/" ? "page" : "false") }, "Home");
+```
 
 ## Bundle size
 

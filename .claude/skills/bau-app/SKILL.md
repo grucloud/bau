@@ -15,7 +15,7 @@ The reference apps are in the grucloud/bau monorepo: `examples/feed-reader` and 
 - **No speculative options.** Add a parameter or an options argument only when a caller needs it.
 - **The context is the one object passed around.** Every component factory takes it and destructures what it needs.
 - **States go in stores only when several components share them.** A state used by one component is created in its factory function. If several instances need one state, create the factory once and share it.
-- **Stores hold states, the context holds the rest.** A function that acts for the whole app, like `navigate` (go to a path) or `refresher` (fetch the feeds), is not state: put it on the context, `context.navigate(path)`, not in `stores`. A store keeps the functions that change its own states, like `addBoard` in the board store.
+- **Stores hold states, the context holds the rest.** A function or an object that acts for the whole app, like `refresher` (fetch the feeds) or the router (`context.router.navigate(path)`), is not state: put it on the context, not in `stores`. A store keeps the functions that change its own states, like `addBoard` in the board store.
 - **No element variables, no DOM manipulation** (see below). Render from states; let the browser keep the state it already has.
 - **One top-level component per file.** Its factory usually returns the component function, which returns an element. When the page must drive the component (scroll it, open it, show a toast), the factory returns an object with the view and its control: `const { VirtualList, scrollToIndex, isAtEnd } = virtualList(context)`, or only the control, like a toaster returning `{ showToast, hideToast }`. Small helpers used only by that component can stay in the same file.
 
@@ -24,7 +24,7 @@ The reference apps are in the grucloud/bau monorepo: `examples/feed-reader` and 
 - `@grucloud/bau`: `bau.tags` (`div`, `a`, `button`…), `bau.state(initial)`, `bau.derive(() => …)`, `bau.bind({ deps, render })`, `bau.loop(stateArray, container, renderItem)`. Each is described, with examples, in the [bau skill](../bau/SKILL.md).
 - `@grucloud/bau-css`: `css` tagged template returning a class name, `keyframes`, `createGlobalStyles`. Nesting with `&` and nested selectors is supported.
 - `@grucloud/bau-ui`: `createContext({ config })` (from `@grucloud/bau-ui/context`) returns `{ bau, css, keyframes, createGlobalStyles, tr, window, config }`. Components are factories: `button(context, options)` returns `Button(props, ...children)`; `options.class` adds a class to every instance. `@grucloud/bau-ui/lazy` loads a page module on demand; `@grucloud/bau-ui/modal` is the dialog.
-- `@grucloud/bau-router`: `BauRouter({ routes, notFoundRoute, onLocationChange })`. It watches link clicks and `history.pushState`.
+- `@grucloud/bau-router`: `BauRouter({ context, base, container, routes })` shows the page of the path in its layouts, and sets itself in the context: `context.router`, with `router.location` (a state) and `router.navigate(path)`. Its API is described in the bau skill's [routing.md](../bau/reference/routing.md).
 
 ## Reactivity rules
 
@@ -56,9 +56,8 @@ index.html            <div id="app"></div>, script src/main.ts
 src/
   main.ts             creates the context, the stores, the context helpers, starts BauRouter
   context.ts          AppContext type (TypeScript)
-  routes.ts           the route tree, lazy-loads the pages
-  onLocationChange.ts swaps the layout and the page on navigation
-  stores/             one file per shared store: dataStore.ts, routerStore.ts…
+  routes.ts           the route tree in its layouts, lazy-loads the pages
+  stores/             one file per shared store: dataStore.ts, listStore.ts…
   ui/                 components; router pages are page*.ts, layouts layout*.ts, dialogs *Dialog.ts
 ```
 
@@ -197,17 +196,20 @@ export const openDialog = <T>(dialog: HTMLDialogElement, content: State<T | unde
 A store holds states shared by several components, one file per store in `src/stores`, created in `main.ts` and keyed without the `Store` suffix:
 
 ```ts
-// src/stores/routerStore.ts
+// src/stores/listStore.ts
 import type { Context } from "@grucloud/bau-ui/context";
 
-export default function routerStore(context: Context) {
-  const { bau, window, config } = context;
+// The last list shown, for the previous / next and back links of the reader
+export default function listStore(context: Context) {
+  const { bau, config } = context;
   return {
-    pathname: bau.state(window.location.pathname.replace(config.base, "") || "/"),
+    last: bau.state({ href: `${config.base}/all`, title: "All items", ids: [] as string[] }),
   };
 }
-export type RouterStore = ReturnType<typeof routerStore>;
+export type ListStore = ReturnType<typeof listStore>;
 ```
+
+The current path is not a store: it is `context.router.location`.
 
 Before adding a store, grep who uses it: if only one component reads and writes it, make it local instead. A domain store (the app data with its persistence and the functions that change it) is fine in `stores/` too.
 
@@ -217,44 +219,71 @@ Before adding a store, grep who uses it: if only one component reads and writes 
 const context = createContext({ config }) as AppContext;
 context.stores = {
   data: dataStore(context),
-  router: routerStore(context),
+  list: listStore(context),
 };
-context.navigate = (path: string) => window.history.pushState({}, "", `${config.base}${path}`);
+context.refresher = createRefresher(context.stores.data);
 
+// The router sets itself in the context, context.router, then calls routes():
+// the layout and the pages created there can take it
 BauRouter({
-  routes: createRoutes({ context }),
-  notFoundRoute: createNotFoundRoute({ context }),
-  onLocationChange: onLocationChange({ context, LayoutDefault: layoutApp(context) }),
+  context,
+  base: config.base,
+  container: document.getElementById("app")!,
+  routes: () => {
+    // The title of each page, the first one included
+    context.router.on("show", ({ route }) => (document.title = `${route.title} · My App`));
+    return createRoutes({ context, LayoutApp: layoutApp(context) });
+  },
 });
 ```
 
-Assign helpers explicitly rather than with `Object.assign`, so the reader sees what the context holds.
+Assign helpers explicitly rather than with `Object.assign`, so the reader sees what the context holds. The router sets `document.title` to the title of the route; a `show` listener, `router.on("show", ...)`, is for what comes on top, a suffix, the focus. Added in `routes()`, it hears the first page too.
+
+A factory created before `BauRouter`, like a store, has no `context.router` yet: it reads `context.router` when its function runs. The factories created in `routes()`, the layout and the pages, destructure it: `const { router } = context`.
 
 ## Routes
 
-Paths are regexes joined with their parents; named groups become the page props. Pages are loaded with `Lazy`, straight from `ui/`:
+Paths are regexes joined with their parents; named groups are the page props. The pages are children of a route with the layout of the app; the page not found is the last one, `.*`. Pages are loaded with `Lazy`, straight from `ui/`:
 
 ```ts
-export const createRoutes = ({ context }: { context: AppContext }) => {
+export const createRoutes = ({ context, LayoutApp }: { context: AppContext; LayoutApp: Layout }) => {
   const Lazy = lazy(context);
   return [
     {
+      // The landing page, without the layout of the app
       path: "",
       action: () => ({
         title: "Home",
         component: () => Lazy({ getModule: () => import("./ui/pageLanding") }),
-        Layout: LayoutLanding, // optional, defaults to LayoutDefault
       }),
     },
     {
-      path: "feed",
+      // The other pages, in the layout of the app
+      path: "",
+      layout: LayoutApp,
       children: [
         {
-          path: "(?<feedId>[^/]+)",
-          action: ({ match }) => ({
-            title: "Feed",
-            component: () =>
-              Lazy({ getModule: () => import("./ui/pageFeedView"), props: match.groups }),
+          path: "feed",
+          children: [
+            {
+              path: "(?<feedId>[^/]+)",
+              action: ({ match }: { match: RegExpMatchArray }) => ({
+                title: "Feed",
+                component: () =>
+                  Lazy({
+                    getModule: () => import("./ui/pageFeedView"),
+                    props: { feedId: decodeURIComponent(match.groups!.feedId) },
+                  }),
+              }),
+            },
+          ],
+        },
+        {
+          // Any other path
+          path: ".*",
+          action: () => ({
+            title: "Not found",
+            component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
           }),
         },
       ],
@@ -265,45 +294,41 @@ export const createRoutes = ({ context }: { context: AppContext }) => {
 
 `Lazy` calls `module.default(context)(props)`. Decode URI components in the groups when they can contain encoded characters.
 
-## onLocationChange
+## Layouts
+
+The router creates a layout when its route comes in the path, and keeps it while it stays: only the page in its `outlet` changes.
 
 ```ts
-export const onLocationChange = ({ context, LayoutDefault }) => {
-  const { bau, window, config, stores } = context;
-  const componentState = bau.state(undefined);
-  let CurrentLayout;
-  return ({ router }) => {
-    const pathname = window.location.pathname.replace(config.base, "") || "/";
-    const { title, component, Layout = LayoutDefault } = router.resolve({ pathname });
-    if (CurrentLayout != Layout) {
-      CurrentLayout = Layout;
-      document.getElementById("app")?.replaceChildren(Layout({ componentState }));
-    }
-    componentState.val = component({});
-    stores.router.pathname.val = pathname;
-    document.title = title;
+export default function layoutApp(context: AppContext) {
+  const { bau, css } = context;
+  const { div, main } = bau.tags;
+  const Sidebar = sidebar(context);
+
+  // The page in its outlet, set by the router
+  return function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
+    return div({ class: className }, Sidebar(), main({ id: "main" }, () => outlet.val));
   };
-};
+}
 ```
 
-The layout renders the page with `() => componentState.val ?? div()`. Mounting the layout in `#app` is the one place where the DOM is set by hand.
+## Links and navigation
 
-## Links and base path
-
-- Links are plain `a({ href: `${config.base}/feed/${encodeURIComponent(id)}` })`; bau-router intercepts them.
-- Programmatic navigation: `window.history.pushState({}, "", url)`.
-- With a Vite `base`, set `config.base = import.meta.env.BASE_URL.replace(/\/$/, "")`. For static hosts, copy `index.html` to `404.html` at build.
-- Active link: `"aria-current": () => (stores.router.pathname.val == path ? "page" : "false")`.
+- Links are plain `` a({ href: `${config.base}/feed/${encodeURIComponent(id)}` }) ``; bau-router handles the clicks.
+- In code: `router.navigate("/feed/3")`, without the base. Not `history.pushState`, which the router does not see.
+- Active link: `"aria-current": () => (router.location.val.pathname == path ? "page" : "false")`.
+- With a Vite `base`, set `config.base = import.meta.env.BASE_URL.replace(/\/$/, "")` and give it to `BauRouter`. For static hosts, copy `index.html` to `404.html` at build.
+- Search params, redirects and guards, unsaved changes: the bau skill's [routing.md](../bau/reference/routing.md).
 
 ## TypeScript
 
-The bau-ui `Context` types `config` and `stores` as `any`. Define:
+The bau-ui `Context` types `config`, `stores` and `router` as `any`: omit them, or `any` wins over the app's types. Define:
 
 ```ts
-export type AppContext = Omit<Context, "config" | "stores"> & {
+export type AppContext = Omit<Context, "config" | "stores" | "router"> & {
   config: Config;
   stores: Stores;
-  navigate: (path: string) => void;
+  // Set by the router: location, navigate
+  router: Router; // import type { Router } from "@grucloud/bau-router"
 };
 ```
 

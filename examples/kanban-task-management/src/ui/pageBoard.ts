@@ -15,7 +15,7 @@ import taskDialog, { type TaskDialogInput } from "./taskDialog";
 const columnColors = ["#38bdf8", "#a78bfa", "#34d399", "#fbbf24", "#f472b6", "#60a5fa"];
 
 export default function pageBoard(context: AppContext) {
-  const { bau, css, config, stores, navigate } = context;
+  const { bau, css, config, stores, router } = context;
   const { section, header, div, h1, h2, h3, p, ul, li, button, a, span } = bau.tags;
   const { board: boardStore } = stores;
   const BoardFormDialog = boardFormDialog(context);
@@ -428,7 +428,7 @@ export default function pageBoard(context: AppContext) {
                       message: `Are you sure you want to delete the ‘${board.name}’ board? This action will remove all columns and tasks and cannot be reversed.`,
                       onConfirm: () => {
                         boardStore.deleteBoard(board.id);
-                        navigate("/");
+                        router.navigate("/");
                       },
                     }),
                 },

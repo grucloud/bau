@@ -2,12 +2,11 @@ import BauRouter from "@grucloud/bau-router";
 import { createContext } from "@grucloud/bau-ui/context";
 import type { AppContext } from "./context";
 import { createRefresher } from "./feeds/refresh";
-import { onLocationChange } from "./onLocationChange";
+import { onShow } from "./onShow";
 import announcer from "./announcer";
-import { createNotFoundRoute, createRoutes } from "./routes";
+import { createRoutes } from "./routes";
 import dataStore from "./stores/dataStore";
 import listStore from "./stores/listStore";
-import routerStore from "./stores/routerStore";
 import toaster from "./toaster";
 import layoutApp from "./ui/layoutApp";
 
@@ -23,7 +22,6 @@ const context = createContext({ config }) as AppContext;
 
 context.stores = {
   data: dataStore(context),
-  router: routerStore(context),
   list: listStore(context),
 };
 context.refresher = createRefresher(context.stores.data);
@@ -32,13 +30,17 @@ const { showToast, hideToast } = toaster(context);
 context.showToast = showToast;
 context.hideToast = hideToast;
 
-const LayoutLanding = ({ componentState }: { componentState: { val: HTMLElement | undefined } }) =>
-  context.bau.tags.div(() => componentState.val ?? "");
-
+// The router sets itself in the context, context.router, then creates the
+// routes, and the layout of the app
 BauRouter({
-  routes: createRoutes({ context, LayoutLanding }),
-  notFoundRoute: createNotFoundRoute({ context }),
-  onLocationChange: onLocationChange({ context, LayoutDefault: layoutApp(context) }),
+  context,
+  base: config.base,
+  container: document.getElementById("app")!,
+  routes: () => {
+    // The title and the focus of each page, the first one included
+    context.router.on("show", onShow(context));
+    return createRoutes({ context, LayoutApp: layoutApp(context) });
+  },
 });
 
 // Save before leaving

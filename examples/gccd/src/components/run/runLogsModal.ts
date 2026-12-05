@@ -20,7 +20,7 @@ function keepAlive(webSocket: any) {
 }
 
 export default function (context: Context) {
-  const { bau, config, css, window } = context;
+  const { bau, config, css, window, router } = context;
   const { form, h1, header, footer, pre, article } = bau.tags;
   const Button = button(context, { color: "neutral" });
   const Modal = modal(context, { size: "lg" });
@@ -157,10 +157,8 @@ export default function (context: Context) {
               variant: "solid",
               onclick: (event: any) => {
                 event.target.closest("dialog").close();
-                window.history.pushState(
-                  "",
-                  "",
-                  `${config.base}/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}/runs/${run_id}`
+                router.navigate(
+                  `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}/runs/${run_id}`
                 );
               },
             },

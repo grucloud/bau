@@ -69,7 +69,10 @@ test.describe("Bau UI storybook", () => {
     // The vite dev server answers 404 for /bau/bau-ui (no slash) itself,
     // so check the app's router with a client-side navigation instead.
     await page.goto("./GettingStarted");
-    await page.evaluate((base) => history.pushState({}, "", base), BASE);
+    await page.evaluate((base) => {
+      history.pushState({}, "", base);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, BASE);
     await expect(page).toHaveTitle("Bau UI");
     await expect(page.getByText("Not Found", { exact: true })).toHaveCount(0);
   });

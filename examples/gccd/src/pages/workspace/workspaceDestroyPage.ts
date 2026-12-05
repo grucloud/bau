@@ -6,7 +6,7 @@ import formDestroy from "../../components/formDestroy";
 import inputDelete from "../../components/inputDelete";
 
 export default function (context: Context) {
-  const { bau, stores, window, config } = context;
+  const { bau, stores, router } = context;
   const { h1, header, span, section, footer } = bau.tags;
 
   const FormDestroy = formDestroy(context);
@@ -28,11 +28,7 @@ export default function (context: Context) {
     const onsubmit = async (event: any) => {
       event.preventDefault();
       await deleteQuery.run({ org_id, project_id, workspace_id });
-      window.history.pushState(
-        "",
-        "",
-        `${config.base}/org/${org_id}/projects/${project_id}`
-      );
+      router.navigate(`/org/${org_id}/projects/${project_id}`);
     };
 
     return Paper(

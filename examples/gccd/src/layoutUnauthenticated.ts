@@ -1,3 +1,4 @@
+import { type State } from "@grucloud/bau";
 import header from "./components/headerUnauthenticated";
 import footer from "./components/footer";
 
@@ -10,7 +11,12 @@ export default function layoutDefault(context: Context) {
   const Header = header(context);
   const Footer = footer(context);
 
-  return function LayoutUnauthenticated({ componentState }: any) {
+  // The page in its outlet, set by the router
+  return function LayoutUnauthenticated({
+    outlet,
+  }: {
+    outlet: State<HTMLElement>;
+  }) {
     return div(
       {
         class: css`
@@ -35,7 +41,7 @@ export default function layoutDefault(context: Context) {
             justify-content: center;
           `,
         },
-        () => componentState.val
+        () => outlet.val
       ),
       Footer()
     );

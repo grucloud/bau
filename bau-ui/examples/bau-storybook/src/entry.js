@@ -5,8 +5,6 @@ import { initialScreenFadeOut } from "./initialScreenFadeOut";
 import { createContext } from "@grucloud/bau-ui/context";
 import { layoutDefault } from "./layoutDefault";
 import { createRoutes } from "./routes";
-import { notFoundRouteDefault } from "./notFoundRoute";
-import { onLocationChange } from "./onLocationChange";
 import { createStyles } from "./style.js";
 
 initialScreenFadeOut();
@@ -22,12 +20,11 @@ context.states = {
 
 createStyles(context);
 
+// The router sets the title of the document from the route
 BauRouter({
-  routes: createRoutes({ context }),
-  onLocationChange: onLocationChange({
-    context,
-    LayoutDefault: layoutDefault(context),
-    config,
-  }),
-  notFoundRoute: notFoundRouteDefault(context),
+  context,
+  base: config.base,
+  container: document.getElementById("app"),
+  routes: () =>
+    createRoutes({ context, LayoutDefault: layoutDefault(context) }),
 });

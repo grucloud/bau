@@ -1,3 +1,4 @@
+import { type State } from "@grucloud/bau";
 //import animate from "@grucloud/bau-ui/animate";
 
 import header from "./components/header";
@@ -17,7 +18,8 @@ export const layoutDefault = (context: Context) => {
 
   //const animation = (reverse = "") => `${fadeIn} ease-in-out 0.5s ${reverse}`;
 
-  return function LayoutDefault({ componentState }: any) {
+  // The page in its outlet, set by the router
+  return function LayoutDefault({ outlet }: { outlet: State<HTMLElement> }) {
     return div(
       {
         class: css`
@@ -42,7 +44,7 @@ export const layoutDefault = (context: Context) => {
             overflow-y: scroll;
           `,
         },
-        () => componentState.val
+        () => outlet.val
       ),
       // Animate(
       //   {
@@ -55,7 +57,7 @@ export const layoutDefault = (context: Context) => {
       //     animationHide: () => animation(),
       //     animationShow: () => animation("reverse"),
       //   },
-      //   () => componentState.val
+      //   () => outlet.val
       // ),
       Footer()
     );

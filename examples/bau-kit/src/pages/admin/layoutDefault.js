@@ -7,7 +7,8 @@ export const layoutDefault = (context) => {
   const Header = header(context);
   const Footer = footer(context);
 
-  return function LayoutDefault({ component }) {
+  // The page in its outlet, set by the router
+  return function LayoutDefault({ outlet }) {
     return div(
       {
         style: `
@@ -18,7 +19,7 @@ export const layoutDefault = (context) => {
         `,
       },
       Header(),
-      div({ style: "flex-grow: 1" }, component()),
+      div({ style: "flex-grow: 1" }, () => outlet.val),
       Footer()
     );
   };

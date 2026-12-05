@@ -2,6 +2,7 @@
 // screen, and the page. On a small screen, the boards are in the menu of the
 // page header.
 
+import type { State } from "@grucloud/bau";
 import type { AppContext } from "../context";
 import boardFormDialog, { type BoardFormInput } from "./boardFormDialog";
 import boardNav from "./boardNav";
@@ -134,7 +135,8 @@ export default function layoutApp(context: AppContext) {
     sidebarHidden.val = hidden;
   };
 
-  return function LayoutApp({ componentState }: { componentState: { val: HTMLElement | undefined } }) {
+  // The page in its outlet, set by the router
+  return function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
     return div(
       { class: () => [className, sidebarHidden.val ? "sidebar-hidden" : ""] },
       aside(
@@ -150,7 +152,7 @@ export default function layoutApp(context: AppContext) {
                 "Hide Sidebar",
               ),
       ),
-      main({ id: "main" }, () => componentState.val ?? div()),
+      main({ id: "main" }, () => outlet.val),
       () =>
         sidebarHidden.val
           ? button(

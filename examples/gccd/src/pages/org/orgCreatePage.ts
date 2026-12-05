@@ -10,9 +10,7 @@ import gitConfig from "../../components/git/gitConfig";
 const stepperName = "wizardOrg";
 
 export default (context: Context) => {
-  const { window, config } = context;
-
-  const pushState = (url: string) => window.history.pushState("", "", url);
+  const { window, router } = context;
 
   const nextUrl = NextUrl(context, stepperName);
   const Stepper = stepper(context);
@@ -31,7 +29,7 @@ export default (context: Context) => {
         Content: ({ nextStep }: any) =>
           OrgCreateForm({
             onSubmitted: ({ org_id }: any) =>
-              pushState(nextUrl(nextStep.name, { org_id })),
+              router.navigate(nextUrl(nextStep.name, { org_id })),
           }),
       },
 
@@ -43,7 +41,7 @@ export default (context: Context) => {
             org_id: new URLSearchParams(window.location.search).get("org_id"),
             previousHref: nextUrl(previousStep.name),
             onSubmitted: ({ org_id, project_id }: any) =>
-              pushState(nextUrl(nextStep.name, { org_id, project_id })),
+              router.navigate(nextUrl(nextStep.name, { org_id, project_id })),
           }),
       },
       {
@@ -56,7 +54,7 @@ export default (context: Context) => {
               "project_id"
             ),
             previousHref: nextUrl(previousStep.name),
-            onSubmitted: () => pushState(nextUrl(nextStep.name)),
+            onSubmitted: () => router.navigate(nextUrl(nextStep.name)),
           }),
       },
       {
@@ -70,7 +68,7 @@ export default (context: Context) => {
             ),
             previousHref: nextUrl(previousStep.name),
             onSubmitted: ({ org_id, project_id, workspace_id }: any) =>
-              pushState(
+              router.navigate(
                 nextUrl(nextStep.name, { org_id, project_id, workspace_id })
               ),
           }),
@@ -89,8 +87,8 @@ export default (context: Context) => {
             ),
             previousHref: nextUrl(previousStep.name),
             onSubmitted: ({ org_id, project_id, workspace_id }: any) =>
-              pushState(
-                `${config.base}/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
+              router.navigate(
+                `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
               ),
           }),
       },

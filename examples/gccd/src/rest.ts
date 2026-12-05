@@ -52,9 +52,8 @@ export default function (context: Context) {
         [401, 403].includes(response.status) &&
         !window.location.pathname.includes("login")
       ) {
-        history.pushState(
-          {},
-          "",
+        // Created before the router: context.router when called
+        context.router.navigate(
           `${config.loginPath}?nextPath=${location.pathname}`
         );
       } else if (![401, 403].includes(response.status)) {

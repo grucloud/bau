@@ -142,9 +142,10 @@ test.describe("E-commerce product page", () => {
     // The vite dev server answers 404 for it, check the router client-side.
     // The pictures and icons use absolute urls: "./assets" would resolve to
     // /bau/frontendmentor/assets here.
-    await page.evaluate(() =>
-      history.pushState({}, "", "/bau/frontendmentor/e-commerce-product-page")
-    );
+    await page.evaluate(() => {
+      history.pushState({}, "", "/bau/frontendmentor/e-commerce-product-page");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
     await expect(page).toHaveTitle("Product - E-commerce Product Page");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(NAME);
   });

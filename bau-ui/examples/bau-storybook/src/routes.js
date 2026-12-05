@@ -62,21 +62,22 @@ import virtualListExamples from "./pages/virtualList/virtualList.examples";
 import zoomableImageExamples from "./pages/zoomableImage/zoomableImage.examples";
 import fileTreeExamples from "./pages/fileTree/fileTree.examples";
 import gallery from "./pages/gallery";
+import { notFoundRoute } from "./notFoundRoute";
 
-export const createRoutes = ({ context }) => {
+export const createRoutes = ({ context, LayoutDefault }) => {
   const Gallery = gallery(context);
 
-  return [
+  const pages = [
     {
       path: "",
-      action: (routerContext) => ({
+      action: () => ({
         title: "Bau UI",
         component: landingPage(context),
       }),
     },
     {
       path: "GettingStarted",
-      action: (routerContext) => ({
+      action: () => ({
         title: "Getting Started",
         component: gettingStarted(context),
       }),
@@ -501,10 +502,19 @@ export const createRoutes = ({ context }) => {
     },
     {
       path: "pages",
-      action: (routerContext) => ({
+      action: () => ({
         title: "Pages",
         component: pagesList(context),
       }),
+    },
+  ];
+
+  // The pages in the layout, then the page not found for any other path
+  return [
+    {
+      path: "",
+      layout: LayoutDefault,
+      children: [...pages, notFoundRoute(context)],
     },
   ];
 };

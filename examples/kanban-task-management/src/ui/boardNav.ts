@@ -7,9 +7,9 @@ import Icon from "./icons";
 import themeToggle from "./themeToggle";
 
 export default function boardNav(context: AppContext) {
-  const { bau, css, config, stores } = context;
+  const { bau, css, config, stores, router } = context;
   const { nav, h2, ul, li, a, button, div } = bau.tags;
-  const { board: boardStore, router } = stores;
+  const { board: boardStore } = stores;
   const ThemeToggle = themeToggle(context);
 
   const className = css`
@@ -69,7 +69,7 @@ export default function boardNav(context: AppContext) {
 
   // The board shown: the one of the path, else the first one
   const currentId = () => {
-    const match = router.pathname.val.match(/^\/board\/([^/]+)/);
+    const match = router.location.val.pathname.match(/^\/board\/([^/]+)/);
     return match ? decodeURIComponent(match[1]) : boardStore.boards.val[0]?.id;
   };
 

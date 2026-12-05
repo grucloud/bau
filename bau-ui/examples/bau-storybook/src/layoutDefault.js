@@ -25,7 +25,8 @@ export const layoutDefault = (context) => {
 
   const animation = (reverse = "") => `${fadeIn} ease-in-out 0.5s ${reverse}`;
 
-  return function LayoutDefault({ componentState }) {
+  // The page in its outlet, set by the router
+  return function LayoutDefault({ outlet }) {
     return div(
       {
         class: css`
@@ -59,7 +60,7 @@ export const layoutDefault = (context) => {
           animationHide: () => animation(),
           animationShow: () => animation("reverse"),
         },
-        () => componentState.val
+        () => outlet.val
       ),
       Footer()
     );

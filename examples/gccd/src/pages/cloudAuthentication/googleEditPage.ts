@@ -11,7 +11,7 @@ import configGoogleFormContent, {
 } from "../../components/cloudAuthentication/configGoogleFormContent"; //googleFormElementToData,
 
 export default function (context: Context) {
-  const { bau, stores, config, window } = context;
+  const { bau, stores, router } = context;
   const { h1, p, header, footer } = bau.tags;
 
   const ButtonBack = buttonBack(context);
@@ -58,10 +58,8 @@ export default function (context: Context) {
         }
       );
 
-      window.history.pushState(
-        "",
-        "",
-        `${config.base}/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
+      router.navigate(
+        `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
       );
     };
     return Page(

@@ -162,7 +162,7 @@ export default function (context) {
         "Source Code"
       )
     );
-  return function Main({}) {
+  return function Main() {
     return div(
       {
         class: className,

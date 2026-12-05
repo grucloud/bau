@@ -346,7 +346,9 @@ export default function Bau(input) {
           raw,
           proxyHandler(state, data, [...parentProp, prop], top ?? raw)
         );
-      } else if (METHODS.includes(prop)) {
+      } else if (METHODS.includes(prop) && Array.isArray(target)) {
+        // A mutating method of an array, not a property of an object named
+        // like one: { sort: "name" }
         let origMethod = target[prop];
         return (...args) => {
           let result = origMethod.apply(target, args);

@@ -1,11 +1,20 @@
+import { type Layout } from "@grucloud/bau-router";
 import { type Context } from "@grucloud/bau-ui/context";
 import layoutUnauthenticated from "./layoutUnauthenticated";
+import { notFoundRoute } from "./notFoundRoute";
 import lazy from "@grucloud/bau-ui/lazy";
 
-export const createRoutes = ({ context }: { context: Context }) => {
+export const createRoutes = ({
+  context,
+  LayoutDefault,
+}: {
+  context: Context;
+  LayoutDefault: Layout;
+}) => {
+  const { router } = context;
   const Lazy = lazy(context);
 
-  return [
+  const pages = [
     {
       path: "",
       action: () => ({
@@ -235,10 +244,8 @@ export const createRoutes = ({ context }: { context: Context }) => {
                                                   project_id,
                                                   workspace_id,
                                                 } = groups;
-                                                window.history.pushState(
-                                                  "",
-                                                  "",
-                                                  `${context.config.base}/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
+                                                router.navigate(
+                                                  `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
                                                 );
                                               },
                                             },
@@ -263,10 +270,8 @@ export const createRoutes = ({ context }: { context: Context }) => {
                                                   project_id,
                                                   workspace_id,
                                                 } = groups;
-                                                window.history.pushState(
-                                                  "",
-                                                  "",
-                                                  `${context.config.base}/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
+                                                router.navigate(
+                                                  `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
                                                 );
                                               },
                                             },
@@ -292,10 +297,8 @@ export const createRoutes = ({ context }: { context: Context }) => {
                                                   project_id,
                                                   workspace_id,
                                                 } = groups;
-                                                window.history.pushState(
-                                                  "",
-                                                  "",
-                                                  `${context.config.base}/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
+                                                router.navigate(
+                                                  `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
                                                 );
                                               },
                                             },
@@ -494,29 +497,6 @@ export const createRoutes = ({ context }: { context: Context }) => {
       }),
     },
     {
-      path: "login",
-      action: () => ({
-        title: "Login",
-        description: "Login to GruCloud",
-        component: () =>
-          Lazy({
-            getModule: () => import("./pages/loginPage"),
-          }),
-        Layout: layoutUnauthenticated(context),
-      }),
-    },
-    {
-      path: "logout",
-      action: () => ({
-        title: "Logout",
-        component: () =>
-          Lazy({
-            getModule: () => import("./pages/logoutPage"),
-          }),
-        Layout: layoutUnauthenticated(context),
-      }),
-    },
-    {
       path: "accountDelete",
       action: () => ({
         title: "Delete Account",
@@ -525,6 +505,43 @@ export const createRoutes = ({ context }: { context: Context }) => {
             getModule: () => import("./pages/accountDeletePage"),
           }),
       }),
+    },
+  ];
+
+  return [
+    {
+      // Login and logout, in the layout without the menu
+      path: "",
+      layout: layoutUnauthenticated(context),
+      children: [
+        {
+          path: "login",
+          action: () => ({
+            title: "Login",
+            description: "Login to GruCloud",
+            component: () =>
+              Lazy({
+                getModule: () => import("./pages/loginPage"),
+              }),
+          }),
+        },
+        {
+          path: "logout",
+          action: () => ({
+            title: "Logout",
+            component: () =>
+              Lazy({
+                getModule: () => import("./pages/logoutPage"),
+              }),
+          }),
+        },
+      ],
+    },
+    {
+      // The other pages, then the page not found for any other path
+      path: "",
+      layout: LayoutDefault,
+      children: [...pages, notFoundRoute(context)],
     },
   ];
 };

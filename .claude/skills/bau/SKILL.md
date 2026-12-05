@@ -32,8 +32,9 @@ The reference files:
 - [events.md](reference/events.md): `onclick`, inputs, forms, checkbox, radio, select.
 - [lifecycle.md](reference/lifecycle.md): `bauCreated`, `bauMounted`, `bauUnmounted`,
   `bauChildMutated`.
-- [hash-routing.md](reference/hash-routing.md): a router on the `hashchange` event; bau-router
-  for more.
+- [routing.md](reference/routing.md): bau-router, the routes as regexes, layouts and their
+  outlet, `router.location`, `navigate`, search params, redirects, blocking, events, errors;
+  a hash router.
 
 ## The API
 
