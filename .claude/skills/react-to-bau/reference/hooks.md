@@ -32,3 +32,14 @@ Bau.js skill](../SKILL.md).
 - [useEffectEvent](hook-useEffectEvent.md): A function an effect calls to read the latest values,
   without depending on them.
 - [useDebugValue](hook-useDebugValue.md): A label for a custom hook in React DevTools.
+
+## Custom hooks
+
+The hooks an app writes itself become plain functions returning states: the rules are in
+[custom-hooks.md](custom-hooks.md). The most common, a file each:
+
+- [useFetch](hook-useFetch.md): Data loaded from a URL, with its loading and error states.
+- [useLocalStorage](hook-useLocalStorage.md): A state saved in the browser, kept across reloads.
+- [useDebounce](hook-useDebounce.md): A value that follows another once it stops changing.
+- [useMediaQuery](hook-useMediaQuery.md): Whether a media query matches, kept up to date.
+- [useOnClickOutside](hook-useOnClickOutside.md): A handler called on a click outside an element.

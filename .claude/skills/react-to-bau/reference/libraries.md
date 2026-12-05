@@ -1,0 +1,389 @@
+# The React libraries
+
+UI kits, data fetching, i18n, animation, class names, long lists, forms, Next.js: what replaces
+the libraries a React app depends on. Part of the [React to Bau.js skill](../SKILL.md).
+
+## UI kits: MUI, Radix, shadcn/ui, Headless UI, React Aria, Chakra, Mantine
+
+Use the components of `@grucloud/bau-ui` before writing one: they handle the keyboard, the focus
+and ARIA, and meet WCAG 2.2 AA in light and dark themes. See them in the
+[storybook](https://grucloud.github.io/bau/bau-ui/).
+
+| React kit                            | bau-ui                                                                                   |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Button, IconButton, LoadingButton    | `button`, `loadingButton`                                                                |
+| ButtonGroup, ToggleGroup, Toggle     | `buttonGroup`, `toggleGroup`, `toggle`                                                   |
+| Dialog, Modal, AlertDialog           | `modal`                                                                                  |
+| Sheet, Drawer                        | `drawer`                                                                                 |
+| Popover                              | `popover`                                                                                |
+| DropdownMenu, Menu                   | `dropdownMenu`, `drillDownMenu`                                                          |
+| Tooltip                              | `tooltip`                                                                                |
+| Tabs                                 | `tabs`                                                                                   |
+| Accordion, Collapsible               | `accordion`, `collapsible`                                                               |
+| Select                               | `select`, `selectNative`                                                                 |
+| Combobox, Autocomplete               | `autocomplete`, `multiSelect`                                                            |
+| TextField, Input, Textarea           | `input`, `inputSearch`, `textareaAutosize`                                               |
+| Checkbox, Switch, RadioGroup, Slider | `checkbox`, `switch`, `radioButtonGroup`, `slider`                                       |
+| Radio                                | `radioButton`                                                                            |
+| Form, FormControl                    | `form`                                                                                   |
+| DatePicker, Calendar                 | `calendar`                                                                               |
+| File upload                          | `fileInput`                                                                              |
+| Toast, Snackbar, Sonner              | `alertStack`                                                                             |
+| Alert, Callout                       | `alert`                                                                                  |
+| Avatar, Badge, Chip                  | `avatar`, `badge`, `chip`                                                                |
+| Breadcrumb, Pagination, Stepper      | `breadcrumbs`, `paginationNavigation`, `tablePagination`, `stepper`                      |
+| Table                                | `tableContainer`                                                                         |
+| List, ListItem                       | `list`                                                                                   |
+| DescriptionList, key value pairs     | `keyValueList`                                                                           |
+| Table of contents, "On this page"    | `tableOfContent`                                                                         |
+| Progress, Spinner, Skeleton          | `linearProgress`, `spinner`, `skeleton`                                                  |
+| Card, Paper, Separator               | `paper`, `divider`                                                                       |
+| Carousel, TreeView, Resizable panels | `carousel`, `treeView`, `resizable`                                                      |
+| Theme toggle                         | `themeSwitch`                                                                            |
+| `lazy` and `Suspense`                | `lazy`: see [async.md](async.md)                                                         |
+| Framer Motion `AnimatePresence`      | `animate`: see [Animation](#animation-framer-motion-react-spring-react-transition-group) |
+
+Each is a factory: `button(context, options)` returns `Button(props, ...children)`. The options
+apply to every instance; `color` (`neutral`, `primary`, `success`, `danger`, `warning`), `variant`
+(`plain`, `outline`, `solid`) and `size` (`sm`, `md`, `lg`) can be given to either.
+
+```jsx
+// React, with MUI
+import Button from "@mui/material/Button";
+
+export default function Save({ onSave }) {
+  return (
+    <Button variant="contained" color="primary" onClick={onSave}>
+      Save
+    </Button>
+  );
+}
+```
+
+```js
+// Bau.js, ui/save.js
+import button from "@grucloud/bau-ui/button";
+
+export default function save(context) {
+  const Button = button(context, { variant: "solid", color: "primary" });
+
+  return function Save({ onSave }) {
+    return Button({ onclick: onSave }, "Save");
+  };
+}
+```
+
+The look is set by CSS variables, `--color-primary-h`, `--global-radius`…, in the global style of
+bau-ui, not by a theme provider. A component missing from bau-ui is often an HTML element: a
+`<details>`, a `<dialog>`, an element with `popover`.
+
+### Not in bau-ui
+
+These kit components have no bau-ui counterpart: use the platform, or compose bau-ui components.
+
+| React kit                            | Bau.js way                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------ |
+| ContextMenu                          | `oncontextmenu` opens a `popover` at the pointer                         |
+| HoverCard                            | `tooltip`, or a `popover`                                                |
+| NavigationMenu, Menubar              | a `nav` with `dropdownMenu`s                                             |
+| Command, cmdk, command palette       | `modal` holding an `autocomplete`                                        |
+| Sidebar                              | `drawer` on small screens, a `nav` on large ones                         |
+| AppBar, Toolbar                      | `header`; a `div` with `role: "toolbar"`                                 |
+| Box, Stack, Grid, Container, Flex    | CSS flex and grid in a `css` class                                       |
+| Typography, Link, Label              | `h1`, `p`, `a`, `label`: the global styles of bau-ui apply               |
+| AspectRatio, ScrollArea              | CSS `aspect-ratio`; `overflow` and `scrollbar-width`, `scrollbar-color`  |
+| VisuallyHidden                       | a `css` class: clip, `width: 1px`, `height: 1px`, `overflow: hidden`     |
+| NumberInput, TimePicker, ColorPicker | `input` with `type: "number"`, `"time"`, `"color"`                       |
+| DateRangePicker                      | two `input`s with `type: "date"`, or two `calendar`s                     |
+| InputOTP, PinInput                   | one `input` with `inputmode: "numeric"`, `autocomplete: "one-time-code"` |
+| Rating                               | a `radioButtonGroup` styled as stars                                     |
+| DataGrid: sort, filter, edit         | `tableContainer`, with sort and filter states, `bau.loop` rows           |
+| Charts                               | a chart library working on the DOM, in `bauMounted`                      |
+| Rich text editor                     | an editor working on the DOM, in `bauMounted`                            |
+
+## Data fetching: React Query, SWR, RTK Query
+
+A cache of requests is a store: an entry per key, with its data, error and loading states, made on
+first use and shared by every component asking for that key.
+
+```jsx
+// React, with TanStack Query
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+export default function Todos() {
+  const client = useQueryClient();
+  const { data, isPending, error } = useQuery({
+    queryKey: ["todos"],
+    queryFn: () => fetch("/api/todos").then((response) => response.json()),
+  });
+  const add = useMutation({
+    mutationFn: (title) =>
+      fetch("/api/todos", { method: "POST", body: JSON.stringify({ title }) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["todos"] }),
+  });
+  if (isPending) return <p>Loading…</p>;
+  if (error) return <p role="alert">{error.message}</p>;
+  return (
+    <>
+      <ul>
+        {data.map((todo) => (
+          <li key={todo.id}>{todo.title}</li>
+        ))}
+      </ul>
+      <button onClick={() => add.mutate("New")}>Add</button>
+    </>
+  );
+}
+```
+
+```js
+// Bau.js, stores/queryStore.js
+// The answers of GET requests, by URL: fetched once, shared, fetched again
+// when invalidated
+export default function queryStore({ bau, window }) {
+  const entries = new Map();
+
+  const load = async (url, entry) => {
+    entry.loading.val = true;
+    try {
+      const response = await window.fetch(url);
+      if (!response.ok)
+        throw Error(`${response.status} ${response.statusText}`);
+      entry.data.val = await response.json();
+      entry.error.val = undefined;
+    } catch (error) {
+      entry.error.val = error;
+    } finally {
+      entry.loading.val = false;
+    }
+  };
+
+  return {
+    // The states of url, its request sent on the first call
+    query: (url) => {
+      let entry = entries.get(url);
+      if (!entry) {
+        entry = {
+          data: bau.state(),
+          error: bau.state(),
+          loading: bau.state(true),
+        };
+        entries.set(url, entry);
+        load(url, entry);
+      }
+      return entry;
+    },
+    // Fetches url again, if some component asked for it
+    invalidate: (url) => entries.has(url) && load(url, entries.get(url)),
+  };
+}
+```
+
+```js
+// Bau.js, ui/todos.js
+export default function todos(context) {
+  const { bau, window, stores } = context;
+  const { div, ul, li, p, button } = bau.tags;
+  const { query, invalidate } = stores.query;
+
+  const add = async (title) => {
+    await window.fetch("/api/todos", {
+      method: "POST",
+      body: JSON.stringify({ title }),
+    });
+    invalidate("/api/todos");
+  };
+
+  return function Todos() {
+    const { data, error, loading } = query("/api/todos");
+    return div(
+      () =>
+        error.val
+          ? p({ role: "alert" }, error.val.message)
+          : data.val
+            ? ul(data.val.map((todo) => li(todo.title)))
+            : p("Loading…"),
+      button({ onclick: () => add("New") }, "Add"),
+    );
+  };
+}
+```
+
+Created in `main.js`: `context.stores = { query: queryStore(context) }`. Add what the app uses, not
+more: a time after which an entry is stale, a retry. Optimistic updates:
+[hook-useOptimistic.md](hook-useOptimistic.md).
+
+## i18n: react-i18next, react-intl, Lingui
+
+The context has a `tr` function, `(text) => text` by default. Give your own to `createContext`; the
+components call `tr` on their texts.
+
+```jsx
+// React, with react-i18next
+import { useTranslation } from "react-i18next";
+
+export default function Greeting() {
+  const { t, i18n } = useTranslation();
+  return (
+    <>
+      <h1>{t("hello")}</h1>
+      <button onClick={() => i18n.changeLanguage("fr")}>Français</button>
+    </>
+  );
+}
+```
+
+```js
+// Bau.js, main.js
+import { createContext } from "@grucloud/bau-ui/context";
+import messages from "./messages.js"; // { en: { hello: "Hello" }, fr: { hello: "Bonjour" } }
+
+const context = createContext({ config: {} });
+// A state of the context's bau, the one the components render with
+context.lang = context.bau.state("en");
+// Reads lang: a reactive function calling tr follows the language
+context.tr = (key) => messages[context.lang.val][key] ?? key;
+```
+
+```js
+// Bau.js, ui/greeting.js
+export default function greeting(context) {
+  const { bau, tr, lang } = context;
+  const { div, h1, button } = bau.tags;
+
+  return function Greeting() {
+    return div(
+      h1(() => tr("hello")),
+      button({ onclick: () => (lang.val = "fr") }, "Français"),
+    );
+  };
+}
+```
+
+A `tr` called outside a function, `h1(tr("hello"))`, is read once. When the language rarely
+changes, setting it and reloading the page is simpler than wrapping every text. Plurals, dates and
+numbers: `Intl.PluralRules`, `Intl.DateTimeFormat`, `Intl.NumberFormat`.
+
+## Animation: Framer Motion, react-spring, react-transition-group
+
+The browser animates; Bau.js changes a class or a style.
+
+- **Enter**: a CSS animation, or `@starting-style` for a transition from the first frame.
+  `keyframes` from bau-css names the animation.
+- **A change of state**: a reactive class, `class: () => (open.val ? "open" : "")`, and a CSS
+  `transition` on the properties it changes.
+- **Exit**, what `AnimatePresence` does: `animate` from bau-ui keeps a copy of the removed child
+  while it plays its `animationHide`.
+
+```js
+// Bau.js, ui/fadingPage.js
+import animate from "@grucloud/bau-ui/animate";
+
+export default function fadingPage(context) {
+  const { keyframes } = context;
+  const Animate = animate(context);
+  const fadeIn = keyframes`from { opacity: 0; } to { opacity: 1; }`;
+  const fadeOut = keyframes`from { opacity: 1; } to { opacity: 0; }`;
+
+  return function FadingPage({ page }) {
+    return Animate(
+      {
+        animationShow: () => `${fadeIn} 0.3s`,
+        animationHide: () => `${fadeOut} 0.3s`,
+      },
+      () => page.val,
+    );
+  };
+}
+```
+
+Respect `prefers-reduced-motion` in the CSS: `@media (prefers-reduced-motion: reduce)` turns the
+animations off.
+
+## Class names: clsx, classnames
+
+A class is a list: falsy entries are dropped, nested lists flattened.
+
+```jsx
+// React
+<button className={clsx("btn", active && "active", size)} />
+```
+
+```js
+// Bau.js
+button({ class: ["btn", active && "active", size] });
+// Reactive
+button({ class: () => ["btn", active.val && "active"] });
+```
+
+## Long lists: react-window, react-virtuoso, TanStack Virtual
+
+First measure: `bau.loop` with a key updates only the rows that change, and renders thousands of
+rows fast. For tens of thousands, render the visible rows only: a scrolling container, a spacer of
+the full height, and the rows of the window.
+
+```js
+// Bau.js, ui/virtualList.js
+// Rows of a fixed height: only those in view, and a few around, are in the DOM
+export default function virtualList(
+  context,
+  { rowHeight = 32, height = 400 } = {},
+) {
+  const { bau, css } = context;
+  const { div } = bau.tags;
+  const className = css`
+    overflow-y: auto;
+    position: relative;
+    & .row {
+      position: absolute;
+      left: 0;
+      right: 0;
+    }
+  `;
+
+  return function VirtualList({ items, Row }) {
+    const scrollTop = bau.state(0);
+    return div(
+      {
+        class: className,
+        style: `height: ${height}px`,
+        onscroll: (event) => (scrollTop.val = event.currentTarget.scrollTop),
+      },
+      div({ style: () => `height: ${items.val.length * rowHeight}px` }),
+      () => {
+        const first = Math.max(0, Math.floor(scrollTop.val / rowHeight) - 5);
+        const last = Math.min(
+          items.val.length,
+          first + Math.ceil(height / rowHeight) + 10,
+        );
+        return div(
+          items.val.slice(first, last).map((item, i) =>
+            div(
+              {
+                class: "row",
+                style: `top: ${(first + i) * rowHeight}px; height: ${rowHeight}px`,
+              },
+              Row(item),
+            ),
+          ),
+        );
+      },
+    );
+  };
+}
+```
+
+## Forms: react-hook-form, Formik, zod
+
+Not needed: read the fields from the form on submit, validate with the browser's constraints
+(`required`, `pattern`, `min`) and `setCustomValidity`. A zod schema still works: parse
+`Object.fromEntries(new FormData(form))`. See [rendering.md](rendering.md).
+
+## Next.js, Remix, React Router framework mode
+
+Bau.js renders in the browser. A Next.js app becomes a single-page app: the pages under `app/` or
+`pages/` become routes of `@grucloud/bau-router` ([routing.md](routing.md)); `next/link` a plain
+`a`; `next/image` an `img` with `loading: "lazy"`, `width` and `height`; the data of
+`getServerSideProps`, loaders and server components is fetched by the page, from an API kept on the
+server. `metadata` becomes `document.title`, set on navigation. Pages that must be rendered on the
+server for search engines: see bau-astro in [async.md](async.md).
