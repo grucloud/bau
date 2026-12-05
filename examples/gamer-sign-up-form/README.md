@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Gamer sign-up form challenge](https://www.frontendmentor.io/challenges): the sign-up form of NEONCORE, a competitive-gaming network.
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/gamer-sign-up-form/)
+
 The design and the assets are in [challenge](./challenge).
 
 ## Workflow

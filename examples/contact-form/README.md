@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Content Form code challenge](https://www.frontendmentor.io/challenges/contact-form--G-hYlqKJj)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/contact-form/)
+
 ## Workflow
 
 Install the dependencies:

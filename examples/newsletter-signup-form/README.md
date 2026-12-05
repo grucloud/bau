@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend MentorNewsletter Signup Form code challenge](https://www.frontendmentor.io/challenges/newsletter-signup-form-with-success-message-3FC1AZbNrv/hub)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/newsletter-signup-form/)
+
 ## Workflow
 
 Install the dependencies:

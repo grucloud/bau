@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Mortgage Repayment Calculator code challenge](https://www.frontendmentor.io/challenges/mortgage-repayment-calculator-Galx1LXK73)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/mortgage-repayment-calculator/)
+
 ## Workflow
 
 Install the dependencies:

@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Rest Countries code challenge](https://www.frontendmentor.io/challenges/rest-countries-api-with-color-theme-switcher-5cacc469fec04111f7b848ca)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/rest-countries/)
+
 ## Workflow
 
 Install the dependencies:

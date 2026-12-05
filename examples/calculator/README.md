@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Calculator code challenge](https://www.frontendmentor.io/challenges/calculator-app-9lteq5N29)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/calculator/)
+
 ## Workflow
 
 Install the dependencies:

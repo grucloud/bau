@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Interactive Comments Section code challenge](https://www.frontendmentor.io/challenges/interactive-comments-section-iG1RugEG9)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/interactive-comments-section/)
+
 ## Workflow
 
 Install the dependencies:

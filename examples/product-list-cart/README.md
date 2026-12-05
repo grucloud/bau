@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor Product List Cart code challenge](https://www.frontendmentor.io/challenges/product-list-with-cart-5MmqLVAp_d)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/product-list-cart/)
+
 ## Workflow
 
 Install the dependencies:

@@ -2,6 +2,8 @@
 
 Here is the implementation in [Bau.js](https://github.com/grucloud/bau) of the [Frontend Mentor E-commerce Product Page code challenge](https://www.frontendmentor.io/challenges/ecommerce-product-page-UPsZ9MJp6)
 
+See the [live version](https://grucloud.github.io/bau/frontendmentor/e-commerce-product-page/)
+
 ## Workflow
 
 Install the dependencies:
