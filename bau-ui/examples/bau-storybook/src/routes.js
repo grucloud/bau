@@ -18,6 +18,7 @@ import carouselExamples from "./pages/carousel/carousel.examples";
 import chipExamples from "./pages/chip/chip.examples";
 import checkboxExamples from "./pages/checkbox/checkbox.examples";
 import collapsibleExamples from "./pages/collapsible/collapsible.examples";
+import copyButtonExamples from "./pages/copyButton/copyButton.examples";
 import dividerExamples from "./pages/divider/divider.examples";
 import drawerExamples from "./pages/drawer/drawer.examples";
 import dropdownMenuExamples from "./pages/dropdownMenu/dropdownMenu.examples";
@@ -189,6 +190,13 @@ export const createRoutes = ({ context }) => {
           action: () => ({
             title: "Collapsible",
             component: collapsibleExamples(context),
+          }),
+        },
+        {
+          path: "copyButton",
+          action: () => ({
+            title: "Copy Button",
+            component: copyButtonExamples(context),
           }),
         },
         {
