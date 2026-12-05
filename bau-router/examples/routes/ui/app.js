@@ -1,10 +1,8 @@
 import BauRouter from "@grucloud/bau-router";
 
 export default function app(context) {
-  const { bau, window } = context;
+  const { bau } = context;
   const { div, nav, a, h1 } = bau.tags;
-  // The page of the current path
-  const page = bau.state(div());
 
   function Home() {
     return h1("Home");
@@ -18,30 +16,40 @@ export default function app(context) {
     return h1("Not found");
   }
 
-  // Paths are regexes; their named groups are the props of the page
+  // Around the pages: the page in its outlet
+  function Layout({ outlet }) {
+    return div(
+      nav(a({ href: "/" }, "Home"), " ", a({ href: "/users/1" }, "User 1")),
+      () => outlet.val,
+    );
+  }
+
+  // Paths are regexes; their named groups are the props of the page. A route
+  // without action holds a layout around its children.
   const routes = [
-    { path: "", action: () => ({ component: Home }) },
     {
-      path: "users/(?<userId>[^/]+)",
-      action: ({ match }) => ({ component: User, props: match.groups }),
+      path: "",
+      layout: Layout,
+      children: [
+        { path: "", action: () => ({ component: Home }) },
+        {
+          path: "users/(?<userId>[^/]+)",
+          action: ({ match }) => ({ component: () => User(match.groups) }),
+        },
+        // Not found: any other path
+        { path: ".*", action: () => ({ component: NotFound }) },
+      ],
     },
   ];
 
-  // Called at start, then on each navigation: a link clicked, back, forward
-  BauRouter({
-    routes,
-    notFoundRoute: { component: NotFound },
-    onLocationChange: ({ router }) => {
-      const { pathname } = window.location;
-      const { component, props = {} } = router.resolve({ pathname });
-      page.val = component(props);
-    },
-  });
-
   return function App() {
-    return div(
-      nav(a({ href: "/" }, "Home"), " ", a({ href: "/users/1" }, "User 1")),
-      () => page.val,
-    );
+    // The router shows the page of the current path in it
+    const container = div();
+    BauRouter({
+      context,
+      container,
+      routes: () => routes,
+    });
+    return container;
   };
 }

@@ -15,7 +15,7 @@ export type BoardFormInput = { board?: Board; addColumn?: boolean };
 type BoardFormElements = HTMLFormControlsCollection & { boardName: HTMLInputElement };
 
 export default function boardFormDialog(context: AppContext) {
-  const { bau, stores, navigate } = context;
+  const { bau, stores, router } = context;
   const { form, h2, button, div, header, footer } = bau.tags;
   const { board: boardStore } = stores;
   const Dialog = dialog(context);
@@ -54,7 +54,7 @@ export default function boardFormDialog(context: AppContext) {
       if (board) {
         boardStore.updateBoard(board.id, input);
       } else {
-        navigate(`/board/${boardStore.addBoard(input)}`);
+        router.navigate(`/board/${boardStore.addBoard(input)}`);
       }
     };
 

@@ -127,7 +127,10 @@ test.describe("Reading", () => {
     await expect(heading(page)).toHaveText(title!);
     // The base url without its trailing slash is the landing page. The vite
     // dev server answers 404 for it: check the router client-side
-    await page.evaluate(() => history.pushState({}, "", "/bau/frontendmentor/feed-reader"));
+    await page.evaluate(() => {
+      history.pushState({}, "", "/bau/frontendmentor/feed-reader");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your personalized front page for tech content");
     await page.goto("./no/such/page");
     await expect(heading(page)).toHaveText("Not found");

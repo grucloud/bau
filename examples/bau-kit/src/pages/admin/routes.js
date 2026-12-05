@@ -1,21 +1,28 @@
 import { Main } from "./main";
 import FormLogin from "../formLogin";
+import { notFoundRoute } from "../../utils/notFoundRoute";
 
-export const createRoutes = ({ context }) => [
+export const createRoutes = ({ context, LayoutDefault }) => [
   {
+    // The pages in the layout, with the header and the footer
     path: "",
-    action: (routerContext) => ({
-      routerContext,
-      title: "Admin",
-      component: Main(context),
-    }),
-  },
-  {
-    path: "login",
-    action: (routerContext) => ({
-      routerContext,
-      title: "Admin Login",
-      component: FormLogin(context),
-    }),
+    layout: LayoutDefault,
+    children: [
+      {
+        path: "",
+        action: () => ({
+          title: "Admin",
+          component: Main(context),
+        }),
+      },
+      {
+        path: "login",
+        action: () => ({
+          title: "Admin Login",
+          component: FormLogin(context),
+        }),
+      },
+      notFoundRoute(context),
+    ],
   },
 ];

@@ -5,8 +5,7 @@ import alertStack from "@grucloud/bau-ui/alertStack";
 import { initialScreenFadeOut } from "./initialScreenFadeOut.js";
 import { layoutDefault } from "./layoutDefault.js";
 import { createRoutes } from "./routes.js";
-import { notFoundRouteDefault } from "./notFoundRoute.js";
-import { onLocationChange } from "./onLocationChange.js";
+import { onShow } from "./onShow.js";
 import { createStyles } from "./style.js";
 import rest from "./rest";
 import config from "./config";
@@ -21,8 +20,6 @@ import authStores from "./stores/authStore";
 
 import gitHubStore from "./stores/gitHubStore";
 import gitLabStore from "./stores/gitLabStore";
-
-import routerStore from "./stores/routerStore";
 
 const context = createContext({
   config,
@@ -45,17 +42,19 @@ context.stores = {
   auth: authStores(context),
   gitHub: gitHubStore(context),
   gitLab: gitLabStore(context),
-  router: routerStore(context),
 };
 
 createStyles(context);
 
+// The router sets itself in the context, context.router, then creates the
+// routes: the pages and the layouts can take it
 BauRouter({
-  routes: createRoutes({ context }),
-  onLocationChange: onLocationChange({
-    context,
-    LayoutDefault: layoutDefault(context),
-    config,
-  }),
-  notFoundRoute: notFoundRouteDefault(context),
+  context,
+  base: config.base,
+  container: document.getElementById("app")!,
+  routes: () => {
+    // The title and the description of each page, the first one included
+    context.router.on("show", onShow);
+    return createRoutes({ context, LayoutDefault: layoutDefault(context) });
+  },
 });

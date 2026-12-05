@@ -6,6 +6,7 @@ export function createContext(extra = {}) {
     bau: Bau(),
     ...BauCss(),
     tr: (text) => text,
+    window,
     ...extra,
   };
 }

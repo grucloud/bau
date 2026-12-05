@@ -8,7 +8,7 @@ import buttonBack from "../components/buttonBack";
 import inputDelete from "../components/inputDelete";
 
 export default function (context: Context) {
-  const { bau, stores, window, config } = context;
+  const { bau, stores, window, config, router } = context;
   const { section, h1, footer, header, label } = bau.tags;
 
   const Alert = alert(context, { color: "success" });
@@ -32,7 +32,7 @@ export default function (context: Context) {
         },
       })
     );
-    window.history.pushState("", "", config.loginPath);
+    router.navigate(config.loginPath);
   };
 
   return function UserDeletePage({}) {

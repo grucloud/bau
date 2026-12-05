@@ -19,7 +19,8 @@ export default function (context: Context) {
     const nextPath =
       new URLSearchParams(window.location.search.slice(1)).get("nextPath") ||
       config.routeAfterLogin;
-    window.history.pushState("", "", nextPath);
+    // Created before the router: context.router when called
+    context.router.navigate(nextPath);
   };
 
   const setResult = ({ user, token }: any) => {

@@ -1,23 +1,32 @@
 import { main } from "./main";
+import { notFoundRoute } from "../../utils/notFoundRoute";
 //import { asyncView } from "../asyncView";
 
-export const createRoutes = ({ context }) => [
+export const createRoutes = ({ context, LayoutDefault }) => [
   {
+    // The pages in the layout, with the header and the footer
     path: "",
-    action: (routerContext) => ({
-      title: "Home",
-      component: main(context),
-    }),
+    layout: LayoutDefault,
+    children: [
+      {
+        path: "",
+        action: () => ({
+          title: "Home",
+          component: main(context),
+        }),
+      },
+      // {
+      //   path: "login",
+      //   action: () => ({
+      //     title: "Login",
+      //     component: asyncView({
+      //       context,
+      //       getModule: () => import("../formLogin"),
+      //       Loader: () => "Loading",
+      //     }),
+      //   }),
+      // },
+      notFoundRoute(context),
+    ],
   },
-  // {
-  //   path: "login",
-  //   action: (routerContext) => ({
-  //     title: "Login",
-  //     component: asyncView({
-  //       context,
-  //       getModule: () => import("../formLogin"),
-  //       Loader: () => "Loading",
-  //     }),
-  //   }),
-  // },
 ];

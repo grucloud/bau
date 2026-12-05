@@ -3,6 +3,7 @@
 // regex; named groups are the props of the component. Each component is a
 // module of ui/, loaded on demand.
 
+import type { Layout } from "@grucloud/bau-router";
 import lazy from "@grucloud/bau-ui/lazy";
 import type { AppContext } from "./context";
 import { feedTitle } from "./stores/dataStore";
@@ -21,132 +22,131 @@ const decode = (groups: Record<string, string | undefined> = {}) =>
 
 type Match = { match: RegExpMatchArray };
 
-export const createRoutes = ({ context, LayoutLanding }: { context: AppContext; LayoutLanding: any }) => {
+export const createRoutes = ({ context, LayoutApp }: { context: AppContext; LayoutApp: Layout }) => {
   const { data } = context.stores;
   const Lazy = lazy(context);
 
   return [
     {
+      // The landing page, without the layout of the app
       path: "",
       action: () => ({
         title: "Your front page for tech content",
         component: () => Lazy({ getModule: () => import("./ui/pageLanding") }),
-        Layout: LayoutLanding,
       }),
     },
     {
-      path: "all",
-      action: () => ({
-        title: "All items",
-        component: () => Lazy({ getModule: () => import("./ui/pageAllItems") }),
-      }),
-    },
-    {
-      path: "digest",
-      action: () => ({
-        title: "Digest",
-        component: () => Lazy({ getModule: () => import("./ui/pageDigest") }),
-      }),
-    },
-    {
-      path: "saved",
-      action: () => ({
-        title: "Saved",
-        component: () => Lazy({ getModule: () => import("./ui/pageSaved") }),
-      }),
-    },
-    {
-      path: "feeds",
-      action: () => ({
-        title: "Feeds",
-        component: () => Lazy({ getModule: () => import("./ui/pageManage") }),
-      }),
-    },
-    {
-      // The feeds without a category
-      path: "category",
-      action: () => ({
-        title: "Uncategorized",
-        component: () => Lazy({ getModule: () => import("./ui/pageCategory") }),
-      }),
+      // The other pages, in the layout of the app
+      path: "",
+      layout: LayoutApp,
       children: [
         {
-          path: "(?<category>[^/]+)",
-          action: ({ match }: Match) => {
-            const props = decode(match.groups);
-            return {
-              title: props.category,
-              component: () => Lazy({ getModule: () => import("./ui/pageCategory"), props }),
-            };
-          },
+          path: "all",
+          action: () => ({
+            title: "All items",
+            component: () => Lazy({ getModule: () => import("./ui/pageAllItems") }),
+          }),
         },
-      ],
-    },
-    {
-      path: "feed",
-      action: () => ({
-        title: "Not found",
-        component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
-      }),
-      children: [
         {
-          path: "(?<feedId>[^/]+)",
-          action: ({ match }: Match) => {
-            const props = decode(match.groups);
-            const feed = data.getFeed(props.feedId);
-            return {
-              title: feed ? feedTitle(feed) : "Feed",
-              component: () => Lazy({ getModule: () => import("./ui/pageFeedView"), props }),
-            };
-          },
+          path: "digest",
+          action: () => ({
+            title: "Digest",
+            component: () => Lazy({ getModule: () => import("./ui/pageDigest") }),
+          }),
         },
-      ],
-    },
-    {
-      path: "item",
-      action: () => ({
-        title: "Not found",
-        component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
-      }),
-      children: [
         {
-          path: "(?<itemId>[^/]+)",
-          action: ({ match }: Match) => {
-            const props = decode(match.groups);
-            return {
-              title: data.findItem(props.itemId)?.title ?? "Article",
-              component: () => Lazy({ getModule: () => import("./ui/pageReader"), props }),
-            };
-          },
+          path: "saved",
+          action: () => ({
+            title: "Saved",
+            component: () => Lazy({ getModule: () => import("./ui/pageSaved") }),
+          }),
         },
-      ],
-    },
-    {
-      path: "search",
-      action: () => ({
-        title: "Search",
-        component: () => Lazy({ getModule: () => import("./ui/pageSearch") }),
-      }),
-      children: [
         {
-          path: "(?<query>[^/]+)",
-          action: ({ match }: Match) => {
-            const props = decode(match.groups);
-            return {
-              title: `Search: ${props.query}`,
-              component: () => Lazy({ getModule: () => import("./ui/pageSearch"), props }),
-            };
-          },
+          path: "feeds",
+          action: () => ({
+            title: "Feeds",
+            component: () => Lazy({ getModule: () => import("./ui/pageManage") }),
+          }),
+        },
+        {
+          // The feeds without a category
+          path: "category",
+          action: () => ({
+            title: "Uncategorized",
+            component: () => Lazy({ getModule: () => import("./ui/pageCategory") }),
+          }),
+          children: [
+            {
+              path: "(?<category>[^/]+)",
+              action: ({ match }: Match) => {
+                const props = decode(match.groups);
+                return {
+                  title: props.category,
+                  component: () => Lazy({ getModule: () => import("./ui/pageCategory"), props }),
+                };
+              },
+            },
+          ],
+        },
+        {
+          path: "feed",
+          children: [
+            {
+              path: "(?<feedId>[^/]+)",
+              action: ({ match }: Match) => {
+                const props = decode(match.groups);
+                const feed = data.getFeed(props.feedId);
+                return {
+                  title: feed ? feedTitle(feed) : "Feed",
+                  component: () => Lazy({ getModule: () => import("./ui/pageFeedView"), props }),
+                };
+              },
+            },
+          ],
+        },
+        {
+          path: "item",
+          children: [
+            {
+              path: "(?<itemId>[^/]+)",
+              action: ({ match }: Match) => {
+                const props = decode(match.groups);
+                return {
+                  title: data.findItem(props.itemId)?.title ?? "Article",
+                  component: () => Lazy({ getModule: () => import("./ui/pageReader"), props }),
+                };
+              },
+            },
+          ],
+        },
+        {
+          path: "search",
+          action: () => ({
+            title: "Search",
+            component: () => Lazy({ getModule: () => import("./ui/pageSearch") }),
+          }),
+          children: [
+            {
+              path: "(?<query>[^/]+)",
+              action: ({ match }: Match) => {
+                const props = decode(match.groups);
+                return {
+                  title: `Search: ${props.query}`,
+                  component: () => Lazy({ getModule: () => import("./ui/pageSearch"), props }),
+                };
+              },
+            },
+          ],
+        },
+        {
+          // Any other path
+          path: ".*",
+          action: () => ({
+            title: "Not found",
+            component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
+          }),
         },
       ],
     },
   ];
-};
-
-export const createNotFoundRoute = ({ context }: { context: AppContext }) => {
-  const Lazy = lazy(context);
-  return {
-    title: "Not found",
-    component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
-  };
 };

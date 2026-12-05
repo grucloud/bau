@@ -43,11 +43,11 @@ The urls are clean paths under the base of the app: `/all`, `/category/Design`, 
 
 The routing uses [bau-router](../../bau-router):
 
-- [src/routes.ts](./src/routes.ts) is the route tree, the single source of truth of the urls. A path is a regex: bau-router joins the paths of a route and its parents, and the named groups, like `(?<feedId>[^/]+)`, become the props of the page. Each route gives the title, the layout (the landing page or the app) and the component.
+- [src/routes.ts](./src/routes.ts) is the route tree, the single source of truth of the urls. A path is a regex: bau-router joins the paths of a route and its parents, and the named groups, like `(?<feedId>[^/]+)`, become the props of the page. Each route gives the title and the component; the last one, `{ path: ".*" }`, is the page not found. The landing page has no layout; the other pages are children of a route with the layout of the app, [layoutApp](./src/ui/layoutApp.ts), which the router renders once, with the page in its `outlet`.
 - The components are loaded on demand with `@grucloud/bau-ui/lazy`, straight from [src/ui](./src/ui): the default export of a module takes the context and returns the component, which gets the named groups as props, like `PageFeedView({ feedId })`. The components given to the router are prefixed with `Page`, in `src/ui/page*.ts`.
-- [src/onLocationChange.ts](./src/onLocationChange.ts) puts the layout in the page when it changes, and the component in the layout. It also sets the title, and moves the focus to the heading of the new view once it is loaded.
-- [src/stores/routerStore.ts](./src/stores/routerStore.ts), `context.stores.router`, keeps the current path in a bau state, for the active link of the navigation.
-- Links are template strings with the base, `${config.base}/feed/${encodeURIComponent(feed.id)}`; the keyboard shortcuts and the search box call `history.pushState`, which bau-router watches.
+- [src/onShow.ts](./src/onShow.ts), a `show` listener of the router, sets the title, and moves the focus to the heading of the new view once it is loaded.
+- The router sets itself in the context, then calls `routes()`: the factories, like the layout's, can take `context.router`. `router.location`, a state, gives the current path for the active link of the navigation.
+- Links are template strings with the base, `${config.base}/feed/${encodeURIComponent(feed.id)}`; the keyboard shortcuts and the search box call `router.navigate(path)`. Typing a search replaces the entry of the history, with the state `keepFocus`: the focus stays in the box.
 - The dev server answers `index.html` for these paths. For a static host, the build also writes `index.html` as `404.html`, the page GitHub Pages serves for an unknown path.
 
 ### Fetching the feeds
@@ -108,13 +108,13 @@ Most feeds can't be fetched from a browser because of CORS. A small endpoint, `a
 The context is the one object passed around: [src/main.ts](./src/main.ts) creates it with `createContext({ config })`, then adds:
 
 - `context.refresher`: fetches the feeds into the data store;
+- `context.router`, set by the router: `router.location`, a state, and `router.navigate(path)`;
 - `context.announce(message)`: tells screen reader users what happened, from [src/announcer.ts](./src/announcer.ts), which keeps the message of its live region in its own state;
 - `context.showToast(toast)` and `context.hideToast()`, from [src/toaster.ts](./src/toaster.ts), which keeps the toast shown in its own state.
 
 The states are in the stores, one file each in [src/stores](./src/stores), in `context.stores`:
 
 - `data`: the feeds, categories, items, marks and preferences, kept in `localStorage`;
-- `router`: the current path;
 - `list`: the last list shown, for the previous / next and back links of the reader.
 
 A component is created by a factory that takes the context, and takes from it what it needs:
@@ -142,7 +142,7 @@ export default function pageFeedView(context) {
 | [src/feeds/opml.ts](./src/feeds/opml.ts) | OPML import and export |
 | [src/feeds/refresh.ts](./src/feeds/refresh.ts) | Fetching with a concurrency limit, error classification, backoff, auto refresh; a request is aborted when its feed is removed or the refresher stops |
 | [src/stores/dataStore.ts](./src/stores/dataStore.ts) | Feeds, categories, items, read and saved marks, preferences, persistence |
-| [src/routes.ts](./src/routes.ts), [src/onLocationChange.ts](./src/onLocationChange.ts) | Routes, with bau-router |
+| [src/routes.ts](./src/routes.ts), [src/onShow.ts](./src/onShow.ts) | Routes, with bau-router |
 | [src/context.ts](./src/context.ts), [src/stores](./src/stores) | The context and the stores |
 | [src/ui](./src/ui) | The components: landing page, layout, the lists (all items, category, feed, saved, search, digest), reader, feeds page |
 

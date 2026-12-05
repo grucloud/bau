@@ -1,10 +1,8 @@
 import BauRouter from "@grucloud/bau-router";
 import { createContext } from "@grucloud/bau-ui/context";
 import type { AppContext } from "./context";
-import { onLocationChange } from "./onLocationChange";
-import { createNotFoundRoute, createRoutes } from "./routes";
+import { createRoutes } from "./routes";
 import boardStore from "./stores/boardStore";
-import routerStore from "./stores/routerStore";
 import layoutApp from "./ui/layoutApp";
 
 import "./style.css";
@@ -18,12 +16,17 @@ const context = createContext({ config }) as AppContext;
 
 context.stores = {
   board: boardStore(context),
-  router: routerStore(context),
 };
-context.navigate = (path: string) => window.history.pushState({}, "", `${config.base}${path}`);
 
+// The router sets itself in the context, context.router, then creates the
+// routes: the pages in the layout of the app
 BauRouter({
-  routes: createRoutes({ context }),
-  notFoundRoute: createNotFoundRoute({ context }),
-  onLocationChange: onLocationChange({ context, LayoutDefault: layoutApp(context) }),
+  context,
+  base: config.base,
+  container: document.getElementById("app")!,
+  routes: () => {
+    // The title of each page, the first one included
+    context.router.on("show", ({ route }) => (document.title = `${route.title} · Kanban`));
+    return createRoutes({ context, LayoutApp: layoutApp(context) });
+  },
 });

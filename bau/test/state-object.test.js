@@ -24,6 +24,17 @@ describe("state object", () => {
     expect(render).toHaveBeenCalledTimes(2);
   });
 
+  it("a property named like a method of an array is a property", async () => {
+    const state = bau.state({ sort: "name", push: 1, items: [3, 1, 2] });
+    const { el } = show(state);
+    assert.equal(state.val.sort, "name");
+    assert.equal(state.val.push, 1);
+    // The methods of its arrays still update
+    state.val.items.sort();
+    await nextFrame();
+    assert.equal(el.textContent, '{"sort":"name","push":1,"items":[1,2,3]}');
+  });
+
   it("setting a nested property re-renders", async () => {
     const state = bau.state({ user: { name: "john" } });
     const { el } = show(state);

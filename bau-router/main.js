@@ -4,6 +4,7 @@ import BauRouter from "./bau-router";
 // The context is passed around your components through the dependency injection pattern
 const context = {
   bau: Bau({}),
+  window,
   // t for translate
   t: (str) => str,
 };
@@ -19,36 +20,7 @@ const MyPage2 = ({ bau }) => {
   return () => div(h1("MyPage2"));
 };
 
-// Create the routes:
-const createRoutes = (context) => [
-  {
-    path: "",
-    action: (routerContext) => ({
-      routerContext,
-      title: "MyDefaultPage",
-      component: MyDefaultPage(context),
-    }),
-  },
-  {
-    path: "page2",
-    action: (routerContext) => ({
-      routerContext,
-      title: "MyPage2",
-      component: MyPage2(context),
-    }),
-  },
-];
-
-// Defined a view that gets call when no route is found:
-const notFoundRouteDefault = ({ bau, t }) => {
-  const { p, h1, div, a } = bau.tags;
-  return {
-    title: t("Page Not Found"),
-    component: () => div(h1(t("Page Not Found"))),
-  };
-};
-
-// Your view resides in a layout.
+// Your pages reside in a layout: the page in its outlet
 const layoutDefault = (context) => {
   const { bau } = context;
   const { main, h1, header, footer, a, ul, li } = bau.tags;
@@ -64,26 +36,42 @@ const layoutDefault = (context) => {
     );
   const Footer = () => footer(h1("My Footer"));
 
-  return function LayoutDefault({ component }) {
-    return main(Header(), component(), Footer());
+  return function LayoutDefault({ outlet }) {
+    return main(Header(), () => outlet.val, Footer());
   };
 };
 
-const onLocationChange = ({ router }) => {
-  const {
-    title,
-    component,
-    Layout = layoutDefault(context),
-  } = router.resolve({
-    pathname: location.pathname,
-  });
-  const app = document.getElementById("app");
-  app.replaceChildren(Layout({ component }));
-  document.title = `${title}`;
+// The routes, in the layout: a route without action holds layouts only.
+// Created once the router is in the context: context.router
+const createRoutes = (context) => [
+  {
+    path: "",
+    layout: layoutDefault(context),
+    children: [
+      {
+        path: "",
+        action: () => ({ title: "MyDefaultPage", component: MyDefaultPage(context) }),
+      },
+      {
+        path: "page2",
+        action: () => ({ title: "MyPage2", component: MyPage2(context) }),
+      },
+      // The page when no route is found: any other path
+      { path: ".*", action: () => pageNotFound(context) },
+    ],
+  },
+];
+
+const pageNotFound = ({ bau, t }) => {
+  const { h1, div } = bau.tags;
+  return {
+    title: t("Page Not Found"),
+    component: () => div(h1(t("Page Not Found"))),
+  };
 };
 
 BauRouter({
-  routes: createRoutes(context),
-  notFoundRoute: notFoundRouteDefault(context),
-  onLocationChange,
+  context,
+  container: document.getElementById("app"),
+  routes: () => createRoutes(context),
 });

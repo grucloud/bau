@@ -49,8 +49,7 @@ npm run test:e2e
 
 - `context.stores`, the states shared by several components:
   - `board`, in [src/stores/boardStore.ts](./src/stores/boardStore.ts): the boards, their columns and tasks, and the functions that change them. The data is small: one state holds all the boards, and each change assigns a new array, which re-renders the views that read it. It is saved to `localStorage`; the first visit shows [src/data/data.json](./src/data/data.json).
-  - `router`: the current path, for the current board of the sidebar.
-- `context.navigate(path)`, to go to a board after creating or deleting one.
+- `context.router`, set by the router: `router.location`, a state, gives the current board of the sidebar, and `router.navigate(path)` goes to a board after creating or deleting one.
 - `context.openBoardsMenu()`, set by the layout: the boards menu of the mobile header. The layout creates the list of the boards once, for the sidebar and for this menu, so their theme switches share one state, local to [themeToggle](./src/ui/themeToggle.ts).
 
 A component is created by a factory that takes the context:
@@ -77,7 +76,7 @@ A component returns its element; it doesn't keep it in a variable to use it in i
 
 - [src/routes.ts](./src/routes.ts): the first board at the root, a board at `/board/<id>`. The id comes from the name of the board, and stays when it is renamed.
 - The pages, [pageBoard](./src/ui/pageBoard.ts) and [pageNotFound](./src/ui/pageNotFound.ts), are loaded on demand with `@grucloud/bau-ui/lazy`.
-- [src/onLocationChange.ts](./src/onLocationChange.ts) puts the page in the layout, and sets the title.
+- The routes are children of a route with the layout of the app, [layoutApp](./src/ui/layoutApp.ts): the router renders the layout once, and the page in its `outlet`. A `show` listener of the router, added in [src/main.ts](./src/main.ts), sets the title.
 
 ### Dialogs and forms
 
@@ -96,8 +95,8 @@ The keyboard alternative is the status of the task, in the task dialog and in th
 | File | Role |
 | --- | --- |
 | [src/main.ts](./src/main.ts), [src/context.ts](./src/context.ts) | The context and the stores |
-| [src/stores](./src/stores) | `board`, `router` |
-| [src/routes.ts](./src/routes.ts), [src/onLocationChange.ts](./src/onLocationChange.ts) | Routes, with bau-router |
+| [src/stores](./src/stores) | `board` |
+| [src/routes.ts](./src/routes.ts) | Routes, with bau-router |
 | [src/ui/layoutApp.ts](./src/ui/layoutApp.ts), [src/ui/boardNav.ts](./src/ui/boardNav.ts) | The layout, the sidebar and the list of the boards |
 | [src/ui/pageBoard.ts](./src/ui/pageBoard.ts) | A board: its header, columns, cards, drag and drop |
 | [src/ui/taskDialog.ts](./src/ui/taskDialog.ts), [src/ui/taskFormDialog.ts](./src/ui/taskFormDialog.ts), [src/ui/boardFormDialog.ts](./src/ui/boardFormDialog.ts), [src/ui/confirmDeleteDialog.ts](./src/ui/confirmDeleteDialog.ts) | The dialogs: a task, the task and board forms, the delete confirmation |

@@ -271,9 +271,10 @@ test.describe("Rest Countries - country page", () => {
   test("the base url without trailing slash shows the list", async ({ page }) => {
     // The vite dev server answers 404 for it, check the router client-side
     await page.goto("./Germany");
-    await page.evaluate(() =>
-      history.pushState({}, "", "/bau/frontendmentor/rest-countries")
-    );
+    await page.evaluate(() => {
+      history.pushState({}, "", "/bau/frontendmentor/rest-countries");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
     await expect(page).toHaveTitle("Countries - Rest Countries");
     await expect(cards(page)).toHaveCount(COUNTRIES.length);
   });

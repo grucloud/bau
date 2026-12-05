@@ -1,7 +1,7 @@
 # The React libraries
 
-UI kits, data fetching, i18n, animation, class names, long lists, forms, Next.js: what replaces
-the libraries a React app depends on. Part of the [React to Bau.js skill](../SKILL.md).
+UI kits, data fetching, i18n, animation, class names, long lists, forms, the head, Next.js: what
+replaces the libraries a React app depends on. Part of the [React to Bau.js skill](../SKILL.md).
 
 ## UI kits: MUI, Radix, shadcn/ui, Headless UI, React Aria, Chakra, Mantine
 
@@ -376,11 +376,38 @@ Not needed: read the fields from the form on submit, validate with the browser's
 (`required`, `pattern`, `min`) and `setCustomValidity`. A zod schema still works: parse
 `Object.fromEntries(new FormData(form))`. See [rendering.md](rendering.md).
 
+## Head: react-helmet, react-helmet-async
+
+Helmet lets any component declare the `<title>` and `<meta>` of the page, the deepest winning,
+and collects them for the server render. React 19 hoists `<title>` and `<meta>` by itself.
+
+In bau, the head follows the page: the route action returns `title` and `description` with the
+component, and one `show` listener of the router writes them in `<head>`. See
+[Title and meta](../../bau/reference/routing.md#title-and-meta).
+
+```jsx
+// React
+<Helmet>
+  <title>{`${user.name} · My App`}</title>
+  <meta name="description" content="The profile of a user" />
+</Helmet>
+```
+
+```js
+// Bau: the route
+action: ({ match }) => ({
+  title: "User",
+  description: "The profile of a user",
+  component: () => PageUser(match.groups),
+}),
+```
+
 ## Next.js, Remix, React Router framework mode
 
 Bau.js renders in the browser. A Next.js app becomes a single-page app: the pages under `app/` or
 `pages/` become routes of `@grucloud/bau-router` ([routing.md](routing.md)); `next/link` a plain
 `a`; `next/image` an `img` with `loading: "lazy"`, `width` and `height`; the data of
 `getServerSideProps`, loaders and server components is fetched by the page, from an API kept on the
-server. `metadata` becomes `document.title`, set on navigation. Pages that must be rendered on the
-server for search engines: see bau-astro in [async.md](async.md).
+server. `metadata` becomes the title and description of the route, see
+[Head](#head-react-helmet-react-helmet-async). Pages that must be rendered on the server for search
+engines: see bau-astro in [async.md](async.md).

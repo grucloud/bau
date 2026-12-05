@@ -12,7 +12,7 @@ import kvWorkspace from "../../components/kvWorkspace";
 import kvRepository from "../../components/kvRepository";
 
 export default function (context: Context) {
-  const { bau, stores, config, css } = context;
+  const { bau, stores, config, css, router } = context;
   const { h1, header, footer } = bau.tags;
   const KvOrg = kvOrg(context);
   const KvProject = kvProject(context);
@@ -67,12 +67,8 @@ export default function (context: Context) {
         search.set("container_id", container_id);
       }
 
-      window.history.pushState(
-        "",
-        "",
-        `${
-          config.base
-        }/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}/runs/${run_id}/logs?${search.toString()}`
+      router.navigate(
+        `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}/runs/${run_id}/logs?${search.toString()}`
       );
     };
 

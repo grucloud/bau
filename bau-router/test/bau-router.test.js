@@ -1,26 +1,39 @@
 import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 
+import Bau from "@grucloud/bau";
 import BauRouter, { isRouterLink } from "../bau-router";
 
-// One router for the file: it patches history.pushState and listens to the
-// clicks on the document
+// A page: its title, and a component showing it
+const page = (title) => ({ title, component: () => document.createTextNode(title) });
+
+// One router for the file: it listens to the clicks on the document
 const resolved = [];
+const container = document.createElement("main");
+const context = { bau: Bau(), window };
 const router = BauRouter({
-  routes: [
-    { path: "", action: () => "home" },
-    { path: "about", action: () => "about" },
-    {
-      path: "items",
-      action: () => "items",
-      children: [{ path: "([^/]+)", action: ({ match }) => `item ${decodeURIComponent(match[1])}` }],
-    },
-    // A path given as a RegExp, with a named group
-    { path: /users\/(?<id>\d+)/, action: ({ match }) => `user ${match.groups.id}` },
-  ],
-  notFoundRoute: "not found",
-  onLocationChange: ({ router }) =>
-    resolved.push(router.resolve({ pathname: window.location.pathname })),
+  context,
+  container,
+  routes: () => {
+    // Added in routes(): hears the first page
+    context.router.on("show", ({ route }) => resolved.push(route.title));
+    return [
+      { path: "", action: () => page("home") },
+      { path: "about", action: () => page("about") },
+      {
+        path: "items",
+        action: () => page("items"),
+        children: [
+          { path: "([^/]+)", action: ({ match }) => page(`item ${decodeURIComponent(match[1])}`) },
+        ],
+      },
+      // A path given as a RegExp, with a named group
+      { path: /users\/(?<id>\d+)/, action: ({ match }) => page(`user ${match.groups.id}`) },
+      // Not found: any other path
+      { path: ".*", action: () => page("not found") },
+    ];
+  },
 });
+const titleOf = (pathname) => router.resolve({ pathname }).title;
 
 const link = (attributes) => {
   const anchor = document.createElement("a");
@@ -43,7 +56,9 @@ const click = (anchor, init = {}) => {
 };
 
 describe("BauRouter", () => {
+  let lengthAtStart;
   beforeEach(() => {
+    lengthAtStart = history.length;
     history.replaceState({}, "", "/");
     resolved.length = 0;
     document.body.replaceChildren();
@@ -51,29 +66,62 @@ describe("BauRouter", () => {
   afterAll(() => history.replaceState({}, "", "/"));
 
   it("resolves routes and nested routes", () => {
-    expect(router.resolve({ pathname: "/" })).toBe("home");
-    expect(router.resolve({ pathname: "/about" })).toBe("about");
-    expect(router.resolve({ pathname: "/items" })).toBe("items");
-    expect(router.resolve({ pathname: "/items/a%20b" })).toBe("item a b");
-    expect(router.resolve({ pathname: "/users/7" })).toBe("user 7");
-    expect(router.resolve({ pathname: "/users/abc" })).toBe("not found");
-    expect(router.resolve({ pathname: "/nowhere" })).toBe("not found");
+    expect(titleOf("/")).toBe("home");
+    expect(titleOf("/about")).toBe("about");
+    expect(titleOf("/items")).toBe("items");
+    expect(titleOf("/items/a%20b")).toBe("item a b");
+    expect(titleOf("/users/7")).toBe("user 7");
+    expect(titleOf("/users/abc")).toBe("not found");
+    expect(titleOf("/nowhere")).toBe("not found");
   });
 
   it("handles a click on an internal link", () => {
     expect(click(link({ href: "/about" }))).toBe(true);
     expect(window.location.pathname).toBe("/about");
     expect(resolved).toEqual(["about"]);
+    // Shown, its title the title of the document
+    expect(container.textContent).toBe("about");
+    expect(document.title).toBe("about");
     expect(click(link({ href: "/items/42" }))).toBe(true);
     expect(resolved).toEqual(["about", "item 42"]);
   });
 
-  it("pushState and replaceState notify a change of path only", () => {
-    history.pushState({}, "", "/about");
-    history.pushState({}, "", "/about?tab=2");
-    history.replaceState({}, "", "/about?tab=3");
-    history.replaceState({}, "", "/items/7");
+  it("navigates: a change of path shows its page, the location follows every change", () => {
+    router.navigate("/about");
+    router.navigate("?tab=2");
+    expect(window.location.href).toBe(`${window.location.origin}/about?tab=2`);
+    router.navigate("/about?tab=3#top", { replace: true, state: { keepFocus: true } });
+    expect(router.location.val).toEqual({
+      pathname: "/about",
+      search: { tab: "3" },
+      hash: "#top",
+      state: { keepFocus: true },
+    });
+    router.navigate("/items/7");
     expect(resolved).toEqual(["about", "item 7"]);
+    // Replaced: one entry for /about
+    expect(history.length - lengthAtStart).toBe(3);
+  });
+
+  it("follows back and forward", () => {
+    router.navigate("/about");
+    router.navigate("/about?tab=2");
+    history.replaceState({}, "", "/items/1");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(router.location.val.pathname).toBe("/items/1");
+    expect(resolved).toEqual(["about", "item 1"]);
+    // The same path: the location, not the page
+    history.replaceState({}, "", "/items/1?page=2");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(router.location.val.search).toEqual({ page: "2" });
+    expect(resolved).toEqual(["about", "item 1"]);
+  });
+
+  it("a history changed by hand is not a navigation", () => {
+    const before = router.location.val;
+    history.pushState({}, "", "/about");
+    expect(resolved).toEqual([]);
+    expect(router.location.val).toBe(before);
   });
 
   it("leaves the other links to the browser", () => {
@@ -271,6 +319,11 @@ describe("a click on a link", () => {
     click(link({ href: "?tab=2" }));
     expect(window.location.search).toBe("?tab=2");
     expect(scrollTo).toHaveBeenCalledTimes(1);
+    // Navigated: the same, unless asked not to
+    router.navigate("/items");
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+    router.navigate("/items/1", { resetScroll: false });
+    expect(scrollTo).toHaveBeenCalledTimes(2);
     scrollTo.mockRestore();
   });
 

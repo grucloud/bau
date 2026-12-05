@@ -7,9 +7,7 @@ import cloudCreate from "../../components/cloudAuthentication/cloudCreate";
 const stepperName = "wizardWorkspace";
 
 export default (context: Context) => {
-  const { window, config } = context;
-
-  const pushState = (url: string) => window.history.pushState("", "", url);
+  const { window, router } = context;
 
   const nextUrl = NextUrl(context, stepperName);
   const Stepper = stepper(context);
@@ -31,7 +29,7 @@ export default (context: Context) => {
             org_id,
             project_id,
             onSubmitted: ({ org_id, project_id, workspace_id }: any) =>
-              pushState(
+              router.navigate(
                 nextUrl(nextStep.name, { org_id, project_id, workspace_id })
               ),
           }),
@@ -48,8 +46,8 @@ export default (context: Context) => {
             ),
             previousHref: nextUrl(previousStep.name),
             onSubmitted: ({ org_id, project_id, workspace_id }: any) =>
-              pushState(
-                `${config.base}/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
+              router.navigate(
+                `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
               ),
           }),
       },

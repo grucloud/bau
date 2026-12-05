@@ -9,6 +9,8 @@ export type Context = {
   states?: any;
   rest?: any;
   stores?: any;
+  // Set by bau-router: location, navigate
+  router?: any;
 } & ReturnType<typeof BauCss>;
 
 export function createContext(input?: any): Context;

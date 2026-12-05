@@ -152,7 +152,10 @@ test.describe("Browsing", () => {
     // globex, while the projects of acme are still loading: its projects
     // are fetched too, and it has none
     const globexProjects = page.waitForResponse(/\/api\/v1\/org\/globex\/project/);
-    await page.evaluate(() => window.history.pushState({}, "", "/org/globex"));
+    await page.evaluate(() => {
+      window.history.pushState({}, "", "/org/globex");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
     await expect(page.getByRole("heading", { name: "Organisation globex" })).toBeVisible();
     await globexProjects;
 
