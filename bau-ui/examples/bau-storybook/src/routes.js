@@ -52,12 +52,14 @@ import tableExamples from "./pages/table/table.examples";
 import tableOfContentExamples from "./pages/tableOfContent/tableOfContent.examples";
 import tablePaginationExamples from "./pages/table/tablePagination.examples";
 import textareaAutosizeExamples from "./pages/textareaAutosize/textareaAutosize.examples";
+import textViewerExamples from "./pages/textViewer/textViewer.examples";
 import toggleExamples from "./pages/toggle/toggle.examples";
 import toggleGroupExamples from "./pages/toggleGroup/toggleGroup.examples";
 import tooltipExamples from "./pages/tooltip/tooltip.examples";
 import themeSwitchExamples from "./pages/themeSwitch/themeSwitch.examples";
 import treeViewExamples from "./pages/treeView/treeView.examples";
 import virtualListExamples from "./pages/virtualList/virtualList.examples";
+import zoomableImageExamples from "./pages/zoomableImage/zoomableImage.examples";
 import fileTreeExamples from "./pages/fileTree/fileTree.examples";
 import gallery from "./pages/gallery";
 
@@ -433,6 +435,13 @@ export const createRoutes = ({ context }) => {
           }),
         },
         {
+          path: "textViewer",
+          action: () => ({
+            title: "Text Viewer",
+            component: textViewerExamples(context),
+          }),
+        },
+        {
           path: "toggle",
           action: () => ({
             title: "Toggle",
@@ -479,6 +488,13 @@ export const createRoutes = ({ context }) => {
           action: () => ({
             title: "Virtual List",
             component: virtualListExamples(context),
+          }),
+        },
+        {
+          path: "zoomableImage",
+          action: () => ({
+            title: "Zoomable Image",
+            component: zoomableImageExamples(context),
           }),
         },
       ],
