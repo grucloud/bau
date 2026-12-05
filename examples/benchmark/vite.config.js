@@ -56,6 +56,12 @@ export default defineConfig({
   oxc: {
     jsx: { runtime: "automatic" },
   },
+  // The import the JSX compiles to is not seen by the scan of the
+  // dependencies: found once the React page loads, it is optimized then, and
+  // vite reloads every page open, the page of another framework under test
+  optimizeDeps: {
+    include: ["react/jsx-dev-runtime"],
+  },
   build: {
     modulePreload: { polyfill: true },
     rolldownOptions: {
