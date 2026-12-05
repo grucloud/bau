@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import chip from "../chip";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("chip", () => {
   const Chip = chip(context);
@@ -25,4 +25,6 @@ describe("chip", () => {
     expect(onclick).toHaveBeenCalledTimes(2);
     await expectAccessible(el);
   });
+
+  itMeetsWcag((design) => Chip({ ...design, onclick: () => {} }, "Chip"));
 });

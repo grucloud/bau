@@ -1,4 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import skeleton from "../skeleton";
 
 export default function (context, options = {}) {
@@ -35,20 +34,15 @@ export default function (context, options = {}) {
       display: none;
     }
   `;
-  return function Avatar(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        width = 40,
-        height = 40,
-        alt,
-        ...props
-      },
-      children,
-    ] = toPropsAndChildren(args);
-
+  return function Avatar({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    width = 40,
+    height = 40,
+    alt,
+    ...props
+  } = {}) {
     // Each avatar loads its own image
     const loadingState = bau.state(true);
     const errorState = bau.state(false);

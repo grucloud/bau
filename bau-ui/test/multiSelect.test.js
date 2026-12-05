@@ -2,7 +2,13 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import multiSelect from "../multiSelect";
-import { context, mount, nextFrame, expectAccessible } from "./helpers";
+import {
+  context,
+  mount,
+  nextFrame,
+  expectAccessible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("multiSelect", () => {
   const { span, form, button } = context.bau.tags;
@@ -141,4 +147,17 @@ describe("multiSelect", () => {
     expect(el.querySelector("[role=progressbar]")).not.toBe(null);
     expect(combobox.getAttribute("class")).not.toContain("false");
   });
+
+  itMeetsWcag((design) =>
+    MultiSelect({
+      ...design,
+      name: "services",
+      label: "Services",
+      options,
+      Option: ({ group }) => span(group),
+      getOptionValue: ({ group }) => group,
+      getOptionLabel: ({ group }) => group,
+      renderValue: (selected) => selected.map(({ group }) => group).join(", "),
+    })
+  );
 });

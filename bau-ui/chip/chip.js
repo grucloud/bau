@@ -17,6 +17,8 @@ export default function (context, options = {}) {
     white-space: nowrap;
     &.clickable {
       cursor: pointer;
+      /* A target of 24px at least, WCAG 2.5.8 */
+      min-height: 24px;
     }
     &.sm {
       padding: 0rem 0.4rem;

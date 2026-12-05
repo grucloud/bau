@@ -1,4 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import { Colors } from "../constants.js";
 
 export default function (context, options = {}) {
@@ -28,16 +27,12 @@ export default function (context, options = {}) {
     ${colorsToCss()}
   `;
 
-  return function RadioButton(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        ...props
-      },
-    ] = toPropsAndChildren(args);
-
+  return function RadioButton({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    ...props
+  } = {}) {
     return input({
       ...props,
       type: "radio",

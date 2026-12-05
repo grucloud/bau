@@ -2,7 +2,13 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import dropdownMenu from "../dropdownMenu";
-import { context, mount, nextFrame, expectAccessible } from "./helpers";
+import {
+  context,
+  mount,
+  nextFrame,
+  expectAccessible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("dropdownMenu", () => {
   const { div, span, button } = context.bau.tags;
@@ -140,4 +146,13 @@ describe("dropdownMenu", () => {
     await userEvent.keyboard(" ");
     expect(onclick).toHaveBeenCalled();
   });
+
+  itMeetsWcag((design) =>
+    DropdownMenu({
+      ...design,
+      label: "Action",
+      items: [{ label: "One" }, { label: "Two" }],
+      ListItem: (item) => span(item.label),
+    })
+  );
 });

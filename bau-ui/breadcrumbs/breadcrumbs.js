@@ -1,4 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import button from "../button/button.js";
 
 export default function (context, options = {}) {
@@ -40,17 +39,13 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Breadcrumbs(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        items,
-        ...props
-      },
-      children,
-    ] = toPropsAndChildren(args);
+  return function Breadcrumbs({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    items,
+    ...props
+  }) {
     return nav(
       { "aria-label": "Breadcrumb" },
       ul(

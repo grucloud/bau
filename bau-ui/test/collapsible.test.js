@@ -3,7 +3,13 @@ import { userEvent } from "vitest/browser";
 
 import collapsible from "../collapsible";
 import button from "../button";
-import { context, mount, nextFrame, expectAccessible } from "./helpers";
+import {
+  context,
+  mount,
+  nextFrame,
+  expectAccessible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("collapsible", () => {
   const { div, span, a } = context.bau.tags;
@@ -79,4 +85,8 @@ describe("collapsible", () => {
     await userEvent.keyboard("{Enter}");
     expect(button.getAttribute("aria-expanded")).toBe("true");
   });
+
+  itMeetsWcag((design) =>
+    Collapsible({ ...design, Header: () => "Header", Content })
+  );
 });

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 
 import buttonGroup from "../buttonGroup";
 import button from "../button";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("buttonGroup", () => {
   const ButtonGroup = buttonGroup(context);
@@ -16,4 +16,12 @@ describe("buttonGroup", () => {
     expect(el.querySelectorAll("button")).toHaveLength(2);
     await expectAccessible(el);
   });
+
+  itMeetsWcag((design) =>
+    ButtonGroup(
+      { ...design, "aria-label": "Group" },
+      Button(design, "One"),
+      Button(design, "Two")
+    )
+  );
 });

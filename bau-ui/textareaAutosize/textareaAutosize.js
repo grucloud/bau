@@ -1,12 +1,3 @@
-import { Colors } from "../constants.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-`
-  ).join("\n");
-
 // Inspired by https://css-tricks.com/auto-growing-inputs-textareas/#aa-other-ideas
 
 export default function (context, options = {}) {
@@ -20,7 +11,6 @@ export default function (context, options = {}) {
     ...otherProps
   } = {}) {
     const className = css`
-      ${colorsToCss()}
       display: inline-grid;
       &::after,
       textarea {

@@ -1,16 +1,4 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-
-import { Colors } from "../constants.js";
 import { onUrlChange } from "../utils/urlChange.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-&.tabs.solid.${color} {
-}
-`
-  ).join("\n");
 
 let tabsCount = 0;
 
@@ -85,20 +73,15 @@ export default function (context, options) {
         }
       }
     }
-    ${colorsToCss()}
   `;
 
-  return function Tabs(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        tabsKey = "tabs",
-        ...props
-      },
-    ] = toPropsAndChildren(args);
-
+  return function Tabs({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    tabsKey = "tabs",
+    ...props
+  } = {}) {
     const tabsState = bau.state(tabDefs);
     const tabByName = (name) => tabsState.val.find((tab) => tab.name == name);
     const tabCurrentState = bau.state(tabDefs[0]);

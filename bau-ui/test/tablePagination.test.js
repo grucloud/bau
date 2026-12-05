@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import tablePagination from "../tablePagination";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("tablePagination", () => {
   const TablePagination = tablePagination(context);
@@ -72,4 +72,15 @@ describe("tablePagination", () => {
     const none = mount(TablePagination({ totalCount: 30, onPageChange }));
     expect(none.querySelector(".pages-numbers").textContent).toBe("0-30 of 30");
   });
+
+  itMeetsWcag((design) =>
+    TablePagination({
+      ...design,
+      count: 10,
+      totalCount: 30,
+      page: 2,
+      rowsPerPage: 10,
+      onPageChange: () => () => {},
+    })
+  );
 });

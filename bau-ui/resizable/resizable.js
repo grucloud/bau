@@ -71,119 +71,72 @@ export default function (context, options = {}) {
 
   function Handle(...args) {
     let [props, children] = toPropsAndChildren(args);
-
-    // The current position of mouse
-    let _x = 0;
-    let _y = 0;
-    let _panelGroup;
-    let _handle;
-    let _nextPanel;
-    let _nextPanelRect;
-    let _previousPanel;
-    let _previousPanelRect;
-
-    const isHorizontal = () => direction === "horizontal";
-
-    const mouseMoveHandler = (event) =>
-      isHorizontal()
-        ? mouseMoveHandlerHorizontal(event)
-        : mouseMoveHandlerVertical(event);
-
-    const mouseMoveHandlerHorizontal = (event) => {
-      const dx = event.clientX - _x;
-      if (_previousPanelRect) {
-        _previousPanel.style.width = `${_previousPanelRect.width + dx}px`;
-      }
-      if (_nextPanelRect) {
-        _nextPanel.style.width = `${_nextPanelRect.width - dx}px`;
-      }
-    };
-
-    const mouseMoveHandlerVertical = (event) => {
-      const dy = event.clientY - _y;
-      if (_previousPanelRect) {
-        _previousPanel.style.height = `${_previousPanelRect.height + dy}px`;
-      }
-      if (_nextPanelRect) {
-        _nextPanel.style.height = `${_nextPanelRect.height - dy}px`;
-      }
-    };
-
-    const mouseUpHandler = () => {
-      _handle && updateValue(_handle);
-      _nextPanel = null;
-      _previousPanel = null;
-      _nextPanelRect = null;
-      _previousPanelRect = null;
-      _panelGroup.style.cursor = null;
-      _panelGroup.style["user-select"] = "auto";
-      document.removeEventListener("mousemove", mouseMoveHandler);
-      document.removeEventListener("mouseup", mouseUpHandler);
-    };
-
-    const mouseDownHandler = (event) => {
-      // Get the current mouse position
-      _x = event.clientX;
-      _y = event.clientY;
-
-      const { target } = event;
-      const handleEl = target.closest(".handle");
-      _handle = handleEl;
-      _panelGroup = target.closest(".resizablePanelGroup");
-      _panelGroup.style.cursor = isHorizontal() ? "col-resize" : "row-resize";
-      _panelGroup.style["user-select"] = "none";
-
-      _nextPanel = handleEl.nextSibling;
-      _previousPanel = handleEl.previousSibling;
-
-      if (_previousPanel) {
-        _previousPanelRect = _previousPanel.getBoundingClientRect();
-      }
-      if (_nextPanel) {
-        _nextPanelRect = _nextPanel.getBoundingClientRect();
-      }
-      document.addEventListener("mousemove", mouseMoveHandler);
-      document.addEventListener("mouseup", mouseUpHandler);
-    };
-
-    // The keyboard moves the handle too: the arrow keys of its direction
-    const keyStep = 10;
-    const keys = isHorizontal()
-      ? { ArrowLeft: -keyStep, ArrowRight: keyStep }
-      : { ArrowUp: -keyStep, ArrowDown: keyStep };
+    const horizontal = direction === "horizontal";
+    const property = horizontal ? "width" : "height";
+    const sizeOf = (element) =>
+      element ? element.getBoundingClientRect()[property] : 0;
+    const panelsOf = (handleEl) => [
+      handleEl.previousElementSibling,
+      handleEl.nextElementSibling,
+    ];
 
     // The size of the first panel, in percent of both, for the readers
-    const sizeOf = (element) => {
-      const { width, height } = element.getBoundingClientRect();
-      return isHorizontal() ? width : height;
-    };
     const updateValue = (handleEl) => {
-      const previous = handleEl.previousElementSibling;
-      const next = handleEl.nextElementSibling;
-      if (!previous || !next) return;
+      const [previous, next] = panelsOf(handleEl);
       const total = sizeOf(previous) + sizeOf(next);
-      total &&
+      previous &&
+        next &&
+        total &&
         handleEl.setAttribute(
           "aria-valuenow",
           String(Math.round((100 * sizeOf(previous)) / total))
         );
     };
 
+    // The panels around the handle: their sizes, given, moved by delta
+    const resize = (handleEl, [previousSize, nextSize], delta) => {
+      const [previous, next] = panelsOf(handleEl);
+      if (previous) previous.style[property] = `${previousSize + delta}px`;
+      if (next) next.style[property] = `${nextSize - delta}px`;
+      updateValue(handleEl);
+    };
+
+    // A drag: the moves and the release are on the document, the pointer
+    // leaves the handle
+    const onmousedown = (event) => {
+      const handleEl = event.currentTarget;
+      const groupEl = handleEl.closest(".resizablePanelGroup");
+      const positionOf = (event) =>
+        horizontal ? event.clientX : event.clientY;
+      const start = positionOf(event);
+      const sizes = panelsOf(handleEl).map(sizeOf);
+      const onmousemove = (event) =>
+        resize(handleEl, sizes, positionOf(event) - start);
+      const onmouseup = () => {
+        groupEl.style.cursor = null;
+        groupEl.style.userSelect = "auto";
+        document.removeEventListener("mousemove", onmousemove);
+        document.removeEventListener("mouseup", onmouseup);
+      };
+      groupEl.style.cursor = horizontal ? "col-resize" : "row-resize";
+      groupEl.style.userSelect = "none";
+      document.addEventListener("mousemove", onmousemove);
+      document.addEventListener("mouseup", onmouseup);
+    };
+
+    // The keyboard moves the handle too: the arrow keys of its direction,
+    // within the two panels
+    const keyStep = 10;
+    const keys = horizontal
+      ? { ArrowLeft: -keyStep, ArrowRight: keyStep }
+      : { ArrowUp: -keyStep, ArrowDown: keyStep };
     const onkeydown = (event) => {
       const delta = keys[event.key];
       if (!delta) return;
       event.preventDefault();
       const handleEl = event.currentTarget;
-      const previous = handleEl.previousElementSibling;
-      const next = handleEl.nextElementSibling;
-      const property = isHorizontal() ? "width" : "height";
-      const previousSize = sizeOf(previous);
-      const nextSize = sizeOf(next);
-      // Within the two panels
-      const move = Math.max(-previousSize, Math.min(nextSize, delta));
-      previous.style[property] = `${previousSize + move}px`;
-      next.style[property] = `${nextSize - move}px`;
-      updateValue(handleEl);
+      const sizes = panelsOf(handleEl).map(sizeOf);
+      resize(handleEl, sizes, Math.max(-sizes[0], Math.min(sizes[1], delta)));
     };
 
     return div(
@@ -192,20 +145,15 @@ export default function (context, options = {}) {
         // across the direction of the panels
         tabindex: "0",
         "aria-label": "Resize",
-        "aria-orientation": isHorizontal() ? "vertical" : "horizontal",
+        "aria-orientation": horizontal ? "vertical" : "horizontal",
         "aria-valuemin": "0",
         "aria-valuemax": "100",
         onkeydown,
+        onmousedown,
         ...props,
         class: ["handle", direction],
         role: "separator",
-        bauMounted: ({ element }) => {
-          element.addEventListener("mousedown", mouseDownHandler);
-          updateValue(element);
-        },
-        bauUnmounted: ({ element }) => {
-          element.removeEventListener("mousedown", mouseDownHandler);
-        },
+        bauMounted: ({ element }) => updateValue(element),
       },
       children
     );

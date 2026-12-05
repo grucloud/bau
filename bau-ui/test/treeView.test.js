@@ -8,6 +8,7 @@ import {
   nextFrame,
   expectAccessible,
   expectFocusVisible,
+  itMeetsWcag,
 } from "./helpers";
 
 describe("treeView", () => {
@@ -131,4 +132,7 @@ describe("treeView", () => {
       "Toggle"
     );
   });
+
+  const TreeView = treeView(context, { renderMenuItem: renderLink });
+  itMeetsWcag((design) => TreeView({ ...design, tree }));
 });

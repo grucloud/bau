@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import button from "../button";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("button", () => {
   const Button = button(context);
@@ -53,4 +53,6 @@ describe("button", () => {
       for (const color of ["neutral", "primary", "success", "danger", "warning"])
         await expectAccessible(mount(Button({ variant, color }, `${variant} ${color}`)));
   });
+
+  itMeetsWcag((design) => Button(design, "Button"));
 });

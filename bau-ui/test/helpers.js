@@ -1,7 +1,8 @@
-import { onTestFinished, expect } from "vitest";
+import { onTestFinished, expect, it } from "vitest";
 import axe from "axe-core";
 
 import { createContext } from "../context";
+import { Colors, Variants, Sizes } from "../constants";
 
 // One context for all the tests of a file: bau, bau-css and the global
 // styles of bau-ui
@@ -19,18 +20,21 @@ export const mount = (element) => {
   return element;
 };
 
-// Check an element with axe-core, the accessibility engine of Lighthouse and
-// the browser devtools. Fails with the violations: their rule, impact and the
-// elements involved.
-export const expectAccessible = async (element, rules = {}) => {
-  // The colors at the end of the fades: a dialog fading in has a low
-  // contrast for a moment. The endless animations, like a spinner, never end.
-  await Promise.all(
+// The colors at the end of the fades: a dialog fading in has a low contrast
+// for a moment. The endless animations, like a spinner, never end.
+const settled = (element) =>
+  Promise.all(
     element
       .getAnimations({ subtree: true })
       .filter((a) => a.effect.getTiming().iterations != Infinity)
       .map((a) => a.finished.catch(() => {}))
   );
+
+// Check an element with axe-core, the accessibility engine of Lighthouse and
+// the browser devtools. Fails with the violations: their rule, impact and the
+// elements involved.
+export const expectAccessible = async (element, rules = {}) => {
+  await settled(element);
   const { violations } = await axe.run(element, {
     rules: {
       // A fragment of a page, not a page: no landmark, title or main heading
@@ -63,3 +67,50 @@ export const expectFocusVisible = (element, focused = document.activeElement) =>
   focused.focus();
   expect(withFocus, "a visible focus").not.toBe(withoutFocus);
 };
+
+// Every color, variant and size of the components
+const designs = Colors.flatMap((color) =>
+  Variants.flatMap((variant) => Sizes.map((size) => ({ color, variant, size })))
+);
+
+const wcag = {
+  runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  // Off by default in axe: the size of the targets, WCAG 2.5.8
+  rules: { "target-size": { enabled: true } },
+};
+
+// A test per theme, light and dark: the component in every design, created
+// by render(design), checked with the rules of WCAG 2.2, levels A and AA.
+// Fails with one line per rule and design.
+export const itMeetsWcag = (render) =>
+  it.each(["light", "dark"])("WCAG 2.2 AA, %s theme", async (theme) => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    onTestFinished(() => delete root.dataset.theme);
+    const { div } = context.bau.tags;
+    const el = mount(
+      div(
+        designs.map((design) =>
+          div(
+            { "data-design": Object.values(design).join(" ") },
+            render(design)
+          )
+        )
+      )
+    );
+    await nextFrame();
+    await settled(el);
+    const { violations } = await axe.run(el, wcag);
+    const found = violations.flatMap(({ id, nodes }) =>
+      nodes.map(
+        ({ target, any, all }) =>
+          `${id} [${
+            document
+              .querySelector(target[0])
+              ?.closest("[data-design]")
+              ?.getAttribute("data-design") ?? ""
+          }] ${[...any, ...all].map((c) => c.message).join(" ")}`
+      )
+    );
+    expect([...new Set(found)]).toEqual([]);
+  });

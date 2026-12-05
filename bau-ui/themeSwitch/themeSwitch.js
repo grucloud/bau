@@ -1,8 +1,6 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import { Colors } from "../constants.js";
 
-const defaultMode = "light";
-
 const colorsToCss = () =>
   Colors.map(
     (color) =>
@@ -25,24 +23,17 @@ export default function (context, options = {}) {
     } catch (err) {}
   };
 
-  const getStoredTheme = () => {
-    try {
-      return localStorage.getItem("theme");
-    } catch (err) {}
-  };
-
-  const storedTheme = getStoredTheme();
-  if (storedTheme) {
-    setDataThemeAttribute(storedTheme);
-  } else {
-    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      setDataThemeAttribute("dark");
-    } else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
-      setDataThemeAttribute("light");
-    } else {
-      setDataThemeAttribute(defaultMode);
-    }
-  }
+  // The theme stored, else the one of the system, light by default
+  let storedTheme;
+  try {
+    storedTheme = localStorage.getItem("theme");
+  } catch (err) {}
+  setDataThemeAttribute(
+    storedTheme ??
+      (window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light")
+  );
 
   const className = css`
     position: relative;
@@ -52,21 +43,16 @@ export default function (context, options = {}) {
     border-radius: var(--global-radius);
     appearance: none;
     transition: all var(--transition-fast);
-    &:hover {
-      cursor: pointer;
-    }
     &::after {
       content: "\u2600";
       font-size: x-large;
       transition: all var(--transition-fast);
     }
-    &:checked {
-    }
     &:checked::after {
       content: "\u263D";
-      font-size: x-large;
     }
     &:hover {
+      cursor: pointer;
       filter: brightness(var(--brightness-hover));
     }
     &:hover.solid {

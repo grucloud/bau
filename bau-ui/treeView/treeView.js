@@ -54,6 +54,8 @@ const createStyles = ({ css, createGlobalStyles }) => {
             font: inherit;
             line-height: 1rem;
             padding: 0.5rem;
+            /* WCAG 2.5.8, the size of a target */
+            min-width: 24px;
             cursor: pointer;
             &::before {
               content: "\u203A";
@@ -75,6 +77,9 @@ const createStyles = ({ css, createGlobalStyles }) => {
           &:hover {
             filter: brightness(var(--brightness-hover));
           }
+        }
+        /* The item, with its children or not: in the color of the tree */
+        & .item {
           & a,
           & span {
             display: flex;
@@ -117,13 +122,16 @@ export default function (context, options) {
         const itemEl = renderMenuItem({ item, parent, depth });
         return div(
           {
-            class: css`
-              cursor: ${expandable ? "pointer" : "auto"};
-              display: inline-flex;
-              justify-content: flex-start;
-              align-items: center;
-              width: 100%;
-            `,
+            class: [
+              "item",
+              css`
+                cursor: ${expandable ? "pointer" : "auto"};
+                display: inline-flex;
+                justify-content: flex-start;
+                align-items: center;
+                width: 100%;
+              `,
+            ],
           },
           expandable &&
             button({

@@ -1,4 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import { controlIn, onkeydownButton } from "../utils/control.js";
 
 // The ids of the contents, for aria-controls
@@ -21,13 +20,11 @@ export default function (context, options = {}) {
         transition: transform var(--transition-fast) linear;
         line-height: 1rem;
       }
-      &.close::before {
-        content: "\u203A";
-        padding: 0.5rem;
-      }
+      &.close::before,
       &.open::before {
         content: "\u203A";
-        padding: 0.5rem;
+      }
+      &.open::before {
         transform: rotate(90deg);
       }
     }
@@ -41,47 +38,34 @@ export default function (context, options = {}) {
     }
   `;
 
+  // The height animated: closing, from the height of the content to 0;
+  // opening, up to it, then free for the content to change
   const collapseOrExpandSection = ({ element, open }) => {
     if (element.scrollHeight == 0) return;
-    open ? expandSection(element) : collapseSection(element);
+    element.style.height = element.scrollHeight + "px";
+    if (open) {
+      element.addEventListener(
+        "transitionend",
+        () => (element.style.height = null),
+        { once: true }
+      );
+    } else {
+      window.requestAnimationFrame(() => (element.style.height = "0px"));
+    }
   };
 
-  function collapseSection(element) {
-    element.style.height = element.scrollHeight + "px";
-    const animationEndHandler = () => {
-      element.removeEventListener("transitionend", animationEndHandler);
-    };
-    element.addEventListener("transitionend", animationEndHandler);
-    window.requestAnimationFrame(() => {
-      element.style.height = "0px";
-    });
-  }
-
-  function expandSection(element) {
-    const animationEndHandler = () => {
-      element.removeEventListener("transitionend", animationEndHandler);
-      element.style.height = null;
-    };
-    element.addEventListener("transitionend", animationEndHandler);
-    element.style.height = element.scrollHeight + "px";
-  }
-
-  return function Collapsible(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        Header,
-        Content,
-        expanded = false,
-        // Open or closed: a state of the caller, like an accordion, or its own
-        openState = bau.state(expanded),
-        onToggle,
-        ...props
-      },
-    ] = toPropsAndChildren(args);
-
+  return function Collapsible({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    Header,
+    Content,
+    expanded = false,
+    // Open or closed: a state of the caller, like an accordion, or its own
+    openState = bau.state(expanded),
+    onToggle,
+    ...props
+  }) {
     const contentId = `collapsible-content-${++contentCount}`;
     const toggle = () => {
       openState.val = !openState.val;

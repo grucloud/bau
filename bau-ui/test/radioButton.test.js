@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import radioButton from "../radioButton";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("radioButton", () => {
   const { label, div } = context.bau.tags;
@@ -23,5 +23,13 @@ describe("radioButton", () => {
     expect(document.activeElement).toBe(m);
     expect(m.checked).toBe(true);
     await expectAccessible(el);
+  });
+
+  itMeetsWcag((design) =>
+    label(RadioButton({ ...design, name: "r" }), "Radio")
+  );
+
+  it("without props: the defaults", () => {
+    expect(mount(RadioButton()).isConnected).toBe(true);
   });
 });

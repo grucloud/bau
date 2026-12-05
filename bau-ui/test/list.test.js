@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 
 import list from "../list";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("list", () => {
   const { li } = context.bau.tags;
@@ -13,4 +13,6 @@ describe("list", () => {
     expect(el.classList.contains("a") && el.classList.contains("b")).toBe(true);
     await expectAccessible(el);
   });
+
+  itMeetsWcag((design) => List(design, li("One"), li("Two")));
 });

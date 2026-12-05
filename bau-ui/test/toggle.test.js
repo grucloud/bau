@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import toggle from "../toggle";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("toggle", () => {
   const { span } = context.bau.tags;
@@ -41,4 +41,6 @@ describe("toggle", () => {
     await expectAccessible(mount(Toggle("Bold")));
     await expectAccessible(mount(Toggle({ selected: true }, "Bold")));
   });
+
+  itMeetsWcag((design) => Toggle(design, "Bold"));
 });

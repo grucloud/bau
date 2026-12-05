@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 
 import spinner from "../spinner";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("spinner", () => {
   const Spinner = spinner(context);
@@ -31,4 +31,6 @@ describe("spinner", () => {
     expect(el.classList.contains("spinner")).toBe(true);
     expect(el.classList.contains("visibility")).toBe(true);
   });
+
+  itMeetsWcag((design) => Spinner(design));
 });

@@ -1,7 +1,13 @@
 import { describe, it, expect } from "vitest";
 
 import linearProgress from "../linearProgress";
-import { context, mount, nextFrame, expectAccessible } from "./helpers";
+import {
+  context,
+  mount,
+  nextFrame,
+  expectAccessible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("linearProgress", () => {
   const LinearProgress = linearProgress(context);
@@ -21,5 +27,11 @@ describe("linearProgress", () => {
   it("another name", () => {
     const el = mount(LinearProgress({ running: true, "aria-label": "Uploading" }));
     expect(el.getAttribute("aria-label")).toBe("Uploading");
+  });
+
+  itMeetsWcag((design) => LinearProgress({ ...design, running: true }));
+
+  it("without props: the defaults", () => {
+    expect(mount(LinearProgress()).isConnected).toBe(true);
   });
 });

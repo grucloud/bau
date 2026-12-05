@@ -53,4 +53,8 @@ describe("avatar", () => {
     expect(img.classList.contains("custom")).toBe(true);
     expect(getComputedStyle(img).visibility).toBe("visible");
   });
+
+  it("without props: the defaults", () => {
+    expect(mount(Avatar()).isConnected).toBe(true);
+  });
 });

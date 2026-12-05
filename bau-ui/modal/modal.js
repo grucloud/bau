@@ -18,8 +18,6 @@ export default function (context, options = {}) {
 &.modal.soft.${color} {
   color: inherit;
 }
-&.modal.solid.${color} {
-}
 `
     ).join("\n");
 
@@ -76,8 +74,6 @@ export default function (context, options = {}) {
     &.sm {
       max-height: 50vh;
       max-width: 50vw;
-    }
-    &.md {
     }
     &.lg {
       height: 96vh;

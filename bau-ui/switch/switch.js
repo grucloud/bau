@@ -7,26 +7,35 @@ const colorsToCss = () =>
       `
 &.switch.plain.${color} {
   &::after {
-    background-color: var(--color-emphasis-400);
+    background-color: var(--color-emphasis-500);
   }
   &:checked::after {
     background-color: var(--color-${color});
+  }
+  [data-theme="dark"] &:checked::after {
+    background-color: hsl(var(--color-${color}-h), var(--color-${color}-s), 60%);
   }
 }
 &.switch.outline.${color} {
   &::after {
-    background-color: var(--color-emphasis-400);
+    background-color: var(--color-emphasis-500);
   }
   &:checked::after {
     background-color: var(--color-${color});
+  }
+  [data-theme="dark"] &:checked::after {
+    background-color: hsl(var(--color-${color}-h), var(--color-${color}-s), 60%);
   }
 }
 &.switch.soft.${color} {
   &::after {
-    background-color: var(--color-emphasis-400);
+    background-color: var(--color-emphasis-500);
   }
   &:checked::after {
     background-color: var(--color-${color});
+  }
+  [data-theme="dark"] &:checked::after {
+    background-color: hsl(var(--color-${color}-h), var(--color-${color}-s), 60%);
   }
 }
 &.switch.solid.${color} {
@@ -37,8 +46,9 @@ const colorsToCss = () =>
   &:checked {
     background-color: var(--color-${color}) ;
   }
+  /* Light on the color of the track */
   &:checked::after {
-    background-color: var(--color-emphasis-400);
+    background-color: var(--color-content-inverse);
   }
 }
 `

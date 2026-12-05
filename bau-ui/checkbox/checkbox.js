@@ -1,5 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-
 export default function (context, options = {}) {
   const { bau, css } = context;
   const { input } = bau.tags;
@@ -68,17 +66,12 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Checkbox(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        ...props
-      },
-      children,
-    ] = toPropsAndChildren(args);
-
+  return function Checkbox({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    ...props
+  } = {}) {
     return input({
       type: "checkbox",
       ...props,

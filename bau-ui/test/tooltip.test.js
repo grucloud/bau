@@ -3,7 +3,7 @@ import { userEvent } from "vitest/browser";
 
 import tooltip from "../tooltip";
 import button from "../button";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("tooltip", () => {
   const { span, div } = context.bau.tags;
@@ -77,4 +77,33 @@ describe("tooltip", () => {
     expect(document.activeElement).toBe(el);
     expect(el.querySelector(".container").classList.contains("visible")).toBe(true);
   });
+
+  it("past an edge of the window: on the other side, back once hidden", () => {
+    // At a corner of the window, its tooltip toward the outside
+    const At = (style, side) => {
+      const el = mount(
+        div(
+          { style: `position: fixed; ${style}` },
+          Tooltip({ side, titleEl: span("A long help text") }, Button("?"))
+        )
+      ).firstChild;
+      const container = el.querySelector(".container");
+      el.dispatchEvent(new MouseEvent("mouseover"));
+      const shown = container.className;
+      el.dispatchEvent(new MouseEvent("mouseout"));
+      return { shown, hidden: container.className };
+    };
+    expect(At("top: 0; left: 0", "top-end")).toEqual({
+      shown: "container end right bottom visible",
+      hidden: "container top end",
+    });
+    expect(At("bottom: 0; right: 0", "bottom-start")).toEqual({
+      shown: "container start left top visible",
+      hidden: "container bottom start",
+    });
+  });
+
+  itMeetsWcag((design) =>
+    Tooltip({ ...design, titleEl: span("Help") }, Button(design, "Info"))
+  );
 });

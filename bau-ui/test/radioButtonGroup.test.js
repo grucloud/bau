@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import radioButtonGroup from "../radioButtonGroup";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("radioButtonGroup", () => {
   const RadioButtonGroup = radioButtonGroup(context);
@@ -61,5 +61,22 @@ describe("radioButtonGroup", () => {
     );
     const empty = mount(RadioButtonGroup({ "aria-label": "E" }));
     expect(empty.querySelectorAll("input")).toHaveLength(0);
+  });
+
+  itMeetsWcag((design) =>
+    RadioButtonGroup({
+      ...design,
+      // A group of radios per design
+      name: Object.values(design).join("-"),
+      "aria-label": "Group",
+      radios: [
+        { value: "one", Label: () => "One" },
+        { value: "two", Label: () => "Two" },
+      ],
+    })
+  );
+
+  it("without props: the defaults", () => {
+    expect(mount(RadioButtonGroup()).isConnected).toBe(true);
   });
 });

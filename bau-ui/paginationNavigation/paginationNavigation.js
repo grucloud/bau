@@ -1,5 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-
 export default function (context, options = {}) {
   const { bau, css, config } = context;
   const { div, a, span, nav } = bau.tags;
@@ -53,16 +51,13 @@ export default function (context, options = {}) {
         div({ class: `label ${text}` }, label ?? name)
       );
 
-  return function PaginationNavigation(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        data = {},
-        ...props
-      },
-    ] = toPropsAndChildren(args);
+  return function PaginationNavigation({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    data = {},
+    ...props
+  } = {}) {
     const { next, previous } = data;
     return nav(
       {

@@ -2,7 +2,13 @@ import { describe, it, expect } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import switchComponent from "../switch";
-import { context, mount, expectAccessible, expectFocusVisible } from "./helpers";
+import {
+  context,
+  mount,
+  expectAccessible,
+  expectFocusVisible,
+  itMeetsWcag,
+} from "./helpers";
 
 describe("switch", () => {
   const { label } = context.bau.tags;
@@ -26,4 +32,6 @@ describe("switch", () => {
   it("is accessible with a label", async () => {
     await expectAccessible(mount(label(Switch({}), "Wifi")));
   });
+
+  itMeetsWcag((design) => label(Switch(design), "Switch"));
 });

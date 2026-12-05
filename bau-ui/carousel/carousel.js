@@ -1,4 +1,3 @@
-import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import { controlIn, onkeydownButton } from "../utils/control.js";
 
 export default function (context, options = {}) {
@@ -16,14 +15,10 @@ export default function (context, options = {}) {
       position: absolute;
       padding: 0.5rem;
       cursor: pointer;
-    }
-    & .control-previous {
       top: 50%;
       transform: translateY(-50%);
     }
     & .control-next {
-      top: 50%;
-      transform: translateY(-50%);
       right: 0;
     }
     & .track {
@@ -55,37 +50,22 @@ export default function (context, options = {}) {
     );
   };
 
-  return function Carousel(...args) {
-    let [
-      {
-        size = options.size ?? "md",
-        variant = options.variant ?? "plain",
-        color = options.color ?? "neutral",
-        slides,
-        Slide,
-        Previous,
-        Next,
-        ...props
-      },
-    ] = toPropsAndChildren(args);
-
+  return function Carousel({
+    size = options.size ?? "md",
+    variant = options.variant ?? "plain",
+    color = options.color ?? "neutral",
+    slides,
+    Slide,
+    Previous,
+    Next,
+    ...props
+  }) {
     // The slide shown, of this carousel
     const slideIndex = bau.state(0);
 
-    const onclickPrevious = () => {
-      if (slideIndex.val <= 0) {
-        slideIndex.val = slides.length - 1;
-      } else {
-        slideIndex.val--;
-      }
-    };
-
-    const onclickNext = () => {
-      if (slideIndex.val >= slides.length - 1) {
-        slideIndex.val = 0;
-      } else {
-        slideIndex.val++;
-      }
+    // To the slide before or after, from one end to the other
+    const move = (step) => () => {
+      slideIndex.val = (slideIndex.val + step + slides.length) % slides.length;
     };
 
     const trackEl = div(
@@ -120,13 +100,13 @@ export default function (context, options = {}) {
       Control({
         className: "control-previous",
         label: "Previous slide",
-        onclick: onclickPrevious,
+        onclick: move(-1),
         content: Previous(),
       }),
       Control({
         className: "control-next",
         label: "Next slide",
-        onclick: onclickNext,
+        onclick: move(1),
         content: Next(),
       }),
       trackEl
