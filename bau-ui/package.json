@@ -1,7 +1,7 @@
 {
   "name": "@grucloud/bau-ui",
   "description": "Components library built with Bau",
-  "version": "0.303.0",
+  "version": "0.304.0",
   "type": "module",
   "license": "BSD",
   "keywords": [
@@ -22,8 +22,8 @@
     "directory": "bau-ui"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.303.0",
-    "@grucloud/bau-css": "^0.303.0"
+    "@grucloud/bau": "^0.304.0",
+    "@grucloud/bau-css": "^0.304.0"
   },
   "devDependencies": {
     "@vitest/browser-playwright": "^5.1.2",

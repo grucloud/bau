@@ -2,7 +2,7 @@
   "name": "frontendmentor-product-list-cart",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/product-list-cart/",
   "private": true,
-  "version": "0.303.0",
+  "version": "0.304.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,9 +19,9 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.303.0",
-    "@grucloud/bau-css": "^0.303.0",
-    "@grucloud/bau-ui": "^0.303.0",
+    "@grucloud/bau": "^0.304.0",
+    "@grucloud/bau-css": "^0.304.0",
+    "@grucloud/bau-ui": "^0.304.0",
     "bignumber.js": "9.1.2"
   }
 }
