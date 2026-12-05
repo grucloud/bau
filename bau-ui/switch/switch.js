@@ -69,11 +69,9 @@ export default function (context, options = {}) {
       &::after {
         background-color: var(--color-emphasis-500);
       }
+      /* Light enough on the dark background */
       &:checked::after {
-        background-color: var(--accent);
-      }
-      [data-theme="dark"] &:checked::after {
-        background-color: hsl(var(--accent-h), var(--accent-s), 60%);
+        background-color: var(--accent-text);
       }
     }
     &.switch.solid${ofColor} {

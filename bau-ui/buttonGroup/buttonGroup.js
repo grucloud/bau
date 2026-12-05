@@ -19,10 +19,10 @@ export default function (context, options = {}) {
     }
     &.button-group${ofColor} {
       & .button:not(:last-child) {
-        border-right: 1px solid var(--accent) !important;
+        border-right: 1px solid var(--accent-text) !important;
       }
       & .button:not(:first-child) {
-        border-left: 1px solid var(--accent) !important;
+        border-left: 1px solid var(--accent-text) !important;
       }
     }
 

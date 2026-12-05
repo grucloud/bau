@@ -48,7 +48,7 @@ export default function (context, options = {}) {
       }
     }
     & li:is(.plain, .outline)${ofColor} h3::after {
-      color: var(--accent);
+      color: var(--accent-text);
     }
     & h3.solid${ofColor}:hover {
       filter: brightness(var(--brightness-hover-always));

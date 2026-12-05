@@ -53,10 +53,10 @@ export default function (context, options = {}) {
     }
     &.alert {
       &:is(.plain, .outline)${ofColor} .icon {
-        color: var(--accent);
+        color: var(--accent-text);
       }
       &.outline${ofColor} {
-        border: 2px solid var(--accent);
+        border: 1px solid var(--accent-border);
       }
     }
   `;

@@ -49,8 +49,9 @@ export default function (context, options = {}) {
       filter: brightness(var(--brightness-hover-always));
     }
     &.sm {
-      width: 1.7rem;
-      height: 1.7rem;
+      /* WCAG 2.5.8, the size of a target */
+      width: max(24px, 1.7rem);
+      height: max(24px, 1.7rem);
     }
     &.sm::after {
       font-size: 1rem;
@@ -70,7 +71,7 @@ export default function (context, options = {}) {
       font-size: 2.3rem;
     }
     &.theme-switch.outline${ofColor} {
-      color: var(--accent);
+      color: var(--accent-text);
     }
   `;
 
