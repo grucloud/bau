@@ -125,4 +125,33 @@ describe("derive", () => {
     b.val = true;
     assert.strictEqual(derived.val, 3);
   });
+
+  // An item read through the proxy of the derived state is replaced, in the
+  // array returned, by a proxy of that state: reading it again on the next
+  // run must not make the derive depend on itself, or the update loops
+  // forever, and the page hangs
+  it("does not depend on itself, through the items it returned", async () => {
+    const { div, span } = bau.tags;
+    const items = [{ name: "one" }, { name: "two" }, { name: "three" }];
+    const term = bau.state("");
+    let runs = 0;
+    const found = bau.derive(() => {
+      runs++;
+      return term.val == ""
+        ? items
+        : items.filter(({ name }) => name.includes(term.val));
+    });
+    const el = mount(div(() => div(found.val.map(({ name }) => span(name)))));
+    await nextFrame();
+
+    term.val = "t";
+    await nextFrame();
+    assert.strictEqual(el.textContent, "twothree");
+    assert.strictEqual(runs, 2);
+
+    term.val = "o";
+    await nextFrame();
+    assert.strictEqual(el.textContent, "onetwo");
+    assert.strictEqual(runs, 3);
+  });
 });

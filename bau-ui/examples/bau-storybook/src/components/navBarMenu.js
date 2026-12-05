@@ -30,8 +30,10 @@ export default function (context) {
       if (searchTerm.val == "") {
         return children;
       } else {
+        // Text, not a regular expression: "(" or "[" can be typed
+        const term = searchTerm.val.toLowerCase();
         return children.filter((child) =>
-          child.data.name.match(new RegExp(`${searchTerm.val}`, "i"))
+          child.data.name.toLowerCase().includes(term)
         );
       }
     });
@@ -177,6 +179,7 @@ export default function (context) {
           { data: { name: "Tooltip", href: "/components/tooltip" } },
           { data: { name: "Theme Switch", href: "/components/themeSwitch" } },
           { data: { name: "Tree View", href: "/components/treeView" } },
+          { data: { name: "Virtual List", href: "/components/virtualList" } },
         ],
       },
       // {
