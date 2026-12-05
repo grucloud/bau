@@ -535,7 +535,6 @@ export default function Bau(input) {
     constructor(initVal, options) {
       this.name = options?.name;
       this.onUpdate = options?.onUpdate;
-      this.initVal = initVal;
       this.rawVal = initVal;
       this.valProxy = undefined;
       this.bindings = [];
@@ -550,12 +549,13 @@ export default function Bau(input) {
         deriveInternal(this.computed, this);
       }
       // The proxy of an array or an object is created on the first read.
-      // A state set to undefined reads its initial value: apps rely on it.
+      // The initial value is not kept: a list replaced would keep its first
+      // items as long as its state.
       return this.valProxy !== undefined
         ? this.valProxy
-        : (this.valProxy = isArrayOrObject(this.initVal)
-            ? createProxy(this, this.initVal)
-            : this.initVal);
+        : (this.valProxy = isArrayOrObject(this.rawVal)
+            ? createProxy(this, this.rawVal)
+            : this.rawVal);
     }
     set val(value) {
       let oldVal = this.rawVal;

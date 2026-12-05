@@ -24,7 +24,8 @@ export default function (context: Context) {
   return function UseQuery(action: any, options?: UseQueryOptions): Query {
     const loading = bau.state(false);
     const completed = bau.state(false);
-    const data = bau.state(options?.initialState ?? "");
+    const initialState = options?.initialState ?? "";
+    const data = bau.state(initialState);
     const error = bau.state("");
     // The controller of the last run
     let controller: AbortController | undefined;
@@ -44,7 +45,9 @@ export default function (context: Context) {
         const result = await action(...args, { signal: current.signal });
         if (current.signal.aborted) return;
 
-        data.val = result;
+        // Nothing returned: the initial state, a state set to undefined
+        // reads undefined
+        data.val = result ?? initialState;
         completed.val = true;
         loading.val = false;
         return result;
