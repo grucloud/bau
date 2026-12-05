@@ -17,7 +17,7 @@ The reference apps are in the grucloud/bau monorepo: `examples/feed-reader` and 
 - **States go in stores only when several components share them.** A state used by one component is created in its factory function. If several instances need one state, create the factory once and share it.
 - **Stores hold states, the context holds the rest.** A function that acts for the whole app, like `navigate` (go to a path) or `refresher` (fetch the feeds), is not state: put it on the context, `context.navigate(path)`, not in `stores`. A store keeps the functions that change its own states, like `addBoard` in the board store.
 - **No element variables, no DOM manipulation** (see below). Render from states; let the browser keep the state it already has.
-- **One top-level component per file.** Its factory usually returns the component function, which returns an element. In some cases the factory returns an object with functions that drive the component, like a toaster returning `{ showToast, hideToast }`. Small helpers used only by that component can stay in the same file.
+- **One top-level component per file.** Its factory usually returns the component function, which returns an element. When the page must drive the component (scroll it, open it, show a toast), the factory returns an object with the view and its control: `const { VirtualList, scrollToIndex, isAtEnd } = virtualList(context)`, or only the control, like a toaster returning `{ showToast, hideToast }`. Small helpers used only by that component can stay in the same file.
 
 ## The packages
 
@@ -95,6 +95,21 @@ A component is made in two phases:
 
 - Local state that only this component needs: `const open = bau.state(false)` in the factory function.
 - When the factory returns functions to drive the component instead (`showToast`), the component's state, markup and CSS stay private to the file.
+- A component the page drives: its factory returns an object with the view and its control, not methods attached to its element (no `Object.assign(element, { scrollToIndex })`).
+
+```ts
+const { VirtualList, scrollToIndex, isAtEnd } = virtualList(context);
+
+section(
+  VirtualList({ items, Item }),
+  button({ onclick: () => scrollToIndex({ index: 0 }) }, "Top"),
+  () => (isAtEnd.val ? div() : div({ class: "fade" })),
+);
+```
+
+  - The control holds functions (`scrollToIndex`) and states the page renders from (`isAtEnd`, `scrollOffset`): no getter to poll.
+  - One factory call per driven instance: the control drives the view its factory created.
+  - The element stays a plain element: the view is used like any other component, the caller needs no ref.
 - A component takes one argument, an object of props, not several positional arguments: `InputWithError({ id, control })`, not `InputWithError(id, control)`.
 - Forward the props a component doesn't use itself: `function TextField({ label, multiline, ...props })` then `input({ ...props })`.
 - Like bau-ui, a factory may take options as its second argument for what is the same for all its instances: `dialog(context, { class: "flush" })`. Add it only where a caller needs it.
@@ -131,7 +146,7 @@ return div(
   - menus: a native `popover` opened by `popovertarget` (items close it with `popovertargetaction: "hide"`), which closes on Escape and outside clicks and gives the focus back; place it with CSS anchor positioning (`anchor-name` / `position-anchor` / `position-area`);
   - dialogs: a form with `method: "dialog"` closes its dialog when submitted; call `event.preventDefault()` only when it is invalid.
 - Focus: `autofocus` on the field that must have it when a dialog or popover opens, or `bauMounted: ({ element }) => element.focus()` on an element rendered at the moment it must get the focus.
-- A parent may keep the element of a child it created to call its API, like `dialogEl.showModal()`; a component never keeps its own.
+- A parent may keep the element of a child it created to call its native API, like `dialogEl.showModal()`; a component never keeps its own. For an API of your own, return a control from the factory (see Component factory).
 
 ## Dialogs
 
@@ -300,5 +315,5 @@ and cast once: `createContext({ config }) as AppContext`.
 2. Every state in `stores/` is used by at least two modules (grep for it).
 3. No re-export layers, no unused files or options left behind; README updated if it lists files or the context.
 4. No component keeps its own element in a variable to use it in handlers, and no DOM manipulation: grep for `querySelector`, `append(`, `.remove()`, `insertBefore`, `classList`, `setAttribute`.
-5. One top-level component per file; its factory returns the component function, or an object of functions that drive it (`showToast`); components take one props object; dialogs are suffixed `Dialog` and opened with `showModal()`, their content driven by a state.
+5. One top-level component per file; its factory returns the component function, or, when the page drives it, an object with the view and its control (`{ VirtualList, scrollToIndex, isAtEnd }`, `{ showToast }`), never methods attached to the element; components take one props object; dialogs are suffixed `Dialog` and opened with `showModal()`, their content driven by a state.
 6. Run the app's tests (Playwright e2e in the examples: `npx playwright test`).

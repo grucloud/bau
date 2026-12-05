@@ -317,51 +317,17 @@ button({ class: ["btn", active && "active", size] });
 button({ class: () => ["btn", active.val && "active"] });
 ```
 
-## Long lists: react-window, react-virtuoso, TanStack Virtual
+## Long lists: react-window, react-virtuoso, TanStack Virtual, Legend List
 
 First measure: `bau.loop` with a key updates only the rows that change, and renders thousands of
 rows fast. For tens of thousands, use `virtualList` from bau-ui: only the rows in view, and a few
-around, are in the page. The rows have the same height.
+around, are in the page.
 
-```jsx
-// React, with react-window
-import { FixedSizeList } from "react-window";
-
-export default function Rows({ items }) {
-  return (
-    <FixedSizeList height={320} itemCount={items.length} itemSize={40}>
-      {({ index, style }) => <div style={style}>{items[index].label}</div>}
-    </FixedSizeList>
-  );
-}
-```
-
-```js
-// Bau.js, ui/rows.js
-import virtualList from "@grucloud/bau-ui/virtualList";
-
-export default function rows(context) {
-  const { bau } = context;
-  const { span } = bau.tags;
-  const VirtualList = virtualList(context, { itemHeight: 40 });
-
-  return function Rows({ items }) {
-    return VirtualList({
-      // A state of an array: the list follows it
-      items,
-      Item: (item, index) => span(item.label),
-      "aria-label": "Rows",
-      style: "height: 320px",
-    });
-  };
-}
-```
-
-- `itemSize` is `itemHeight`, in px; `overscanCount` is `overscan`, 5 by default.
-- The list is focusable and scrolls with the keyboard; its rows carry `aria-setsize` and
-  `aria-posinset`.
-- Rows of different heights (`VariableSizeList`, react-virtuoso) are not supported: give the rows
-  one height, or render the list with `bau.loop`.
+- [virtual-list.md](virtual-list.md): react-window to `virtualList`, keys, scrolling to an item,
+  pages with `onEndReached`, the props of each library and their `virtualList` equivalent.
+- [virtual-list-chat.md](virtual-list-chat.md): a chat thread, react-virtuoso to `virtualList`:
+  rows of different heights, opening at the end and following a streamed reply, older messages
+  loaded above without moving the view, performance.
 
 ## Forms: react-hook-form, Formik, zod
 

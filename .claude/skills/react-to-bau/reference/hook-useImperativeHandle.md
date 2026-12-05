@@ -103,3 +103,9 @@ export default function app(context) {
   `hideToast`.
 - Any component can show a toast, not only the parent holding a ref: the toaster is on the context,
   `context.toaster`.
+- A component with a view of its own returns it with its control:
+  `const { VirtualList, scrollToIndex, isAtEnd } = virtualList(context)`. The control holds
+  functions and states (`isAtEnd`, to render from); nothing is attached to the element. One factory
+  call per instance driven.
+- A native API stays on the element: the parent keeps the `<dialog>` it created and calls
+  `showModal()`.

@@ -87,8 +87,12 @@ handlers (`onclick`), and lifecycle methods (`bauMounted`).
   subscribe that render.
 - **A derivation never writes a state it reads**, and nothing writes to a derived state. A
   derivation is never unsubscribed: create it once, in a factory or a store.
-- **Arrays are mutated in place**: `todos.val.push(item)`, `todos.val.splice(i, 1)`. `bau.loop`
-  applies each change to the DOM; a reactive function mapping the array renders the whole list.
+- **Arrays are mutated in place**: `todos.val.push(item)`, `todos.val.splice(i, 1)`,
+  `messages.val.unshift(...older)`. `bau.loop` applies each change to the DOM; a reactive function
+  mapping the array renders the whole list. Not `messages.val = [...older, ...messages.val]` or
+  `[...messages.val, ...newer]`: the spread reads each item through the state's proxy, which wraps
+  each in a proxy of its own, 17ms for 100,000 items against 0.01ms for `push`, and the new array
+  holds these proxies, slower to read on each render.
 - **Render from states, do not touch the DOM.** No `append`, `remove`, `classList`,
   `setAttribute` in a component: a class comes from `class: () => [...]`, a list from an array
   state, a message from a state. Reading the DOM is fine.

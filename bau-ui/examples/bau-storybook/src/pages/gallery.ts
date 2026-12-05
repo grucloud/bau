@@ -41,7 +41,6 @@ import toggleItem from "./toggle/toggle-grid-item";
 import toggleGroupItem from "./toggleGroup/toggleGroup-grid-item";
 import tooltipItem from "./tooltip/tooltip-grid-item";
 import treeViewItem from "./treeView/treeView-grid-item";
-import virtualListItem from "./virtualList/virtualList-grid-item";
 import componentGrid from "./componentGrid";
 
 export default (context: Context) => {
@@ -196,10 +195,6 @@ export default (context: Context) => {
     {
       name: "Tree View",
       Item: treeViewItem(context),
-    },
-    {
-      name: "Virtual List",
-      Item: virtualListItem(context),
     },
   ];
   return () =>

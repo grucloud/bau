@@ -30,6 +30,9 @@ The reference files:
   coming back to a page.
 - [libraries.md](reference/libraries.md): UI kits (MUI, Radix, shadcn) and bau-ui, React Query,
   i18n, animation, clsx, long lists, form libraries, Next.js.
+- [virtual-list.md](reference/virtual-list.md): long lists, react-window, react-virtuoso, TanStack
+  Virtual, Legend List to `virtualList`; [virtual-list-chat.md](reference/virtual-list-chat.md): a
+  chat thread.
 - [testing.md](reference/testing.md): React Testing Library to Vitest in browser mode.
 - [running-both.md](reference/running-both.md): React and Bau.js in the same page, during the
   migration.
@@ -121,7 +124,7 @@ show the target structure: context, stores, routes, pages and dialogs.
 | `useLayoutEffect`                   | `bauMounted`: before the paint, layout known     |
 | `useRef` to an element              | `bauMounted({ element })`, `event.currentTarget` |
 | `useRef` for a value                | a `let` in the component function                |
-| `forwardRef`, `useImperativeHandle` | the parent keeps the element it created          |
+| `forwardRef`, `useImperativeHandle` | the factory returns `{ View, ...control }`       |
 | `createContext`, `useContext`       | the context, given to each factory               |
 | `useId`                             | a counter in the module                          |
 | `useSyncExternalStore`              | a state set by the source's events               |
