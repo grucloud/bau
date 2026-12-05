@@ -17,7 +17,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "bundle-visualizer": "npx vite-bundle-visualizer",
-    "deploy": "gh-pages -d ../../../dist",
+    "pages": "cp 404.html ../../../dist/",
+    "deploy": "gh-pages -d ../../../dist/bau-ui -e bau-ui",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed"
   },

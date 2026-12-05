@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "deploy": "gh-pages -d ../../dist",
+    "deploy": "gh-pages -d ../../dist/frontendmentor/product-preview-card -e frontendmentor/product-preview-card",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed"
   },

@@ -1,0 +1,1452 @@
+{
+  "meta": {
+    "date": "2026-12-03T21:34:59.603Z",
+    "browser": "Chromium 159.0.8154.6",
+    "cpu": "Apple M2",
+    "os": "Darwin 24.6.0",
+    "node": "26.13.1",
+    "count": 3
+  },
+  "frameworks": [
+    {
+      "name": "vanillajs",
+      "title": "Vanilla JS",
+      "color": "#f7df1e",
+      "keyed": true
+    },
+    {
+      "name": "bau",
+      "title": "Bau.js",
+      "color": "#c4b5fd",
+      "keyed": true,
+      "reference": true
+    },
+    {
+      "name": "react",
+      "title": "React",
+      "color": "#61dafb",
+      "keyed": true
+    },
+    {
+      "name": "angular",
+      "title": "Angular",
+      "color": "#dd0031",
+      "keyed": true
+    },
+    {
+      "name": "solid",
+      "title": "SolidJS",
+      "color": "#4f88c6",
+      "keyed": true
+    },
+    {
+      "name": "svelte",
+      "title": "Svelte",
+      "color": "#ff3e00",
+      "keyed": true
+    },
+    {
+      "name": "vue",
+      "title": "Vue",
+      "color": "#42b883",
+      "keyed": true
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "01_run1k",
+      "label": "create 1,000 rows",
+      "description": "creating 1,000 rows (5 warmup runs)",
+      "throttle": 1
+    },
+    {
+      "id": "02_replace1k",
+      "label": "replace 1,000 rows",
+      "description": "updating all 1,000 rows (5 warmup runs)",
+      "throttle": 1
+    },
+    {
+      "id": "03_update10th1k_x16",
+      "label": "update every 10th row",
+      "description": "updating every 10th row for 1,000 rows (3 warmup runs)",
+      "throttle": 16
+    },
+    {
+      "id": "04_select1k",
+      "label": "select a row",
+      "description": "highlighting a selected row (5 warmup runs)",
+      "throttle": 16
+    },
+    {
+      "id": "05_swap1k",
+      "label": "swap 2 rows",
+      "description": "swapping 2 rows of a table of 1,000 rows (5 warmup runs)",
+      "throttle": 4
+    },
+    {
+      "id": "06_remove-one-1k",
+      "label": "remove a row",
+      "description": "removing one row (5 warmup runs)",
+      "throttle": 2
+    },
+    {
+      "id": "07_create10k",
+      "label": "create 10,000 rows",
+      "description": "creating 10,000 rows (5 warmup runs)",
+      "throttle": 1
+    },
+    {
+      "id": "08_create1k-after1k_x2",
+      "label": "append 1,000 rows to 1,000",
+      "description": "appending 1,000 rows to a table of 1,000 rows (5 warmup runs)",
+      "throttle": 2
+    },
+    {
+      "id": "09_clear1k_x8",
+      "label": "clear 1,000 rows",
+      "description": "clearing a table of 1,000 rows (5 warmup runs)",
+      "throttle": 8
+    }
+  ],
+  "samples": {
+    "vanillajs": {
+      "01_run1k": [
+        {
+          "total": 26.305,
+          "script": 1.725
+        },
+        {
+          "total": 25.526,
+          "script": 1.67
+        },
+        {
+          "total": 25.212,
+          "script": 1.728
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 27.099,
+          "script": 3.444
+        },
+        {
+          "total": 28.53,
+          "script": 3.248
+        },
+        {
+          "total": 26.313,
+          "script": 3.264
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 52.044,
+          "script": 1.199
+        },
+        {
+          "total": 53.776,
+          "script": 3.572
+        },
+        {
+          "total": 54.65,
+          "script": 2.913
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 18.916,
+          "script": 1.874
+        },
+        {
+          "total": 15.437,
+          "script": 1.877
+        },
+        {
+          "total": 13.277,
+          "script": 0.028
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 15.124,
+          "script": 0.052
+        },
+        {
+          "total": 14.287,
+          "script": 0.044
+        },
+        {
+          "total": 16.185,
+          "script": 0.626
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 13.32,
+          "script": 0.077
+        },
+        {
+          "total": 14.289,
+          "script": 0.055
+        },
+        {
+          "total": 14.35,
+          "script": 0.368
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 290.301,
+          "script": 15.458
+        },
+        {
+          "total": 302.667,
+          "script": 15.329
+        },
+        {
+          "total": 287.458,
+          "script": 15.81
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 56.563,
+          "script": 3.068
+        },
+        {
+          "total": 54.772,
+          "script": 3.092
+        },
+        {
+          "total": 58.724,
+          "script": 3.176
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 20.747,
+          "script": 16.748
+        },
+        {
+          "total": 23.205,
+          "script": 16.143
+        },
+        {
+          "total": 20.232,
+          "script": 16.779
+        }
+      ]
+    },
+    "bau": {
+      "01_run1k": [
+        {
+          "total": 28.417,
+          "script": 4.265
+        },
+        {
+          "total": 28.864,
+          "script": 4.212
+        },
+        {
+          "total": 27.985,
+          "script": 4.295
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 30.278,
+          "script": 5.943
+        },
+        {
+          "total": 29.133,
+          "script": 5.943
+        },
+        {
+          "total": 28.97,
+          "script": 5.895
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 69.819,
+          "script": 8.464
+        },
+        {
+          "total": 64.194,
+          "script": 5.339
+        },
+        {
+          "total": 62.6,
+          "script": 4.39
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 16.109,
+          "script": 3.748
+        },
+        {
+          "total": 14.878,
+          "script": 2.41
+        },
+        {
+          "total": 11.745,
+          "script": 0.092
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 17.688,
+          "script": 0.786
+        },
+        {
+          "total": 15.865,
+          "script": 0.152
+        },
+        {
+          "total": 17.564,
+          "script": 0.832
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 13.489,
+          "script": 0.166
+        },
+        {
+          "total": 13.335,
+          "script": 0.287
+        },
+        {
+          "total": 13.322,
+          "script": 0.129
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 293.891,
+          "script": 37.477
+        },
+        {
+          "total": 328.801,
+          "script": 63.077
+        },
+        {
+          "total": 324.61,
+          "script": 63.42
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 59.588,
+          "script": 7.838
+        },
+        {
+          "total": 63.277,
+          "script": 7.702
+        },
+        {
+          "total": 63.235,
+          "script": 7.641
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 22.231,
+          "script": 17.35
+        },
+        {
+          "total": 21.834,
+          "script": 18.358
+        },
+        {
+          "total": 24.117,
+          "script": 18.937
+        }
+      ]
+    },
+    "react": {
+      "01_run1k": [
+        {
+          "total": 29.154,
+          "script": 5.527
+        },
+        {
+          "total": 29.708,
+          "script": 5.8
+        },
+        {
+          "total": 28.573,
+          "script": 5.527
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 31.617,
+          "script": 8.9
+        },
+        {
+          "total": 31.62,
+          "script": 8.892
+        },
+        {
+          "total": 31.881,
+          "script": 8.913
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 69.446,
+          "script": 11.361
+        },
+        {
+          "total": 69.161,
+          "script": 14.24
+        },
+        {
+          "total": 65.957,
+          "script": 10.94
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 21.446,
+          "script": 5.984
+        },
+        {
+          "total": 16.445,
+          "script": 7.955
+        },
+        {
+          "total": 20.306,
+          "script": 8.373
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 127.151,
+          "script": 30.156
+        },
+        {
+          "total": 122.677,
+          "script": 29.068
+        },
+        {
+          "total": 116.941,
+          "script": 27.765
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 14.6,
+          "script": 1.104
+        },
+        {
+          "total": 13.734,
+          "script": 1.322
+        },
+        {
+          "total": 13.496,
+          "script": 1.041
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 377.808,
+          "script": 152.849
+        },
+        {
+          "total": 376.809,
+          "script": 151.782
+        },
+        {
+          "total": 384.708,
+          "script": 157.114
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 70.891,
+          "script": 11.779
+        },
+        {
+          "total": 74.744,
+          "script": 12.339
+        },
+        {
+          "total": 74.106,
+          "script": 12.279
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 36.38,
+          "script": 31.047
+        },
+        {
+          "total": 34.458,
+          "script": 29.932
+        },
+        {
+          "total": 31.847,
+          "script": 28.991
+        }
+      ]
+    },
+    "angular": {
+      "01_run1k": [
+        {
+          "total": 49.234,
+          "script": 5.045
+        },
+        {
+          "total": 48.238,
+          "script": 4.719
+        },
+        {
+          "total": 49.691,
+          "script": 5.064
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 48.919,
+          "script": 8.524
+        },
+        {
+          "total": 50.535,
+          "script": 9.1
+        },
+        {
+          "total": 48.372,
+          "script": 8.413
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 64.531,
+          "script": 8.379
+        },
+        {
+          "total": 57.638,
+          "script": 4.877
+        },
+        {
+          "total": 67.608,
+          "script": 9.02
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 18.695,
+          "script": 6.999
+        },
+        {
+          "total": 20.885,
+          "script": 4.066
+        },
+        {
+          "total": 18.871,
+          "script": 3.086
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 25.231,
+          "script": 1.101
+        },
+        {
+          "total": 26.169,
+          "script": 1.05
+        },
+        {
+          "total": 25.873,
+          "script": 1.556
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 29.373,
+          "script": 0.957
+        },
+        {
+          "total": 29.165,
+          "script": 1.095
+        },
+        {
+          "total": 29.849,
+          "script": 1.083
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 340.784,
+          "script": 37.951
+        },
+        {
+          "total": 340.127,
+          "script": 38.708
+        },
+        {
+          "total": 342.503,
+          "script": 38.38
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 78.136,
+          "script": 8.19
+        },
+        {
+          "total": 75.715,
+          "script": 8.334
+        },
+        {
+          "total": 78.841,
+          "script": 8.138
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 32.258,
+          "script": 29.788
+        },
+        {
+          "total": 32.525,
+          "script": 29.86
+        },
+        {
+          "total": 31.511,
+          "script": 28.163
+        }
+      ]
+    },
+    "solid": {
+      "01_run1k": [
+        {
+          "total": 26.952,
+          "script": 2.776
+        },
+        {
+          "total": 26.834,
+          "script": 2.819
+        },
+        {
+          "total": 26.458,
+          "script": 2.732
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 27.966,
+          "script": 4.874
+        },
+        {
+          "total": 27.775,
+          "script": 4.866
+        },
+        {
+          "total": 28.507,
+          "script": 4.923
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 70.448,
+          "script": 7.162
+        },
+        {
+          "total": 57.83,
+          "script": 2.42
+        },
+        {
+          "total": 63.262,
+          "script": 6.801
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 16.97,
+          "script": 1.025
+        },
+        {
+          "total": 17.726,
+          "script": 1.475
+        },
+        {
+          "total": 17.647,
+          "script": 1.834
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 15.345,
+          "script": 0.896
+        },
+        {
+          "total": 15.642,
+          "script": 0.485
+        },
+        {
+          "total": 15.22,
+          "script": 0.796
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 12.941,
+          "script": 0.449
+        },
+        {
+          "total": 13.638,
+          "script": 0.409
+        },
+        {
+          "total": 12.899,
+          "script": 0.239
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 250.655,
+          "script": 21.402
+        },
+        {
+          "total": 250.769,
+          "script": 21.357
+        },
+        {
+          "total": 261.023,
+          "script": 22.985
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 58.069,
+          "script": 4.628
+        },
+        {
+          "total": 55.331,
+          "script": 4.565
+        },
+        {
+          "total": 56.551,
+          "script": 4.593
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 22.662,
+          "script": 18.912
+        },
+        {
+          "total": 23.673,
+          "script": 18.654
+        },
+        {
+          "total": 23.818,
+          "script": 18.968
+        }
+      ]
+    },
+    "svelte": {
+      "01_run1k": [
+        {
+          "total": 26.763,
+          "script": 2.835
+        },
+        {
+          "total": 27.111,
+          "script": 2.917
+        },
+        {
+          "total": 27.143,
+          "script": 2.904
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 28.458,
+          "script": 5.463
+        },
+        {
+          "total": 28.653,
+          "script": 5.436
+        },
+        {
+          "total": 28.568,
+          "script": 5.478
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 63.357,
+          "script": 6.615
+        },
+        {
+          "total": 61.368,
+          "script": 6.316
+        },
+        {
+          "total": 62.99,
+          "script": 5.319
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 20.233,
+          "script": 5.336
+        },
+        {
+          "total": 18.673,
+          "script": 4.812
+        },
+        {
+          "total": 16.353,
+          "script": 4.778
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 16.225,
+          "script": 1.549
+        },
+        {
+          "total": 16.874,
+          "script": 1.21
+        },
+        {
+          "total": 15.706,
+          "script": 1.479
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 13.774,
+          "script": 0.868
+        },
+        {
+          "total": 13.628,
+          "script": 0.6
+        },
+        {
+          "total": 13.356,
+          "script": 0.588
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 261.774,
+          "script": 33.722
+        },
+        {
+          "total": 261.89,
+          "script": 34.153
+        },
+        {
+          "total": 263.922,
+          "script": 33.707
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 57.14,
+          "script": 5.176
+        },
+        {
+          "total": 58.017,
+          "script": 5.445
+        },
+        {
+          "total": 56.714,
+          "script": 5.554
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 28.87,
+          "script": 22.399
+        },
+        {
+          "total": 25.842,
+          "script": 21.932
+        },
+        {
+          "total": 24.757,
+          "script": 20.201
+        }
+      ]
+    },
+    "vue": {
+      "01_run1k": [
+        {
+          "total": 28.007,
+          "script": 3.844
+        },
+        {
+          "total": 27.482,
+          "script": 3.655
+        },
+        {
+          "total": 26.974,
+          "script": 3.576
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 29.651,
+          "script": 6.196
+        },
+        {
+          "total": 30.783,
+          "script": 6.427
+        },
+        {
+          "total": 29.408,
+          "script": 6.167
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 64.845,
+          "script": 8.64
+        },
+        {
+          "total": 78.375,
+          "script": 8.936
+        },
+        {
+          "total": 66.537,
+          "script": 7.091
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 19.973,
+          "script": 5.205
+        },
+        {
+          "total": 14.73,
+          "script": 3.885
+        },
+        {
+          "total": 18.19,
+          "script": 4.606
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 16.21,
+          "script": 1.089
+        },
+        {
+          "total": 16.71,
+          "script": 1.325
+        },
+        {
+          "total": 16.965,
+          "script": 1.507
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 15.042,
+          "script": 1.401
+        },
+        {
+          "total": 14.372,
+          "script": 1.653
+        },
+        {
+          "total": 13.765,
+          "script": 1.351
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 268.183,
+          "script": 31.296
+        },
+        {
+          "total": 264.662,
+          "script": 32.264
+        },
+        {
+          "total": 266.629,
+          "script": 31.698
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 59.8,
+          "script": 7.206
+        },
+        {
+          "total": 60.268,
+          "script": 7.599
+        },
+        {
+          "total": 59.961,
+          "script": 7.075
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 27.662,
+          "script": 23.413
+        },
+        {
+          "total": 28.788,
+          "script": 23.116
+        },
+        {
+          "total": 26.326,
+          "script": 21.766
+        }
+      ]
+    }
+  },
+  "memoryBenchmarks": [
+    {
+      "id": "21_ready-memory",
+      "label": "page loaded",
+      "description": "memory usage after the page loaded"
+    },
+    {
+      "id": "22_run-memory",
+      "label": "1,000 rows",
+      "description": "memory usage after adding 1,000 rows"
+    },
+    {
+      "id": "23_update5-memory",
+      "label": "update every 10th row, 5 times",
+      "description": "memory usage after clicking update every 10th row 5 times"
+    },
+    {
+      "id": "25_run-clear-memory",
+      "label": "create and clear 1,000 rows, 5 times",
+      "description": "memory usage after creating and clearing 1,000 rows 5 times"
+    },
+    {
+      "id": "26_run-10k-memory",
+      "label": "10,000 rows",
+      "description": "memory usage after adding 10,000 rows"
+    }
+  ],
+  "memory": {
+    "vanillajs": {
+      "21_ready-memory": [
+        1.7637710571289062,
+        1.7637710571289062,
+        1.7637710571289062
+      ],
+      "22_run-memory": [
+        2.0429039001464844,
+        2.042877197265625,
+        2.041900634765625
+      ],
+      "23_update5-memory": [
+        2.239513397216797,
+        2.2396202087402344,
+        2.24102783203125
+      ],
+      "25_run-clear-memory": [
+        1.9466056823730469,
+        1.9466056823730469,
+        1.9466056823730469
+      ],
+      "26_run-10k-memory": [
+        3.6487808227539062,
+        3.6438980102539062,
+        3.641223907470703
+      ]
+    },
+    "bau": {
+      "21_ready-memory": [
+        1.7923736572265625,
+        1.7923736572265625,
+        1.7923736572265625
+      ],
+      "22_run-memory": [
+        2.5223770141601562,
+        2.5234375,
+        2.5233612060546875
+      ],
+      "23_update5-memory": [
+        2.865947723388672,
+        2.8661270141601562,
+        2.865558624267578
+      ],
+      "25_run-clear-memory": [
+        2.065166473388672,
+        2.065166473388672,
+        2.065166473388672
+      ],
+      "26_run-10k-memory": [
+        7.640575408935547,
+        7.639034271240234,
+        7.642330169677734
+      ]
+    },
+    "react": {
+      "21_ready-memory": [
+        2.233478546142578,
+        2.268463134765625,
+        2.233478546142578
+      ],
+      "22_run-memory": [
+        4.454906463623047,
+        4.455539703369141,
+        4.490985870361328
+      ],
+      "23_update5-memory": [
+        5.115203857421875,
+        5.1512451171875,
+        5.115993499755859
+      ],
+      "25_run-clear-memory": [
+        3.1579017639160156,
+        3.1580047607421875,
+        3.191883087158203
+      ],
+      "26_run-10k-memory": [
+        21.15149688720703,
+        21.15149688720703,
+        21.15149688720703
+      ]
+    },
+    "angular": {
+      "21_ready-memory": [
+        2.2394981384277344,
+        2.2394981384277344,
+        2.2394981384277344
+      ],
+      "22_run-memory": [
+        3.6962547302246094,
+        3.697093963623047,
+        3.6964683532714844
+      ],
+      "23_update5-memory": [
+        3.9434585571289062,
+        3.9431190490722656,
+        3.9433822631835938
+      ],
+      "25_run-clear-memory": [
+        2.8981781005859375,
+        2.8981781005859375,
+        2.897502899169922
+      ],
+      "26_run-10k-memory": [
+        12.760993957519531,
+        12.760993957519531,
+        12.76287841796875
+      ]
+    },
+    "solid": {
+      "21_ready-memory": [
+        1.9118881225585938,
+        1.9118881225585938,
+        1.9118881225585938
+      ],
+      "22_run-memory": [
+        3.105072021484375,
+        3.1044769287109375,
+        3.1040611267089844
+      ],
+      "23_update5-memory": [
+        3.1764259338378906,
+        3.1765480041503906,
+        3.1762351989746094
+      ],
+      "25_run-clear-memory": [
+        2.4552688598632812,
+        2.4552688598632812,
+        2.4552688598632812
+      ],
+      "26_run-10k-memory": [
+        10.323753356933594,
+        10.323478698730469,
+        10.323387145996094
+      ]
+    },
+    "svelte": {
+      "21_ready-memory": [
+        1.88177490234375,
+        1.88177490234375,
+        1.88177490234375
+      ],
+      "22_run-memory": [
+        3.357891082763672,
+        3.3569488525390625,
+        3.3558692932128906
+      ],
+      "23_update5-memory": [
+        3.6114158630371094,
+        3.613677978515625,
+        3.6101341247558594
+      ],
+      "25_run-clear-memory": [
+        2.4514999389648438,
+        2.4523391723632812,
+        2.4523391723632812
+      ],
+      "26_run-10k-memory": [
+        13.359283447265625,
+        13.35776138305664,
+        13.358642578125
+      ]
+    },
+    "vue": {
+      "21_ready-memory": [
+        2.0081825256347656,
+        2.0081825256347656,
+        2.008159637451172
+      ],
+      "22_run-memory": [
+        4.026470184326172,
+        4.026027679443359,
+        4.026763916015625
+      ],
+      "23_update5-memory": [
+        4.245151519775391,
+        4.244010925292969,
+        4.244972229003906
+      ],
+      "25_run-clear-memory": [
+        2.4322280883789062,
+        2.4323196411132812,
+        2.4295997619628906
+      ],
+      "26_run-10k-memory": [
+        19.784740447998047,
+        19.784740447998047,
+        19.784751892089844
+      ]
+    }
+  },
+  "startupMetrics": [
+    {
+      "id": "31_first-paint",
+      "label": "first paint",
+      "description": "from the navigation to the first contentful paint: the app shown (4× cpu slowdown)"
+    },
+    {
+      "id": "32_script-bootup",
+      "label": "script boot-up",
+      "description": "the time running JavaScript while loading: compile and evaluate (4× cpu slowdown)"
+    }
+  ],
+  "startup": {
+    "vanillajs": {
+      "31_first-paint": [
+        56,
+        52,
+        52
+      ],
+      "32_script-bootup": [
+        2.006,
+        2.895,
+        3.216
+      ]
+    },
+    "bau": {
+      "31_first-paint": [
+        64,
+        60,
+        56
+      ],
+      "32_script-bootup": [
+        6.065,
+        6.57,
+        6.87
+      ]
+    },
+    "react": {
+      "31_first-paint": [
+        96,
+        96,
+        96
+      ],
+      "32_script-bootup": [
+        43.217,
+        43.226,
+        44.184
+      ]
+    },
+    "angular": {
+      "31_first-paint": [
+        76,
+        84,
+        76
+      ],
+      "32_script-bootup": [
+        22.174,
+        23.012,
+        22.59
+      ]
+    },
+    "solid": {
+      "31_first-paint": [
+        64,
+        64,
+        64
+      ],
+      "32_script-bootup": [
+        10.293,
+        9.707,
+        10.743
+      ]
+    },
+    "svelte": {
+      "31_first-paint": [
+        68,
+        64,
+        64
+      ],
+      "32_script-bootup": [
+        12.703,
+        11.81,
+        13.128
+      ]
+    },
+    "vue": {
+      "31_first-paint": [
+        68,
+        68,
+        68
+      ],
+      "32_script-bootup": [
+        13.219,
+        13.104,
+        13.511
+      ]
+    }
+  },
+  "size": {
+    "vanillajs": {
+      "files": [
+        "/assets/vanillajs-BOHbYpBQ.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 2688,
+      "gzip": 1412,
+      "brotli": 1216
+    },
+    "bau": {
+      "files": [
+        "/assets/bau-mT7ppPw1.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 11557,
+      "gzip": 5187,
+      "brotli": 4758
+    },
+    "react": {
+      "files": [
+        "/assets/react-C4MgEdU5.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 222202,
+      "gzip": 68771,
+      "brotli": 59380
+    },
+    "angular": {
+      "files": [
+        "/assets/angular-DUwHrjth.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 115271,
+      "gzip": 37911,
+      "brotli": 34093
+    },
+    "solid": {
+      "files": [
+        "/assets/solid-BNcDR5aM.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 63319,
+      "gzip": 24155,
+      "brotli": 22025
+    },
+    "svelte": {
+      "files": [
+        "/assets/svelte-CNLiKM4C.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 42155,
+      "gzip": 16539,
+      "brotli": 15039
+    },
+    "vue": {
+      "files": [
+        "/assets/vue-BEPR48tC.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 66952,
+      "gzip": 25928,
+      "brotli": 23636
+    }
+  },
+  "code": {
+    "vanillajs": {
+      "files": [
+        "index.html",
+        "main.js"
+      ],
+      "characters": 4145
+    },
+    "bau": {
+      "files": [
+        "index.html",
+        "main.js"
+      ],
+      "characters": 3718
+    },
+    "react": {
+      "files": [
+        "index.html",
+        "main.jsx"
+      ],
+      "characters": 3961
+    },
+    "angular": {
+      "files": [
+        "app.component.html",
+        "app.component.ts",
+        "index.html",
+        "main.ts"
+      ],
+      "characters": 4186
+    },
+    "solid": {
+      "files": [
+        "index.html",
+        "main.jsx"
+      ],
+      "characters": 3436
+    },
+    "svelte": {
+      "files": [
+        "Main.svelte",
+        "index.html",
+        "main.js"
+      ],
+      "characters": 3355
+    },
+    "vue": {
+      "files": [
+        "App.vue",
+        "index.html",
+        "main.js"
+      ],
+      "characters": 3958
+    }
+  }
+}

@@ -11,7 +11,8 @@
     "bench": "node bench/run.ts",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "deploy": "rm -rf ../../dist/benchmark && mkdir -p ../../dist/benchmark && cp results/report.html ../../dist/benchmark/index.html && cp public/favicon-32x32.png ../../dist/benchmark/ && gh-pages -d ../../dist/benchmark -e benchmark",
+    "pages": "pnpm report && rm -rf ../../dist/benchmark && mkdir -p ../../dist/benchmark && cp results/report.html ../../dist/benchmark/index.html && cp public/favicon-32x32.png ../../dist/benchmark/",
+    "deploy": "pnpm pages && gh-pages -d ../../dist/benchmark -e benchmark",
     "report": "node bench/report-render.ts"
   },
   "keywords": [
