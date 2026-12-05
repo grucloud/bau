@@ -49,7 +49,7 @@ export default function (context, options = {}) {
   const isAtEnd = bau.state(true);
   // Not scrollTop: the scroll position in px
   const scrollOffset = bau.state(0);
-  // The list driven: { element, topOf, heightAt, render }
+  // The list driven: { element, topOf, heightAt, render, stopFollowing }
   let list;
   // The smooth scroll under way: { top, resolve }
   let scrolled;
@@ -64,6 +64,19 @@ export default function (context, options = {}) {
     target = undefined;
     settle();
   };
+  // Scrolls the list to top, smoothly or at once
+  const scrollTop = ({ top, smooth, resolve }) => {
+    const { element, render } = list;
+    if (smooth && Math.abs(top - element.scrollTop) >= 1) {
+      scrolled = { top, resolve };
+      element.scrollTo({ top, behavior: "smooth" });
+    } else {
+      element.scrollTo({ top });
+      render(false);
+      resolve();
+    }
+  };
+
   // Where the list is scrolled to show the target
   const topOfTarget = () => {
     const { element, topOf, heightAt } = list;
@@ -98,7 +111,8 @@ export default function (context, options = {}) {
     // Keeps the content in view still when the rows above it change height
     // (size, by default), or when items are added or removed above it
     // (data). With end, a list opens at its end, and stays there while it
-    // is scrolled to it: items added, a row growing, like a chat.
+    // is scrolled to it: items added, a row growing, like a chat; with end
+    // "smooth", it follows them smoothly.
     anchor = options.anchor ?? {},
     // The rows rendered before and after those in view
     overscan = options.overscan ?? 5,
@@ -193,12 +207,25 @@ export default function (context, options = {}) {
     let anchorKey;
     let anchorDistance = 0;
     let anchorPending = false;
-    // Scrolled to the end, at the last render; with anchor.end, scrolled to
-    // the end again, once in the document
-    let atEnd = anchorEnd;
-    let endPending = anchorEnd;
-    const toEnd = () => {
-      element.scrollTop = element.scrollHeight - element.clientHeight;
+    // With anchor.end, following the end: scrolled to it at the last
+    // render, or on the way to it, smoothly (chasing). Scrolled to the end
+    // again once in the document, at once.
+    const smoothEnd = anchorEnd === "smooth";
+    let following = !!anchorEnd;
+    let chasing = false;
+    let endPending = !!anchorEnd;
+    let opened = false;
+    const toEnd = (smooth) => {
+      const top = element.scrollHeight - element.clientHeight;
+      if (!smooth) element.scrollTop = top;
+      else if (Math.abs(top - element.scrollTop) >= 1) {
+        chasing = true;
+        element.scrollTo({ top, behavior: "smooth" });
+      }
+    };
+    // The user scrolls, or the page: no longer following
+    const stopFollowing = () => {
+      chasing = false;
     };
 
     const setRow = (row, index) => {
@@ -248,10 +275,15 @@ export default function (context, options = {}) {
       }
       if (endPending && element.isConnected) {
         endPending = false;
-        toEnd();
+        toEnd(opened && smoothEnd);
+        opened = true;
       }
       const { scrollTop: top, clientHeight, scrollHeight } = element;
-      atEnd = top + clientHeight >= scrollHeight - 1;
+      const atEnd = top + clientHeight >= scrollHeight - 1;
+      if (atEnd) {
+        following = true;
+        chasing = false;
+      } else if (!chasing) following = false;
       scrollOffset.val = top;
       isAtStart.val = top <= 0;
       isAtEnd.val = atEnd;
@@ -346,7 +378,7 @@ export default function (context, options = {}) {
       listEl.style.height = `${totalHeight()}px`;
       // Scrolled to an item: kept in view where it was asked to be
       if (target) scrolled || (element.scrollTop = topOfTarget());
-      else if (anchorEnd && atEnd) toEnd();
+      else if (anchorEnd && following) toEnd(smoothEnd);
       else if (shift) element.scrollTop = top + shift;
       render(true);
     };
@@ -359,7 +391,7 @@ export default function (context, options = {}) {
         layout();
         target = undefined;
         anchorPending = anchorData && anchorKey !== undefined;
-        endPending ||= anchorEnd && atEnd;
+        endPending ||= anchorEnd && following;
         queueMicrotask(() => render(true));
         return `height: ${totalHeight()}px`;
       },
@@ -398,17 +430,21 @@ export default function (context, options = {}) {
 
     // A smooth scroll is done once there: the end of an earlier scroll, an
     // instant one, can come after it started. The rows measured on the way
-    // may have moved the target: scrolled to it again. The user scrolling
-    // stops it.
+    // may have moved the target: scrolled to it again.
     element.addEventListener("scrollend", () => {
       if (!scrolled || Math.abs(element.scrollTop - scrolled.top) >= 1) return;
       settle();
       if (target) element.scrollTop = topOfTarget();
     });
+    // The user scrolling stops a scroll to an item, and the following
+    const stop = () => {
+      stopFollowing();
+      release();
+    };
     for (const type of ["wheel", "touchstart", "pointerdown", "keydown"])
-      element.addEventListener(type, release, { passive: true });
+      element.addEventListener(type, stop, { passive: true });
 
-    list = { element, topOf, heightAt, render };
+    list = { element, topOf, heightAt, render, stopFollowing };
     return element;
   }
 
@@ -417,31 +453,44 @@ export default function (context, options = {}) {
   // the list is there.
   const scrollToIndex = ({ index, smooth = false, align = 0, offset = 0 }) =>
     new Promise((resolve) => {
-      const { element, render } = list;
+      list.stopFollowing();
       settle();
       target = { index, align, offset };
-      const top = topOfTarget();
-      if (smooth && Math.abs(top - element.scrollTop) >= 1) {
-        scrolled = { top, resolve };
-        element.scrollTo({ top, behavior: "smooth" });
-      } else {
-        element.scrollTo({ top });
-        render(false);
-        resolve();
-      }
+      scrollTop({ top: topOfTarget(), smooth, resolve });
+    });
+
+  // Scrolls to offset px from the top: a position kept, of a thread
+  // shown again for instance. Resolved once there.
+  const scrollToOffset = ({ offset, smooth = false }) =>
+    new Promise((resolve) => {
+      const { element, stopFollowing } = list;
+      stopFollowing();
+      release();
+      const max = element.scrollHeight - element.clientHeight;
+      scrollTop({ top: Math.max(0, Math.min(max, offset)), smooth, resolve });
     });
 
   // Stops a smooth scroll where it is
   const cancelScroll = () => {
-    const { element } = list;
+    const { element, stopFollowing } = list;
     element.scrollTo({ top: element.scrollTop });
+    stopFollowing();
     release();
   };
+
+  // Where the item at index is, measured or estimated: { top, height } in
+  // px, for a minimap, or to find a text in it
+  const itemLayout = (index) => ({
+    top: list.topOf(index),
+    height: list.heightAt(index),
+  });
 
   return {
     VirtualList,
     scrollToIndex,
+    scrollToOffset,
     cancelScroll,
+    itemLayout,
     isAtStart,
     isAtEnd,
     scrollOffset,

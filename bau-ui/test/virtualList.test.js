@@ -15,7 +15,9 @@ describe("virtualList", () => {
   const {
     VirtualList,
     scrollToIndex,
+    scrollToOffset,
     cancelScroll,
+    itemLayout,
     isAtStart,
     isAtEnd,
     scrollOffset,
@@ -260,6 +262,29 @@ describe("virtualList", () => {
     expect(el.scrollTop).toBe(4000);
   });
 
+  it("scrolls to an offset", async () => {
+    const items = bau.state(rowsOf(1000));
+    const el = mount(VirtualList({ items, Item }));
+    await nextFrame();
+    await scrollToOffset({ offset: 1234 });
+    expect(el.scrollTop).toBe(1234);
+    expect(texts(el)).toContain("row 30 at 30");
+    await scrollToOffset({ offset: 4000, smooth: true });
+    expect(el.scrollTop).toBe(4000);
+    // Out of the list: at its ends
+    await scrollToOffset({ offset: -10 });
+    expect(el.scrollTop).toBe(0);
+    await scrollToOffset({ offset: 1e9 });
+    expect(el.scrollTop).toBe(el.scrollHeight - el.clientHeight);
+  });
+
+  it("gives where an item is", async () => {
+    const items = bau.state(rowsOf(100));
+    mount(VirtualList({ items, Item }));
+    await nextFrame();
+    expect(itemLayout(10)).toEqual({ top: 400, height: 40 });
+  });
+
   it("shows the scroll in its states", async () => {
     const items = bau.state(rowsOf(1000));
     const el = mount(VirtualList({ items, Item }));
@@ -487,6 +512,46 @@ describe("virtualList", () => {
       items.val.push(...messagesOf(1, 101));
       await settle();
       expect(el.scrollTop).toBe(100);
+    });
+
+    it("with anchor.end smooth, follows the end smoothly", async () => {
+      const { VirtualList, itemLayout } = virtualList(context, {
+        key: (item) => item.id,
+        anchor: { end: "smooth" },
+      });
+      const items = bau.state(messagesOf(100));
+      const el = mount(VirtualList({ items, Item: Message }));
+      await settle();
+      const end = () => el.scrollHeight - el.clientHeight;
+      // Opened at the end at once
+      expect(el.scrollTop).toBe(end());
+      // Measured: m99 is 20px high
+      expect(itemLayout(99)).toEqual({
+        top: parseFloat(row(el, 100).style.top),
+        height: 20,
+      });
+
+      // Messages added: on the way to the end, then there
+      items.val.push(...messagesOf(10, 100));
+      await settle();
+      expect(el.scrollTop).toBeLessThan(end());
+      await expect.poll(() => end() - el.scrollTop).toBeLessThan(1);
+
+      // The last one grows, like a reply streamed
+      row(el, 110).firstChild.style.height = "300px";
+      await expect.poll(() => end() - el.scrollTop).toBeLessThan(1);
+
+      // The user scrolls while it is on the way: no longer following
+      items.val.push(...messagesOf(10, 110));
+      await settle();
+      el.dispatchEvent(new WheelEvent("wheel"));
+      el.scrollTo({ top: el.scrollTop - 100 });
+      el.dispatchEvent(new Event("scroll"));
+      items.val.push(...messagesOf(10, 120));
+      await settle();
+      await settle();
+      // Where the user left it, far from the end
+      expect(end() - el.scrollTop).toBeGreaterThan(300);
     });
 
     it("with fixed rows and anchor.end", async () => {
