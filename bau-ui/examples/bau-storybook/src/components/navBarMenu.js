@@ -97,6 +97,7 @@ export default function (context) {
           { data: { name: "Chip", href: "/components/chip" } },
           { data: { name: "Checkbox", href: "/components/checkbox" } },
           { data: { name: "Collapsible", href: "/components/collapsible" } },
+          { data: { name: "Copy Button", href: "/components/copyButton" } },
           { data: { name: "Divider", href: "/components/divider" } },
           { data: { name: "Drawer", href: "/components/drawer" } },
           { data: { name: "Dropdown Menu", href: "/components/dropdownMenu" } },
