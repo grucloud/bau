@@ -46,8 +46,8 @@ export default function thread(context) {
     estimatedItemHeight: 120,
     // size: the rows above the view change height, the view stays still
     // data: older messages added above, the view stays still
-    // end: opens at the end, and stays there while scrolled to it
-    anchor: { size: true, data: true, end: true },
+    // end: opens at the end, and follows it smoothly while scrolled to it
+    anchor: { size: true, data: true, end: "smooth" },
   });
 
   const className = css`
@@ -100,7 +100,8 @@ const send = async (prompt) => {
   the items changed, and puts it back where it was. A key is required.
 - `initialTopMostItemIndex` and `followOutput` are `anchor.end`: the list opens at its end, and
   stays there while the user is at the end, when items are added or the last row grows. Scrolling
-  up stops it; coming back to the end starts it again.
+  up stops it; coming back to the end starts it again. `end: "smooth"` (`followOutput="smooth"`)
+  follows them with a smooth scroll.
 - The reply streamed is a state in the item: the row shows it, and grows; the array does not change
   on each chunk. A state in an item is not wrapped in a proxy.
 - `estimatedItemHeight` is the height of a row not measured yet: close to the average height,

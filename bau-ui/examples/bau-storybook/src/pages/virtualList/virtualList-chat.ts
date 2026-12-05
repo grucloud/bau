@@ -22,7 +22,8 @@ export default (context: Context) => {
   const { VirtualList, scrollToIndex, isAtEnd } = virtualList(context, {
     key: (message: Message) => message.id,
     estimatedItemHeight: 120,
-    anchor: { size: true, data: true, end: true },
+    // follows the reply smoothly
+    anchor: { size: true, data: true, end: "smooth" },
   });
   const Button = button(context, { variant: "outline" });
 

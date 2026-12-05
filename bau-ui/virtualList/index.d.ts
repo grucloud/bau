@@ -38,8 +38,10 @@ declare module "@grucloud/bau-ui/virtualList" {
     size?: boolean;
     // Items added or removed above the view; false by default
     data?: boolean;
-    // Opens at the end, and stays there while scrolled to it; false by default
-    end?: boolean;
+    // Opens at the end, and stays there while scrolled to it; "smooth":
+    // follows the items added and the last row growing smoothly; false by
+    // default
+    end?: boolean | "smooth";
   };
 
   export type ScrollToIndexInput = {
@@ -57,8 +59,15 @@ declare module "@grucloud/bau-ui/virtualList" {
     VirtualList: <T>(props: VirtualListProps<T>) => HTMLDivElement;
     // Resolved once the list is there, or the scroll stopped
     scrollToIndex: (input: ScrollToIndexInput) => Promise<void>;
+    // Scrolls to offset px from the top: a position kept; resolved once there
+    scrollToOffset: (input: {
+      offset: number;
+      smooth?: boolean;
+    }) => Promise<void>;
     // Stops a smooth scroll where it is
     cancelScroll: () => void;
+    // Where the item at index is, measured or estimated, in px
+    itemLayout: (index: number) => { top: number; height: number };
     isAtStart: ReadonlyState<boolean>;
     isAtEnd: ReadonlyState<boolean>;
     // The scroll position in px

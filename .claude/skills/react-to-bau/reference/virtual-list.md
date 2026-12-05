@@ -119,7 +119,11 @@ export default function logView(context) {
   the middle, 1 at the bottom; `offset` moves it up by these px. It returns a promise resolved once
   there. With rows measured, the item is kept where it was asked while the rows around it are
   measured, until the user scrolls or the items change.
+- `scrollToOffset({ offset, smooth })` scrolls to a position in px: the `scrollOffset` kept when
+  the user left a page, given back when it is shown again.
 - `cancelScroll()` stops a smooth scroll where it is.
+- `itemLayout(index)` gives where an item is, `{ top, height }` in px, measured or estimated: a
+  minimap, or the position of a text found in a row.
 - `isAtStart`, `isAtEnd` and `scrollOffset` are states: a fade at the end reads `isAtEnd.val`.
 
 ## Pages: onEndReached
@@ -178,6 +182,8 @@ VirtualList({
 | `endReached`, `onEndReached`                                | `onEndReached`, `reachedThreshold`                |
 | `startReached`, `onStartReached`                            | `onStartReached`                                  |
 | `scrollToItem`, `scrollToIndex`                             | `scrollToIndex({ index, smooth, align })`         |
+| `scrollToOffset`, `scrollTo`                                | `scrollToOffset({ offset, smooth })`              |
+| `getState()` positions and sizes                            | `itemLayout(index)`                               |
 | `atBottomStateChange`, `atTopStateChange`, `onScroll`       | the states `isAtEnd`, `isAtStart`, `scrollOffset` |
 | `followOutput`, `maintainScrollAtEnd`, `initialScrollAtEnd` | `anchor: { end: true }`                           |
 | `firstItemIndex`, `maintainVisibleContentPosition`          | `anchor: { data: true, size: true }`              |

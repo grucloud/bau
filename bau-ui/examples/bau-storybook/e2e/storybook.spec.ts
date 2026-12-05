@@ -103,7 +103,7 @@ test.describe("Bau UI storybook", () => {
     await page.getByRole("textbox", { name: "Message" }).fill("Hello");
     await page.getByRole("button", { name: "Send" }).click();
     await page.waitForTimeout(1000);
-    expect(await fromEnd()).toBe(0);
+    await expect.poll(fromEnd).toBe(0);
 
     // Older messages load at the top, the view kept still: the row at the
     // top is 100 rows further, where it was
