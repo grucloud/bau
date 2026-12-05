@@ -9,6 +9,8 @@ export default function (context, options = {}) {
     padding: 0.3rem;
     border-radius: var(--global-radius);
     border: none;
+    /* WCAG 2.5.8, the size of a target */
+    min-height: 24px;
     &.calendar${ofColor} {
       accent-color: var(--accent);
     }

@@ -30,7 +30,7 @@ export default function (context, componentOptions = {}) {
       flex-grow: 1;
     }
     & button:is(.plain, .outline)${ofColor}::after {
-      color: var(--accent);
+      color: var(--accent-text);
     }
   `;
 

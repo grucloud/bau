@@ -37,7 +37,7 @@ export default function (context, componentOptions = {}) {
       color: var(--font-color-secondary);
     }
     & button.outline${ofColor}::after {
-      color: var(--accent);
+      color: var(--accent-text);
     }
   `;
 

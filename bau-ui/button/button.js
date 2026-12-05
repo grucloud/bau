@@ -20,57 +20,50 @@ export default function (context, options = {}) {
     box-sizing: border-box;
     user-select: none;
     transition: all var(--transition-slow);
-    &.outline,
-    &.solid {
-      box-shadow: var(--shadow-m);
+    /* A subtle edge and the text of the color, or a fill */
+    &.outline${ofColor} {
+      border: 1px solid var(--color-border-subtle);
+      box-shadow: var(--shadow-s);
+      color: var(--accent-text);
     }
-    &.outline:hover,
-    &.solid:hover {
-      box-shadow: var(--shadow-lg);
+    &.plain${ofColor} {
+      color: var(--accent-text);
     }
     &:hover {
-      filter: brightness(var(--brightness-hover));
       cursor: pointer;
     }
-    &:hover.solid {
-      filter: brightness(var(--brightness-hover-always));
+    &:is(.plain, .outline):hover {
+      background-color: var(--color-hover);
+    }
+    &.solid:hover {
+      opacity: 0.9;
     }
     &.button:disabled {
-      filter: grayscale(1) brightness(var(--brightness-hover));
+      opacity: 0.5;
       cursor: not-allowed;
       pointer-events: none;
     }
     &.sm {
-      padding: 0.3rem;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.75rem;
+      /* WCAG 2.5.8, the size of a target */
+      min-width: 1.75rem;
+      min-height: 1.75rem;
     }
     &.md {
-      padding: 0.2rem 0.8rem;
-      min-width: 2rem;
-      min-height: 2rem;
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      min-width: 2.25rem;
+      min-height: 2.25rem;
     }
     &.lg {
-      padding: 0.4rem 2rem;
+      padding: 0.5rem 2rem;
+      font-size: 1rem;
       min-width: 2.5rem;
       min-height: 2.5rem;
     }
     & i {
       font-style: normal;
-    }
-    &.button.plain${ofColor} {
-      &:focus {
-        outline: 4px auto var(--accent);
-        border: 1px solid var(--color-neutral);
-      }
-    }
-    &.button.outline${ofColor} {
-      &:focus {
-        outline: 4px auto var(--accent);
-      }
-    }
-    &.button.solid${ofColor} {
-      &:focus {
-        outline: 4px auto var(--accent-lightest);
-      }
     }
   `;
 

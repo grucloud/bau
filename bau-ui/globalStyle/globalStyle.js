@@ -1,11 +1,12 @@
+// Zinc grays, a near-black ink, calm colors deep enough for a white text
 const ColorPaletteDefault = [
-  ["neutral", { h: "0", s: "0%", l: "10%" }],
-  ["primary", { h: "230", s: "70%", l: "30%" }],
-  ["secondary", { h: "338", s: "70%", l: "50%" }],
-  ["success", { h: "120", s: "70%", l: "25%" }],
-  ["info", { h: "194", s: "70%", l: "30%" }],
-  ["warning", { h: "43", s: "70%", l: "25%" }],
-  ["danger", { h: "358", s: "70%", l: "30%" }],
+  ["neutral", { h: "240", s: "6%", l: "10%" }],
+  ["primary", { h: "221", s: "83%", l: "53%" }],
+  ["secondary", { h: "262", s: "83%", l: "58%" }],
+  ["success", { h: "142", s: "72%", l: "29%" }],
+  ["info", { h: "201", s: "96%", l: "32%" }],
+  ["warning", { h: "26", s: "90%", l: "37%" }],
+  ["danger", { h: "0", s: "72%", l: "51%" }],
 ];
 
 const SHADES_LIGHT = [
@@ -27,7 +28,7 @@ const variantToCss = () =>
     ([color]) =>
       `
 .outline.${color} {
-  border: 1px solid var(--color-emphasis-600);
+  border: 1px solid var(--color-border);
   color: var(--font-color-base)
 }
 .soft.${color} {
@@ -47,8 +48,11 @@ const accentToCss = (colorPalette) =>
         `
 .${color} {
   --accent: var(--color-${color});
-  --accent-h: var(--color-${color}-h);
-  --accent-s: var(--color-${color}-s);
+  --accent-text: var(--color-${color}-text);
+  /* The edge of a field: gray for neutral, else the color */
+  --accent-border: ${
+    color == "neutral" ? "var(--color-border)" : `var(--color-${color}-text)`
+  };
   --accent-light: var(--color-${color}-light);
   --accent-lightest: var(--color-${color}-lightest);
 }
@@ -57,8 +61,10 @@ const accentToCss = (colorPalette) =>
     .join("\n");
 
 const darkColors = () =>
-  ColorPaletteDefault.map(([color]) => [
+  ColorPaletteDefault.flatMap(([color]) => [
     `--color-${color}-s: var(--color-${color}-dark-s);`,
+    // Light enough to be read on the dark background
+    `--color-${color}-text: hsl(var(--color-${color}-h), var(--color-${color}-s), 70%);`,
   ]).join("\n");
 
 const indexToColor = (index) => {
@@ -70,7 +76,7 @@ const buildGrays = () =>
     .fill("")
     .map(
       (v, index) =>
-        `--color-gray-${index * 100}: hsl(0, 0%, ${indexToColor(index)}%);`
+        `--color-gray-${index * 100}: hsl(240, 5%, ${indexToColor(index)}%);`
     )
     .join("\n");
 
@@ -90,6 +96,8 @@ const buildColor = ([color, { h, s, l }]) =>
     `--color-${color}-h: ${h};`,
     `--color-${color}-l: ${l};`,
     `--color-${color}-base-s: ${s};`,
+    // A text of the color, on the background
+    `--color-${color}-text: var(--color-${color});`,
     `--color-${color}-s: var(--color-${color}-base-s);`,
     `--color-${color}-dark-s: calc(${s} - 25%);`,
     `--color-${color}-hsl: var(--color-${color}-h), var(--color-${color}-s), var(--color-${color}-l);`,
@@ -129,19 +137,26 @@ export default function globalStyle(
       ${buildEmphasis({})}
       ${variantToCss()}
       ${accentToCss(colorPalette)}
-      --color-content: hsl(0, 0%, 10%);
-      --color-content-inverse: hsl(0, 0%, 95%);
-      --color-content-secondary: hsl(0, 0%, 40%);
+      --color-content: hsl(240, 10%, 4%);
+      --color-content-inverse: hsl(0, 0%, 98%);
+      --color-content-secondary: hsl(240, 4%, 46%);
+      /* The edge of the fields, 3:1 at least on the background */
+      --color-border: hsl(240, 5%, 58%);
+      /* The edge of a card or a button, its text tells it */
+      --color-border-subtle: hsl(240, 6%, 90%);
+      --color-hover: hsl(240, 5%, 96%);
+      --color-focus: var(--color-content);
       --background-color: var(--color-white);
       --global-border-width: 1px;
-      --global-radius: 0.2rem;
+      --global-radius: 0.375rem;
       --font-color: var(--color-content);
       --font-color-base: var(--color-content);
       --font-color-disabled: var(--color-emphasis-600);
       --font-color-inverse: var(--color-content-inverse);
       --font-color-secondary: var(--color-content-secondary);
       --font-color-inverse-secondary: hsl(0, 0%, 85%);
-      --font-family: system-ui, -apple-system, Helvetica, Arial, sans-serif;
+      --font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
       --font-family-monospace: Consolas, monospace;
       --font-weight-light: 300;
       --font-weight-normal: 400;
@@ -152,17 +167,17 @@ export default function globalStyle(
       --spacing-horizontal: var(--global-spacing);
       --transition-fast: 200ms;
       --transition-slow: 400ms;
-      --shadow-s: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-      --shadow-m: 0 3px 1px -2px rgba(0, 0, 0, 0.2),
-        0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);
-      --shadow-lg: 0 2px 4px -1px rgba(0, 0, 0, 0.2),
-        0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);
+      /* Barely there */
+      --shadow-s: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-m: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+        0 4px 6px -4px rgba(0, 0, 0, 0.1);
       --font-size-base: 100%;
       --line-height-base: 1.65;
       --link-color: var(--color-primary);
-      --brightness-hover-always: 120%;
-      --brightness-active-always: 130%;
-      --brightness-hover: 80%;
+      --brightness-hover-always: 110%;
+      --brightness-active-always: 120%;
+      --brightness-hover: 95%;
       --brightness-hover-reverse: 140%;
       --brightness-active: 90%;
       .plain {
@@ -191,22 +206,32 @@ export default function globalStyle(
       font: var(--font-size-base) / var(--line-height-base) var(--font-family);
       background-color: var(--background-color);
     }
+    /* One focus ring for the keyboard, around the element */
+    :focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
     html:has(dialog[open]) {
       overflow: hidden;
     }
     html[data-theme="dark"] {
       ${darkColors()}
       --color-scheme: dark;
-      --background-color: #121212;
+      --background-color: hsl(240, 10%, 4%);
+      --color-border: hsl(240, 5%, 42%);
+      --color-border-subtle: hsl(240, 4%, 18%);
+      --color-hover: hsl(240, 4%, 14%);
+      /* A neutral fill seen on the dark background */
+      --color-neutral-l: 26%;
       /* The primary color, light enough to be read on the dark background */
       --link-color: hsl(var(--color-primary-h), var(--color-primary-s), 70%);
       --hover-overlay: rgba(255, 255, 255, 0.05);
-      --color-content: #e3e3e3;
-      --color-content-secondary: rgba(255, 255, 255, 0.5);
-      --brightness-hover-always: 130%;
+      --color-content: hsl(0, 0%, 98%);
+      --color-content-secondary: hsl(240, 5%, 65%);
+      --brightness-hover-always: 115%;
       --brightness-active-always: 120%;
-      --brightness-active: 180%;
-      --brightness-hover: 150%;
+      --brightness-active: 140%;
+      --brightness-hover: 125%;
       --brightness-hover-reverse: 70% ${buildEmphasis({ dark: true })};
     }
   `;
