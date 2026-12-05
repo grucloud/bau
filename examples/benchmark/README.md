@@ -87,4 +87,12 @@ nor blank lines.
    compiler goes in `vite.config.js` (JSX by Oxc, `@vitejs/plugin-vue`,
    `@sveltejs/vite-plugin-svelte`, `@solidjs/vite-plugin`,
    `@analogjs/vite-plugin-angular` for Angular, ahead of time).
-3. `pnpm test:e2e` checks it works and is keyed; `pnpm bench` measures it.
+3. `pnpm test:e2e:all` checks it works and is keyed, and saves it as
+   verified; `pnpm bench` measures it.
+
+## Tests
+
+`pnpm test:e2e` tests Bau.js, and the other frameworks only when they changed
+since their tests last passed: their folder, the tests, `vite.config.js`, the
+dependencies or the version installed. `pnpm test:e2e:all` tests them all and,
+once they pass, saves their fingerprints in `e2e/verified.json`: commit it.

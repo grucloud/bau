@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { frameworks } from "../frameworks.js";
+import { fingerprint, readVerified } from "./verified";
 
 // The operations of js-framework-benchmark, checked on every framework
 const rows = (page: Page) => page.locator("tbody tr");
@@ -40,8 +41,18 @@ test("home page lists the frameworks", async ({ page }) => {
   );
 });
 
-for (const { name, title, keyed } of frameworks) {
+// Bau.js, the reference, on every run. The others once they changed: their
+// tests passed before, saved by `pnpm test:e2e:all`, which runs them all.
+const verified = readVerified();
+const all = !!process.env.E2E_ALL;
+
+for (const framework of frameworks) {
+  const { name, title, keyed, reference } = framework;
+  const unchanged =
+    !all && !reference && verified[name] === fingerprint(framework);
   test.describe(title, () => {
+    test.skip(unchanged, "passed before, unchanged since: pnpm test:e2e:all");
+
     test.beforeEach(async ({ page }) => {
       await page.goto(`./frameworks/${name}/`);
     });
