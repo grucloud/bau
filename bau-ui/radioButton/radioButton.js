@@ -1,18 +1,8 @@
-import { Colors } from "../constants.js";
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css } = context;
   const { input } = bau.tags;
-
-  const colorsToCss = () =>
-    Colors.map(
-      (color) =>
-        `
-&.radio-button.${color} {
-  accent-color: var(--color-${color});
-}
-`
-    ).join("\n");
 
   const className = css`
     cursor: pointer;
@@ -24,7 +14,9 @@ export default function (context, options = {}) {
     &.lg {
       transform: scale(1.5);
     }
-    ${colorsToCss()}
+    &.radio-button${ofColor} {
+      accent-color: var(--accent);
+    }
   `;
 
   return function RadioButton({

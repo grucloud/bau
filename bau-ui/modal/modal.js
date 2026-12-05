@@ -1,25 +1,9 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-import { Colors } from "../constants.js";
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css, window } = context;
   const { dialog, div } = bau.tags;
-
-  const colorsToCss = () =>
-    Colors.map(
-      (color) =>
-        `
-&.modal.plain.${color} {
-  color: inherit;
-}
-&.modal.outline.${color} {
-  color: inherit;
-}
-&.modal.soft.${color} {
-  color: inherit;
-}
-`
-    ).join("\n");
 
   const className = css`
     margin: auto;
@@ -79,7 +63,9 @@ export default function (context, options = {}) {
       height: 96vh;
       width: 96vw;
     }
-    ${colorsToCss()}
+    &.modal:is(.plain, .outline, .soft)${ofColor} {
+      color: inherit;
+    }
   `;
 
   return function Modal(...args) {

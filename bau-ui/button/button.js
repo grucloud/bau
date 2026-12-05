@@ -1,29 +1,6 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 
-import { Colors } from "../constants.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-&.button.plain.${color} {
-  &:focus {
-    outline: 4px auto var(--color-${color});
-    border: 1px solid var(--color-neutral);
-  };
-}
-&.button.outline.${color} {
-  &:focus {
-    outline: 4px auto var(--color-${color});
-  };
-}
-&.button.solid.${color} {
-  &:focus {
-    outline: 4px auto var(--color-${color}-lightest);
-  };
-}
-`
-  ).join("\n");
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css } = context;
@@ -79,7 +56,22 @@ export default function (context, options = {}) {
     & i {
       font-style: normal;
     }
-    ${colorsToCss()}
+    &.button.plain${ofColor} {
+      &:focus {
+        outline: 4px auto var(--accent);
+        border: 1px solid var(--color-neutral);
+      }
+    }
+    &.button.outline${ofColor} {
+      &:focus {
+        outline: 4px auto var(--accent);
+      }
+    }
+    &.button.solid${ofColor} {
+      &:focus {
+        outline: 4px auto var(--accent-lightest);
+      }
+    }
   `;
 
   return function Button(...args) {

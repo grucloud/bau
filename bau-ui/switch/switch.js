@@ -1,58 +1,5 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-import { Colors } from "../constants.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-&.switch.plain.${color} {
-  &::after {
-    background-color: var(--color-emphasis-500);
-  }
-  &:checked::after {
-    background-color: var(--color-${color});
-  }
-  [data-theme="dark"] &:checked::after {
-    background-color: hsl(var(--color-${color}-h), var(--color-${color}-s), 60%);
-  }
-}
-&.switch.outline.${color} {
-  &::after {
-    background-color: var(--color-emphasis-500);
-  }
-  &:checked::after {
-    background-color: var(--color-${color});
-  }
-  [data-theme="dark"] &:checked::after {
-    background-color: hsl(var(--color-${color}-h), var(--color-${color}-s), 60%);
-  }
-}
-&.switch.soft.${color} {
-  &::after {
-    background-color: var(--color-emphasis-500);
-  }
-  &:checked::after {
-    background-color: var(--color-${color});
-  }
-  [data-theme="dark"] &:checked::after {
-    background-color: hsl(var(--color-${color}-h), var(--color-${color}-s), 60%);
-  }
-}
-&.switch.solid.${color} {
-  background-color: var(--color-emphasis-800);
-  &::after {
-    background-color: var(--color-emphasis-400);
-  } 
-  &:checked {
-    background-color: var(--color-${color}) ;
-  }
-  /* Light on the color of the track */
-  &:checked::after {
-    background-color: var(--color-content-inverse);
-  }
-}
-`
-  ).join("\n");
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css } = context;
@@ -118,7 +65,30 @@ export default function (context, options = {}) {
       width: 1.5rem;
       height: 1.5rem;
     }
-    ${colorsToCss()}
+    &.switch:is(.plain, .outline, .soft)${ofColor} {
+      &::after {
+        background-color: var(--color-emphasis-500);
+      }
+      &:checked::after {
+        background-color: var(--accent);
+      }
+      [data-theme="dark"] &:checked::after {
+        background-color: hsl(var(--accent-h), var(--accent-s), 60%);
+      }
+    }
+    &.switch.solid${ofColor} {
+      background-color: var(--color-emphasis-800);
+      &::after {
+        background-color: var(--color-emphasis-400);
+      }
+      &:checked {
+        background-color: var(--accent);
+      }
+      /* Light on the color of the track */
+      &:checked::after {
+        background-color: var(--color-content-inverse);
+      }
+    }
   `;
 
   return function Switch(...args) {

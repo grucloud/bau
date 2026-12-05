@@ -1,20 +1,7 @@
 import popupList from "../utils/popupList.js";
 import spinner from "../spinner/spinner.js";
 import checkbox from "../checkbox/checkbox";
-import { Colors } from "../constants.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-& button.plain.${color}::after {
-  color: var(--color-${color});
-}
-& button.outline.${color}::after {
-  color: var(--color-${color});
-}
-`
-  ).join("\n");
+import { ofColor } from "../constants.js";
 
 export default function (context, componentOptions = {}) {
   const { bau, css } = context;
@@ -42,7 +29,9 @@ export default function (context, componentOptions = {}) {
       align-items: center;
       flex-grow: 1;
     }
-    ${colorsToCss()}
+    & button:is(.plain, .outline)${ofColor}::after {
+      color: var(--accent);
+    }
   `;
 
   return function MultiSelect({
@@ -59,6 +48,9 @@ export default function (context, componentOptions = {}) {
     renderValue,
     onSelect = () => {},
     loading,
+    // For the hidden select of the form; the rest for the component
+    required,
+    oninvalid,
     ...props
   }) {
     const Spinner = spinner(context, { variant, color, size });
@@ -118,7 +110,14 @@ export default function (context, componentOptions = {}) {
     // Hidden select, required to save the value; hidden from the keyboard
     // and the screen readers: the button is the combobox
     const selectEl = select(
-      { name, multiple: true, ...props, tabindex: "-1", "aria-hidden": "true" },
+      {
+        name,
+        required,
+        oninvalid,
+        multiple: true,
+        tabindex: "-1",
+        "aria-hidden": "true",
+      },
       option({ value: "" }, "--Category--"),
       options.map((opt) =>
         option(

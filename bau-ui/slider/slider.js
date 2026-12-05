@@ -1,22 +1,14 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-import { Colors } from "../constants.js";
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css } = context;
   const { input } = bau.tags;
 
-  const colorsToCss = () =>
-    Colors.map(
-      (color) =>
-        `
-&.slider.${color} {
-  accent-color: var(--color-${color});
-}
-`
-    ).join("\n");
-
   const className = css`
-    ${colorsToCss()};
+    &.slider${ofColor} {
+      accent-color: var(--accent);
+    }
   `;
 
   return function Slider(...args) {

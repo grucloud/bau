@@ -197,6 +197,31 @@ describe("autocomplete", () => {
     );
   });
 
+  it("the props: the ones of the form on its hidden input, the others on it", () => {
+    const oninvalid = vi.fn();
+    const el = mount(
+      AutoComplete({
+        title: "Country",
+        name: "country",
+        required: true,
+        oninvalid,
+        label: "Country",
+        options,
+        Option: (option) => span(option.label),
+        getOptionLabel: ({ label }) => label,
+        getOptionValue: ({ code }) => code,
+      })
+    );
+    const [search, hidden] = [
+      el.querySelector("[role=combobox]"),
+      el.querySelector("input.shadow"),
+    ];
+    expect([el.title, search.title, hidden.title]).toEqual(["Country", "", ""]);
+    expect([el.getAttribute("name"), hidden.name]).toEqual([null, "country"]);
+    expect(hidden.checkValidity()).toBe(false);
+    expect(oninvalid).toHaveBeenCalled();
+  });
+
   itMeetsWcag((design) =>
     AutoComplete({
       ...design,

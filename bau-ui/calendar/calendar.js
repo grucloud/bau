@@ -1,25 +1,17 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
-import { Colors } from "../constants.js";
+import { ofColor } from "../constants.js";
 
 export default function (context, options = {}) {
   const { bau, css } = context;
   const { input } = bau.tags;
 
-  const colorsToCss = () =>
-    Colors.map(
-      (color) =>
-        `
-&.calendar.${color} {
-  accent-color: var(--color-${color});
-}
-`
-    ).join("\n");
-
   const className = css`
     padding: 0.3rem;
     border-radius: var(--global-radius);
     border: none;
-    ${colorsToCss()}
+    &.calendar${ofColor} {
+      accent-color: var(--accent);
+    }
     &:hover {
       filter: brightness(var(--brightness-hover));
     }

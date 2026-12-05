@@ -11,6 +11,7 @@ export type Color =
 export const Variants: Variant[];
 export const Colors: Color[];
 export const Sizes: Size[];
+export const ofColor: string;
 
 export type DefaultDesignProps = {
   variant?: Variant;

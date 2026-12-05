@@ -148,6 +148,31 @@ describe("multiSelect", () => {
     expect(combobox.getAttribute("class")).not.toContain("false");
   });
 
+  it("the props: the ones of the form on its hidden select, the others on it", () => {
+    const oninvalid = vi.fn();
+    const el = mount(
+      MultiSelect({
+        id: "services-select",
+        title: "Services",
+        name: "services",
+        required: true,
+        oninvalid,
+        label: "Services",
+        options,
+        Option: ({ group }) => span(group),
+        getOptionValue: ({ group }) => group,
+        getOptionLabel: ({ group }) => group,
+        renderValue: (selected) => selected.join(", "),
+      })
+    );
+    const hidden = el.querySelector("select");
+    expect([...document.querySelectorAll("#services-select")]).toEqual([el]);
+    expect([el.title, hidden.title]).toEqual(["Services", ""]);
+    expect([el.getAttribute("name"), hidden.name]).toEqual([null, "services"]);
+    expect(hidden.checkValidity()).toBe(false);
+    expect(oninvalid).toHaveBeenCalled();
+  });
+
   itMeetsWcag((design) =>
     MultiSelect({
       ...design,

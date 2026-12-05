@@ -39,6 +39,23 @@ const variantToCss = () =>
 `
   ).join("\n");
 
+// The color of an element, from its class: --accent and its shades
+const accentToCss = (colorPalette) =>
+  colorPalette
+    .map(
+      ([color]) =>
+        `
+.${color} {
+  --accent: var(--color-${color});
+  --accent-h: var(--color-${color}-h);
+  --accent-s: var(--color-${color}-s);
+  --accent-light: var(--color-${color}-light);
+  --accent-lightest: var(--color-${color}-lightest);
+}
+`
+    )
+    .join("\n");
+
 const darkColors = () =>
   ColorPaletteDefault.map(([color]) => [
     `--color-${color}-s: var(--color-${color}-dark-s);`,
@@ -111,6 +128,7 @@ export default function globalStyle(
       ${buildGrays()}
       ${buildEmphasis({})}
       ${variantToCss()}
+      ${accentToCss(colorPalette)}
       --color-content: hsl(0, 0%, 10%);
       --color-content-inverse: hsl(0, 0%, 95%);
       --color-content-secondary: hsl(0, 0%, 40%);

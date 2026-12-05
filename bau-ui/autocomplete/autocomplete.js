@@ -4,20 +4,7 @@ import input from "../input/input.js";
 import list from "../list/list.js";
 import spinner from "../spinner/spinner.js";
 
-import { Colors } from "../constants.js";
-
-const colorsToCss = () =>
-  Colors.map(
-    (color) =>
-      `
-& button.plain.${color}::after {
-  color: var(--color-${color});
-}
-& button.outline.${color}::after {
-  color: var(--color-${color});
-}
-  `
-  ).join("\n");
+import { ofColor } from "../constants.js";
 
 // The ids of the listboxes and their options
 let autocompleteCount = 0;
@@ -66,7 +53,9 @@ export default function (context, componentOptions = {}) {
     & .popover {
       overflow: hidden;
     }
-    ${colorsToCss()}
+    & button:is(.plain, .outline)${ofColor}::after {
+      color: var(--accent);
+    }
   `;
 
   return function AutoComplete({
@@ -85,6 +74,7 @@ export default function (context, componentOptions = {}) {
     required,
     name,
     loading,
+    oninvalid,
     ...props
   }) {
     const Input = input(context, { variant, color, size });
@@ -94,7 +84,7 @@ export default function (context, componentOptions = {}) {
     const isSelected = (option) =>
       selectedState.val &&
       getOptionLabel(option) == getOptionLabel(selectedState.val);
-    const inputState = bau.state(props.value);
+    const inputState = bau.state("");
     const openState = bau.state(false);
     // The options that match the text, and the one the arrow keys are on
     const filteredState = bau.state(options);
@@ -200,15 +190,16 @@ export default function (context, componentOptions = {}) {
           : "",
       oninput,
       onkeydown,
-      ...props,
     });
 
-    // For the form only: the combobox is the input of the dialog
+    // For the form only: the combobox is the input of the dialog. Its
+    // props: name, required, oninvalid; the rest for the component
     const shadowEl = Input({
       class: "shadow",
       tabindex: -1,
       defaultValue: defaultOption && getOptionValue(defaultOption),
       required,
+      oninvalid,
       "aria-hidden": "true",
       name,
     });
