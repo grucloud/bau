@@ -89,6 +89,42 @@ test.describe("Bau UI storybook", () => {
     expect(componentPaths.length).toBeGreaterThan(40);
   });
 
+  test("virtual list: a chat thread", async ({ page }) => {
+    await page.goto("./components/virtualList");
+    const thread = page.locator('[aria-label="Thread"]');
+    const fromEnd = () =>
+      thread.evaluate((el) =>
+        Math.round(el.scrollHeight - el.clientHeight - el.scrollTop)
+      );
+    // Opens at the end
+    await expect.poll(fromEnd).toBe(0);
+
+    // Follows the reply as it is streamed
+    await page.getByRole("textbox", { name: "Message" }).fill("Hello");
+    await page.getByRole("button", { name: "Send" }).click();
+    await page.waitForTimeout(1000);
+    expect(await fromEnd()).toBe(0);
+
+    // Older messages load at the top, the view kept still: the row at the
+    // top is 100 rows further, where it was
+    const topOf = (position: number) =>
+      thread.evaluate(
+        (el, position) =>
+          Math.round(
+            el
+              .querySelector(`li[aria-posinset="${position}"]`)!
+              .getBoundingClientRect().top - el.getBoundingClientRect().top
+          ),
+        position
+      );
+    for (let load = 0; load < 3; load++) {
+      await thread.evaluate((el) => (el.scrollTop = 0));
+      await expect(thread.locator('li[aria-posinset="101"]')).toBeAttached();
+      await page.waitForTimeout(300);
+      expect(await topOf(101)).toBe(1);
+    }
+  });
+
   for (const path of componentPaths) {
     test.describe(`component ${path}`, () => {
       test.use({ allowedErrors: allowedErrorsByComponent[path] });

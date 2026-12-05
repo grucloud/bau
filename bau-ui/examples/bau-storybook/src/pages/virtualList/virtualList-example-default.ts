@@ -5,7 +5,8 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { section, span } = bau.tags;
 
-  const VirtualList = virtualList(context);
+  // The rows have the same height: the fastest
+  const { VirtualList } = virtualList(context, { itemHeight: 40 });
 
   // 10,000 rows: only those in view are in the page
   const items = bau.state(
