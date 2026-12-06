@@ -159,6 +159,25 @@ describe("virtualList", () => {
     expect(texts(el).length).toBe(10);
   });
 
+  it("calls user bauMounted and bauUnmounted callbacks", async () => {
+    let mounted = 0;
+    let unmounted = 0;
+    const items = bau.state(rowsOf(10));
+    const el = mount(
+      VirtualList({
+        items,
+        Item,
+        bauMounted: () => mounted++,
+        bauUnmounted: () => unmounted++,
+      })
+    );
+    await nextFrame();
+    expect(mounted).toBe(1);
+    el.remove();
+    await nextFrame();
+    expect(unmounted).toBe(1);
+  });
+
   it("keeps the rows still in range, with their state", async () => {
     const { input } = bau.tags;
     const items = bau.state(rowsOf(1000));
@@ -295,6 +314,21 @@ describe("virtualList", () => {
     expect(el.scrollTop).toBe(4000);
   });
 
+  it("resolves a smooth scroll when the list shrinks below the target", async () => {
+    const items = bau.state(rowsOf(1000));
+    const el = mount(VirtualList({ items, Item }));
+    await nextFrame();
+    const scrolled = scrollToIndex({ index: 900, smooth: true });
+    items.val = rowsOf(10);
+    await Promise.race([
+      scrolled,
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("scrollToIndex did not resolve")), 1500)
+      ),
+    ]);
+    expect(el.scrollTop).toBe(el.scrollHeight - el.clientHeight);
+  });
+
   it("scrolls to an offset", async () => {
     const items = bau.state(rowsOf(1000));
     const el = mount(VirtualList({ items, Item }));
@@ -403,6 +437,51 @@ describe("virtualList", () => {
       expect(row(el, 501).offsetTop - el.scrollTop).toBe(0);
     });
 
+    it("resolves a smooth scroll when measured rows are shorter than estimated", async () => {
+      const { VirtualList, scrollToIndex } = virtualList(context, {
+        key: (item) => item.id,
+        estimatedItemHeight: 100,
+      });
+      const items = bau.state(
+        Array.from({ length: 100 }, (_, i) => ({ id: `s${i}`, height: 20 }))
+      );
+      const el = mount(VirtualList({ items, Item: Message }));
+      await settle();
+      await Promise.race([
+        scrollToIndex({ index: 99, align: 1, smooth: true }),
+        new Promise((_, reject) =>
+          setTimeout(
+            () => reject(new Error("scrollToIndex did not resolve")),
+            1500
+          )
+        ),
+      ]);
+      expect(el.scrollTop).toBe(el.scrollHeight - el.clientHeight);
+    });
+
+    it("unobserves replaced row elements", async () => {
+      const { VirtualList } = virtualList(context, {
+        key: (item) => item.id,
+      });
+      const unobserved = [];
+      const origUnobserve = ResizeObserver.prototype.unobserve;
+      ResizeObserver.prototype.unobserve = function (target) {
+        unobserved.push(target);
+        return origUnobserve.call(this, target);
+      };
+      try {
+        const items = bau.state(messagesOf(5));
+        const el = mount(VirtualList({ items, Item: Message }));
+        await settle();
+        const firstRow = row(el, 1);
+        items.val = [{ ...items.val[0], height: 50 }, ...items.val.slice(1)];
+        await settle();
+        expect(unobserved).toContain(firstRow);
+      } finally {
+        ResizeObserver.prototype.unobserve = origUnobserve;
+      }
+    });
+
     it("keeps the rows in view still when a row above changes height", async () => {
       const { VirtualList, scrollToIndex } = virtualList(context, {
         key: (item) => item.id,
@@ -429,6 +508,30 @@ describe("virtualList", () => {
       await settle();
       expect(el.scrollTop).toBe(scroll);
       expect(row(el, 22).offsetTop).toBe(target.offsetTop + 100);
+    });
+
+    it("anchor.size accounts for a wrap header above the list", async () => {
+      const { div } = bau.tags;
+      const { VirtualList } = virtualList(context, {
+        key: (item) => item.id,
+      });
+      const items = bau.state(
+        Array.from({ length: 40 }, (_, i) => ({ id: `w${i}`, height: 40 }))
+      );
+      const el = mount(
+        VirtualList({
+          items,
+          Item: Message,
+          wrap: (list) => [div({ style: "height: 100px" }, "Header"), list],
+        })
+      );
+      await settle();
+      el.scrollTop = 50;
+      await settle();
+      // Row 0 starts at y=50 inside the viewport (visible below the 100px header)
+      row(el, 1).firstChild.style.height = "80px";
+      await settle();
+      expect(el.scrollTop).toBe(50);
     });
 
     it("without anchor.size, the scroll stays", async () => {
