@@ -56,8 +56,15 @@ let popovers = 0;
 // instance; filter.set(changes) changes some of them.
 export default function (context, options = {}) {
   const { bau, css } = context;
-  const { div, label, span, form, input: inputTag } = bau.tags;
-  const svgTags = bau.tagsNS("http://www.w3.org/2000/svg");
+  const {
+    div,
+    label,
+    span,
+    form,
+    button: buttonTag,
+    input: inputTag,
+  } = bau.tags;
+  const { svg, path } = bau.tagsNS("http://www.w3.org/2000/svg");
   const Input = input(context, { size: "sm" });
   const IconButton = button(context, { size: "sm", variant: "plain" });
   const ClearButton = button(context, {
@@ -91,9 +98,8 @@ export default function (context, options = {}) {
       : `≤ ${format(to)}`;
 
   const className = css`
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
+    /* Its button next to the name of the column, its badge on a line below */
+    display: contents;
     font-weight: normal;
     & > .button {
       padding: 0;
@@ -108,6 +114,38 @@ export default function (context, options = {}) {
       stroke-width: 2;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+    /* A line of its own, aligned like the name */
+    & > .badges {
+      flex-basis: 100%;
+      display: flex;
+    }
+    &.number > .badges {
+      justify-content: flex-end;
+    }
+    & .badge {
+      gap: 0.25rem;
+    }
+    /* The button of a badge removing the filter */
+    & .remove {
+      display: inline-flex;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+    }
+    & .remove:hover {
+      background-color: var(--color-emphasis-200);
+    }
+    & .remove svg {
+      width: 0.875rem;
+      height: 0.875rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
     }
     /* A filter set: its icon in the primary color */
     & > .button[data-active="true"] svg {
@@ -164,10 +202,16 @@ export default function (context, options = {}) {
     }
   `;
 
-  const FilterIcon = () =>
-    svgTags.svg(
+  const RemoveIcon = () =>
+    svg(
       { viewBox: "0 0 24 24", "aria-hidden": "true" },
-      svgTags.path({ d: "M3 4h18l-7 8.5V19l-4 2v-8.5z" })
+      path({ d: "M6 6l12 12M18 6L6 18" })
+    );
+
+  const FilterIcon = () =>
+    svg(
+      { viewBox: "0 0 24 24", "aria-hidden": "true" },
+      path({ d: "M3 4h18l-7 8.5V19l-4 2v-8.5z" })
     );
 
   // The control of a column: its button, its badge, its popover. keys: the
@@ -177,6 +221,9 @@ export default function (context, options = {}) {
     const id = `data-filter-${++popovers}`;
     const values = () => keys.map((key) => filter.values()[key] ?? "");
     const text = () => (values().some(Boolean) ? summary(values()) : "");
+    // The keys removed
+    const clear = () =>
+      filter.set(Object.fromEntries(keys.map((key) => [key, undefined])));
     return span(
       { class: ["data-filter", field.type, className, options.class] },
       IconButton(
@@ -189,7 +236,26 @@ export default function (context, options = {}) {
         },
         FilterIcon()
       ),
-      () => (text() ? Badge({ class: "badge" }, text()) : span()),
+      // The value, and a button removing it
+      () =>
+        text()
+          ? div(
+              { class: "badges" },
+              Badge(
+                { class: "badge" },
+                span(text()),
+                buttonTag(
+                  {
+                    type: "button",
+                    class: "remove",
+                    "aria-label": `Remove the ${field.label} filter`,
+                    onclick: clear,
+                  },
+                  RemoveIcon()
+                )
+              )
+            )
+          : span(),
       div(
         {
           id,
@@ -215,10 +281,7 @@ export default function (context, options = {}) {
                 type: "button",
                 popovertarget: id,
                 popovertargetaction: "hide",
-                onclick: () =>
-                  filter.set(
-                    Object.fromEntries(keys.map((key) => [key, undefined]))
-                  ),
+                onclick: clear,
               },
               "Clear"
             ),

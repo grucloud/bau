@@ -89,6 +89,14 @@ describe("dataTable", () => {
     const status = row.querySelector(".chip");
     expect(status.textContent).toBe("Unpaid");
     expect(status.classList).toContain("danger");
+    // Each value as shown in the title of its cell, read when it is cut
+    expect([...row.children].map((cell) => cell.title)).toEqual([
+      "Acme",
+      "1,250.00",
+      "Dec 15, 2026",
+      "US dollar",
+      "Unpaid",
+    ]);
   });
 
   it("an enum value not in the schema: the value itself", () => {
@@ -99,7 +107,9 @@ describe("dataTable", () => {
         rows: bau.state([{ ...acme, currency: "JPY" }]),
       })
     );
-    expect(cells(el.querySelector("tbody tr"))[3]).toBe("JPY");
+    const cell = el.querySelectorAll("tbody td")[3];
+    expect(cell.textContent).toBe("JPY");
+    expect(cell.title).toBe("JPY");
   });
 
   it("the rows in a state: the body follows them", async () => {
@@ -117,6 +127,50 @@ describe("dataTable", () => {
     expect(empty).toHaveLength(1);
     expect(empty[0].textContent).toBe("No rows");
     expect(empty[0].colSpan).toBe(5);
+  });
+
+  it("renderCell and renderHeader: a cell, a header of their own", async () => {
+    const { a, span, button } = bau.tags;
+    const calls = [];
+    const el = mount(
+      DataTable({
+        label: "Invoices",
+        schema: [
+          {
+            ...schema[0],
+            // The value, in a link to its row
+            renderCell: ({ value, row, field }) => {
+              calls.push(field.name);
+              return a({ href: `/invoices/${row.id}` }, value);
+            },
+            renderHeader: ({ field }) => span({ class: "custom" }, field.label),
+          },
+          schema[1],
+          // Not in the rows: an action
+          {
+            name: "actions",
+            label: "Actions",
+            type: "string",
+            renderCell: ({ row }) => button(`Pay ${row.id}`),
+          },
+        ],
+        rows: bau.state([acme]),
+      })
+    );
+    const row = el.querySelector("tbody tr");
+    const link = row.querySelector("td a");
+    expect(link.textContent).toBe("Acme");
+    expect(link.getAttribute("href")).toBe("/invoices/1");
+    expect(calls).toEqual(["payee"]);
+    // The others by their type
+    expect(cells(row)).toEqual(["Acme", "1,250.00", "Pay 1"]);
+    expect(row.children[2].className).toBe("string");
+    // The title of a cell of its own: its value; none without
+    expect(row.children[0].title).toBe("Acme");
+    expect(row.children[2].hasAttribute("title")).toBe(false);
+    expect(el.querySelector("th .name .custom").textContent).toBe("Pay to");
+    expect(el.querySelectorAll("th")[1].textContent).toBe("Amount");
+    await expectAccessible(el);
   });
 
   it("the language of the browser by default", () => {

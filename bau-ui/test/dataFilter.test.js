@@ -256,6 +256,27 @@ describe("dataFilter", () => {
     expect(popover("amount").matches(":popover-open")).toBe(false);
   });
 
+  it("the × of a badge removes the keys of its field", async () => {
+    const { values, header, badge } = render({
+      "dueDate-from": "2026-12-01",
+      "dueDate-to": "2026-12-31",
+      payee: "acme",
+    });
+    expect(badge("dueDate")).toBe("Dec 1, 2026 – Dec 31, 2026");
+    const remove = header("dueDate").querySelector(".badge button");
+    expect(remove.getAttribute("aria-label")).toBe(
+      "Remove the Due date filter"
+    );
+    remove.click();
+    expect(values.val).toEqual({
+      "dueDate-from": undefined,
+      "dueDate-to": undefined,
+      payee: "acme",
+    });
+    await nextFrame();
+    expect(badge("dueDate")).toBeUndefined();
+  });
+
   it("Apply, or Enter, closes without submitting the page", () => {
     const { button, popover } = render();
     button("payee").click();

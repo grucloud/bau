@@ -33,7 +33,7 @@ and ARIA, and meet WCAG 2.2 AA in light and dark themes. See them in the
 | Avatar, Badge, Chip                            | `avatar`, `badge`, `chip`                                                                |
 | Breadcrumb, Pagination, Stepper                | `breadcrumbs`, `paginationNavigation`, `tablePagination`, `stepper`                      |
 | Table                                          | `tableContainer`                                                                         |
-| Table from columns: TanStack Table, DataTable  | `dataTable`: a schema of fields, string, number, date, enum                              |
+| Table from columns: TanStack Table, DataTable  | `dataTable`: a schema of fields; `renderCell`, `renderHeader` for custom cells           |
 | List, ListItem                                 | `list`                                                                                   |
 | DescriptionList, key value pairs               | `keyValueList`                                                                           |
 | Table of contents, "On this page"              | `tableOfContent`                                                                         |
@@ -104,7 +104,7 @@ These kit components have no bau-ui counterpart: use the platform, or compose ba
 | DateRangePicker                      | two `input`s with `type: "date"`, or two `calendar`s                     |
 | InputOTP, PinInput                   | one `input` with `inputmode: "numeric"`, `autocomplete: "one-time-code"` |
 | Rating                               | a `radioButtonGroup` styled as stars                                     |
-| DataGrid: sort, filter, edit         | `dataTable`, `dataFilter`: rows derived from the filter                  |
+| DataGrid: sort, filter, edit         | `dataTable` (`order`, `widths`), `dataFilter`: filtered rows             |
 | Charts                               | a chart library working on the DOM, in `bauMounted`                      |
 | Rich text editor                     | an editor working on the DOM, in `bauMounted`                            |
 

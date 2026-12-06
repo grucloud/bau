@@ -1,6 +1,7 @@
 declare module "@grucloud/bau-ui/dataTable" {
   type ReadonlyState<T> = import("@grucloud/bau").ReadonlyState<T>;
   type Color = import("../constants").Color;
+  type ChildDom = import("@grucloud/bau").ChildDom;
 
   type FieldBase = {
     // The key of the value in a row
@@ -41,6 +42,13 @@ declare module "@grucloud/bau-ui/dataTable" {
 
   export type Field = FieldBase & {
     filter?: FilterComponent;
+    // The content of a cell, in place of the value shown by its type: a
+    // link, a button. The type still aligns it, the filter still reads the
+    // value. Called for each row, each time the rows change.
+    renderCell?: (props: { value: any; row: Row; field: Field }) => ChildDom;
+    // The content of the header, in place of the label: an icon, a tooltip.
+    // The label still names the filter of the column.
+    renderHeader?: (props: { field: Field }) => ChildDom;
   } & (
       | { type: "string" }
       // Two decimals, aligned to the right

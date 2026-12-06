@@ -3,10 +3,12 @@ import chip from "../chip/chip.js";
 // A table driven by its schema: a header per field, and each value shown
 // according to the type of its field: a string, a number, a date or an enum.
 // A field with a filter, a component of dataFilter, shows it next to its
-// name. With order, the columns are moved by dragging a header onto another,
-// or with Alt and an arrow; order keeps their names, in localStorage or on a
-// server. With widths, a header is resized by dragging its right edge, or
-// with Shift and an arrow; widths keeps them, in pixels.
+// name. renderCell and renderHeader, in a field, show a cell or a header in
+// place of its value or its label. With order, the columns are moved by
+// dragging a header onto another, or with Alt and an arrow; order keeps their
+// names, in localStorage or on a server. With widths, a header is resized by
+// dragging its right edge, or with Shift and an arrow; widths keeps them, in
+// pixels.
 export default function (context, options = {}) {
   const { bau, css } = context;
   const { table, caption, thead, tbody, tr, th, td, time, div, span } =
@@ -39,6 +41,8 @@ export default function (context, options = {}) {
       color: var(--font-color-secondary);
       font-weight: var(--font-weight-semibold);
       white-space: nowrap;
+      /* The names on a line, whether a badge is below them or not */
+      vertical-align: top;
     }
     & td {
       font-size: 0.875rem;
@@ -51,6 +55,7 @@ export default function (context, options = {}) {
     /* The name of a column, and its filter */
     & th > div {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.25rem;
     }
@@ -104,22 +109,50 @@ export default function (context, options = {}) {
     }
   `;
 
-  // The content of a cell, by the type of its field
-  const Value = (field, value) => {
+  // A value as shown, by the type of its field: a number formatted, a date
+  // in the language of the browser, the label of an enum
+  const text = (field, value) => {
     switch (field.type) {
       case "number":
         return numberFormat.format(value);
       case "date":
-        return time({ datetime: value }, dateFormat.format(new Date(value)));
+        return dateFormat.format(new Date(value));
+      case "enum":
+        return (
+          field.values.find((option) => option.value == value)?.label ?? value
+        );
+      default:
+        return String(value);
+    }
+  };
+
+  // The content of a cell, by the type of its field: its text, a date kept
+  // for machines, an enum with a color in a chip
+  const Value = ({ field, value, shown }) => {
+    switch (field.type) {
+      case "date":
+        return time({ datetime: value }, shown);
       case "enum": {
-        const known = field.values.find((option) => option.value == value);
-        return known?.color
-          ? Chip({ color: known.color }, known.label)
-          : known?.label ?? value;
+        const color = field.values.find(
+          (option) => option.value == value
+        )?.color;
+        return color ? Chip({ color }, shown) : shown;
       }
       default:
-        return value;
+        return shown;
     }
+  };
+
+  // A cell: its content, and its value as shown in its title, read when the
+  // column is too narrow for it. No value, an action: no title.
+  const Cell = ({ field, row }) => {
+    const value = row[field.name];
+    const shown = value == null ? "" : text(field, value);
+    return td(
+      { class: field.type, ...(shown ? { title: shown } : {}) },
+      field.renderCell?.({ value, row, field }) ??
+        Value({ field, value, shown })
+    );
   };
 
   // The fields in the order of the columns: the names given first, the
@@ -305,7 +338,7 @@ export default function (context, options = {}) {
                   event.dataTransfer.setData("text/plain", field.name),
               }),
             },
-            field.label
+            field.renderHeader?.({ field }) ?? field.label
           ),
           // The filter of the field: its button, its badge
           field.filter?.({ field, filter }) ?? []
@@ -344,9 +377,7 @@ export default function (context, options = {}) {
             ? rows.val.map((row) =>
                 tr(
                   { "data-id": row.id },
-                  fields().map((field) =>
-                    td({ class: field.type }, Value(field, row[field.name]))
-                  )
+                  fields().map((field) => Cell({ field, row }))
                 )
               )
             : tr(td({ colspan: schema.length, class: "empty" }, "No rows"))

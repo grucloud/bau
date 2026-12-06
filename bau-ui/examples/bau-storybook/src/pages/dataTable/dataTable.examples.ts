@@ -10,6 +10,10 @@ import dataTableFiltered from "./dataTable-example-filtered.ts";
 // @ts-ignore
 import codeExampleFiltered from "./dataTable-example-filtered.ts?raw";
 
+import dataTableCustom from "./dataTable-example-custom.ts";
+// @ts-ignore
+import codeExampleCustom from "./dataTable-example-custom.ts?raw";
+
 import dataTableReordered from "./dataTable-example-reordered.ts";
 // @ts-ignore
 import codeExampleReordered from "./dataTable-example-reordered.ts?raw";
@@ -17,6 +21,10 @@ import codeExampleReordered from "./dataTable-example-reordered.ts?raw";
 import dataTableResized from "./dataTable-example-resized.ts";
 // @ts-ignore
 import codeExampleResized from "./dataTable-example-resized.ts?raw";
+
+import dataTableAll from "./dataTable-example-all.ts";
+// @ts-ignore
+import codeExampleAll from "./dataTable-example-all.ts?raw";
 
 export const dataTableSpec = {
   title: "Data Table",
@@ -41,6 +49,13 @@ export const dataTableSpec = {
       createComponent: dataTableFiltered,
     },
     {
+      title: "Custom cells and headers",
+      description:
+        "renderCell, in a field, shows a cell in place of its value: here the payee in a link, and a Pay button in a column that is not in the rows. renderHeader shows a header in place of its label. The type still aligns the cell, the filter still reads the value.",
+      code: codeExampleCustom,
+      createComponent: dataTableCustom,
+    },
+    {
       title: "Reordered",
       description:
         "With order, a column is moved by dragging its name onto another header, or with Alt and an arrow on a focused header. order keeps the names of the columns: in a state, localStorage or on a server.",
@@ -53,6 +68,13 @@ export const dataTableSpec = {
         "With widths, a column is resized by dragging the right edge of its header, or with Shift and an arrow on a focused header. widths keeps them in pixels, here in localStorage: the columns keep their widths on reload.",
       code: codeExampleResized,
       createComponent: dataTableResized,
+    },
+    {
+      title: "All together",
+      description:
+        "The features together: filters in popovers, columns moved and resized, kept in localStorage, a link in a cell, a note in a header, and a Pay button changing the status of its invoice, the filtered rows following.",
+      code: codeExampleAll,
+      createComponent: dataTableAll,
     },
   ],
 };
