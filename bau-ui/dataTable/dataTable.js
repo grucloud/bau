@@ -3,10 +3,12 @@ import chip from "../chip/chip.js";
 // A table driven by its schema: a header per field, and each value shown
 // according to the type of its field: a string, a number, a date or an enum.
 // A field with a filter, a component of dataFilter, shows it next to its
-// name. With order, the columns are moved by dragging a header onto another,
-// or with Alt and an arrow; order keeps their names, in localStorage or on a
-// server. With widths, a header is resized by dragging its right edge, or
-// with Shift and an arrow; widths keeps them, in pixels.
+// name. renderCell and renderHeader, in a field, show a cell or a header in
+// place of its value or its label. With order, the columns are moved by
+// dragging a header onto another, or with Alt and an arrow; order keeps their
+// names, in localStorage or on a server. With widths, a header is resized by
+// dragging its right edge, or with Shift and an arrow; widths keeps them, in
+// pixels.
 export default function (context, options = {}) {
   const { bau, css } = context;
   const { table, caption, thead, tbody, tr, th, td, time, div, span } =
@@ -308,7 +310,7 @@ export default function (context, options = {}) {
                   event.dataTransfer.setData("text/plain", field.name),
               }),
             },
-            field.label
+            field.renderHeader?.({ field }) ?? field.label
           ),
           // The filter of the field: its button, its badge
           field.filter?.({ field, filter }) ?? []
@@ -348,7 +350,14 @@ export default function (context, options = {}) {
                 tr(
                   { "data-id": row.id },
                   fields().map((field) =>
-                    td({ class: field.type }, Value(field, row[field.name]))
+                    td(
+                      { class: field.type },
+                      field.renderCell?.({
+                        value: row[field.name],
+                        row,
+                        field,
+                      }) ?? Value(field, row[field.name])
+                    )
                   )
                 )
               )
