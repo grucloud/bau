@@ -100,6 +100,9 @@ describe("dataFilter", () => {
     ...schema.map((field) => ({ ...field, filter: filters[field.type] })),
   ];
 
+  // The typing paused: a text filtered
+  const pause = () => new Promise((resolve) => setTimeout(resolve, 350));
+
   const type = (element, value, event = "input") => {
     element.value = value;
     element.dispatchEvent(new Event(event, { bubbles: true }));
@@ -176,6 +179,7 @@ describe("dataFilter", () => {
     type(field("payee"), "acme");
     type(field("amount", "amount-min"), "100");
     type(field("dueDate", "dueDate-to"), "2026-12-31");
+    await pause();
     expect(values.val).toEqual({
       payee: "acme",
       "amount-min": "100",
@@ -195,9 +199,38 @@ describe("dataFilter", () => {
     expect(badge("amount")).toBe("100 – 600");
     // Empty: the key removed
     type(field("payee"), "");
+    await pause();
     expect(values.val.payee).toBeUndefined();
     await nextFrame();
     expect(badge("payee")).toBeUndefined();
+  });
+
+  it("a text: filtered once the typing pauses", async () => {
+    const { changes, field } = render();
+    for (const text of ["a", "ac", "acm", "acme"]) type(field("payee"), text);
+    expect(changes).toEqual([]);
+    await pause();
+    // Once, with the text typed
+    expect(changes).toEqual([{ payee: "acme" }]);
+  });
+
+  it("a text being typed: applied by Enter, dropped by Clear", async () => {
+    const { values, changes, button, popover, field } = render();
+    button("payee").click();
+    type(field("payee"), "acme");
+    const submit = new Event("submit", { cancelable: true });
+    popover("payee").querySelector("form").dispatchEvent(submit);
+    // Now, not after the delay
+    expect(values.val.payee).toBe("acme");
+
+    button("payee").click();
+    type(field("payee"), "globex");
+    popover("payee").querySelector("button[type=button]").click();
+    expect(values.val.payee).toBeUndefined();
+    await pause();
+    // The text typed before Clear: not applied after it
+    expect(values.val.payee).toBeUndefined();
+    expect(changes).toEqual([{ payee: "acme" }, { payee: undefined }]);
   });
 
   it("the same value again: the filter unchanged", () => {

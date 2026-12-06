@@ -196,6 +196,15 @@ test.describe("filtering", () => {
     await expect(badge(page, "Currency")).toHaveCount(0);
   });
 
+  test("a text: filtered once the typing pauses", async ({ page }) => {
+    const payee = await openFilter(page, "Pay to");
+    await payee.getByLabel("Pay to").pressSequentially("umb", { delay: 50 });
+    // Not on each key
+    expect(query(page)).toBe("");
+    await expect.poll(() => query(page)).toBe("?payee=umb");
+    await expect(payees(page)).toHaveText(["Umbrella Office"]);
+  });
+
   test("closed by Escape: the filter stays", async ({ page }) => {
     const amount = await openFilter(page, "Amount");
     await amount.getByLabel("Min").fill("1000");
