@@ -1,4 +1,5 @@
 import chip from "../chip/chip.js";
+import virtualList from "../virtualList/virtualList.js";
 
 // A table driven by its schema: a header per field, and each value shown
 // according to the type of its field: a string, a number, a date or an enum.
@@ -10,7 +11,8 @@ import chip from "../chip/chip.js";
 // dragging its right edge, or with Shift and an arrow; widths keeps them, in
 // pixels. With sort, a click on a name sorts the rows by its column.
 // sort keeps the name of the column, "amount", or "-amount" descending; the
-// rows are sorted with sortRows.
+// rows are sorted with sortRows. The rows in view only are rendered, in the
+// scroll of a virtual list, each measured: hundreds of thousands of rows.
 
 // "amount": ascending; "-amount": descending
 const parseSort = (sort = "") =>
@@ -61,7 +63,7 @@ export const sortRows = ({ schema, rows, sort }) => {
 
 export default function (context, options = {}) {
   const { bau, css } = context;
-  const { table, caption, thead, tbody, tr, th, td, time, div, span, button } =
+  const { table, caption, thead, tr, th, td, time, div, span, button } =
     bau.tags;
   const { svg, path } = bau.tagsNS("http://www.w3.org/2000/svg");
   const Chip = chip(context, { size: "sm", variant: "soft" });
@@ -85,7 +87,7 @@ export default function (context, options = {}) {
       padding: var(--data-table-cell-padding);
     }
     & thead,
-    & tbody tr:not(:last-child) {
+    & tbody tr {
       border-bottom: var(--data-table-border);
     }
     & th {
@@ -128,7 +130,8 @@ export default function (context, options = {}) {
       font: inherit;
       cursor: pointer;
     }
-    /* Its arrow: shown sorted, faint on hover, down descending */
+    /* Its arrow: shown sorted, faint on the hover of its header, down
+       descending */
     & th .sort svg {
       width: 1rem;
       height: 1rem;
@@ -140,11 +143,18 @@ export default function (context, options = {}) {
       opacity: 0;
       transition: opacity 0.2s, transform 0.2s;
     }
-    & th .sort:is(:hover, :focus-visible) svg {
+    & th:hover .sort svg,
+    & th .sort:focus-visible svg {
       opacity: 0.4;
     }
     & th[aria-sort] .sort svg {
       opacity: 1;
+    }
+    /* A touch screen, without hover: the arrows shown */
+    @media (hover: none) {
+      & th .sort svg {
+        opacity: 0.4;
+      }
     }
     & th[aria-sort="descending"] .sort svg {
       transform: rotate(180deg);
@@ -156,19 +166,6 @@ export default function (context, options = {}) {
     & th {
       position: relative;
       text-align: left;
-    }
-    /* Resized: the widths given, the rest cut */
-    &.resized {
-      table-layout: fixed;
-    }
-    /* The widths measured include the padding */
-    &.resized th {
-      box-sizing: border-box;
-    }
-    &.resized :is(th, td) {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     /* The right edge of a header: dragged to resize its column */
     & .resizer {
@@ -182,6 +179,36 @@ export default function (context, options = {}) {
     }
     & .resizer:is(:hover, [data-resizing="true"]) {
       box-shadow: inset -2px 0 var(--color-primary);
+    }
+    /* The rows placed in the scroll of a virtual list: the columns on a
+       grid shared by the header and the rows */
+    display: block;
+    & > :is(caption, thead, tbody) {
+      display: block;
+    }
+    &.data-table tr {
+      display: grid;
+      grid-template-columns: var(--data-table-columns);
+    }
+    & :is(th, td) {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    /* A width given, its padding in it: as wide as its column */
+    & th {
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    /* The names on a line, whether a badge is below them or not */
+    & thead tr {
+      align-items: start;
+    }
+    /* The header stays at the top of the scroll */
+    & thead {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background-color: var(--background-color);
     }
     & .empty {
       text-align: center;
@@ -233,7 +260,8 @@ export default function (context, options = {}) {
     const value = row[field.name];
     const shown = value == null ? "" : text(field, value);
     return td(
-      { class: field.type, ...(shown ? { title: shown } : {}) },
+      // On a grid: a cell for the screen readers still
+      { class: field.type, role: "cell", ...(shown ? { title: shown } : {}) },
       field.renderCell?.({ value, row, field }) ??
         Value({ field, value, shown })
     );
@@ -270,6 +298,19 @@ export default function (context, options = {}) {
         Math.ceil(th.getBoundingClientRect().width),
       ])
     );
+
+  // The scroll of the table: as high as the table, the page's at most
+  const scrollClassName = css`
+    &.data-table-scroll {
+      height: auto;
+      max-height: var(--data-table-height, 70vh);
+    }
+    & > .empty {
+      padding: var(--data-table-cell-padding, 0.75rem);
+      text-align: center;
+      color: var(--font-color-secondary);
+    }
+  `;
 
   const SortIcon = () =>
     svg(
@@ -401,6 +442,8 @@ export default function (context, options = {}) {
           scope: "col",
           class: field.type,
           "data-name": field.name,
+          // On a grid: a header for the screen readers still
+          role: "columnheader",
           ...(sortable(field) && {
             "aria-sort": () => directionOf(field.name),
           }),
@@ -470,42 +513,70 @@ export default function (context, options = {}) {
         widths ? Resizer(field) : []
       );
 
-    return table(
-      {
-        ...props,
-        class: () => [
-          "data-table",
-          className,
-          options.class,
-          props.class,
-          widths && resized() ? "resized" : "",
-        ],
-        // Resized: as wide as its columns
-        ...(widths && {
-          style: () =>
-            resized()
-              ? `width: ${schema.reduce(
-                  (total, field) => total + widthsOf()[field.name],
-                  0
-                )}px`
-              : "",
-        }),
-      },
-      caption(label),
-      // The order changes: the header and the body follow
-      () => thead(tr(fields().map(Header))),
-      // A filter replaces the rows: the body follows
-      () =>
-        tbody(
-          rows.val.length
-            ? rows.val.map((row) =>
-                tr(
-                  { "data-id": row.id },
-                  fields().map((field) => Cell({ field, row }))
-                )
-              )
-            : tr(td({ colspan: schema.length, class: "empty" }, "No rows"))
+    // The widths of the columns on the grid: kept once resized, shared
+    // otherwise
+    const columns = () =>
+      fields()
+        .map((field) =>
+          widths && resized()
+            ? `${widthsOf()[field.name]}px`
+            : "minmax(6rem, 1fr)"
         )
-    );
+        .join(" ");
+
+    // The rows in view only, in the scroll of a virtual list, the table
+    // around them. A row: a cell per column, following the order.
+    const { VirtualList } = virtualList(context);
+    return VirtualList({
+      class: ["data-table-scroll", scrollClassName],
+      variant: "plain",
+      items: rows,
+      // Measured once shown
+      estimatedItemHeight: 48,
+      listTag: "tbody",
+      itemTag: "tr",
+      // Scrolled by the keyboard once focused
+      role: "region",
+      "aria-label": label,
+      rowAttributes: (index, count, row) => ({
+        role: "row",
+        "aria-rowindex": index + 2,
+        "data-id": row.id,
+      }),
+      // The cells of the tr of the list, each following the order
+      Item: (row) =>
+        schema.map((_, index) => () => Cell({ field: fields()[index], row })),
+      wrap: (body) => [
+        table(
+          {
+            ...props,
+            class: ["data-table", className, options.class, props.class],
+            style: () =>
+              [
+                `--data-table-columns: ${columns()}`,
+                // Resized: as wide as its columns
+                widths && resized()
+                  ? `width: ${schema.reduce(
+                      (total, field) => total + widthsOf()[field.name],
+                      0
+                    )}px`
+                  : "",
+              ].join(";"),
+            role: "table",
+            // The rows not rendered counted too, with the header
+            "aria-rowcount": () => rows.val.length + 1,
+          },
+          caption(label),
+          // The order changes: the header follows
+          () =>
+            thead(
+              { role: "rowgroup" },
+              tr({ role: "row", "aria-rowindex": 1 }, fields().map(Header))
+            ),
+          body
+        ),
+        () => (rows.val.length ? span() : div({ class: "empty" }, "No rows")),
+      ],
+    });
   };
 }

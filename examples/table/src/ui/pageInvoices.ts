@@ -13,7 +13,11 @@ import dataTable, {
   type SortSource,
 } from "@grucloud/bau-ui/dataTable";
 import type { AppContext } from "../context";
-import { createInvoiceSchema, invoices } from "../invoices";
+import {
+  createInvoiceSchema,
+  generateInvoices,
+  invoices as sample,
+} from "../invoices";
 import { stored } from "../stored";
 
 export default function pageInvoices(context: AppContext) {
@@ -21,6 +25,9 @@ export default function pageInvoices(context: AppContext) {
   const { main, h1 } = bau.tags;
   const DataTable = dataTable(context);
   const schema = createInvoiceSchema({ filters: dataFilter(context) });
+  // Many invoices, generated, with ?count=500000; the sample otherwise
+  const count = Number(router.location.val.search.count);
+  const invoices = count ? generateInvoices(count) : sample;
 
   // The values of the filters are the query: a link opens the invoices
   // filtered; a change replaces the entry of the history

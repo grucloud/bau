@@ -29,6 +29,39 @@ describe("virtualList", () => {
   const texts = (el) =>
     [...el.querySelectorAll("li")].map((li) => li.textContent);
 
+  it("other tags, attributes, and content around the list: a table", async () => {
+    const { table, thead, tr, th, td } = bau.tags;
+    const { VirtualList } = virtualList(context, { itemHeight: 40 });
+    const items = bau.state(rowsOf(1000));
+    const el = mount(
+      VirtualList({
+        items,
+        Item: (item) => td(item),
+        listTag: "tbody",
+        itemTag: "tr",
+        rowAttributes: (index) => ({ "aria-rowindex": index + 2 }),
+        // A header of 100px above the rows
+        wrap: (body) =>
+          table(
+            { style: "border-spacing: 0" },
+            thead(tr({ style: "height: 100px" }, th("Name"))),
+            body
+          ),
+      })
+    );
+    await nextFrame();
+    const rows = [...el.querySelectorAll("tbody > tr")];
+    expect(rows[0].getAttribute("aria-rowindex")).toBe("2");
+    expect(rows[0].hasAttribute("aria-posinset")).toBe(false);
+    expect(rows[0].textContent).toBe("row 0");
+    // 320px of rows from the top of the list, 5 after
+    expect(rows.length).toBe(13);
+    // Scrolled past the header: the rows from there
+    el.scrollTop = 100 + 40 * 50;
+    el.dispatchEvent(new Event("scroll"));
+    expect(el.querySelector("tbody > tr").textContent).toBe("row 45");
+  });
+
   it("renders only the rows in view, and a few around", async () => {
     const items = bau.state(rowsOf(10000));
     const el = mount(

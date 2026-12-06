@@ -3,6 +3,13 @@ import { describe, it, expect } from "vitest";
 import dataTable, { sortRows } from "../dataTable";
 import { context, mount, nextFrame, expectAccessible } from "./helpers";
 
+// The table in the scroll, once its rows are rendered
+const mountTable = async (scroll) => {
+  mount(scroll);
+  await nextFrame();
+  return scroll.querySelector("table");
+};
+
 describe("dataTable", () => {
   const { bau } = context;
   const DataTable = dataTable(context, { locale: "en-US", class: "invoices" });
@@ -40,7 +47,7 @@ describe("dataTable", () => {
     [...row.querySelectorAll("td")].map((cell) => cell.textContent);
 
   it("a header per field, in the order of the schema", async () => {
-    const el = mount(
+    const el = await mountTable(
       DataTable({
         id: "invoices",
         label: "Invoices",
@@ -67,8 +74,8 @@ describe("dataTable", () => {
     await expectAccessible(el);
   });
 
-  it("each value shown by the type of its field", () => {
-    const el = mount(
+  it("each value shown by the type of its field", async () => {
+    const el = await mountTable(
       DataTable({ label: "Invoices", schema, rows: bau.state([acme]) })
     );
     const row = el.querySelector("tbody tr");
@@ -99,8 +106,8 @@ describe("dataTable", () => {
     ]);
   });
 
-  it("an enum value not in the schema: the value itself", () => {
-    const el = mount(
+  it("an enum value not in the schema: the value itself", async () => {
+    const el = await mountTable(
       DataTable({
         label: "Invoices",
         schema,
@@ -114,25 +121,25 @@ describe("dataTable", () => {
 
   it("the rows in a state: the body follows them", async () => {
     const rows = bau.state([acme]);
-    const el = mount(DataTable({ label: "Invoices", schema, rows }));
+    const el = await mountTable(DataTable({ label: "Invoices", schema, rows }));
     rows.val = [acme, { ...acme, id: "2", payee: "Globex", status: "paid" }];
     await nextFrame();
     const body = el.querySelectorAll("tbody tr");
     expect(body).toHaveLength(2);
     expect(cells(body[1])[0]).toBe("Globex");
-    // None: a line tells it
+    // None: a line under the table tells it
     rows.val = [];
     await nextFrame();
-    const empty = el.querySelectorAll("tbody td");
-    expect(empty).toHaveLength(1);
-    expect(empty[0].textContent).toBe("No rows");
-    expect(empty[0].colSpan).toBe(5);
+    expect(el.querySelectorAll("tbody tr")).toHaveLength(0);
+    expect(el.parentElement.querySelector(".empty").textContent).toBe(
+      "No rows"
+    );
   });
 
   it("renderCell and renderHeader: a cell, a header of their own", async () => {
     const { a, span, button } = bau.tags;
     const calls = [];
-    const el = mount(
+    const el = await mountTable(
       DataTable({
         label: "Invoices",
         schema: [
@@ -173,9 +180,9 @@ describe("dataTable", () => {
     await expectAccessible(el);
   });
 
-  it("the language of the browser by default", () => {
+  it("the language of the browser by default", async () => {
     const Table = dataTable(context);
-    const el = mount(
+    const el = await mountTable(
       Table({
         label: "Invoices",
         schema: [{ name: "amount", label: "Amount", type: "number" }],
@@ -206,9 +213,9 @@ describe("dataTable", () => {
   const header = (el, name) => el.querySelector(`th[data-name="${name}"]`);
 
   describe("the order of the columns", () => {
-    const render = (initial = []) => {
+    const render = async (initial = []) => {
       const order = source(initial);
-      const el = mount(
+      const el = await mountTable(
         DataTable({ label: "Invoices", schema, rows: bau.state([acme]), order })
       );
       return { order, el };
@@ -233,9 +240,9 @@ describe("dataTable", () => {
       };
     };
 
-    it("the names given first, the others after, in the order of the schema", () => {
+    it("the names given first, the others after, in the order of the schema", async () => {
       // A name not in the schema: skipped
-      const { el } = render(["status", "gone", "amount"]);
+      const { el } = await render(["status", "gone", "amount"]);
       expect(names(el)).toEqual([
         "status",
         "amount",
@@ -253,7 +260,7 @@ describe("dataTable", () => {
     });
 
     it("a header dragged onto another: the column moved", async () => {
-      const { order, el } = render();
+      const { order, el } = await render();
       const { over, leave, drop } = drag({ el, from: "status", to: "amount" });
       expect(over().defaultPrevented).toBe(true);
       await nextFrame();
@@ -272,8 +279,8 @@ describe("dataTable", () => {
       expect(header(el, "amount").dataset.over).toBe("false");
     });
 
-    it("dropped on itself, or something else: nothing moves", () => {
-      const { order, el } = render();
+    it("dropped on itself, or something else: nothing moves", async () => {
+      const { order, el } = await render();
       drag({ el, from: "amount", to: "amount" }).drop();
       // Not a header: no name
       header(el, "payee").dispatchEvent(
@@ -283,7 +290,7 @@ describe("dataTable", () => {
     });
 
     it("Alt and an arrow move the focused header", async () => {
-      const { order, el } = render();
+      const { order, el } = await render();
       const key = (name, init) =>
         header(el, name).dispatchEvent(
           new KeyboardEvent("keydown", {
@@ -325,9 +332,9 @@ describe("dataTable", () => {
   });
 
   describe("the widths of the columns", () => {
-    const render = (initial = {}) => {
+    const render = async (initial = {}) => {
       const widths = source(initial);
-      const el = mount(
+      const el = await mountTable(
         DataTable({
           label: "Invoices",
           schema,
@@ -342,7 +349,7 @@ describe("dataTable", () => {
       Math.round(element.getBoundingClientRect().width);
 
     it("no widths: the widths of the content", async () => {
-      const { el, resizer } = render();
+      const { el, resizer } = await render();
       expect(el.classList).not.toContain("resized");
       expect(el.style.width).toBe("");
       expect(header(el, "payee").style.width).toBe("");
@@ -356,8 +363,8 @@ describe("dataTable", () => {
       await expectAccessible(el);
     });
 
-    it("with an order: both shortcuts", () => {
-      const el = mount(
+    it("with an order: both shortcuts", async () => {
+      const el = await mountTable(
         DataTable({
           label: "Invoices",
           schema,
@@ -371,21 +378,23 @@ describe("dataTable", () => {
       );
     });
 
-    it("the widths given: the table as wide as its columns", () => {
-      const { el, resizer } = render({
+    it("the widths given: the table as wide as its columns", async () => {
+      const { el, resizer } = await render({
         payee: 200,
         amount: 100,
         dueDate: 120,
         currency: 100,
         status: 80,
       });
-      expect(el.classList).toContain("resized");
+      expect(el.style.getPropertyValue("--data-table-columns")).toBe(
+        "200px 100px 120px 100px 80px"
+      );
       expect(width(el)).toBe(600);
       expect(width(header(el, "payee"))).toBe(200);
     });
 
     it("the edge of a header dragged: its column resized, kept once dropped", async () => {
-      const { widths, el, resizer } = render();
+      const { widths, el, resizer } = await render();
       const before = [...el.querySelectorAll("thead th")].map((th) =>
         Math.ceil(th.getBoundingClientRect().width)
       );
@@ -427,7 +436,7 @@ describe("dataTable", () => {
     });
 
     it("Shift and an arrow resize the focused header", async () => {
-      const { widths, el } = render();
+      const { widths, el } = await render();
       const key = (init, target = header(el, "payee")) =>
         target.dispatchEvent(
           new KeyboardEvent("keydown", {
@@ -514,31 +523,31 @@ describe("sortRows", () => {
   ];
   const ids = (sort) => sortRows({ schema, rows, sort }).map(({ id }) => id);
 
-  it("not sorted, or by a column not in the schema: the rows as they are", () => {
+  it("not sorted, or by a column not in the schema: the rows as they are", async () => {
     expect(sortRows({ schema, rows })).toBe(rows);
     expect(sortRows({ schema, rows, sort: "gone" })).toBe(rows);
   });
 
-  it("numbers, ascending or descending; no value last", () => {
+  it("numbers, ascending or descending; no value last", async () => {
     expect(ids("amount")).toEqual(["3", "1", "4", "2"]);
     expect(ids("-amount")).toEqual(["4", "1", "3", "2"]);
   });
 
-  it("texts in the order of the language, whatever the case", () => {
+  it("texts in the order of the language, whatever the case", async () => {
     expect(ids("payee")).toEqual(["3", "2", "1", "4"]);
     expect(ids("-payee")).toEqual(["1", "2", "3", "4"]);
   });
 
-  it("dates; the same date in the order of the rows", () => {
+  it("dates; the same date in the order of the rows", async () => {
     expect(ids("dueDate")).toEqual(["2", "1", "3", "4"]);
     expect(ids("-dueDate")).toEqual(["4", "1", "3", "2"]);
   });
 
-  it("an enum in the order of its values", () => {
+  it("an enum in the order of its values", async () => {
     expect(ids("status")).toEqual(["2", "4", "1", "3"]);
   });
 
-  it("a new array: the rows given unchanged", () => {
+  it("a new array: the rows given unchanged", async () => {
     const before = [...rows];
     sortRows({ schema, rows, sort: "amount" });
     expect(rows).toEqual(before);
@@ -565,8 +574,8 @@ describe("dataTable sorted", () => {
   ]);
   const header = (el, name) => el.querySelector(`th[data-name="${name}"]`);
 
-  it("without sort: the names are not buttons", () => {
-    const el = mount(DataTable({ label: "Invoices", schema, rows }));
+  it("without sort: the names are not buttons", async () => {
+    const el = await mountTable(DataTable({ label: "Invoices", schema, rows }));
     expect(el.querySelector("button.sort")).toBeNull();
     expect(header(el, "amount").hasAttribute("aria-sort")).toBe(false);
   });
@@ -581,7 +590,9 @@ describe("dataTable sorted", () => {
         value.val = next;
       },
     };
-    const el = mount(DataTable({ label: "Invoices", schema, rows, sort }));
+    const el = await mountTable(
+      DataTable({ label: "Invoices", schema, rows, sort })
+    );
     const amount = header(el, "amount").querySelector("button.sort");
     expect(amount.type).toBe("button");
     expect(amount.textContent).toBe("Amount");
@@ -608,5 +619,99 @@ describe("dataTable sorted", () => {
     header(el, "payee").querySelector("button.sort").click();
     expect(sets).toEqual(["amount", "-amount", undefined, "payee"]);
     await expectAccessible(el);
+  });
+});
+
+describe("dataTable, the rows in view only", () => {
+  const { bau } = context;
+  const DataTable = dataTable(context, { locale: "en-US" });
+  const schema = [
+    { name: "payee", label: "Pay to", type: "string" },
+    { name: "amount", label: "Amount", type: "number" },
+  ];
+  const invoices = (count) =>
+    Array.from({ length: count }, (_, index) => ({
+      id: `${index}`,
+      payee: `Payee ${index}`,
+      amount: index,
+    }));
+  const texts = (el) =>
+    [...el.querySelectorAll("tbody tr")].map(
+      (row) => row.querySelector("td").textContent
+    );
+
+  it("the rows in view only, a table for the screen readers", async () => {
+    const rows = bau.state(invoices(10000));
+    const el = mount(
+      DataTable({ label: "Invoices", schema, rows, rowHeight: 40 })
+    );
+    await nextFrame();
+    const table = el.querySelector("table");
+    expect(el.classList).toContain("data-table-scroll");
+    // A region scrolled by the keyboard
+    expect(el.getAttribute("role")).toBe("region");
+    expect(el.getAttribute("aria-label")).toBe("Invoices");
+    expect(el.tabIndex).toBe(0);
+    expect(table.getAttribute("role")).toBe("table");
+    expect(table.getAttribute("aria-rowcount")).toBe("10001");
+    expect(table.style.getPropertyValue("--data-table-columns")).toBe(
+      "minmax(6rem, 1fr) minmax(6rem, 1fr)"
+    );
+    expect(el.querySelector("thead tr").getAttribute("aria-rowindex")).toBe(
+      "1"
+    );
+    expect(el.querySelector("th").getAttribute("role")).toBe("columnheader");
+    const first = el.querySelector("tbody tr");
+    expect(first.getAttribute("role")).toBe("row");
+    expect(first.getAttribute("aria-rowindex")).toBe("2");
+    expect(first.querySelector("td").getAttribute("role")).toBe("cell");
+    expect(el.querySelectorAll("tbody tr").length).toBeLessThan(40);
+    expect(texts(el)[0]).toBe("Payee 0");
+    // The header and the rows on the same columns
+    const [header] = el.querySelectorAll("th");
+    expect(header.getBoundingClientRect().width).toBeCloseTo(
+      first.querySelector("td").getBoundingClientRect().width,
+      0
+    );
+    await expectAccessible(el);
+
+    // Filtered: the rows follow
+    rows.val = invoices(10000).filter(({ amount }) => amount % 2);
+    await nextFrame();
+    await nextFrame();
+    expect(table.getAttribute("aria-rowcount")).toBe("5001");
+    expect(texts(el)[0]).toBe("Payee 1");
+    // None: a line tells it
+    rows.val = [];
+    await nextFrame();
+    expect(el.querySelector(".empty").textContent).toBe("No rows");
+  });
+
+  it("the columns moved and resized: the rows follow", async () => {
+    const names = bau.state([]);
+    const order = { values: () => names.val, set: (v) => (names.val = v) };
+    const sizes = bau.state({ payee: 200, amount: 100 });
+    const widths = { values: () => sizes.val, set: (v) => (sizes.val = v) };
+    const el = mount(
+      DataTable({
+        label: "Invoices",
+        schema,
+        rows: bau.state(invoices(100)),
+        rowHeight: 40,
+        order,
+        widths,
+      })
+    );
+    await nextFrame();
+    const table = el.querySelector("table");
+    expect(table.style.getPropertyValue("--data-table-columns")).toBe(
+      "200px 100px"
+    );
+    names.val = ["amount", "payee"];
+    await nextFrame();
+    expect(texts(el)[0]).toBe("0.00");
+    expect(table.style.getPropertyValue("--data-table-columns")).toBe(
+      "100px 200px"
+    );
   });
 });

@@ -258,7 +258,10 @@ test.describe("filtering", () => {
 
   test("no rows: the table tells it", async ({ page }) => {
     await page.goto("?status=paid&currency=GBP");
-    await expect(page.locator("tbody td")).toHaveText("No rows");
+    await expect(page.locator("tbody tr")).toHaveCount(0);
+    await expect(page.locator(".data-table-scroll > .empty")).toHaveText(
+      "No rows"
+    );
   });
 });
 
@@ -504,5 +507,38 @@ test.describe("sorting", () => {
     await status.getByLabel("Paid", { exact: true }).uncheck();
     await expect(payees(page)).toHaveText(["Initech Software", "Acme Hosting"]);
     expect(query(page)).toBe("?status=unpaid&sort=-dueDate");
+  });
+});
+
+test.describe("many invoices, the rows in view only", () => {
+  test("50,000 invoices: sorted, filtered, scrolled", async ({ page }) => {
+    await page.goto("?count=50000");
+    const table = page.getByRole("table", { name: "Invoices to pay" });
+    await expect(table).toHaveAttribute("aria-rowcount", "50001");
+    // A few rows in the page, not 50,000
+    expect(await page.locator("tbody tr").count()).toBeLessThan(40);
+    await expect(
+      page.locator("tbody tr").first().getByRole("cell").first()
+    ).toHaveText("Acme Hosting 1");
+
+    await page.getByRole("button", { name: "Amount", exact: true }).click();
+    await page.getByRole("button", { name: "Amount", exact: true }).click();
+    await expect(
+      page.locator("tbody tr").first().getByRole("cell").nth(1)
+    ).toHaveText("9,999.70");
+
+    const status = await openFilter(page, "Status");
+    await status.getByLabel("Processing", { exact: true }).check();
+    await page.keyboard.press("Escape");
+    await expect(table).toHaveAttribute("aria-rowcount", "16667");
+    await expect(
+      page.locator("tbody tr").first().getByRole("cell").last()
+    ).toHaveText("Processing");
+
+    // The last rows, once scrolled to the end
+    await page
+      .getByRole("region", { name: "Invoices to pay" })
+      .evaluate((scroll) => (scroll.scrollTop = scroll.scrollHeight));
+    await expect(page.locator('tbody tr[aria-rowindex="16667"]')).toBeVisible();
   });
 });

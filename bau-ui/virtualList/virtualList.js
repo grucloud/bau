@@ -1,6 +1,6 @@
 export default function (context, options = {}) {
   const { bau, css, window } = context;
-  const { div, ul, li } = bau.tags;
+  const { div } = bau.tags;
 
   const className = css`
     display: block;
@@ -15,7 +15,8 @@ export default function (context, options = {}) {
     &.solid {
       background-color: var(--accent-lightest);
     }
-    & > ul {
+    /* The list: a ul, or the tbody of a table */
+    & .virtualList-items {
       position: relative;
       list-style: none;
       margin: 0;
@@ -24,7 +25,7 @@ export default function (context, options = {}) {
          end of the scroll */
       overflow: clip;
     }
-    & > ul > li {
+    & .virtualList-items > * {
       position: absolute;
       left: 0;
       right: 0;
@@ -44,6 +45,13 @@ export default function (context, options = {}) {
   const MAX_HEIGHT = 15_000_000;
   // An object read from a state is a proxy: the object itself, to compare
   const toRaw = (item) => item?._bauRaw ?? item;
+  // The position of a row in a list, for the screen readers
+  const listPosition = (index, count) => ({
+    "aria-posinset": index + 1,
+    "aria-setsize": count,
+  });
+  // The list alone in the scroll
+  const alone = (list) => list;
 
   // The control of the list, returned with the component: one list per
   // factory, the last one created. Where it is scrolled: states the page
@@ -82,7 +90,7 @@ export default function (context, options = {}) {
 
   // Where the list is scrolled to show the target
   const topOfTarget = () => {
-    const { element, topOf, heightAt, scale } = list;
+    const { element, topOf, heightAt, scale, listTop } = list;
     const { index, align, offset } = target;
     const { clientHeight, scrollHeight } = element;
     return Math.max(
@@ -90,7 +98,8 @@ export default function (context, options = {}) {
       Math.min(
         scrollHeight - clientHeight,
         (topOf(index) - align * (clientHeight - heightAt(index)) - offset) /
-          scale()
+          scale() +
+          listTop()
       )
     );
   };
@@ -127,9 +136,27 @@ export default function (context, options = {}) {
     onStartReached,
     // How near: a fraction of the height of the view
     reachedThreshold = options.reachedThreshold ?? 0.5,
+    // The tags of the list and of its rows: a tbody and its tr
+    listTag = "ul",
+    itemTag = "li",
+    // The attributes of a row at index, of count, given its item: its
+    // position, aria-rowindex and its id in a table
+    rowAttributes = listPosition,
+    // The content of the scroll around the list: a table, with its header
+    wrap = alone,
     ...props
   }) {
     const fixed = itemHeight != null;
+    const List = bau.tags[listTag];
+    const Row = bau.tags[itemTag];
+    // From the top of the scroll to the top of the list: a header above it
+    const listTop = () =>
+      wrap === alone
+        ? 0
+        : listEl.getBoundingClientRect().top -
+          element.getBoundingClientRect().top -
+          element.clientTop +
+          element.scrollTop;
     const {
       size: anchorSize = true,
       data: anchorData = false,
@@ -259,13 +286,12 @@ export default function (context, options = {}) {
         row.top = top;
         row.element.style.top = `${top}px`;
       }
-      if (row.index !== index) {
+      if (row.index !== index || row.size !== count) {
         row.index = index;
-        row.element.setAttribute("aria-posinset", index + 1);
-      }
-      if (row.size !== count) {
         row.size = count;
-        row.element.setAttribute("aria-setsize", count);
+        const attributes = rowAttributes(index, count, row.item);
+        for (const name in attributes)
+          row.element.setAttribute(name, attributes[name]);
       }
     };
 
@@ -315,8 +341,10 @@ export default function (context, options = {}) {
       scrollOffset.val = top;
       isAtStart.val = scrollTop <= 0;
       isAtEnd.val = atEnd;
-      const first = indexAt(top);
-      const last = indexAt(top + clientHeight) + 1;
+      // The rows of the list in view, below what is above it
+      const inList = Math.max(0, top - listTop());
+      const first = indexAt(inList);
+      const last = indexAt(inList + clientHeight) + 1;
       if (anchorData && first < count) {
         anchorKey = keyAt(first);
         anchorDistance = topOf(first) - top;
@@ -340,7 +368,7 @@ export default function (context, options = {}) {
         if (!row || toRaw(row.item) !== toRaw(item)) {
           // New, or its item replaced: a new element
           row?.element.remove();
-          const rowEl = li(
+          const rowEl = Row(
             fixed ? { style: `height: ${itemHeight}px` } : {},
             Item(item, index)
           );
@@ -411,7 +439,8 @@ export default function (context, options = {}) {
       render(true);
     };
 
-    const listEl = ul({
+    const listEl = List({
+      class: "virtualList-items",
       // Follows the items: their number sets the height, and the rows in
       // view are rendered again once the update is done, outside of it: the
       // items read by Item do not subscribe this binding
@@ -453,7 +482,7 @@ export default function (context, options = {}) {
           rowObserver?.disconnect();
         },
       },
-      listEl
+      wrap(listEl)
     );
 
     // A smooth scroll is done once there: the end of an earlier scroll, an
@@ -472,7 +501,7 @@ export default function (context, options = {}) {
     for (const type of ["wheel", "touchstart", "pointerdown", "keydown"])
       element.addEventListener(type, stop, { passive: true });
 
-    list = { element, topOf, heightAt, scale, render, stopFollowing };
+    list = { element, topOf, heightAt, scale, render, stopFollowing, listTop };
     return element;
   }
 

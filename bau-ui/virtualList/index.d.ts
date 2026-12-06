@@ -30,6 +30,19 @@ declare module "@grucloud/bau-ui/virtualList" {
     onStartReached?: () => void;
     // How near, a fraction of the height of the view; 0.5 by default
     reachedThreshold?: number;
+    // The tags of the list and of its rows, "ul" and "li" by default:
+    // "tbody" and "tr" in a table
+    listTag?: string;
+    itemTag?: string;
+    // The attributes of a row at index, of count, given its item;
+    // aria-posinset and aria-setsize by default
+    rowAttributes?: (
+      index: number,
+      count: number,
+      item: T
+    ) => Record<string, string | number>;
+    // The content of the scroll around the list: a table with its header
+    wrap?: (list: HTMLElement) => import("@grucloud/bau").ChildDom;
   } & DefaultDesignProps &
     import("@grucloud/bau").PropsAll<HTMLDivElement>;
 
