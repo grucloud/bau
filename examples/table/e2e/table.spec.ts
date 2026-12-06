@@ -225,6 +225,28 @@ test.describe("filtering", () => {
     await expect(reopened.getByLabel("Min")).toHaveValue("");
   });
 
+  test("a badge below the name of its column, its × removes the filter", async ({
+    page,
+  }) => {
+    await page.goto("?status=paid&amount-min=1000&amount-max=20000");
+    const name = page
+      .locator("thead th", { hasText: "Amount" })
+      .locator(".name");
+    const nameBox = (await name.boundingBox())!;
+    const badgeBox = (await badge(page, "Amount").boundingBox())!;
+    expect(badgeBox.y).toBeGreaterThanOrEqual(nameBox.y + nameBox.height);
+    await page
+      .getByRole("button", { name: "Remove the Amount filter" })
+      .click();
+    await expect(badge(page, "Amount")).toHaveCount(0);
+    await expect(badge(page, "Status")).toHaveText("Paid");
+    expect(query(page)).toBe("?status=paid");
+    await expect(payees(page)).toHaveText([
+      "Northwind Supplies",
+      "Umbrella Office",
+    ]);
+  });
+
   test("no rows: the table tells it", async ({ page }) => {
     await page.goto("?status=paid&currency=GBP");
     await expect(page.locator("tbody td")).toHaveText("No rows");

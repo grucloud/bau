@@ -39,6 +39,8 @@ export default function (context, options = {}) {
       color: var(--font-color-secondary);
       font-weight: var(--font-weight-semibold);
       white-space: nowrap;
+      /* The names on a line, whether a badge is below them or not */
+      vertical-align: top;
     }
     & td {
       font-size: 0.875rem;
@@ -51,6 +53,7 @@ export default function (context, options = {}) {
     /* The name of a column, and its filter */
     & th > div {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.25rem;
     }
