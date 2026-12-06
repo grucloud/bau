@@ -151,6 +151,25 @@ export default function (context, options = {}) {
     & > .button[data-active="true"] svg {
       stroke: var(--color-primary);
     }
+    /* Its icon, like the arrow of a sort: faint on the hover of its header
+       or its focus, shown once set or open; always on a touch screen */
+    & > .button svg {
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    & > .button:is(:hover, :focus-visible) svg,
+    :where(th:hover) & > .button svg {
+      opacity: 0.4;
+    }
+    & > .button[data-active="true"] svg,
+    &:has(> :popover-open) > .button svg {
+      opacity: 1;
+    }
+    @media (hover: none) {
+      & > .button svg {
+        opacity: 1;
+      }
+    }
     & > [popover] {
       /* Above its button: the rows stay in view; below, without room */
       position-area: top span-right;

@@ -87,3 +87,23 @@ export const invoices: Invoice[] = [
     status: "paid",
   },
 ];
+
+// count invoices, the same each time, to try the table with many rows:
+// ?count=500000
+export const generateInvoices = (count: number): Invoice[] => {
+  const payees = invoices.map(({ payee }) => payee);
+  const currencies: Invoice["currency"][] = ["USD", "EUR", "GBP"];
+  const statuses: Invoice["status"][] = ["paid", "processing", "unpaid"];
+  const day = 24 * 60 * 60 * 1000;
+  const start = Date.UTC(2026, 0, 1);
+  return Array.from({ length: count }, (_, index) => ({
+    id: `INV-${index + 1}`,
+    payee: `${payees[index % payees.length]} ${index + 1}`,
+    amount: ((index * 7919) % 100000) / 10,
+    currency: currencies[index % 3],
+    dueDate: new Date(start + ((index * 37) % 730) * day)
+      .toISOString()
+      .slice(0, 10),
+    status: statuses[(index * 5) % 3],
+  }));
+};
