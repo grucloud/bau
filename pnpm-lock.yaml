@@ -1721,6 +1721,34 @@ importers:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@1.21.7)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
 
+  examples/table:
+    dependencies:
+      '@grucloud/bau':
+        specifier: ^0.304.0
+        version: link:../../bau
+      '@grucloud/bau-css':
+        specifier: ^0.304.0
+        version: link:../../bau-css
+      '@grucloud/bau-router':
+        specifier: ^0.304.0
+        version: link:../../bau-router
+      '@grucloud/bau-ui':
+        specifier: ^0.304.0
+        version: link:../../bau-ui
+    devDependencies:
+      '@playwright/test':
+        specifier: 1.65.1
+        version: 1.65.1
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
+      typescript:
+        specifier: ^5.0.2
+        version: 5.9.3
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@1.21.7)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
+
   examples/todo-minimal:
     dependencies:
       '@grucloud/bau':
