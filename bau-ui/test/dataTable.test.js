@@ -194,6 +194,25 @@ describe("dataTable", () => {
     );
   });
 
+  it("an invalid or empty date cell does not break row rendering", async () => {
+    const el = await mountTable(
+      DataTable({
+        label: "Invoices",
+        schema,
+        rows: bau.state([
+          { ...acme, dueDate: "" },
+          { ...acme, id: "2", payee: "Globex", dueDate: "2026-12-20" },
+        ]),
+      })
+    );
+    const body = el.querySelectorAll("tbody tr");
+    expect(body).toHaveLength(2);
+    expect(cells(body[0])).toHaveLength(5);
+    expect(cells(body[0])[4]).toBe("Unpaid");
+    expect(cells(body[1])[0]).toBe("Globex");
+    expect(cells(body[1])[2]).toBe("Dec 20, 2026");
+  });
+
   // Where the order, or the widths, are kept: a state here
   const source = (initial) => {
     const state = bau.state(initial);
@@ -287,6 +306,27 @@ describe("dataTable", () => {
         new DragEvent("drop", { dataTransfer: new DataTransfer() })
       );
       expect(order.sets).toEqual([]);
+    });
+
+    it("dragging over a child inside a header keeps the drop target highlight", async () => {
+      const { el } = await render();
+      const target = header(el, "amount");
+      drag({ el, from: "status", to: "amount" }).over();
+      await nextFrame();
+      expect(target.dataset.over).toBe("true");
+      target.dispatchEvent(
+        new DragEvent("dragleave", {
+          bubbles: true,
+          relatedTarget: target.querySelector(".name"),
+        })
+      );
+      await nextFrame();
+      expect(target.dataset.over).toBe("true");
+      header(el, "status")
+        .querySelector(".name")
+        .dispatchEvent(new DragEvent("dragend", { bubbles: true }));
+      await nextFrame();
+      expect(target.dataset.over).toBe("false");
     });
 
     it("Alt and an arrow move the focused header", async () => {
@@ -473,6 +513,31 @@ describe("dataTable", () => {
         Math.round(header(el, "payee").getBoundingClientRect().width)
       ).toBe(shown - 16);
     });
+
+    it("a cancelled pointer resize clears the resizing state", async () => {
+      const { widths, el, resizer } = await render();
+      const before = width(header(el, "payee"));
+      resizer("payee").setPointerCapture = () => {};
+      const pointer = (type, clientX) =>
+        resizer("payee").dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: 1,
+            clientX,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+      pointer("pointerdown", 100);
+      await nextFrame();
+      expect(resizer("payee").dataset.resizing).toBe("true");
+      pointer("pointercancel", 120);
+      await nextFrame();
+      expect(resizer("payee").dataset.resizing).toBe("false");
+      pointer("pointermove", 200);
+      await nextFrame();
+      expect(widths.sets).toEqual([]);
+      expect(width(header(el, "payee"))).toBe(before);
+    });
   });
 });
 
@@ -525,6 +590,7 @@ describe("sortRows", () => {
 
   it("not sorted, or by a column not in the schema: the rows as they are", async () => {
     expect(sortRows({ schema, rows })).toBe(rows);
+    expect(sortRows({ schema, rows, sort: null })).toBe(rows);
     expect(sortRows({ schema, rows, sort: "gone" })).toBe(rows);
   });
 
@@ -545,6 +611,13 @@ describe("sortRows", () => {
 
   it("an enum in the order of its values", async () => {
     expect(ids("status")).toEqual(["2", "4", "1", "3"]);
+    const withUnknown = [
+      ...rows,
+      { id: "5", payee: "Other", amount: 10, dueDate: "2026-12-10", status: "pending" },
+    ];
+    expect(
+      sortRows({ schema, rows: withUnknown, sort: "status" }).map(({ id }) => id)
+    ).toEqual(["2", "4", "1", "3", "5"]);
   });
 
   it("a new array: the rows given unchanged", async () => {
@@ -712,6 +785,40 @@ describe("dataTable, the rows in view only", () => {
     expect(texts(el)[0]).toBe("0.00");
     expect(table.style.getPropertyValue("--data-table-columns")).toBe(
       "100px 200px"
+    );
+  });
+
+  it("horizontal overflow keeps body cells unclipped beneath scrolled headers", async () => {
+    const { div } = bau.tags;
+    const wideSchema = [
+      { name: "payee", label: "Pay to", type: "string" },
+      { name: "amount", label: "Amount", type: "number" },
+      { name: "dueDate", label: "Due date", type: "date" },
+      { name: "currency", label: "Currency", type: "string" },
+      { name: "status", label: "Status", type: "string" },
+    ];
+    const scroll = DataTable({
+      label: "Invoices",
+      schema: wideSchema,
+      rows: bau.state([
+        {
+          id: "1",
+          payee: "Acme",
+          amount: 1250,
+          dueDate: "2026-12-15",
+          currency: "USD",
+          status: "Unpaid",
+        },
+      ]),
+    });
+    mount(div({ style: "width: 300px" }, scroll));
+    await nextFrame();
+    scroll.scrollLeft = scroll.scrollWidth;
+    await nextFrame();
+    const tbody = scroll.querySelector("tbody");
+    const lastCell = scroll.querySelector("tbody tr td:last-child");
+    expect(tbody.getBoundingClientRect().right).toBeGreaterThanOrEqual(
+      lastCell.getBoundingClientRect().right - 1
     );
   });
 });
