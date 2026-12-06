@@ -8,11 +8,62 @@ import chip from "../chip/chip.js";
 // dragging a header onto another, or with Alt and an arrow; order keeps their
 // names, in localStorage or on a server. With widths, a header is resized by
 // dragging its right edge, or with Shift and an arrow; widths keeps them, in
-// pixels.
+// pixels. With sort, a click on a name sorts the rows by its column.
+// sort keeps the name of the column, "amount", or "-amount" descending; the
+// rows are sorted with sortRows.
+
+// "amount": ascending; "-amount": descending
+const parseSort = (sort = "") =>
+  sort.startsWith("-")
+    ? { name: sort.slice(1), descending: true }
+    : { name: sort, descending: false };
+
+// Texts in the order of the language, "INV-2" before "INV-10"
+const collator = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: "base",
+});
+
+// Two values of a field, by its type: numbers, ISO dates, texts, the values
+// of an enum in the order of the schema
+const compare = (field, a, b) => {
+  switch (field.type) {
+    case "number":
+      return a - b;
+    case "date":
+      return a < b ? -1 : a > b ? 1 : 0;
+    case "enum": {
+      const rank = (value) =>
+        field.values.findIndex((option) => option.value == value);
+      return rank(a) - rank(b);
+    }
+    default:
+      return collator.compare(String(a), String(b));
+  }
+};
+
+// The rows sorted by the column of sort, "amount" or "-amount", in a new
+// array; the rows as they are without sort, or with a name not in the
+// schema. No value: last, whatever the direction.
+export const sortRows = ({ schema, rows, sort }) => {
+  const { name, descending } = parseSort(sort);
+  const field = schema.find((field) => field.name == name);
+  if (!field) return rows;
+  const sign = descending ? -1 : 1;
+  return [...rows].sort((rowA, rowB) => {
+    const a = rowA[name];
+    const b = rowB[name];
+    return a == null || b == null
+      ? (a == null) - (b == null)
+      : sign * compare(field, a, b);
+  });
+};
+
 export default function (context, options = {}) {
   const { bau, css } = context;
-  const { table, caption, thead, tbody, tr, th, td, time, div, span } =
+  const { table, caption, thead, tbody, tr, th, td, time, div, span, button } =
     bau.tags;
+  const { svg, path } = bau.tagsNS("http://www.w3.org/2000/svg");
   const Chip = chip(context, { size: "sm", variant: "soft" });
 
   const numberFormat = new Intl.NumberFormat(options.locale, {
@@ -64,6 +115,39 @@ export default function (context, options = {}) {
     }
     & th .name[draggable] {
       cursor: grab;
+    }
+    /* The name of a sortable column: a button */
+    & th .sort {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    /* Its arrow: shown sorted, faint on hover, down descending */
+    & th .sort svg {
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    & th .sort:is(:hover, :focus-visible) svg {
+      opacity: 0.4;
+    }
+    & th[aria-sort] .sort svg {
+      opacity: 1;
+    }
+    & th[aria-sort="descending"] .sort svg {
+      transform: rotate(180deg);
     }
     /* The column a header is dragged over: where it goes */
     & th[data-over="true"] {
@@ -187,6 +271,12 @@ export default function (context, options = {}) {
       ])
     );
 
+  const SortIcon = () =>
+    svg(
+      { viewBox: "0 0 24 24", "aria-hidden": "true" },
+      path({ d: "M12 19V5M5 12l7-7 7 7" })
+    );
+
   return function DataTable({
     label,
     schema,
@@ -194,9 +284,30 @@ export default function (context, options = {}) {
     filter,
     order,
     widths,
+    sort,
     ...props
   }) {
     const fields = () => ordered(schema, order?.values() ?? []);
+    // Sorted by a click on its name; an action may not be
+    const sortable = (field) => sort && field.sortable != false;
+    // The direction of a column, its aria-sort: none when not sorted by it
+    const directionOf = (name) => {
+      const value = sort.values();
+      return value == name
+        ? "ascending"
+        : value == `-${name}`
+        ? "descending"
+        : null;
+    };
+    // A click: ascending, descending, then not sorted
+    const nextSort = (name) => {
+      const direction = directionOf(name);
+      return direction == "ascending"
+        ? `-${name}`
+        : direction == "descending"
+        ? undefined
+        : name;
+    };
     const moveTo = ({ from, to }) => {
       const names = fields().map((field) => field.name);
       names.includes(from) &&
@@ -290,6 +401,9 @@ export default function (context, options = {}) {
           scope: "col",
           class: field.type,
           "data-name": field.name,
+          ...(sortable(field) && {
+            "aria-sort": () => directionOf(field.name),
+          }),
           ...((order || widths) && {
             tabindex: "0",
             "aria-keyshortcuts": [
@@ -338,7 +452,17 @@ export default function (context, options = {}) {
                   event.dataTransfer.setData("text/plain", field.name),
               }),
             },
-            field.renderHeader?.({ field }) ?? field.label
+            sortable(field)
+              ? button(
+                  {
+                    type: "button",
+                    class: "sort",
+                    onclick: () => sort.set(nextSort(field.name)),
+                  },
+                  field.renderHeader?.({ field }) ?? field.label,
+                  SortIcon()
+                )
+              : field.renderHeader?.({ field }) ?? field.label
           ),
           // The filter of the field: its button, its badge
           field.filter?.({ field, filter }) ?? []

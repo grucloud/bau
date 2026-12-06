@@ -217,13 +217,16 @@ export default function (context, options = {}) {
   // The control of a column: its button, its badge, its popover. keys: the
   // keys of the field in the filter; summary: the text of its badge, from
   // their values
-  const Filter = ({ field, filter, keys, summary }, ...inputs) => {
+  // pending: a change being delayed, applied by Enter, dropped by Clear
+  const Filter = ({ field, filter, keys, summary, pending }, ...inputs) => {
     const id = `data-filter-${++popovers}`;
     const values = () => keys.map((key) => filter.values()[key] ?? "");
     const text = () => (values().some(Boolean) ? summary(values()) : "");
     // The keys removed
-    const clear = () =>
+    const clear = () => {
+      pending?.cancel();
       filter.set(Object.fromEntries(keys.map((key) => [key, undefined])));
+    };
     return span(
       { class: ["data-filter", field.type, className, options.class] },
       IconButton(
@@ -269,6 +272,8 @@ export default function (context, options = {}) {
           {
             onsubmit: (event) => {
               event.preventDefault();
+              // A text being typed: applied now, not after its delay
+              pending?.flush();
               event.currentTarget.parentElement.hidePopover();
             },
           },
@@ -301,8 +306,16 @@ export default function (context, options = {}) {
     (filter.values()[key] ?? "") != value &&
     filter.set({ [key]: value || undefined });
 
-  // A labeled input of a key, the first one focused when the popover opens
-  const Field = ({ filter, key, text, autofocus, ...props }) =>
+  // A labeled input of a key, the first one focused when the popover opens.
+  // Each value typed changes the filter, or is given to onvalue.
+  const Field = ({
+    filter,
+    key,
+    text,
+    autofocus,
+    onvalue = (value) => change(filter, key, value),
+    ...props
+  }) =>
     label(
       span(text),
       Input({
@@ -310,9 +323,35 @@ export default function (context, options = {}) {
         name: key,
         autofocus,
         value: valueOf(filter, key),
-        oninput: (event) => change(filter, key, event.target.value),
+        oninput: (event) => onvalue(event.target.value),
       })
     );
+
+  // A value applied once the typing pauses for delay ms: set(value) at each
+  // key, flush() applies the last one now, cancel() drops it
+  const debounce = ({ apply, delay }) => {
+    let timer;
+    let last;
+    const cancel = () => {
+      clearTimeout(timer);
+      timer = undefined;
+    };
+    const flush = () => {
+      if (timer) {
+        cancel();
+        apply(last);
+      }
+    };
+    return {
+      set: (value) => {
+        cancel();
+        last = value;
+        timer = setTimeout(flush, delay);
+      },
+      flush,
+      cancel,
+    };
+  };
 
   // A min and a max, or a from and a to
   const Range = ({ field, filter, type, bounds, format }) =>
@@ -335,17 +374,31 @@ export default function (context, options = {}) {
     );
 
   return {
-    string: ({ field, filter }) =>
-      Filter(
-        { field, filter, keys: [keyOf(field)], summary: ([text]) => text },
+    // Filtered once the typing pauses, not on each key
+    string: ({ field, filter }) => {
+      const key = keyOf(field);
+      const typing = debounce({
+        apply: (value) => change(filter, key, value),
+        delay: 300,
+      });
+      return Filter(
+        {
+          field,
+          filter,
+          keys: [key],
+          summary: ([text]) => text,
+          pending: typing,
+        },
         Field({
           filter,
           type: "search",
           text: field.label,
-          key: keyOf(field),
+          key,
           autofocus: true,
+          onvalue: typing.set,
         })
-      ),
+      );
+    },
 
     number: ({ field, filter }) =>
       Range({

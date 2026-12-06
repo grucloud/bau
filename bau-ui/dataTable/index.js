@@ -1,1 +1,1 @@
-export { default } from "./dataTable";
+export { default, sortRows } from "./dataTable";

@@ -196,6 +196,15 @@ test.describe("filtering", () => {
     await expect(badge(page, "Currency")).toHaveCount(0);
   });
 
+  test("a text: filtered once the typing pauses", async ({ page }) => {
+    const payee = await openFilter(page, "Pay to");
+    await payee.getByLabel("Pay to").pressSequentially("umb", { delay: 50 });
+    // Not on each key
+    expect(query(page)).toBe("");
+    await expect.poll(() => query(page)).toBe("?payee=umb");
+    await expect(payees(page)).toHaveText(["Umbrella Office"]);
+  });
+
   test("closed by Escape: the filter stays", async ({ page }) => {
     const amount = await openFilter(page, "Amount");
     await amount.getByLabel("Min").fill("1000");
@@ -393,5 +402,107 @@ test.describe("the widths of the columns", () => {
     await page.keyboard.press("Shift+ArrowLeft");
     await expect.poll(() => width(page, "Amount")).toBe(before - 16);
     await expect(amount).toBeFocused();
+  });
+});
+
+test.describe("sorting", () => {
+  const sortButton = (page: Page, column: string) =>
+    page.getByRole("button", { name: column, exact: true });
+  const header = (page: Page, column: string) =>
+    page.locator("thead th", { hasText: column });
+
+  test("a click on a name: ascending, descending, then not sorted", async ({
+    page,
+  }) => {
+    const unsorted = [
+      "Acme Hosting",
+      "Northwind Supplies",
+      "Globex Consulting",
+      "Initech Software",
+      "Umbrella Office",
+    ];
+    await expect(payees(page)).toHaveText(unsorted);
+    await expect(header(page, "Amount")).not.toHaveAttribute("aria-sort");
+
+    await sortButton(page, "Amount").click();
+    await expect(payees(page)).toHaveText([
+      "Northwind Supplies",
+      "Initech Software",
+      "Acme Hosting",
+      "Globex Consulting",
+      "Umbrella Office",
+    ]);
+    await expect(header(page, "Amount")).toHaveAttribute(
+      "aria-sort",
+      "ascending"
+    );
+    expect(query(page)).toBe("?sort=amount");
+
+    await sortButton(page, "Amount").click();
+    await expect(payees(page)).toHaveText([
+      "Umbrella Office",
+      "Globex Consulting",
+      "Acme Hosting",
+      "Initech Software",
+      "Northwind Supplies",
+    ]);
+    await expect(header(page, "Amount")).toHaveAttribute(
+      "aria-sort",
+      "descending"
+    );
+    expect(query(page)).toBe("?sort=-amount");
+
+    await sortButton(page, "Amount").click();
+    await expect(payees(page)).toHaveText(unsorted);
+    await expect(header(page, "Amount")).not.toHaveAttribute("aria-sort");
+    expect(query(page)).toBe("");
+  });
+
+  test("another column: sorted by it alone", async ({ page }) => {
+    await sortButton(page, "Amount").click();
+    await sortButton(page, "Pay to").click();
+    await expect(payees(page)).toHaveText([
+      "Acme Hosting",
+      "Globex Consulting",
+      "Initech Software",
+      "Northwind Supplies",
+      "Umbrella Office",
+    ]);
+    await expect(header(page, "Amount")).not.toHaveAttribute("aria-sort");
+    await expect(header(page, "Pay to")).toHaveAttribute(
+      "aria-sort",
+      "ascending"
+    );
+  });
+
+  test("an enum: in the order of its values", async ({ page }) => {
+    await page.goto("?sort=status");
+    // Paid, processing, unpaid; in their order otherwise
+    await expect(payees(page)).toHaveText([
+      "Northwind Supplies",
+      "Umbrella Office",
+      "Globex Consulting",
+      "Acme Hosting",
+      "Initech Software",
+    ]);
+  });
+
+  test("a link opens the invoices filtered and sorted", async ({ page }) => {
+    await page.goto("?status=paid%2Cunpaid&sort=-dueDate");
+    await expect(payees(page)).toHaveText([
+      "Initech Software",
+      "Acme Hosting",
+      "Northwind Supplies",
+      "Umbrella Office",
+    ]);
+    await expect(header(page, "Due date")).toHaveAttribute(
+      "aria-sort",
+      "descending"
+    );
+    // A filter keeps the sort
+    const status = await openFilter(page, "Status");
+    await status.getByLabel("Paid", { exact: true }).uncheck();
+    await expect(payees(page)).toHaveText(["Initech Software", "Acme Hosting"]);
+    expect(query(page)).toBe("?status=unpaid&sort=-dueDate");
   });
 });

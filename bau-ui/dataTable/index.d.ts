@@ -49,6 +49,8 @@ declare module "@grucloud/bau-ui/dataTable" {
     // The content of the header, in place of the label: an icon, a tooltip.
     // The label still names the filter of the column.
     renderHeader?: (props: { field: Field }) => ChildDom;
+    // With a sort: false, its name is not a button sorting the rows
+    sortable?: boolean;
   } & (
       | { type: "string" }
       // Two decimals, aligned to the right
@@ -82,6 +84,23 @@ declare module "@grucloud/bau-ui/dataTable" {
     set: (widths: Record<string, number>) => void;
   };
 
+  // The column the rows are sorted by, "amount", or "-amount" descending,
+  // undefined when not sorted; read in a render, set by a click on a name.
+  // Kept in the query of the url for instance: ?sort=-amount
+  export type SortSource = {
+    values: () => string | undefined;
+    set: (sort: string | undefined) => void;
+  };
+
+  // The rows sorted by the column of sort, in a new array: numbers, ISO
+  // dates, texts in the order of the language, enums in the order of their
+  // values. Without sort, the rows as they are; no value, last.
+  export function sortRows<T extends Row>(input: {
+    schema: Schema;
+    rows: T[];
+    sort?: string;
+  }): T[];
+
   export type DataTableProps = {
     // The caption of the table
     label: string;
@@ -94,6 +113,8 @@ declare module "@grucloud/bau-ui/dataTable" {
     order?: ColumnOrder;
     // The widths of the columns; without, the widths of their content
     widths?: ColumnWidths;
+    // The column the rows are sorted by; without, the names are not buttons
+    sort?: SortSource;
   } & Record<string, any>;
 
   export type DataTableOptions = {

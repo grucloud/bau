@@ -2,7 +2,7 @@
 
 A table of invoices driven by a schema, with `dataTable` and `dataFilter` from
 bau-ui: the header, how each value is shown and how it is filtered come from
-the type of its field. The filters are kept in the query of the url; the
+the type of its field. The filters and the sort are kept in the query of the url; the
 columns can be moved and resized, their order and widths kept in localStorage.
 
 ```sh
@@ -74,6 +74,35 @@ const rows = bau.derive(() =>
 
 No rows: the table tells it.
 
+## Sorting
+
+A click on the name of a column sorts the invoices by it: ascending,
+descending, then not sorted; its `aria-sort` tells it. The sort is in the
+query too, `?sort=-amount`, the name of the column, with a `-` descending.
+`sortRows` sorts by type: numbers, ISO dates, texts in the order of the
+language, the values of an enum in the order of the schema; no value last.
+
+```ts
+const sort: SortSource = {
+  values: () => router.location.val.search.sort,
+  set: (value) =>
+    router.navigate("", {
+      search: (query) => ({ ...query, sort: value }),
+      replace: true,
+    }),
+};
+const rows = bau.derive(() => {
+  const { search } = router.location.val;
+  return sortRows({
+    schema,
+    rows: filterRows({ schema, rows: invoices, filter: search }),
+    sort: search.sort,
+  });
+});
+```
+
+A field with `sortable: false`, an action, is not sorted.
+
 ## Moving and resizing the columns
 
 A column is moved by dragging its name onto another header, or with Alt and
@@ -92,7 +121,15 @@ const order = stored({
 });
 const widths = stored({ bau, key: "invoices:column-widths", initial: {} });
 
-DataTable({ label: "Invoices to pay", schema, rows, filter, order, widths });
+DataTable({
+  label: "Invoices to pay",
+  schema,
+  rows,
+  filter,
+  sort,
+  order,
+  widths,
+});
 ```
 
 ## The files
@@ -104,6 +141,6 @@ src/
   invoices.ts          the invoices, and their schema with its filters
   stored.ts            a value kept in localStorage
   ui/pageInvoices.ts   the table: its filters in the query, its columns stored
-e2e/table.spec.ts      the values by type, filtering, the query, moving and
-                       resizing the columns
+e2e/table.spec.ts      the values by type, filtering, sorting, the query,
+                       moving and resizing the columns
 ```

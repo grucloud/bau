@@ -4,9 +4,11 @@ import dataFilter, {
   type FilterSource,
 } from "@grucloud/bau-ui/dataFilter";
 import dataTable, {
+  sortRows,
   type ColumnOrder,
   type ColumnWidths,
   type Schema,
+  type SortSource,
 } from "@grucloud/bau-ui/dataTable";
 import button from "@grucloud/bau-ui/button";
 import { Context } from "@grucloud/bau-ui/context";
@@ -118,6 +120,7 @@ export default (context: Context) => {
       name: "actions",
       label: "Actions",
       type: "string",
+      sortable: false,
       renderCell: ({ row }) =>
         Button(
           {
@@ -137,8 +140,19 @@ export default (context: Context) => {
     values: () => values.val,
     set: (changes) => (values.val = { ...values.val, ...changes }),
   };
+  // The column sorted by, "-amount" descending
+  const sorted = bau.state<string | undefined>(undefined);
+  const sort: SortSource = {
+    values: () => sorted.val,
+    set: (value) => (sorted.val = value),
+  };
+  // The invoices passing the filters, sorted
   const rows = bau.derive(() =>
-    filterRows({ schema, rows: invoices.val, filter: values.val })
+    sortRows({
+      schema,
+      rows: filterRows({ schema, rows: invoices.val, filter: values.val }),
+      sort: sorted.val,
+    })
   );
 
   // The order and the widths of the columns, kept in localStorage: moved
@@ -170,6 +184,7 @@ export default (context: Context) => {
         filter,
         order,
         widths,
+        sort,
       })
     );
 };
