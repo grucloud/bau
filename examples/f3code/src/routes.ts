@@ -1,15 +1,19 @@
 // The routes of T3 Code. The pages show their name for now.
 //
+// - The root route, around all the others, asks whether this browser is
+//   signed in before each page, like the beforeLoad of the root route of
+//   T3 Code. Its answer is in stores.auth.status, for the guards below.
 // - Outside the layout of the app: welcome, pairing, guest, the agent and CLI
 //   connections, and the links that redirect: /projects/<key>,
 //   /threads/<environment>/<thread>.
-// - In the layout of the app: the chat, a thread, a draft, the utility pages
-//   and the settings, in their own layout.
+// - In the layout of the app, signed in only: the chat, a thread, a draft,
+//   the utility pages and the settings, in their own layout.
 //
 // The first route that matches wins: /settings/general comes before the
 // thread, /<environment>/<thread>, which would match it too.
 
 import type { Layout, Route, RouteResult } from "@grucloud/bau-router";
+import lazy from "@grucloud/bau-ui/lazy";
 import type { AppContext } from "./context";
 import { settingsPages } from "./settingsPages";
 
@@ -30,14 +34,29 @@ export const createRoutes = ({
   LayoutSettings: Layout;
 }): Route[] => {
   const { h1 } = context.bau.tags;
+  const { auth } = context.stores;
+  const Lazy = lazy(context);
   const page = (title: string): RouteResult => ({
     title,
     component: () => h1(title),
   });
+  const signedIn = () => auth.status.val == "authenticated";
 
-  return [
-    { path: "welcome", action: () => page("Welcome") },
-    { path: "pair", action: () => page("Pair") },
+  const routes: Route[] = [
+    {
+      path: "welcome",
+      redirect: () => !signedIn() && "/pair",
+      action: () => page("Welcome"),
+    },
+    {
+      // Signed in, or a guest: nothing to pair
+      path: "pair",
+      redirect: () => auth.status.val != "requires-auth" && "/",
+      action: () => ({
+        title: "Pair",
+        component: () => Lazy({ getModule: () => import("./ui/pagePair") }),
+      }),
+    },
     { path: "guest", action: () => page("Guest") },
     { path: "connect", action: () => page("Connect") },
     { path: "connect-agent", action: () => page("Connect agent") },
@@ -55,9 +74,10 @@ export const createRoutes = ({
         `/${match.groups!.environmentId}/${match.groups!.threadId}`,
     },
     {
-      // No action: the layout of the app around its children
+      // No action: the layout of the app around its children, signed in only
       path: "",
       layout: LayoutApp,
+      redirect: () => !signedIn() && "/pair",
       children: [
         { path: "", action: () => page("Chat") },
         { path: "new", action: () => page("New thread") },
@@ -93,6 +113,21 @@ export const createRoutes = ({
         // Any other path
         { path: ".*", action: () => page("Page not found") },
       ],
+    },
+  ];
+
+  return [
+    {
+      // The root: no path, no layout, the first redirect of every page. It
+      // asks the server, then lets the page through: the guards below read
+      // its answer. A guest link is not checked.
+      path: "",
+      redirect: async ({ match }) => {
+        auth.status.val =
+          match.input == "/guest" ? "guest" : await auth.fetchSession();
+        return undefined;
+      },
+      children: routes,
     },
   ];
 };

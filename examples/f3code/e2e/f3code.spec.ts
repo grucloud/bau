@@ -2,7 +2,13 @@ import { test, expect, type Page } from "@playwright/test";
 
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 
+// Paired before the page loads: the flag of the stand-in session
+const signIn = (page: Page) =>
+  page.addInitScript(() => localStorage.setItem("f3code:paired", "1"));
+
 test.describe("the routes", () => {
+  test.beforeEach(({ page }) => signIn(page));
+
   for (const [path, name] of [
     ["", "Chat"],
     ["new", "New thread"],
@@ -16,7 +22,6 @@ test.describe("the routes", () => {
     ["settings/general", "General"],
     ["settings/open-source-licenses", "Open source licenses"],
     ["welcome", "Welcome"],
-    ["pair", "Pair"],
     ["guest", "Guest"],
     ["connect", "Connect"],
     ["connect-agent", "Connect agent"],
@@ -39,6 +44,8 @@ test.describe("the routes", () => {
 });
 
 test.describe("the redirects", () => {
+  test.beforeEach(({ page }) => signIn(page));
+
   for (const [from, to, name] of [
     ["settings", "/settings/general", "General"],
     ["settings/integrations", "/settings/browser", "Browser"],
@@ -65,6 +72,8 @@ test.describe("the redirects", () => {
 });
 
 test.describe("the links", () => {
+  test.beforeEach(({ page }) => signIn(page));
+
   test("the sidebar and the settings, the current link marked", async ({
     page,
   }) => {
@@ -108,5 +117,37 @@ test.describe("the links", () => {
     expect(await settings.evaluate((element) => (element as any).kept)).toBe(
       true
     );
+  });
+});
+
+test.describe("signing in", () => {
+  for (const path of ["", "settings/general", "e1/t1", "welcome"]) {
+    test(`/${path}, not paired: goes to /pair`, async ({ page }) => {
+      await page.goto(path);
+      await expect(heading(page)).toHaveText("Pair");
+      expect(new URL(page.url()).pathname).toBe("/pair");
+    });
+  }
+
+  test("a guest link is not checked", async ({ page }) => {
+    await page.goto("guest");
+    await expect(heading(page)).toHaveText("Guest");
+  });
+
+  test("pairing opens the chat", async ({ page }) => {
+    await page.goto("issues");
+    await page.getByRole("button", { name: "Pair" }).click();
+    await expect(heading(page)).toHaveText("Chat");
+    expect(new URL(page.url()).pathname).toBe("/");
+    // Signed in: the pages of the app open
+    await page.goto("issues");
+    await expect(heading(page)).toHaveText("Issues");
+  });
+
+  test("paired: /pair goes to the chat", async ({ page }) => {
+    await signIn(page);
+    await page.goto("pair");
+    await expect(heading(page)).toHaveText("Chat");
+    expect(new URL(page.url()).pathname).toBe("/");
   });
 });

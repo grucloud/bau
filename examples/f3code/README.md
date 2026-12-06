@@ -10,6 +10,13 @@ pnpm test:e2e
 
 ## The routes
 
+- The root route, around all the others, asks whether this browser is signed
+  in before each page, like the `beforeLoad` of T3 Code's root route. Its
+  answer is in `stores.auth.status`, read by the guards below. The session is a
+  stand-in: a flag in `localStorage`, set by the Pair button of `/pair`.
+- Signed in only: the layout of the app and `/welcome`; else they go to
+  `/pair`. `/pair` goes to `/` once signed in, or for a guest. `/guest` is
+  not checked.
 - Outside the layout of the app: `/welcome`, `/pair`, `/guest`, `/connect`,
   `/connect-agent`, `/approve-agent`.
 - Redirects: `/projects/<key>` to `/settings/projects?project=<key>`,
@@ -29,7 +36,9 @@ src/
   context.ts        AppContext
   routes.ts         the route tree
   settingsPages.ts  the settings pages: their routes and their links
+  stores/authStore.ts  signed in or not: the stand-in session, pair()
+  ui/pagePair.ts    the Pair button
   ui/layoutApp.ts   the sidebar and the page
   ui/layoutSettings.ts  the settings links and the page
-e2e/f3code.spec.ts  each route, the redirects, the links
+e2e/f3code.spec.ts  each route, the redirects, the links, signing in
 ```

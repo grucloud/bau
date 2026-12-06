@@ -2,6 +2,7 @@ import BauRouter from "@grucloud/bau-router";
 import { createContext } from "@grucloud/bau-ui/context";
 import type { AppContext } from "./context";
 import { createRoutes } from "./routes";
+import authStore from "./stores/authStore";
 import layoutApp from "./ui/layoutApp";
 import layoutSettings from "./ui/layoutSettings";
 
@@ -11,6 +12,10 @@ const config = {
 };
 
 const context = createContext({ config }) as AppContext;
+
+context.stores = {
+  auth: authStore(context),
+};
 
 // The router sets itself in the context, context.router, then creates the
 // routes: the layouts take it from there
