@@ -109,22 +109,50 @@ export default function (context, options = {}) {
     }
   `;
 
-  // The content of a cell, by the type of its field
-  const Value = (field, value) => {
+  // A value as shown, by the type of its field: a number formatted, a date
+  // in the language of the browser, the label of an enum
+  const text = (field, value) => {
     switch (field.type) {
       case "number":
         return numberFormat.format(value);
       case "date":
-        return time({ datetime: value }, dateFormat.format(new Date(value)));
+        return dateFormat.format(new Date(value));
+      case "enum":
+        return (
+          field.values.find((option) => option.value == value)?.label ?? value
+        );
+      default:
+        return String(value);
+    }
+  };
+
+  // The content of a cell, by the type of its field: its text, a date kept
+  // for machines, an enum with a color in a chip
+  const Value = ({ field, value, shown }) => {
+    switch (field.type) {
+      case "date":
+        return time({ datetime: value }, shown);
       case "enum": {
-        const known = field.values.find((option) => option.value == value);
-        return known?.color
-          ? Chip({ color: known.color }, known.label)
-          : known?.label ?? value;
+        const color = field.values.find(
+          (option) => option.value == value
+        )?.color;
+        return color ? Chip({ color }, shown) : shown;
       }
       default:
-        return value;
+        return shown;
     }
+  };
+
+  // A cell: its content, and its value as shown in its title, read when the
+  // column is too narrow for it. No value, an action: no title.
+  const Cell = ({ field, row }) => {
+    const value = row[field.name];
+    const shown = value == null ? "" : text(field, value);
+    return td(
+      { class: field.type, ...(shown ? { title: shown } : {}) },
+      field.renderCell?.({ value, row, field }) ??
+        Value({ field, value, shown })
+    );
   };
 
   // The fields in the order of the columns: the names given first, the
@@ -349,16 +377,7 @@ export default function (context, options = {}) {
             ? rows.val.map((row) =>
                 tr(
                   { "data-id": row.id },
-                  fields().map((field) =>
-                    td(
-                      { class: field.type },
-                      field.renderCell?.({
-                        value: row[field.name],
-                        row,
-                        field,
-                      }) ?? Value(field, row[field.name])
-                    )
-                  )
+                  fields().map((field) => Cell({ field, row }))
                 )
               )
             : tr(td({ colspan: schema.length, class: "empty" }, "No rows"))
