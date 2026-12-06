@@ -1,1 +1,1 @@
-export { default, filterRows } from "./dataFilter";
+export { default, filterRows, keyOf } from "./dataFilter";

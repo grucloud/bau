@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 
-import dataFilter, { filterRows } from "../dataFilter";
+import dataFilter, { filterRows, keyOf } from "../dataFilter";
 import dataTable from "../dataTable";
-import { context, mount, expectAccessible } from "./helpers";
+import { context, mount, nextFrame, expectAccessible } from "./helpers";
 
 const schema = [
   { name: "payee", label: "Pay to", type: "string" },
@@ -47,6 +47,11 @@ const ids = (filter) =>
   filterRows({ schema, rows, filter }).map(({ id }) => id);
 
 describe("filterRows", () => {
+  it("the key of a field, or of one of its bounds", () => {
+    expect(keyOf(schema[0])).toBe("payee");
+    expect(keyOf(schema[1], "min")).toBe("amount-min");
+  });
+
   it("no filter: all the rows", () => {
     expect(ids({})).toEqual(["1", "2", "3"]);
   });
@@ -57,31 +62,36 @@ describe("filterRows", () => {
   });
 
   it("a number: from its min to its max, each optional", () => {
-    expect(ids({ amount: { min: 500 } })).toEqual(["2", "3"]);
-    expect(ids({ amount: { max: 500 } })).toEqual(["1", "2"]);
-    expect(ids({ amount: { min: 200, max: 800 } })).toEqual(["2"]);
-    expect(ids({ amount: {} })).toEqual(["1", "2", "3"]);
+    expect(ids({ "amount-min": "500" })).toEqual(["2", "3"]);
+    expect(ids({ "amount-max": "500" })).toEqual(["1", "2"]);
+    expect(ids({ "amount-min": "200", "amount-max": "800" })).toEqual(["2"]);
+    expect(ids({ "amount-min": "" })).toEqual(["1", "2", "3"]);
   });
 
   it("a date: from and to, included, each optional", () => {
-    expect(ids({ dueDate: { from: "2026-12-15" } })).toEqual(["2", "3"]);
-    expect(ids({ dueDate: { to: "2026-12-15" } })).toEqual(["1", "2"]);
-    expect(ids({ dueDate: { from: "", to: "" } })).toEqual(["1", "2", "3"]);
+    expect(ids({ "dueDate-from": "2026-12-15" })).toEqual(["2", "3"]);
+    expect(ids({ "dueDate-to": "2026-12-15" })).toEqual(["1", "2"]);
+    expect(ids({ "dueDate-from": "", "dueDate-to": "" })).toEqual([
+      "1",
+      "2",
+      "3",
+    ]);
   });
 
-  it("an enum: its value, or all", () => {
+  it("an enum: one of its values, several, or all", () => {
     expect(ids({ status: "unpaid" })).toEqual(["2", "3"]);
+    expect(ids({ status: "paid,unpaid" })).toEqual(["1", "2", "3"]);
     expect(ids({ status: "" })).toEqual(["1", "2", "3"]);
   });
 
   it("the filters of several fields: all must pass", () => {
-    expect(ids({ status: "unpaid", amount: { max: 600 } })).toEqual(["2"]);
+    expect(ids({ status: "unpaid", "amount-max": "600" })).toEqual(["2"]);
   });
 });
 
 describe("dataFilter", () => {
   const { bau } = context;
-  const filters = dataFilter(context, { class: "invoices" });
+  const filters = dataFilter(context, { class: "invoices", locale: "en-US" });
   const DataTable = dataTable(context, { locale: "en-US" });
 
   // The fields with their filter; the id without
@@ -95,8 +105,17 @@ describe("dataFilter", () => {
     element.dispatchEvent(new Event(event, { bubbles: true }));
   };
 
-  const render = () => {
-    const filter = bau.state({});
+  // The values of the filters in a state, like the query of the url
+  const render = (initial = {}) => {
+    const values = bau.state(initial);
+    const changes = [];
+    const filter = {
+      values: () => values.val,
+      set: (change) => {
+        changes.push(change);
+        values.val = { ...values.val, ...change };
+      },
+    };
     const el = mount(
       DataTable({
         label: "Invoices",
@@ -105,76 +124,152 @@ describe("dataFilter", () => {
         filter,
       })
     );
-    const form = el.querySelector("caption form");
-    return { filter, el, form, field: (name) => form.elements.namedItem(name) };
+    const header = (name) => el.querySelector(`th[data-name="${name}"]`);
+    const popover = (name) => header(name).querySelector("[popover]");
+    return {
+      values,
+      changes,
+      el,
+      header,
+      popover,
+      button: (name) => header(name).querySelector("button[popovertarget]"),
+      badge: (name) => header(name).querySelector(".badge")?.textContent,
+      field: (name, key = name) =>
+        popover(name).querySelector("form").elements.namedItem(key),
+    };
   };
 
-  it("under each header, the filter of its field", async () => {
-    const { el, form, field } = render();
-    const cells = el.querySelectorAll("thead tr.filters td");
-    expect(cells).toHaveLength(5);
+  it("next to each name, a button opening the filter of its field", async () => {
+    const { el, header, button, popover, field } = render();
     // The id has no filter
-    expect(cells[0].children).toHaveLength(0);
-    expect(cells[1].querySelector(".data-filter").classList).toContain(
+    expect(header("id").querySelector(".data-filter")).toBeNull();
+    expect(header("payee").querySelector(".data-filter").classList).toContain(
       "invoices"
     );
-    // The inputs in the header belong to the form of the caption
+    expect(button("payee").getAttribute("aria-label")).toBe("Filter Pay to");
+    expect(button("payee").getAttribute("popovertarget")).toBe(
+      popover("payee").id
+    );
+    expect(popover("payee").getAttribute("aria-label")).toBe("Pay to filter");
+    // Closed until clicked
+    expect(popover("payee").checkVisibility()).toBe(false);
+    button("payee").click();
+    expect(popover("payee").matches(":popover-open")).toBe(true);
+    expect(popover("payee").checkVisibility()).toBe(true);
     expect(field("payee").type).toBe("search");
-    expect(field("payee").getAttribute("aria-label")).toBe("Filter Pay to");
-    expect(field("amount-min").type).toBe("number");
-    expect(field("amount-max").placeholder).toBe("Max");
-    expect(field("dueDate-from").type).toBe("date");
-    expect(field("dueDate-to").getAttribute("aria-label")).toBe("Due date to");
-    expect([...field("status").options].map((o) => o.text)).toEqual([
-      "All",
-      "Paid",
-      "Unpaid",
+    expect(field("payee").autofocus).toBe(true);
+    expect(field("amount", "amount-min").type).toBe("number");
+    expect(field("amount", "amount-max").autofocus).toBe(false);
+    expect(field("dueDate", "dueDate-from").type).toBe("date");
+    // A checkbox per value
+    expect([...field("status")].map((box) => [box.type, box.value])).toEqual([
+      ["checkbox", "paid"],
+      ["checkbox", "unpaid"],
     ]);
-    expect(form.elements).toHaveLength(7);
     await expectAccessible(el);
   });
 
-  it("each change gives the filter a new value", () => {
-    const { filter, field } = render();
+  it("filtered as typed: the values, a badge with them", async () => {
+    const { values, button, badge, field } = render();
+    expect(badge("payee")).toBeUndefined();
+    expect(button("payee").dataset.active).toBe("false");
     type(field("payee"), "acme");
-    type(field("amount-min"), "100");
-    type(field("amount-max"), "600");
-    type(field("dueDate-from"), "2026-12-01");
-    type(field("status"), "unpaid", "change");
-    expect(filter.val).toEqual({
+    type(field("amount", "amount-min"), "100");
+    type(field("dueDate", "dueDate-to"), "2026-12-31");
+    expect(values.val).toEqual({
       payee: "acme",
-      amount: { min: 100, max: 600 },
-      dueDate: { from: "2026-12-01" },
-      status: "unpaid",
+      "amount-min": "100",
+      "dueDate-to": "2026-12-31",
     });
-    // An empty bound: no bound
-    type(field("amount-min"), "");
-    expect(filter.val.amount).toEqual({ min: undefined, max: 600 });
+    await nextFrame();
+    expect(badge("payee")).toBe("acme");
+    expect(button("payee").dataset.active).toBe("true");
+    expect(badge("amount")).toBe("≥ 100");
+    expect(badge("dueDate")).toBe("≤ Dec 31, 2026");
+    type(field("amount", "amount-max"), "600");
+    type(field("amount", "amount-min"), "");
+    await nextFrame();
+    expect(badge("amount")).toBe("≤ 600");
+    type(field("amount", "amount-min"), "100");
+    await nextFrame();
+    expect(badge("amount")).toBe("100 – 600");
+    // Empty: the key removed
+    type(field("payee"), "");
+    expect(values.val.payee).toBeUndefined();
+    await nextFrame();
+    expect(badge("payee")).toBeUndefined();
   });
 
-  it("Clear empties the fields and the filter", () => {
-    const { form, filter, field } = render();
+  it("the same value again: the filter unchanged", () => {
+    const { changes, field } = render({ payee: "acme" });
+    // A date being typed gives "" again and again
+    type(field("dueDate", "dueDate-from"), "");
     type(field("payee"), "acme");
-    type(field("status"), "paid", "change");
-    form.querySelector("button[type=reset]").click();
-    expect(filter.val).toEqual({});
-    expect(field("payee").value).toBe("");
-    expect(field("status").value).toBe("");
+    expect(changes).toEqual([]);
   });
 
-  it("Enter does not submit the page", () => {
-    const { form } = render();
+  it("the values of an enum checked: in the order of the schema", async () => {
+    const { values, badge, field } = render();
+    const [paid, unpaid] = field("status");
+    unpaid.click();
+    paid.click();
+    expect(values.val.status).toBe("paid,unpaid");
+    await nextFrame();
+    expect(badge("status")).toBe("Paid, Unpaid");
+    paid.click();
+    unpaid.click();
+    expect(values.val.status).toBeUndefined();
+  });
+
+  it("the values given: the inputs and the badges follow", async () => {
+    const { values, badge, field } = render({
+      "amount-min": "100",
+      // A value not in the schema: shown as is
+      status: "unpaid,lost",
+    });
+    expect(field("amount", "amount-min").value).toBe("100");
+    expect([...field("status")].map((box) => box.checked)).toEqual([
+      false,
+      true,
+    ]);
+    expect(badge("status")).toBe("Unpaid, lost");
+    values.val = { payee: "globex" };
+    await nextFrame();
+    expect(field("payee").value).toBe("globex");
+    expect(field("amount", "amount-min").value).toBe("");
+    expect(field("status")[1].checked).toBe(false);
+  });
+
+  it("Clear removes the keys of its field, and closes", () => {
+    const { values, button, popover } = render({
+      "amount-min": "100",
+      "amount-max": "600",
+      status: "paid",
+    });
+    button("amount").click();
+    popover("amount").querySelector("button[type=button]").click();
+    expect(values.val).toEqual({
+      "amount-min": undefined,
+      "amount-max": undefined,
+      status: "paid",
+    });
+    expect(popover("amount").matches(":popover-open")).toBe(false);
+  });
+
+  it("Apply, or Enter, closes without submitting the page", () => {
+    const { button, popover } = render();
+    button("payee").click();
     const submit = new Event("submit", { cancelable: true });
-    form.dispatchEvent(submit);
+    popover("payee").querySelector("form").dispatchEvent(submit);
     expect(submit.defaultPrevented).toBe(true);
+    expect(popover("payee").matches(":popover-open")).toBe(false);
   });
 
   it("without options", () => {
     const { string } = dataFilter(context);
     const el = string({
       field: schema[0],
-      filter: bau.state({}),
-      form: "none",
+      filter: { values: () => ({}), set: () => {} },
     });
     expect(el.className).toContain("data-filter");
   });

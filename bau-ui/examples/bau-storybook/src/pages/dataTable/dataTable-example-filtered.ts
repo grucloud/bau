@@ -1,6 +1,7 @@
 import dataFilter, {
   filterRows,
   type Filter,
+  type FilterSource,
 } from "@grucloud/bau-ui/dataFilter";
 import dataTable, { type Schema } from "@grucloud/bau-ui/dataTable";
 import { Context } from "@grucloud/bau-ui/context";
@@ -67,11 +68,16 @@ export default (context: Context) => {
     },
   ];
 
-  // The filter of each field, set by the filters in the header; the rows
-  // passing it
-  const filter = bau.state<Filter>({});
+  // The values of the filters by key, here in a state; an app may keep them
+  // in the query of the url instead: ?status=paid
+  const values = bau.state<Filter>({});
+  const filter: FilterSource = {
+    values: () => values.val,
+    set: (changes) => (values.val = { ...values.val, ...changes }),
+  };
+  // The rows passing the filter of every field
   const rows = bau.derive(() =>
-    filterRows({ schema, rows: invoices, filter: filter.val })
+    filterRows({ schema, rows: invoices, filter: values.val })
   );
 
   return () =>

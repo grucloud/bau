@@ -2,7 +2,8 @@
 
 A table of invoices driven by a schema, with `dataTable` and `dataFilter` from
 bau-ui: the header, how each value is shown and how it is filtered come from
-the type of its field.
+the type of its field. The filters are kept in the query of the url; the
+columns can be moved and resized, their order and widths kept in localStorage.
 
 ```sh
 pnpm dev
@@ -19,7 +20,7 @@ its column, and a `type`:
 | `string` | the text                                | a text input, the values containing it |
 | `number` | two decimals, aligned to the right      | a min and a max                        |
 | `date`   | an ISO date, "Dec 15, 2026", in `time`  | a from and a to, included              |
-| `enum`   | its label; a chip when it has a `color` | a select of its `values`, or All       |
+| `enum`   | its label; a chip when it has a `color` | a checkbox per value, several chosen   |
 
 ```ts
 export const invoiceSchema: Schema = [
@@ -42,9 +43,14 @@ export const invoiceSchema: Schema = [
 
 ## Filtering
 
-Each field of the schema gives its filter, from `dataFilter`; the table shows
-them under the headers, and Clear in its caption. The filters set `filter`,
-the filter of each field by name; the rows shown are derived from it:
+Each field of the schema gives its filter, from `dataFilter`. A square button
+next to the name of its column opens it in a popover, with Clear and Apply;
+a badge shows its value once set. The rows are filtered as typed; Apply, or
+Enter, closes the popover.
+
+The values of the filters are the query of the url, `?status=paid,unpaid&amount-min=1000`:
+a link opens the invoices filtered, and a change replaces the entry of the
+history. `filter` reads and changes them; the rows are derived from them:
 
 ```ts
 const filters = dataFilter(context);
@@ -53,22 +59,51 @@ const schema: Schema = [
   // ...
 ];
 
-const filter = bau.state<Filter>({});
+const filter: FilterSource = {
+  values: () => router.location.val.search,
+  set: (changes) =>
+    router.navigate("", {
+      search: (query) => ({ ...query, ...changes }),
+      replace: true,
+    }),
+};
 const rows = bau.derive(() =>
-  filterRows({ schema, rows: invoices, filter: filter.val }),
+  filterRows({ schema, rows: invoices, filter: router.location.val.search }),
 );
-
-DataTable({ label: "Invoices to pay", schema, rows, filter });
 ```
 
-A field without `filter` has an empty cell under its header. No rows: the
-table tells it.
+No rows: the table tells it.
+
+## Moving and resizing the columns
+
+A column is moved by dragging its name onto another header, or with Alt and
+an arrow on a focused header. It is resized by dragging the right edge of its
+header, or with Shift and an arrow. The table does not know where they are
+kept: `order` gives the names of the columns, `widths` their widths in
+pixels, each with `values()` and `set()`. Here both are in localStorage,
+with `stored`; a REST API could keep them instead, without changing the
+table.
+
+```ts
+const order = stored({
+  bau,
+  key: "invoices:column-order",
+  initial: [] as string[],
+});
+const widths = stored({ bau, key: "invoices:column-widths", initial: {} });
+
+DataTable({ label: "Invoices to pay", schema, rows, filter, order, widths });
+```
 
 ## The files
 
 ```
 src/
-  main.ts          the context, the page
-  invoices.ts      the invoices, and their schema with its filters
-e2e/table.spec.ts  the header, the values by type, the statuses, filtering
+  main.ts              the context, the router
+  context.ts           AppContext: the context with the router
+  invoices.ts          the invoices, and their schema with its filters
+  stored.ts            a value kept in localStorage
+  ui/pageInvoices.ts   the table: its filters in the query, its columns stored
+e2e/table.spec.ts      the values by type, filtering, the query, moving and
+                       resizing the columns
 ```

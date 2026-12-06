@@ -1,155 +1,351 @@
 import input from "../input/input.js";
-import selectNative from "../selectNative/selectNative.js";
+import button from "../button/button.js";
+import chip from "../chip/chip.js";
+
+// The key of a field, or of one of its bounds, in the filter: the name of
+// its input, and of its parameter in the query: payee, amount-min,
+// dueDate-to, status
+export const keyOf = (field, bound) =>
+  bound ? `${field.name}-${bound}` : field.name;
 
 // Whether a value passes the filter of its field: a text it contains, a
-// range of numbers or dates, a value of an enum. An empty filter lets all
-// the values through.
-const passes = ({ type }, value, wanted) => {
-  if (wanted == undefined) return true;
-  switch (type) {
+// range of numbers or dates, values of an enum. A key absent or empty lets
+// all the values through.
+const passes = (field, value, filter) => {
+  const wanted = (bound) => filter[keyOf(field, bound)];
+  switch (field.type) {
     case "string":
-      return String(value ?? "")
-        .toLowerCase()
-        .includes(wanted.trim().toLowerCase());
+      return (
+        !wanted() ||
+        String(value ?? "")
+          .toLowerCase()
+          .includes(wanted().trim().toLowerCase())
+      );
     case "number":
-      // A bound undefined compares false: no bound
-      return !(value < wanted.min) && !(value > wanted.max);
+      return (
+        !(wanted("min") && value < Number(wanted("min"))) &&
+        !(wanted("max") && value > Number(wanted("max")))
+      );
     case "date":
       return (
-        (!wanted.from || value >= wanted.from) &&
-        (!wanted.to || value <= wanted.to)
+        !(wanted("from") && value < wanted("from")) &&
+        !(wanted("to") && value > wanted("to"))
       );
     case "enum":
-      return !wanted || value == wanted;
+      return !wanted() || wanted().split(",").includes(value);
   }
 };
 
-// The rows passing the filter of every field. filter: the filter of each
-// field, by name: { payee: "acme", amount: { min: 100 },
-// dueDate: { from: "2026-12-01", to: "2026-12-31" }, status: "paid" }
+// The rows passing the filter of every field. filter: the values of the
+// filters by key, like the query: { payee: "acme", "amount-min": "100",
+// "dueDate-to": "2026-12-31", status: "paid,unpaid" }
 export const filterRows = ({ schema, rows, filter }) =>
   rows.filter((row) =>
-    schema.every((field) => passes(field, row[field.name], filter[field.name]))
+    schema.every((field) => passes(field, row[field.name], filter))
   );
+
+// The ids of the popovers of the filters
+let popovers = 0;
 
 // The filters of the columns of a data table, by type, given to the fields
 // of the schema: { name: "payee", type: "string", filter: filters.string }.
-// The table shows them under the headers, each with { field, filter, form }:
-// it writes the filter of its field in filter, a state; its inputs belong to
-// form, the id of the form of the table, which clears them.
+// The table shows each next to the name of its column, with
+// { field, filter }: a square button opening the inputs in a popover, with
+// a Clear button, and a badge with the value once set. filter.values()
+// gives the values by key, read in a render, the query of the url for
+// instance; filter.set(changes) changes some of them.
 export default function (context, options = {}) {
   const { bau, css } = context;
-  const { div, label, span, option } = bau.tags;
+  const { div, label, span, form, input: inputTag } = bau.tags;
+  const svgTags = bau.tagsNS("http://www.w3.org/2000/svg");
   const Input = input(context, { size: "sm" });
-  const SelectNative = selectNative(context, { size: "sm" });
+  const IconButton = button(context, { size: "sm", variant: "plain" });
+  const ClearButton = button(context, {
+    size: "sm",
+    variant: "outline",
+    color: "neutral",
+  });
+  const ApplyButton = button(context, {
+    size: "sm",
+    variant: "solid",
+    color: "primary",
+  });
+  const Badge = chip(context, {
+    size: "sm",
+    variant: "soft",
+    color: "primary",
+  });
+
+  // A date without a time: the day itself, wherever the user is
+  const dateFormat = new Intl.DateTimeFormat(options.locale, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
+  const formatDate = (iso) => dateFormat.format(new Date(iso));
+  // "100–600", "≥ 100", "≤ 600"
+  const range = ([from, to], format) =>
+    from && to
+      ? `${format(from)} – ${format(to)}`
+      : from
+      ? `≥ ${format(from)}`
+      : `≤ ${format(to)}`;
 
   const className = css`
-    display: flex;
+    display: inline-flex;
+    align-items: center;
     gap: 0.25rem;
     font-weight: normal;
-    & input,
-    & select {
-      width: 100%;
-      min-width: 4rem;
-      box-sizing: border-box;
+    & > .button {
+      padding: 0;
+      width: 1.75rem;
+      height: 1.75rem;
     }
-    & input[type="number"] {
-      width: 6rem;
+    & > .button svg {
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
-    /* From and To aligned: their labels in a column, their inputs in another */
-    &.date {
+    /* A filter set: its icon in the primary color */
+    & > .button[data-active="true"] svg {
+      stroke: var(--color-primary);
+    }
+    & > [popover] {
+      /* Above its button: the rows stay in view; below, without room */
+      position-area: top span-right;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+      margin: 0 0 0.25rem;
+      padding: 0.75rem;
+      border: 1px solid var(--color-emphasis-300);
+      border-radius: var(--global-radius);
+      background-color: var(--background-color);
+      color: var(--font-color-base);
+      text-align: left;
+    }
+    /* Closed: hidden, whatever the page's style of a form */
+    & > [popover]:not(:popover-open) {
+      display: none;
+    }
+    & form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    & .inputs {
       display: grid;
       grid-template-columns: auto 1fr;
       align-items: center;
-      gap: 0.25rem;
+      gap: 0.5rem;
     }
     & label {
       display: contents;
-      font-size: 0.75rem;
+      font-size: 0.875rem;
+    }
+    /* The values of an enum, close together */
+    &.enum .inputs {
+      row-gap: 0.25rem;
+    }
+    & input[type="checkbox"] {
+      width: 1rem;
+      height: 1rem;
+      margin: 0;
+      accent-color: var(--color-primary);
+    }
+    & input[type="number"] {
+      width: 7rem;
+    }
+    & .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
     }
   `;
 
-  // The functions writing the filter do not read it in a render
-  const set = (filter, field, value) =>
-    (filter.val = { ...filter.val, [field.name]: value });
-  const setBound = (filter, field, bound, value) =>
-    set(filter, field, { ...filter.val[field.name], [bound]: value });
+  const FilterIcon = () =>
+    svgTags.svg(
+      { viewBox: "0 0 24 24", "aria-hidden": "true" },
+      svgTags.path({ d: "M3 4h18l-7 8.5V19l-4 2v-8.5z" })
+    );
 
-  const Filter = (field, ...children) =>
-    div(
+  // The control of a column: its button, its badge, its popover. keys: the
+  // keys of the field in the filter; summary: the text of its badge, from
+  // their values
+  const Filter = ({ field, filter, keys, summary }, ...inputs) => {
+    const id = `data-filter-${++popovers}`;
+    const values = () => keys.map((key) => filter.values()[key] ?? "");
+    const text = () => (values().some(Boolean) ? summary(values()) : "");
+    return span(
       { class: ["data-filter", field.type, className, options.class] },
-      children
+      IconButton(
+        {
+          type: "button",
+          popovertarget: id,
+          "aria-label": `Filter ${field.label}`,
+          "data-active": () => (text() ? "true" : "false"),
+          style: `anchor-name: --${id}`,
+        },
+        FilterIcon()
+      ),
+      () => (text() ? Badge({ class: "badge" }, text()) : span()),
+      div(
+        {
+          id,
+          popover: "auto",
+          role: "dialog",
+          "aria-label": `${field.label} filter`,
+          style: `position-anchor: --${id}`,
+        },
+        // A form: Enter closes it, like Apply
+        form(
+          {
+            onsubmit: (event) => {
+              event.preventDefault();
+              event.currentTarget.parentElement.hidePopover();
+            },
+          },
+          div({ class: "inputs" }, inputs),
+          div(
+            { class: "actions" },
+            // The keys removed, then closed
+            ClearButton(
+              {
+                type: "button",
+                popovertarget: id,
+                popovertargetaction: "hide",
+                onclick: () =>
+                  filter.set(
+                    Object.fromEntries(keys.map((key) => [key, undefined]))
+                  ),
+              },
+              "Clear"
+            ),
+            // Applied as typed: closes
+            ApplyButton({ type: "submit" }, "Apply")
+          )
+        )
+      )
+    );
+  };
+
+  // The value of a key, following the filter
+  const valueOf = (filter, key) => () => filter.values()[key] ?? "";
+  // Changes the filter when the value changed: a date being typed, or a
+  // number not valid yet, gives "" again and again. Empty: the key removed.
+  const change = (filter, key, value) =>
+    (filter.values()[key] ?? "") != value &&
+    filter.set({ [key]: value || undefined });
+
+  // A labeled input of a key, the first one focused when the popover opens
+  const Field = ({ filter, key, text, autofocus, ...props }) =>
+    label(
+      span(text),
+      Input({
+        ...props,
+        name: key,
+        autofocus,
+        value: valueOf(filter, key),
+        oninput: (event) => change(filter, key, event.target.value),
+      })
+    );
+
+  // A min and a max, or a from and a to
+  const Range = ({ field, filter, type, bounds, format }) =>
+    Filter(
+      {
+        field,
+        filter,
+        keys: bounds.map(([bound]) => keyOf(field, bound)),
+        summary: (values) => range(values, format),
+      },
+      bounds.map(([bound, text], index) =>
+        Field({
+          filter,
+          type,
+          text,
+          key: keyOf(field, bound),
+          autofocus: index == 0,
+        })
+      )
     );
 
   return {
-    string: ({ field, filter, form }) =>
+    string: ({ field, filter }) =>
       Filter(
-        field,
-        Input({
+        { field, filter, keys: [keyOf(field)], summary: ([text]) => text },
+        Field({
+          filter,
           type: "search",
-          form,
-          name: field.name,
-          "aria-label": `Filter ${field.label}`,
-          oninput: (event) => set(filter, field, event.target.value),
+          text: field.label,
+          key: keyOf(field),
+          autofocus: true,
         })
       ),
 
-    number: ({ field, filter, form }) =>
-      Filter(
+    number: ({ field, filter }) =>
+      Range({
         field,
-        ["min", "max"].map((bound) =>
-          Input({
-            type: "number",
-            form,
-            name: `${field.name}-${bound}`,
-            placeholder: bound == "min" ? "Min" : "Max",
-            "aria-label": `${field.label} ${bound}`,
-            // Empty: no bound
-            oninput: ({ target: { value } }) =>
-              setBound(
-                filter,
-                field,
-                bound,
-                value == "" ? undefined : Number(value)
-              ),
-          })
-        )
-      ),
+        filter,
+        type: "number",
+        bounds: [
+          ["min", "Min"],
+          ["max", "Max"],
+        ],
+        format: (value) => value,
+      }),
 
-    date: ({ field, filter, form }) =>
-      Filter(
+    date: ({ field, filter }) =>
+      Range({
         field,
-        [
+        filter,
+        type: "date",
+        bounds: [
           ["from", "From"],
           ["to", "To"],
-        ].map(([bound, text]) =>
+        ],
+        format: formatDate,
+      }),
+
+    // A checkbox per value: several chosen, "paid,unpaid" in the filter
+    enum: ({ field, filter }) => {
+      const key = keyOf(field);
+      const chosen = () => valueOf(filter, key)().split(",").filter(Boolean);
+      const labelOf = (value) =>
+        field.values.find((option) => option.value == value)?.label ?? value;
+      // The values chosen, in the order of the schema
+      const toggle = (value, checked) =>
+        filter.set({
+          [key]:
+            field.values
+              .map((option) => option.value)
+              .filter((option) =>
+                option == value ? checked : chosen().includes(option)
+              )
+              .join(",") || undefined,
+        });
+      return Filter(
+        {
+          field,
+          filter,
+          keys: [key],
+          summary: ([values]) => values.split(",").map(labelOf).join(", "),
+        },
+        field.values.map(({ value, label: text }, index) =>
           label(
-            span(text),
-            Input({
-              type: "date",
-              form,
-              name: `${field.name}-${bound}`,
-              "aria-label": `${field.label} ${bound}`,
-              oninput: (event) =>
-                setBound(filter, field, bound, event.target.value),
-            })
+            inputTag({
+              type: "checkbox",
+              name: key,
+              value,
+              autofocus: index == 0,
+              checked: () => chosen().includes(value),
+              onchange: (event) => toggle(value, event.target.checked),
+            }),
+            span(text)
           )
         )
-      ),
-
-    enum: ({ field, filter, form }) =>
-      Filter(
-        field,
-        SelectNative(
-          {
-            form,
-            name: field.name,
-            "aria-label": `Filter ${field.label}`,
-            onchange: (event) => set(filter, field, event.target.value),
-          },
-          option({ value: "" }, "All"),
-          field.values.map(({ value, label }) => option({ value }, label))
-        )
-      ),
+      );
+    },
   };
 }
