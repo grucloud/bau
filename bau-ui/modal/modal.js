@@ -97,12 +97,14 @@ export default function (context, options = {}) {
     const dialogEl = dialog(
       {
         ...props,
-        bauMounted: () => {
+        bauMounted: (input) => {
           onUrlChange();
           window.addEventListener("popstate", onUrlChange);
+          props.bauMounted?.(input);
         },
-        bauUnmounted: () => {
+        bauUnmounted: (input) => {
           window.removeEventListener("popstate", onUrlChange);
+          props.bauUnmounted?.(input);
         },
         class: [
           "modal",

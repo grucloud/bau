@@ -169,4 +169,19 @@ describe("resizable", () => {
     await userEvent.keyboard("{ArrowUp}a");
     expect(one.getBoundingClientRect().width).toBe(200);
   });
+
+  it("calls user bauMounted callback on Handle", async () => {
+    let mounted = 0;
+    const { PanelGroup, Panel, Handle } = resizable(context);
+    mount(
+      PanelGroup(
+        {},
+        Panel({ style: "width: 200px" }, "One"),
+        Handle({ bauMounted: () => mounted++ }),
+        Panel({ style: "width: 200px" }, "Two")
+      )
+    );
+    await nextFrame();
+    expect(mounted).toBe(1);
+  });
 });

@@ -127,8 +127,14 @@ export default function (context, options = {}) {
           options.class,
           props.class,
         ],
-        bauMounted: () => window.addEventListener("scroll", onscroll),
-        bauUnmounted: () => window.removeEventListener("scroll", onscroll),
+        bauMounted: (input) => {
+          window.addEventListener("scroll", onscroll);
+          props.bauMounted?.(input);
+        },
+        bauUnmounted: (input) => {
+          window.removeEventListener("scroll", onscroll);
+          props.bauUnmounted?.(input);
+        },
       },
       ul(createToc(contentEl).map(TocItem))
     );

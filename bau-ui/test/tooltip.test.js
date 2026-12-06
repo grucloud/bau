@@ -103,6 +103,17 @@ describe("tooltip", () => {
     });
   });
 
+  it("calls user bauCreated callback", () => {
+    let created = 0;
+    mount(
+      Tooltip(
+        { titleEl: span("Help"), bauCreated: () => created++ },
+        Button("Info")
+      )
+    );
+    expect(created).toBe(1);
+  });
+
   itMeetsWcag((design) =>
     Tooltip({ ...design, titleEl: span("Help") }, Button(design, "Info"))
   );

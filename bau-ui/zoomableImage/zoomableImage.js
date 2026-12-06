@@ -223,11 +223,15 @@ export default function (context, options = {}) {
         onpointerup: endDrag,
         onlostpointercapture: endDrag,
         // Its frame resized: fitted again
-        bauMounted: () => {
+        bauMounted: (input) => {
           observer = new window.ResizeObserver(refit);
           observer.observe(element);
+          props.bauMounted?.(input);
         },
-        bauUnmounted: () => observer.disconnect(),
+        bauUnmounted: (input) => {
+          observer.disconnect();
+          props.bauUnmounted?.(input);
+        },
       },
       image,
       span(

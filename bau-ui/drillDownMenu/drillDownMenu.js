@@ -336,12 +336,15 @@ export default function (context, options = {}) {
           otherProps.class,
         ],
         onclick,
-        bauMounted: ({ element }) => {
-          documentListener = onclickDocument(element);
+        bauMounted: (input) => {
+          documentListener = onclickDocument(input.element);
           window.document.addEventListener("click", documentListener);
+          otherProps.bauMounted?.(input);
         },
-        bauUnmounted: () =>
-          window.document.removeEventListener("click", documentListener),
+        bauUnmounted: (input) => {
+          window.document.removeEventListener("click", documentListener);
+          otherProps.bauUnmounted?.(input);
+        },
       },
       Animate(
         {
