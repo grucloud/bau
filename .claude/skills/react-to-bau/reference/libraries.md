@@ -104,7 +104,7 @@ These kit components have no bau-ui counterpart: use the platform, or compose ba
 | DateRangePicker                      | two `input`s with `type: "date"`, or two `calendar`s                     |
 | InputOTP, PinInput                   | one `input` with `inputmode: "numeric"`, `autocomplete: "one-time-code"` |
 | Rating                               | a `radioButtonGroup` styled as stars                                     |
-| DataGrid: sort, filter, edit         | `dataTable` (`order`, `widths`), `dataFilter`: filtered rows             |
+| DataGrid: sort, filter, edit         | `dataTable` (`sort`, `order`, `widths`), `dataFilter`: filters           |
 | Charts                               | a chart library working on the DOM, in `bauMounted`                      |
 | Rich text editor                     | an editor working on the DOM, in `bauMounted`                            |
 

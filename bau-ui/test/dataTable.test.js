@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import dataTable from "../dataTable";
+import dataTable, { sortRows } from "../dataTable";
 import { context, mount, nextFrame, expectAccessible } from "./helpers";
 
 describe("dataTable", () => {
@@ -464,5 +464,149 @@ describe("dataTable", () => {
         Math.round(header(el, "payee").getBoundingClientRect().width)
       ).toBe(shown - 16);
     });
+  });
+});
+
+describe("sortRows", () => {
+  const schema = [
+    { name: "payee", label: "Pay to", type: "string" },
+    { name: "amount", label: "Amount", type: "number" },
+    { name: "dueDate", label: "Due date", type: "date" },
+    {
+      name: "status",
+      label: "Status",
+      type: "enum",
+      values: [
+        { value: "paid", label: "Paid" },
+        { value: "unpaid", label: "Unpaid" },
+      ],
+    },
+  ];
+  const rows = [
+    {
+      id: "1",
+      payee: "INV-10",
+      amount: 500,
+      dueDate: "2026-12-15",
+      status: "unpaid",
+    },
+    {
+      id: "2",
+      payee: "inv-2",
+      amount: null,
+      dueDate: "2026-12-01",
+      status: "paid",
+    },
+    {
+      id: "3",
+      payee: "Inv-1",
+      amount: 90,
+      dueDate: "2026-12-15",
+      status: "unpaid",
+    },
+    {
+      id: "4",
+      payee: undefined,
+      amount: 1200,
+      dueDate: "2027-01-05",
+      status: "paid",
+    },
+  ];
+  const ids = (sort) => sortRows({ schema, rows, sort }).map(({ id }) => id);
+
+  it("not sorted, or by a column not in the schema: the rows as they are", () => {
+    expect(sortRows({ schema, rows })).toBe(rows);
+    expect(sortRows({ schema, rows, sort: "gone" })).toBe(rows);
+  });
+
+  it("numbers, ascending or descending; no value last", () => {
+    expect(ids("amount")).toEqual(["3", "1", "4", "2"]);
+    expect(ids("-amount")).toEqual(["4", "1", "3", "2"]);
+  });
+
+  it("texts in the order of the language, whatever the case", () => {
+    expect(ids("payee")).toEqual(["3", "2", "1", "4"]);
+    expect(ids("-payee")).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("dates; the same date in the order of the rows", () => {
+    expect(ids("dueDate")).toEqual(["2", "1", "3", "4"]);
+    expect(ids("-dueDate")).toEqual(["4", "1", "3", "2"]);
+  });
+
+  it("an enum in the order of its values", () => {
+    expect(ids("status")).toEqual(["2", "4", "1", "3"]);
+  });
+
+  it("a new array: the rows given unchanged", () => {
+    const before = [...rows];
+    sortRows({ schema, rows, sort: "amount" });
+    expect(rows).toEqual(before);
+  });
+});
+
+describe("dataTable sorted", () => {
+  const { bau } = context;
+  const DataTable = dataTable(context, { locale: "en-US" });
+  const { span } = bau.tags;
+  const schema = [
+    {
+      name: "payee",
+      label: "Pay to",
+      type: "string",
+      renderHeader: ({ field }) => span({ class: "custom" }, field.label),
+    },
+    { name: "amount", label: "Amount", type: "number" },
+    { name: "actions", label: "Actions", type: "string", sortable: false },
+  ];
+  const rows = bau.state([
+    { id: "1", payee: "Acme", amount: 500 },
+    { id: "2", payee: "Globex", amount: 90 },
+  ]);
+  const header = (el, name) => el.querySelector(`th[data-name="${name}"]`);
+
+  it("without sort: the names are not buttons", () => {
+    const el = mount(DataTable({ label: "Invoices", schema, rows }));
+    expect(el.querySelector("button.sort")).toBeNull();
+    expect(header(el, "amount").hasAttribute("aria-sort")).toBe(false);
+  });
+
+  it("a click on a name: ascending, descending, then not sorted", async () => {
+    const value = bau.state(undefined);
+    const sets = [];
+    const sort = {
+      values: () => value.val,
+      set: (next) => {
+        sets.push(next);
+        value.val = next;
+      },
+    };
+    const el = mount(DataTable({ label: "Invoices", schema, rows, sort }));
+    const amount = header(el, "amount").querySelector("button.sort");
+    expect(amount.type).toBe("button");
+    expect(amount.textContent).toBe("Amount");
+    // Its own header, in the button
+    expect(
+      header(el, "payee").querySelector("button.sort .custom").textContent
+    ).toBe("Pay to");
+    // An action: not sortable
+    expect(header(el, "actions").querySelector("button.sort")).toBeNull();
+    expect(header(el, "actions").hasAttribute("aria-sort")).toBe(false);
+    expect(header(el, "amount").hasAttribute("aria-sort")).toBe(false);
+
+    amount.click();
+    await nextFrame();
+    expect(header(el, "amount").getAttribute("aria-sort")).toBe("ascending");
+    expect(header(el, "payee").hasAttribute("aria-sort")).toBe(false);
+    amount.click();
+    await nextFrame();
+    expect(header(el, "amount").getAttribute("aria-sort")).toBe("descending");
+    amount.click();
+    await nextFrame();
+    expect(header(el, "amount").hasAttribute("aria-sort")).toBe(false);
+    // Another column: by it alone
+    header(el, "payee").querySelector("button.sort").click();
+    expect(sets).toEqual(["amount", "-amount", undefined, "payee"]);
+    await expectAccessible(el);
   });
 });

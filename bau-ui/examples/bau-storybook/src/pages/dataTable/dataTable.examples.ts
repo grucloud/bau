@@ -6,6 +6,10 @@ import dataTableInvoices from "./dataTable-example-invoices.ts";
 // @ts-ignore
 import codeExampleInvoices from "./dataTable-example-invoices.ts?raw";
 
+import dataTableSorted from "./dataTable-example-sorted.ts";
+// @ts-ignore
+import codeExampleSorted from "./dataTable-example-sorted.ts?raw";
+
 import dataTableFiltered from "./dataTable-example-filtered.ts";
 // @ts-ignore
 import codeExampleFiltered from "./dataTable-example-filtered.ts?raw";
@@ -42,6 +46,13 @@ export const dataTableSpec = {
       createComponent: dataTableInvoices,
     },
     {
+      title: "Sorted",
+      description:
+        'With sort, a click on the name of a column sorts the rows by it: ascending, descending, then not sorted, its aria-sort telling it. sort keeps the name of the column, "amount" or "-amount" descending; the rows are sorted with sortRows: numbers, ISO dates, texts in the order of the language, enums in the order of their values.',
+      code: codeExampleSorted,
+      createComponent: dataTableSorted,
+    },
+    {
       title: "Filtered",
       description:
         "Each field of the schema gives its filter, from dataFilter: a search input for a string, a min and a max for a number, a from and a to for a date, a checkbox per value for an enum. A button next to the name of the column opens it in a popover, with Clear and Apply; a badge shows its value. The rows are derived from the filter with filterRows; filter keeps the values, in a state or in the query of the url.",
@@ -72,7 +83,7 @@ export const dataTableSpec = {
     {
       title: "All together",
       description:
-        "The features together: filters in popovers, columns moved and resized, kept in localStorage, a link in a cell, a note in a header, and a Pay button changing the status of its invoice, the filtered rows following.",
+        "The features together: sorting, filters in popovers, columns moved and resized, kept in localStorage, a link in a cell, a note in a header, and a Pay button changing the status of its invoice, the filtered rows following.",
       code: codeExampleAll,
       createComponent: dataTableAll,
     },

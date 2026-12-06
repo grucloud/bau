@@ -1,4 +1,5 @@
-// The invoices, filtered by the query of the url: ?status=paid&amount-min=1000
+// The invoices, filtered and sorted by the query of the url:
+// ?status=paid&amount-min=1000&sort=-amount
 // Their columns moved and resized, kept in localStorage
 
 import dataFilter, {
@@ -6,8 +7,10 @@ import dataFilter, {
   type FilterSource,
 } from "@grucloud/bau-ui/dataFilter";
 import dataTable, {
+  sortRows,
   type ColumnOrder,
   type ColumnWidths,
+  type SortSource,
 } from "@grucloud/bau-ui/dataTable";
 import type { AppContext } from "../context";
 import { createInvoiceSchema, invoices } from "../invoices";
@@ -29,9 +32,24 @@ export default function pageInvoices(context: AppContext) {
         replace: true,
       }),
   };
-  const rows = bau.derive(() =>
-    filterRows({ schema, rows: invoices, filter: router.location.val.search })
-  );
+  // The column sorted by, in the query too: ?sort=-amount
+  const sort: SortSource = {
+    values: () => router.location.val.search.sort,
+    set: (value) =>
+      router.navigate("", {
+        search: (query) => ({ ...query, sort: value }),
+        replace: true,
+      }),
+  };
+  // The invoices passing the filters, sorted
+  const rows = bau.derive(() => {
+    const { search } = router.location.val;
+    return sortRows({
+      schema,
+      rows: filterRows({ schema, rows: invoices, filter: search }),
+      sort: search.sort,
+    });
+  });
 
   // The order and the widths of the columns, kept in localStorage
   const order: ColumnOrder = stored({
@@ -63,6 +81,7 @@ export default function pageInvoices(context: AppContext) {
         filter,
         order,
         widths,
+        sort,
       })
     );
   };
