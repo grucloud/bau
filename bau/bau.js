@@ -59,10 +59,9 @@ let LIFECYCLE_PROPS = [
 // The props of a tag without any
 let NO_PROPS = Object.freeze({});
 
+let isProps = (arg) => !isState(arg) && isObject(arg);
 export const toPropsAndChildren = (args) =>
-  !isState(args[0]) && isObject(args[0])
-    ? [args[0], args.slice(1)]
-    : [{}, args];
+  isProps(args[0]) ? [args[0], args.slice(1)] : [{}, args];
 
 export default function Bau(input) {
   let _window = input?.window ?? window;
@@ -166,16 +165,18 @@ export default function Bau(input) {
   };
 
   const processDom = () => {
-    let iStart = 0;
-    let iEnd = _stateOps.length;
-    do {
-      for (let listener of new Set(
-        _stateOps.slice(iStart, iEnd).flatMap(([state]) => state.listeners)
-      ))
-        deriveInternal(listener.computed, listener.state);
-      iStart = iEnd;
-      iEnd = _stateOps.length;
-    } while (iStart < iEnd);
+    if (_stateOps.some(([state]) => state.listeners.length)) {
+      let iStart = 0;
+      let iEnd = _stateOps.length;
+      do {
+        for (let listener of new Set(
+          _stateOps.slice(iStart, iEnd).flatMap(([state]) => state.listeners)
+        ))
+          deriveInternal(listener.computed, listener.state);
+        iStart = iEnd;
+        iEnd = _stateOps.length;
+      } while (iStart < iEnd);
+    }
     // The states changed while updating the DOM (by a render) are applied
     // at the next frame
     let stateOps = _stateOps;
@@ -348,7 +349,7 @@ export default function Bau(input) {
           raw,
           proxyHandler(state, data, [...parentProp, prop], top ?? raw)
         );
-      } else if (METHODS.includes(prop) && Array.isArray(target)) {
+      } else if (isArray(target) && METHODS.includes(prop)) {
         // A mutating method of an array, not a property of an object named
         // like one: { sort: "name" }
         let origMethod = target[prop];
@@ -567,8 +568,9 @@ export default function Bau(input) {
       this.onUpdate?.(oldVal, value);
       this.rawVal = value;
       if (isArrayOrObject(value)) {
-        this.valProxy = createProxy(this, value);
-        updateDom(this, ["assign", value]);
+        this.valProxy = undefined;
+        this.bindings.length + this.listeners.length &&
+          updateDom(this, ["assign", value]);
       } else if (value !== oldVal) {
         this.valProxy = value;
         this.bindings.length + this.listeners.length && updateDom(this);
@@ -600,20 +602,24 @@ export default function Bau(input) {
     for (let c of v) isArray(c) ? pushDom(els, c) : els.push(toDom(c));
   };
 
+  let deriveTrackers = [];
   let deriveInternal = (computed, state) => {
-    let deps = { g: new Set(), s: new Set() };
+    let deps = deriveTrackers.pop() ?? { g: new Set(), s: new Set() };
     // Given the previous value, which a derivation that throws keeps
     state.val = runAndCaptureDeps(computed, deps, state.rawVal);
 
-    let listener = { computed, state };
+    let listener = (state.listener ??= { computed, state });
     // Never itself: the items of the array it returned become proxies of its
     // state once read, and reading them again on the next run would make it
     // listen to itself, an update looping forever
     for (let dep of deps.g)
       dep === state ||
         deps.s.has(dep) ||
-        dep.listeners.some((l) => l.state === state) ||
+        dep.listeners.includes(listener) ||
         dep.listeners.push(listener);
+    deps.g.clear();
+    deps.s.clear();
+    deriveTrackers.push(deps);
     state.dirty = false;
   };
 
@@ -653,9 +659,9 @@ export default function Bau(input) {
     (Object.getOwnPropertyDescriptor(proto, key) ??
       getPropDescriptor(protoOf(proto), key));
 
-  // Cached by tag, then by key: no string built for each prop
-  let isSettableProp = (tag, key, element) => {
-    let byKey = (isSettablePropCache[tag] ??= {});
+  // Cached by namespace + tag, then by key: avoids HTML/SVG prototype collisions
+  let isSettableProp = (ns, tag, key, element) => {
+    let byKey = ((isSettablePropCache[ns] ??= {})[tag] ??= {});
     return (byKey[key] ??= getPropDescriptor(protoOf(element), key)?.set ?? 0);
   };
 
@@ -711,30 +717,36 @@ export default function Bau(input) {
         : retries && whenConnected(element, callback, retries - 1)
     );
 
-  // Call bauUnmounted once, when the element or one of its parents is removed
-  let observerRemovedNode = (element, bauUnmounted) =>
-    new _window.MutationObserver((mutationList, observer) => {
-      if (
-        mutationList.some((record) =>
-          [...record.removedNodes].some((node) => node.contains(element))
-        )
-      ) {
-        observer.disconnect();
-        bauUnmounted?.({ element });
-      }
-    }).observe(element.ownerDocument, { childList: true, subtree: true });
+  // Share one MutationObserver for all bauUnmounted elements instead of
+  // observing the document separately for each element.
+  let unmountWatchers = new Map();
+  let unmountObserver;
+  let observeUnmount = (element, cb) => {
+    unmountObserver ??= new _window.MutationObserver((mutations) => {
+      if (mutations.some((m) => m.removedNodes.length))
+        for (let [el, fn] of unmountWatchers)
+          el.isConnected || (unmountWatchers.delete(el), fn({ element: el }));
+      unmountWatchers.size || unmountObserver.disconnect();
+    });
+    unmountWatchers.size ||
+      unmountObserver.observe(element.ownerDocument, {
+        childList: true,
+        subtree: true,
+      });
+    unmountWatchers.set(element, cb);
+  };
 
   let observerChildNode = (element, bauChildMutated) =>
-    new _window.MutationObserver((mutationList, observer) =>
+    new _window.MutationObserver((mutationList) =>
       mutationList.forEach((record) => bauChildMutated({ record, element }))
     ).observe(element, { childList: true });
 
-  let tagsNS = (namespace) =>
+  let tagsNS = (namespace = "") =>
     new Proxy(
       function createTag(name, ...args) {
         // As toPropsAndChildren, without allocating: the props when the
         // first argument is a plain object, the children after them
-        let hasProps = !isState(args[0]) && isObject(args[0]);
+        let hasProps = isProps(args[0]);
         let props = hasProps ? args[0] : NO_PROPS;
         let element = namespace
           ? document.createElementNS(namespace, name)
@@ -747,40 +759,37 @@ export default function Bau(input) {
           if (!Object.hasOwn(props, k)) continue;
           let v = props[k];
           if (k == "bauUpdate") element[k] = v;
-          if (v == null || LIFECYCLE_PROPS.includes(k)) continue;
+          if (v == null || (k[0] == "b" && LIFECYCLE_PROPS.includes(k)))
+            continue;
           autofocus ||= k.length == 9 && k.toLowerCase() == "autofocus";
-          let isProp = isSettableProp(name, k, element);
-          // Bound to a state, a function (not an event handler), or the
-          // states of a renderProp; else a static value
+          let isProp = isSettableProp(namespace, name, k, element);
           let kind = isState(v)
             ? 1
             : isFunction(v) && (!k.startsWith("on") || v.isDerived)
             ? 2
-            : v.renderProp
-            ? 3
-            : 0;
-          if (!kind) {
-            // A static value, an event handler: set once, no setter
+            : v.renderProp;
+          kind
+            ? bindProp(element, k, v, isProp, kind)
+            : // A static value, an event handler: set once, no setter
             isProp
-              ? (element[k] = v)
-              : element.setAttribute(k, attributeValue(v));
-            continue;
-          }
-          bindProp(element, k, v, isProp, kind);
+            ? (element[k] = v)
+            : element.setAttribute(k, attributeValue(v));
         }
-        props.bauChildMutated &&
-          observerChildNode(element, props.bauChildMutated);
         add(element, args, hasProps ? 1 : 0);
         autofocus &&
           element.autofocus &&
           element.focus &&
           whenConnected(element, () => element.focus());
-        props.bauCreated?.({ element });
-        (props.bauMounted || props.bauUnmounted) &&
-          whenConnected(element, () => {
-            observerRemovedNode(element, props.bauUnmounted);
-            props.bauMounted?.({ element });
-          });
+        if (hasProps) {
+          props.bauChildMutated &&
+            observerChildNode(element, props.bauChildMutated);
+          props.bauCreated?.({ element });
+          (props.bauMounted || props.bauUnmounted) &&
+            whenConnected(element, () => {
+              props.bauUnmounted && observeUnmount(element, props.bauUnmounted);
+              props.bauMounted?.({ element });
+            });
+        }
         return element;
       },
       {
