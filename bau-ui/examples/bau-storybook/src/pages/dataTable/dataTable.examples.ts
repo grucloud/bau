@@ -10,6 +10,14 @@ import dataTableFiltered from "./dataTable-example-filtered.ts";
 // @ts-ignore
 import codeExampleFiltered from "./dataTable-example-filtered.ts?raw";
 
+import dataTableReordered from "./dataTable-example-reordered.ts";
+// @ts-ignore
+import codeExampleReordered from "./dataTable-example-reordered.ts?raw";
+
+import dataTableResized from "./dataTable-example-resized.ts";
+// @ts-ignore
+import codeExampleResized from "./dataTable-example-resized.ts?raw";
+
 export const dataTableSpec = {
   title: "Data Table",
   package: "dataTable",
@@ -28,9 +36,23 @@ export const dataTableSpec = {
     {
       title: "Filtered",
       description:
-        "Each field of the schema gives its filter, from dataFilter: a search input for a string, a min and a max for a number, a from and a to for a date, a select for an enum. The table shows them under the headers, Clear in the caption; the rows are derived from the filter with filterRows.",
+        "Each field of the schema gives its filter, from dataFilter: a search input for a string, a min and a max for a number, a from and a to for a date, a checkbox per value for an enum. A button next to the name of the column opens it in a popover, with Clear and Apply; a badge shows its value. The rows are derived from the filter with filterRows; filter keeps the values, in a state or in the query of the url.",
       code: codeExampleFiltered,
       createComponent: dataTableFiltered,
+    },
+    {
+      title: "Reordered",
+      description:
+        "With order, a column is moved by dragging its name onto another header, or with Alt and an arrow on a focused header. order keeps the names of the columns: in a state, localStorage or on a server.",
+      code: codeExampleReordered,
+      createComponent: dataTableReordered,
+    },
+    {
+      title: "Resized",
+      description:
+        "With widths, a column is resized by dragging the right edge of its header, or with Shift and an arrow on a focused header. widths keeps them in pixels, here in localStorage: the columns keep their widths on reload.",
+      code: codeExampleResized,
+      createComponent: dataTableResized,
     },
   ],
 };

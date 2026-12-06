@@ -9,7 +9,8 @@ test.beforeEach(async ({ page }) => {
 
 test("the header comes from the schema", async ({ page }) => {
   const table = page.getByRole("table", { name: "Invoices to pay" });
-  await expect(table.getByRole("columnheader")).toHaveText([
+  // The name of each column, next to its filter
+  await expect(table.locator("thead th > div > span:first-child")).toHaveText([
     "Pay to",
     "Amount",
     "Currency",
@@ -59,68 +60,316 @@ test("the amounts are aligned to the right", async ({ page }) => {
   await expect(amount).toHaveCSS("text-align", "right");
 });
 
-test.describe("filtering", () => {
-  // The payee of each row shown, waited for
-  const payees = (page: Page) => page.locator("tbody tr td:first-child");
-  // The filters, under the headers
-  const filters = (page: Page) => page.locator("thead tr.filters");
+// The rows shown, by their payee; the filter of a column
+const payees = (page: Page) => page.locator("tbody tr td:first-child");
+const filterButton = (page: Page, column: string) =>
+  page.getByRole("button", { name: `Filter ${column}` });
+const filterPopover = (page: Page, column: string) =>
+  page.getByRole("dialog", { name: `${column} filter` });
+// Opens the filter of a column
+const openFilter = async (page: Page, column: string) => {
+  await filterButton(page, column).click();
+  const popover = filterPopover(page, column);
+  await expect(popover).toBeVisible();
+  return popover;
+};
+const badge = (page: Page, column: string) =>
+  page.locator("thead th", { hasText: column }).locator(".badge");
+const query = (page: Page) => new URL(page.url()).search;
 
-  test("under each header, the filter of its type", async ({ page }) => {
-    const row = filters(page);
-    await expect(row.getByLabel("Filter Pay to")).toHaveAttribute(
+test.describe("filtering", () => {
+  test("the popover above its button: the rows stay in view", async ({
+    page,
+  }) => {
+    const popover = await openFilter(page, "Pay to");
+    const popoverBox = (await popover.boundingBox())!;
+    const buttonBox = (await filterButton(page, "Pay to").boundingBox())!;
+    expect(popoverBox.y + popoverBox.height).toBeLessThanOrEqual(buttonBox.y);
+  });
+
+  test("no room above: the popover below", async ({ page }) => {
+    // The header at the top of the window
+    await page.addStyleTag({
+      content: "h1, caption { display: none } main { padding-top: 0 }",
+    });
+    const popover = await openFilter(page, "Status");
+    const popoverBox = (await popover.boundingBox())!;
+    const buttonBox = (await filterButton(page, "Status").boundingBox())!;
+    expect(popoverBox.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
+  });
+
+  test("a filter button next to each column name", async ({ page }) => {
+    for (const column of ["Pay to", "Amount", "Currency", "Due date", "Status"])
+      await expect(filterButton(page, column)).toBeVisible();
+    // Closed until clicked
+    await expect(filterPopover(page, "Status")).toBeHidden();
+  });
+
+  test("each filter, by its type, focused when opened", async ({ page }) => {
+    let popover = await openFilter(page, "Pay to");
+    await expect(popover.getByLabel("Pay to")).toHaveAttribute(
       "type",
       "search"
     );
-    await expect(row.getByLabel("Amount min")).toHaveAttribute(
-      "placeholder",
-      "Min"
-    );
-    await expect(row.getByLabel("Amount max")).toHaveAttribute(
-      "type",
-      "number"
-    );
-    await expect(row.getByLabel("Due date from")).toHaveAttribute(
-      "type",
-      "date"
-    );
-    await expect(row.getByLabel("Due date to")).toHaveAttribute("type", "date");
-    await expect(row.getByLabel("Filter Currency")).toHaveJSProperty(
-      "tagName",
-      "SELECT"
-    );
-    await expect(row.getByLabel("Filter Status").locator("option")).toHaveText([
-      "All",
-      "Paid",
-      "Processing",
-      "Unpaid",
-    ]);
+    await expect(popover.getByLabel("Pay to")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(popover).toBeHidden();
+
+    popover = await openFilter(page, "Amount");
+    await expect(popover.getByLabel("Min")).toHaveAttribute("type", "number");
+    await expect(popover.getByLabel("Max")).toHaveAttribute("type", "number");
+    await expect(popover.getByLabel("Min")).toBeFocused();
+    await page.keyboard.press("Escape");
+
+    popover = await openFilter(page, "Due date");
+    await expect(popover.getByLabel("From")).toHaveAttribute("type", "date");
+    await expect(popover.getByLabel("To")).toHaveAttribute("type", "date");
+    await page.keyboard.press("Escape");
+
+    // A checkbox per value
+    popover = await openFilter(page, "Status");
+    await expect(popover.getByRole("checkbox")).toHaveCount(3);
+    for (const name of ["Paid", "Processing", "Unpaid"])
+      await expect(popover.getByLabel(name, { exact: true })).not.toBeChecked();
+    await expect(popover.getByLabel("Paid", { exact: true })).toBeFocused();
   });
 
-  test("by text, amount, date and status, together", async ({ page }) => {
-    const row = filters(page);
-    await row.getByLabel("Filter Pay to").fill("glo");
-    await expect(payees(page)).toHaveText(["Globex Consulting"]);
-    await row.getByLabel("Filter Pay to").fill("");
-
-    await row.getByLabel("Amount min").fill("1000");
+  test("several values of an enum", async ({ page }) => {
+    const status = await openFilter(page, "Status");
+    await status.getByLabel("Unpaid", { exact: true }).check();
+    await status.getByLabel("Paid", { exact: true }).check();
     await expect(payees(page)).toHaveText([
       "Acme Hosting",
-      "Globex Consulting",
+      "Northwind Supplies",
+      "Initech Software",
       "Umbrella Office",
     ]);
+    // In the order of the schema
+    await expect(badge(page, "Status")).toHaveText("Paid, Unpaid");
+    expect(query(page)).toBe("?status=paid%2Cunpaid");
+    await status.getByLabel("Paid", { exact: true }).uncheck();
+    await expect(badge(page, "Status")).toHaveText("Unpaid");
+    await status.getByLabel("Unpaid", { exact: true }).uncheck();
+    await expect(badge(page, "Status")).toHaveCount(0);
+    expect(query(page)).toBe("");
+  });
 
-    await row.getByLabel("Due date to").fill("2026-12-15");
-    await expect(payees(page)).toHaveText(["Acme Hosting", "Umbrella Office"]);
+  test("filtered as typed: the rows, the query, a badge with its value", async ({
+    page,
+  }) => {
+    const status = await openFilter(page, "Status");
+    await status.getByLabel("Paid", { exact: true }).check();
+    await expect(payees(page)).toHaveText([
+      "Northwind Supplies",
+      "Umbrella Office",
+    ]);
+    await expect(badge(page, "Status")).toHaveText("Paid");
+    // Apply closes
+    await status.getByRole("button", { name: "Apply" }).click();
+    await expect(status).toBeHidden();
 
-    await row.getByLabel("Filter Status").selectOption("paid");
+    const amount = await openFilter(page, "Amount");
+    await amount.getByLabel("Min").fill("1000");
+    await expect(badge(page, "Amount")).toHaveText("≥ 1000");
+    await amount.getByLabel("Max").fill("20000");
+    await expect(badge(page, "Amount")).toHaveText("1000 – 20000");
+    await amount.getByRole("button", { name: "Apply" }).click();
     await expect(payees(page)).toHaveText(["Umbrella Office"]);
 
-    await row.getByLabel("Filter Currency").selectOption("USD");
-    await expect(page.locator("tbody td")).toHaveText("No rows");
+    // Enter closes too
+    const dueDate = await openFilter(page, "Due date");
+    await dueDate.getByLabel("To").fill("2026-11-30");
+    await dueDate.getByLabel("To").press("Enter");
+    await expect(dueDate).toBeHidden();
+    await expect(badge(page, "Due date")).toHaveText("≤ Nov 30, 2026");
 
-    await page.getByRole("button", { name: "Clear" }).click();
-    await expect(page.locator("tbody tr")).toHaveCount(5);
-    await expect(row.getByLabel("Filter Status")).toHaveValue("");
-    await expect(row.getByLabel("Amount min")).toHaveValue("");
+    const payee = await openFilter(page, "Pay to");
+    await payee.getByLabel("Pay to").fill("umb");
+    await payee.getByLabel("Pay to").press("Enter");
+    await expect(badge(page, "Pay to")).toHaveText("umb");
+    await expect(payees(page)).toHaveText(["Umbrella Office"]);
+    expect(query(page)).toBe(
+      "?status=paid&amount-min=1000&amount-max=20000&dueDate-to=2026-11-30&payee=umb"
+    );
+
+    // No badge without a value
+    await expect(badge(page, "Currency")).toHaveCount(0);
+  });
+
+  test("closed by Escape: the filter stays", async ({ page }) => {
+    const amount = await openFilter(page, "Amount");
+    await amount.getByLabel("Min").fill("1000");
+    await page.keyboard.press("Escape");
+    await expect(amount).toBeHidden();
+    await expect(badge(page, "Amount")).toHaveText("≥ 1000");
+    expect(query(page)).toBe("?amount-min=1000");
+    const reopened = await openFilter(page, "Amount");
+    await expect(reopened.getByLabel("Min")).toHaveValue("1000");
+  });
+
+  test("the Clear of a filter clears it alone", async ({ page }) => {
+    await page.goto("?status=paid&amount-min=1000&amount-max=20000");
+    await expect(payees(page)).toHaveText(["Umbrella Office"]);
+    const amount = await openFilter(page, "Amount");
+    await amount.getByRole("button", { name: "Clear" }).click();
+    // Cleared and closed
+    await expect(amount).toBeHidden();
+    await expect(badge(page, "Amount")).toHaveCount(0);
+    await expect(badge(page, "Status")).toHaveText("Paid");
+    await expect(payees(page)).toHaveText([
+      "Northwind Supplies",
+      "Umbrella Office",
+    ]);
+    expect(query(page)).toBe("?status=paid");
+    const reopened = await openFilter(page, "Amount");
+    await expect(reopened.getByLabel("Min")).toHaveValue("");
+  });
+
+  test("no rows: the table tells it", async ({ page }) => {
+    await page.goto("?status=paid&currency=GBP");
+    await expect(page.locator("tbody td")).toHaveText("No rows");
+  });
+});
+
+test.describe("the filters in the query", () => {
+  test("a link opens the invoices filtered", async ({ page }) => {
+    await page.goto("?status=unpaid&amount-min=500&dueDate-to=2026-12-31");
+    await expect(payees(page)).toHaveText(["Acme Hosting"]);
+    await expect(badge(page, "Status")).toHaveText("Unpaid");
+    await expect(badge(page, "Amount")).toHaveText("≥ 500");
+    await expect(badge(page, "Due date")).toHaveText("≤ Dec 31, 2026");
+    const status = await openFilter(page, "Status");
+    await expect(status.getByLabel("Unpaid", { exact: true })).toBeChecked();
+    await expect(status.getByLabel("Paid", { exact: true })).not.toBeChecked();
+  });
+
+  test("a filter applied replaces the entry of the history", async ({
+    page,
+  }) => {
+    await page.goto("about:blank");
+    await page.goto("/");
+    const payee = await openFilter(page, "Pay to");
+    await payee.getByLabel("Pay to").fill("umb");
+    await payee.getByLabel("Pay to").press("Enter");
+    await expect(payees(page)).toHaveText(["Umbrella Office"]);
+    expect(query(page)).toBe("?payee=umb");
+    await page.goBack();
+    await expect(page).toHaveURL("about:blank");
+  });
+
+  test("back and forward: the filters follow the query", async ({ page }) => {
+    await page.goto("?status=paid");
+    await page.goto("?status=processing");
+    await expect(payees(page)).toHaveText(["Globex Consulting"]);
+    await page.goBack();
+    await expect(payees(page)).toHaveText([
+      "Northwind Supplies",
+      "Umbrella Office",
+    ]);
+    await expect(badge(page, "Status")).toHaveText("Paid");
+  });
+});
+
+test.describe("the order of the columns", () => {
+  const names = (page: Page) =>
+    page.locator("thead th > div > span:first-child");
+  const header = (page: Page, column: string) =>
+    page.locator("thead th", { hasText: column });
+
+  test("a header dragged onto another: the column moved, kept on reload", async ({
+    page,
+  }) => {
+    await names(page)
+      .filter({ hasText: "Status" })
+      .dragTo(header(page, "Pay to"));
+    const order = ["Status", "Pay to", "Amount", "Currency", "Due date"];
+    await expect(names(page)).toHaveText(order);
+    // The cells follow their header
+    await expect(page.locator("tbody tr").first().getByRole("cell")).toHaveText(
+      ["Unpaid", "Acme Hosting", "1,250.00", "USD", "Dec 15, 2026"]
+    );
+    await page.reload();
+    await expect(names(page)).toHaveText(order);
+  });
+
+  test("Alt and an arrow move the focused header", async ({ page }) => {
+    // Moved, then focused again once its column is rendered
+    const press = async (key: string) => {
+      await page.keyboard.press(key);
+      await expect(header(page, "Pay to")).toBeFocused();
+    };
+    await header(page, "Pay to").focus();
+    await press("Alt+ArrowRight");
+    await expect(names(page)).toHaveText([
+      "Amount",
+      "Pay to",
+      "Currency",
+      "Due date",
+      "Status",
+    ]);
+    await press("Alt+ArrowRight");
+    await press("Alt+ArrowLeft");
+    await press("Alt+ArrowLeft");
+    // The first stays first
+    await press("Alt+ArrowLeft");
+    await expect(names(page)).toHaveText([
+      "Pay to",
+      "Amount",
+      "Currency",
+      "Due date",
+      "Status",
+    ]);
+    // Without Alt, nothing moves
+    await page.keyboard.press("ArrowRight");
+    await expect(names(page).first()).toHaveText("Pay to");
+  });
+});
+
+test.describe("the widths of the columns", () => {
+  // The right edge of a header, for the mouse
+  const resizer = (page: Page, column: string) =>
+    page.locator("thead th", { hasText: column }).locator(".resizer");
+  // Rounded up, like the table does
+  const width = async (page: Page, column: string) =>
+    Math.ceil(
+      (await page.locator("thead th", { hasText: column }).boundingBox())!.width
+    );
+
+  test("the edge of a header dragged: the column resized, kept on reload", async ({
+    page,
+  }) => {
+    const before = await width(page, "Pay to");
+    const currency = await width(page, "Currency");
+    const box = (await resizer(page, "Pay to").boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 40, y, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(() => width(page, "Pay to")).toBe(before + 40);
+    // The others keep theirs
+    expect(await width(page, "Currency")).toBe(currency);
+    await page.reload();
+    await expect.poll(() => width(page, "Pay to")).toBe(before + 40);
+
+    // Narrower than its content: cut
+    await page.mouse.move(x + 40, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 400, y, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(() => width(page, "Pay to")).toBe(48);
+  });
+
+  test("Shift and an arrow resize the focused header", async ({ page }) => {
+    const amount = page.locator("thead th", { hasText: "Amount" });
+    const before = await width(page, "Amount");
+    await amount.focus();
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect.poll(() => width(page, "Amount")).toBe(before + 16);
+    await page.keyboard.press("Shift+ArrowLeft");
+    await page.keyboard.press("Shift+ArrowLeft");
+    await expect.poll(() => width(page, "Amount")).toBe(before - 16);
+    await expect(amount).toBeFocused();
   });
 });

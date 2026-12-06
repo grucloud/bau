@@ -1,6 +1,5 @@
 declare module "@grucloud/bau-ui/dataTable" {
   type ReadonlyState<T> = import("@grucloud/bau").ReadonlyState<T>;
-  type State<T> = import("@grucloud/bau").State<T>;
   type Color = import("../constants").Color;
 
   type FieldBase = {
@@ -17,25 +16,27 @@ declare module "@grucloud/bau-ui/dataTable" {
     color?: Color;
   };
 
-  // How a value is shown, and later how it is filtered: a text to search, a
-  // range of numbers or dates, a choice among the values of an enum
-  // The filter of each field, by name: a text for a string, a range for a
-  // number or a date, a value for an enum; "" or absent lets all through
-  export type Filter = Record<
-    string,
-    | string
-    | { min?: number; max?: number }
-    | { from?: string; to?: string }
-    | undefined
-  >;
+  // How a value is shown, and how it is filtered: a text to search, a range
+  // of numbers or dates, some of the values of an enum
+  // The values of the filters by key, like the query of the url: the name
+  // of a string or an enum, the name and a bound for a number or a date; the
+  // values of an enum joined by commas:
+  // { payee: "acme", "amount-min": "100", status: "paid,unpaid" }
+  export type Filter = Record<string, string | undefined>;
 
-  // The filter of a column, under its header: a component of dataFilter.
-  // Writes the filter of its field in filter; its inputs belong to form,
-  // the id of the form clearing them.
+  // Where the values of the filters are kept, the query for instance:
+  // values() read in a render, set(changes) changing some keys, removing
+  // those undefined
+  export type FilterSource = {
+    values: () => Filter;
+    set: (changes: Filter) => void;
+  };
+
+  // The filter of a column, next to its name: a component of dataFilter.
+  // Reads and changes the keys of its field in filter.
   export type FilterComponent = (props: {
     field: Field;
-    filter: State<Filter>;
-    form: string;
+    filter: FilterSource;
   }) => HTMLElement;
 
   export type Field = FieldBase & {
@@ -56,14 +57,35 @@ declare module "@grucloud/bau-ui/dataTable" {
 
   export type Row = { id: string } & Record<string, any>;
 
+  // Where the order of the columns is kept, localStorage or a server:
+  // values() the names of the fields, read in a render, set(names) once
+  // a column is moved. The fields not in it come after, in the order of
+  // the schema.
+  export type ColumnOrder = {
+    values: () => string[];
+    set: (names: string[]) => void;
+  };
+
+  // Where the widths of the columns are kept, in pixels by name: values()
+  // read in a render, set(widths) once a column is resized, with the widths
+  // of all the columns. Empty: the widths of their content.
+  export type ColumnWidths = {
+    values: () => Record<string, number>;
+    set: (widths: Record<string, number>) => void;
+  };
+
   export type DataTableProps = {
     // The caption of the table
     label: string;
     schema: Schema;
     // In a state, or derived from the filter: the body follows them
     rows: ReadonlyState<Row[]>;
-    // Written by the filters of the fields; {} when cleared
-    filter?: State<Filter>;
+    // Read and changed by the filters of the fields
+    filter?: FilterSource;
+    // The order of the columns; without, the schema's and fixed
+    order?: ColumnOrder;
+    // The widths of the columns; without, the widths of their content
+    widths?: ColumnWidths;
   } & Record<string, any>;
 
   export type DataTableOptions = {
@@ -75,5 +97,5 @@ declare module "@grucloud/bau-ui/dataTable" {
   export default function (
     context: any,
     options?: DataTableOptions
-  ): (props: DataTableProps) => HTMLElement;
+  ): (props: DataTableProps) => HTMLTableElement;
 }

@@ -3,9 +3,14 @@ declare module "@grucloud/bau-ui/dataFilter" {
   type Row = import("@grucloud/bau-ui/dataTable").Row;
   type FilterComponent = import("@grucloud/bau-ui/dataTable").FilterComponent;
 
-  // The filter of each field, by name: a text for a string, a range for a
-  // number or a date, a value for an enum; "" or absent lets all through
+  // The values of the filters by key, like the query; "" or absent lets all
+  // through
   export type Filter = import("@grucloud/bau-ui/dataTable").Filter;
+  export type FilterSource = import("@grucloud/bau-ui/dataTable").FilterSource;
+  type Field = import("@grucloud/bau-ui/dataTable").Field;
+
+  // The key of a field, or of one of its bounds: payee, amount-min
+  export function keyOf(field: Field, bound?: string): string;
 
   // The rows passing the filter of every field
   export function filterRows<T extends Row>(input: {
@@ -26,7 +31,7 @@ declare module "@grucloud/bau-ui/dataFilter" {
     number: FilterComponent;
     // A from and a to, included
     date: FilterComponent;
-    // A select of the values, or All
+    // A checkbox per value: several chosen, "paid,unpaid"
     enum: FilterComponent;
   };
 }
