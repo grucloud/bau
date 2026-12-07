@@ -84,8 +84,32 @@ jobs:
         include:
           - name: bau-ui
             cmd: pnpm --filter @grucloud/bau-ui-storybook run test:e2e
-          - name: examples
-            cmd: pnpm -r --filter '!@grucloud/bau-ui-storybook' --workspace-concurrency=1 --no-bail run test:e2e
+          - name: examples-1
+            cmd: |
+              FILTERS=$(node -e '
+                const fs = require("fs");
+                const { execSync } = require("child_process");
+                const pkgs = JSON.parse(execSync("pnpm ls -r --depth -1 --json", { encoding: "utf8" }));
+                const e2e = pkgs
+                  .filter(p => p.name !== "@grucloud/bau-ui-storybook" && p.path && fs.existsSync(p.path + "/package.json"))
+                  .filter(p => JSON.parse(fs.readFileSync(p.path + "/package.json", "utf8")).scripts?.["test:e2e"])
+                  .sort((a, b) => a.name.localeCompare(b.name));
+                console.log(e2e.filter((_, i) => i % 2 === 0).map(p => `--filter ${p.name}`).join(" "));
+              ')
+              pnpm $FILTERS --workspace-concurrency=1 --no-bail run test:e2e
+          - name: examples-2
+            cmd: |
+              FILTERS=$(node -e '
+                const fs = require("fs");
+                const { execSync } = require("child_process");
+                const pkgs = JSON.parse(execSync("pnpm ls -r --depth -1 --json", { encoding: "utf8" }));
+                const e2e = pkgs
+                  .filter(p => p.name !== "@grucloud/bau-ui-storybook" && p.path && fs.existsSync(p.path + "/package.json"))
+                  .filter(p => JSON.parse(fs.readFileSync(p.path + "/package.json", "utf8")).scripts?.["test:e2e"])
+                  .sort((a, b) => a.name.localeCompare(b.name));
+                console.log(e2e.filter((_, i) => i % 2 === 1).map(p => `--filter ${p.name}`).join(" "));
+              ')
+              pnpm $FILTERS --workspace-concurrency=1 --no-bail run test:e2e
 
     steps:
       - name: Checkout repository
@@ -109,7 +133,7 @@ jobs:
         run: npm run build
 
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --only-shell chromium
 
       - name: e2e test (${{ matrix.name }})
         run: ${{ matrix.cmd }}
