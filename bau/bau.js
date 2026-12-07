@@ -161,7 +161,7 @@ export default function Bau(input) {
         ? raf(processDom)
         : queueMicrotask(processDom));
     _stateOps.push([state, op, ++_opCount]);
-    if (state.listeners) for (let l of state.listeners) l.state.dirty = true;
+    if (state.listeners) for (let s of state.listeners) s.dirty = true;
   };
 
   const processDom = () => {
@@ -169,10 +169,10 @@ export default function Bau(input) {
       let toRun;
       for (let i = iStart; i < iEnd; i++) {
         let ls = _stateOps[i][0].listeners;
-        if (ls) for (let l of ls) (toRun ??= new Set()).add(l);
+        if (ls) for (let s of ls) (toRun ??= new Set()).add(s);
       }
       iStart = iEnd;
-      if (toRun) for (let l of toRun) deriveInternal(l.computed, l.state);
+      if (toRun) for (let s of toRun) deriveInternal(s.computed, s);
       iEnd = _stateOps.length;
     }
     // The states changed while updating the DOM (by a render) are applied
@@ -645,15 +645,13 @@ export default function Bau(input) {
     // Given the previous value, which a derivation that throws keeps
     state.val = runAndCaptureDeps(computed, deps, state.rawVal);
 
-    let listener = (state.listener ??= { computed, state });
     // Never itself: the items of the array it returned become proxies of its
     // state once read, and reading them again on the next run would make it
     // listen to itself, an update looping forever
     for (let dep of deps.g)
       dep === state ||
         deps.s.has(dep) ||
-        (dep.listeners ??= []).includes(listener) ||
-        dep.listeners.push(listener);
+        (dep.listeners ??= new Set()).add(state);
     deps.g.clear();
     deps.s.clear();
     deriveTrackers.push(deps);
