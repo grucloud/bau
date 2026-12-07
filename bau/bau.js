@@ -570,7 +570,10 @@ export default function Bau(input) {
     constructor(initVal, options) {
       this.onUpdate = options?.onUpdate;
       this.rawVal = initVal;
-      this.valProxy = undefined;
+      this.valProxy =
+        initVal && typeof initVal == "object" && isArrayOrObject(initVal)
+          ? undefined
+          : initVal;
       this.bindings = [];
       this.listeners = undefined;
       this.dirty = false;
@@ -699,9 +702,11 @@ export default function Bau(input) {
     else {
       v = attributeValue(v);
       if (v == null) rendered && element.removeAttribute(k);
-      else
-        (rendered && element.getAttribute(k) === "" + v) ||
+      else {
+        let cur = rendered ? element.getAttribute(k) : null;
+        (cur === "" + v || (cur === null && v === "" && k == "class")) ||
           element.setAttribute(k, v);
+      }
     }
   };
 
@@ -760,65 +765,71 @@ export default function Bau(input) {
     ).observe(element, { childList: true });
 
   let tagsNS = (namespace = "") => {
-    let nsCache = {};
     let tagFns = {};
     return new Proxy(tagFns, {
       get: (cache, name) =>
-        (cache[name] ??= function () {
-          let len = arguments.length;
-          let a0 = arguments[0];
-          let hasProps = len > 0 && isProps(a0);
-          let element = namespace
+        (cache[name] ??= (() => {
+          let protoEl = namespace
             ? document.createElementNS(namespace, name)
             : h(name);
-          let autofocus = false;
-          if (hasProps) {
-            let byKey = (nsCache[name] ??= {});
-            for (let k in a0) {
-              if (!Object.hasOwn(a0, k)) continue;
-              let v = a0[k];
-              if (k == "bauUpdate") element[k] = v;
-              if (v == null || (k[0] == "b" && LIFECYCLE_PROPS.includes(k)))
-                continue;
-              autofocus ||= k.length == 9 && k.toLowerCase() == "autofocus";
-              let isProp = (byKey[k] ??=
-                getPropDescriptor(protoOf(element), k)?.set ?? 0);
-              let kind = isState(v)
-                ? 1
-                : isFunction(v) && (!k.startsWith("on") || v.isDerived)
-                ? 2
-                : v.renderProp;
-              kind
-                ? bindProp(element, k, v, isProp, kind)
-                : isProp
-                ? (element[k] = v)
-                : element.setAttribute(k, attributeValue(v));
+          let proto = protoOf(protoEl);
+          let byKey = {};
+          return function () {
+            let len = arguments.length;
+            let a0 = arguments[0];
+            let hasProps = len > 0 && isProps(a0);
+            let element = protoEl.cloneNode(false);
+            let autofocus = false;
+            if (hasProps) {
+              for (let k in a0) {
+                if (!Object.hasOwn(a0, k)) continue;
+                let v = a0[k];
+                if (k == "bauUpdate") element[k] = v;
+                if (v == null || (k[0] == "b" && LIFECYCLE_PROPS.includes(k)))
+                  continue;
+                autofocus ||= k.length == 9 && k.toLowerCase() == "autofocus";
+                let isProp = (byKey[k] ??=
+                  getPropDescriptor(proto, k)?.set ?? 0);
+                let kind = isState(v)
+                  ? 1
+                  : isFunction(v) && (!k.startsWith("on") || v.isDerived)
+                  ? 2
+                  : v.renderProp;
+                kind
+                  ? bindProp(element, k, v, isProp, kind)
+                  : isProp
+                  ? (element[k] = v)
+                  : !namespace && k == "class" && typeof v == "string"
+                  ? (element.className = v)
+                  : element.setAttribute(k, attributeValue(v));
+              }
+              a0.bauChildMutated &&
+                observerChildNode(element, a0.bauChildMutated);
             }
-            a0.bauChildMutated && observerChildNode(element, a0.bauChildMutated);
-          }
-          let start = hasProps ? 1 : 0;
-          if (len - start == 1) {
-            let c = arguments[start];
-            (typeof c == "string" && c) || typeof c == "number"
-              ? (element.textContent = c)
-              : addOne(element, c);
-          } else if (len > start) {
-            add(element, arguments, start);
-          }
-          autofocus &&
-            element.autofocus &&
-            element.focus &&
-            whenConnected(element, () => element.focus());
-          if (hasProps) {
-            a0.bauCreated?.({ element });
-            (a0.bauMounted || a0.bauUnmounted) &&
-              whenConnected(element, () => {
-                a0.bauUnmounted && observeUnmount(element, a0.bauUnmounted);
-                a0.bauMounted?.({ element });
-              });
-          }
-          return element;
-        }),
+            let start = hasProps ? 1 : 0;
+            if (len - start == 1) {
+              let c = arguments[start];
+              (typeof c == "string" && c) || typeof c == "number"
+                ? (element.textContent = c)
+                : addOne(element, c);
+            } else if (len > start) {
+              add(element, arguments, start);
+            }
+            autofocus &&
+              element.autofocus &&
+              element.focus &&
+              whenConnected(element, () => element.focus());
+            if (hasProps) {
+              a0.bauCreated?.({ element });
+              (a0.bauMounted || a0.bauUnmounted) &&
+                whenConnected(element, () => {
+                  a0.bauUnmounted && observeUnmount(element, a0.bauUnmounted);
+                  a0.bauMounted?.({ element });
+                });
+            }
+            return element;
+          };
+        })()),
     });
   };
 
