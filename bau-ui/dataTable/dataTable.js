@@ -15,10 +15,10 @@ import virtualList from "../virtualList/virtualList.js";
 // scroll of a virtual list, each measured: hundreds of thousands of rows.
 
 // "amount": ascending; "-amount": descending
-const parseSort = (sort = "") =>
-  sort.startsWith("-")
+const parseSort = (sort) =>
+  sort?.startsWith("-")
     ? { name: sort.slice(1), descending: true }
-    : { name: sort, descending: false };
+    : { name: sort ?? "", descending: false };
 
 // Texts in the order of the language, "INV-2" before "INV-10"
 const collator = new Intl.Collator(undefined, {
@@ -35,8 +35,10 @@ const compare = (field, a, b) => {
     case "date":
       return a < b ? -1 : a > b ? 1 : 0;
     case "enum": {
-      const rank = (value) =>
-        field.values.findIndex((option) => option.value == value);
+      const rank = (value) => {
+        const index = field.values.findIndex((option) => option.value == value);
+        return index < 0 ? field.values.length : index;
+      };
       return rank(a) - rank(b);
     }
     default:
@@ -183,6 +185,7 @@ export default function (context, options = {}) {
     /* The rows placed in the scroll of a virtual list: the columns on a
        grid shared by the header and the rows */
     display: block;
+    min-width: min-content;
     & > :is(caption, thead, tbody) {
       display: block;
     }
@@ -226,8 +229,12 @@ export default function (context, options = {}) {
     switch (field.type) {
       case "number":
         return numberFormat.format(value);
-      case "date":
-        return dateFormat.format(new Date(value));
+      case "date": {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime())
+          ? String(value)
+          : dateFormat.format(date);
+      }
       case "enum":
         return (
           field.values.find((option) => option.value == value)?.label ?? value
@@ -401,6 +408,9 @@ export default function (context, options = {}) {
           resizing.val && widths.set(resizing.val.widths);
           resizing.val = undefined;
         },
+        onpointercancel: () => {
+          resizing.val = undefined;
+        },
       });
 
     // The keys of a focused header: Alt and an arrow move its column, Shift
@@ -467,7 +477,13 @@ export default function (context, options = {}) {
               event.preventDefault();
               over.val = field.name;
             },
-            ondragleave: () => (over.val = ""),
+            ondragleave: (event) => {
+              if (
+                over.val == field.name &&
+                !event.currentTarget.contains(event.relatedTarget)
+              )
+                over.val = "";
+            },
             ondrop: (event) => {
               event.preventDefault();
               over.val = "";
@@ -493,6 +509,7 @@ export default function (context, options = {}) {
                 draggable: "true",
                 ondragstart: (event) =>
                   event.dataTransfer.setData("text/plain", field.name),
+                ondragend: () => (over.val = ""),
               }),
             },
             sortable(field)

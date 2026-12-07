@@ -1,13 +1,19 @@
 {
   "meta": {
-    "date": "2026-12-07T10:43:26.551Z",
+    "date": "2026-12-06T21:07:37.148Z",
     "browser": "Chromium 159.0.8154.6",
     "cpu": "Apple M2",
     "os": "Darwin 24.6.0",
     "node": "26.13.1",
-    "count": 5
+    "count": 3
   },
   "frameworks": [
+    {
+      "name": "vanillajs",
+      "title": "Vanilla JS",
+      "color": "#f7df1e",
+      "keyed": true
+    },
     {
       "name": "bau",
       "package": "@grucloud/bau",
@@ -16,6 +22,46 @@
       "keyed": true,
       "reference": true,
       "version": "0.305.0"
+    },
+    {
+      "name": "react",
+      "package": "react",
+      "title": "React",
+      "color": "#61dafb",
+      "keyed": true,
+      "version": "19.3.1"
+    },
+    {
+      "name": "angular",
+      "package": "@angular/core",
+      "title": "Angular",
+      "color": "#dd0031",
+      "keyed": true,
+      "version": "22.3.2"
+    },
+    {
+      "name": "solid",
+      "package": "solid-js",
+      "title": "SolidJS",
+      "color": "#4f88c6",
+      "keyed": true,
+      "version": "2.0.4"
+    },
+    {
+      "name": "svelte",
+      "package": "svelte",
+      "title": "Svelte",
+      "color": "#ff3e00",
+      "keyed": true,
+      "version": "5.60.0"
+    },
+    {
+      "name": "vue",
+      "package": "vue",
+      "title": "Vue",
+      "color": "#42b883",
+      "keyed": true,
+      "version": "3.5.46"
     }
   ],
   "benchmarks": [
@@ -75,203 +121,899 @@
     }
   ],
   "samples": {
-    "bau": {
+    "vanillajs": {
       "01_run1k": [
         {
-          "total": 27.161,
-          "script": 3.811
+          "total": 24.943,
+          "script": 1.637
         },
         {
-          "total": 27.343,
-          "script": 3.72
+          "total": 25.287,
+          "script": 1.67
         },
         {
-          "total": 29.048,
-          "script": 3.853
-        },
-        {
-          "total": 26.845,
-          "script": 3.677
-        },
-        {
-          "total": 29.074,
-          "script": 3.949
+          "total": 24.977,
+          "script": 1.669
         }
       ],
       "02_replace1k": [
         {
-          "total": 29.484,
-          "script": 5.469
+          "total": 27.319,
+          "script": 3.463
         },
         {
-          "total": 29.794,
-          "script": 5.38
+          "total": 27.622,
+          "script": 3.432
         },
         {
-          "total": 29.772,
-          "script": 5.527
-        },
-        {
-          "total": 30.062,
-          "script": 5.433
-        },
-        {
-          "total": 30.15,
-          "script": 5.401
+          "total": 27.385,
+          "script": 3.521
         }
       ],
       "03_update10th1k_x16": [
         {
-          "total": 116.723,
-          "script": 11.655
+          "total": 64.899,
+          "script": 3.545
         },
         {
-          "total": 82.359,
-          "script": 6.585
+          "total": 67.016,
+          "script": 0.104
         },
         {
-          "total": 97.017,
-          "script": 7.357
-        },
-        {
-          "total": 80.606,
-          "script": 7.198
-        },
-        {
-          "total": 75.844,
-          "script": 7.669
+          "total": 62.174,
+          "script": 0.099
         }
       ],
       "04_select1k": [
         {
-          "total": 18.924,
-          "script": 6.409
+          "total": 12.987,
+          "script": 0.028
         },
         {
-          "total": 18.263,
-          "script": 1.925
+          "total": 16.556,
+          "script": 3.037
         },
         {
-          "total": 21.262,
-          "script": 0.123
-        },
-        {
-          "total": 20.931,
-          "script": 2.518
-        },
-        {
-          "total": 17.365,
-          "script": 2.723
+          "total": 13.243,
+          "script": 0.029
         }
       ],
       "05_swap1k": [
         {
-          "total": 19.972,
-          "script": 1.368
+          "total": 15.813,
+          "script": 0.43
         },
         {
-          "total": 17.585,
-          "script": 0.762
+          "total": 17.209,
+          "script": 0.053
         },
         {
-          "total": 17.52,
-          "script": 0.165
-        },
-        {
-          "total": 17.852,
-          "script": 0.8
-        },
-        {
-          "total": 17.612,
-          "script": 0.69
+          "total": 15.599,
+          "script": 0.402
         }
       ],
       "06_remove-one-1k": [
         {
-          "total": 15.868,
-          "script": 0.389
+          "total": 14.07,
+          "script": 0.058
         },
         {
-          "total": 13.884,
-          "script": 0.438
+          "total": 12.857,
+          "script": 0.053
         },
         {
-          "total": 15.818,
-          "script": 0.518
-        },
-        {
-          "total": 15.945,
-          "script": 0.467
-        },
-        {
-          "total": 13.766,
-          "script": 0.128
+          "total": 13.859,
+          "script": 0.13
         }
       ],
       "07_create10k": [
         {
-          "total": 290.036,
-          "script": 44.056
+          "total": 299.564,
+          "script": 15.514
         },
         {
-          "total": 259.113,
-          "script": 32.951
+          "total": 295.35,
+          "script": 15.606
         },
         {
-          "total": 290.757,
-          "script": 42.421
-        },
-        {
-          "total": 270.892,
-          "script": 33.426
-        },
-        {
-          "total": 277.818,
-          "script": 41.575
+          "total": 292.798,
+          "script": 15.534
         }
       ],
       "08_create1k-after1k_x2": [
         {
-          "total": 62.669,
-          "script": 7.946
+          "total": 57.313,
+          "script": 3.001
         },
         {
-          "total": 63.338,
-          "script": 7.489
+          "total": 57.356,
+          "script": 3.142
         },
         {
-          "total": 60.9,
-          "script": 7.426
-        },
-        {
-          "total": 61.761,
-          "script": 7.244
-        },
-        {
-          "total": 69.819,
-          "script": 7.517
+          "total": 58.945,
+          "script": 3.146
         }
       ],
       "09_clear1k_x8": [
         {
-          "total": 23.166,
-          "script": 17.975
+          "total": 21.021,
+          "script": 15.807
         },
         {
-          "total": 23.797,
-          "script": 19.777
+          "total": 22.265,
+          "script": 17.576
         },
         {
-          "total": 24.013,
-          "script": 18.617
+          "total": 22.471,
+          "script": 16.908
+        }
+      ]
+    },
+    "bau": {
+      "01_run1k": [
+        {
+          "total": 27.648,
+          "script": 3.909
         },
         {
-          "total": 22.56,
-          "script": 18.618
+          "total": 26.885,
+          "script": 3.567
         },
         {
-          "total": 22.874,
-          "script": 19.552
+          "total": 28.004,
+          "script": 4.182
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 30.98,
+          "script": 6.08
+        },
+        {
+          "total": 30.491,
+          "script": 5.991
+        },
+        {
+          "total": 30.648,
+          "script": 5.938
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 91.264,
+          "script": 8.501
+        },
+        {
+          "total": 80.689,
+          "script": 8.452
+        },
+        {
+          "total": 77.648,
+          "script": 5.81
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 15.406,
+          "script": 0.123
+        },
+        {
+          "total": 17.767,
+          "script": 3.169
+        },
+        {
+          "total": 22.826,
+          "script": 3.246
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 17.729,
+          "script": 0.171
+        },
+        {
+          "total": 17.548,
+          "script": 0.505
+        },
+        {
+          "total": 17.663,
+          "script": 0.545
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 13.582,
+          "script": 0.145
+        },
+        {
+          "total": 13.999,
+          "script": 0.149
+        },
+        {
+          "total": 13.353,
+          "script": 0.135
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 338.192,
+          "script": 65.467
+        },
+        {
+          "total": 304.619,
+          "script": 37.065
+        },
+        {
+          "total": 339.29,
+          "script": 63.245
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 65.4,
+          "script": 8.058
+        },
+        {
+          "total": 65.043,
+          "script": 8.129
+        },
+        {
+          "total": 66.007,
+          "script": 8.266
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 24.014,
+          "script": 19.077
+        },
+        {
+          "total": 23.039,
+          "script": 18.103
+        },
+        {
+          "total": 23.482,
+          "script": 19.726
+        }
+      ]
+    },
+    "react": {
+      "01_run1k": [
+        {
+          "total": 29.032,
+          "script": 5.216
+        },
+        {
+          "total": 28.889,
+          "script": 5.352
+        },
+        {
+          "total": 28.8,
+          "script": 5.385
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 33.559,
+          "script": 9.097
+        },
+        {
+          "total": 34.268,
+          "script": 10.174
+        },
+        {
+          "total": 33.339,
+          "script": 8.984
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 93.103,
+          "script": 14.61
+        },
+        {
+          "total": 92.131,
+          "script": 20.102
+        },
+        {
+          "total": 86.813,
+          "script": 13.73
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 26.132,
+          "script": 8.297
+        },
+        {
+          "total": 26.008,
+          "script": 6.527
+        },
+        {
+          "total": 25.889,
+          "script": 9.118
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 123.765,
+          "script": 27.971
+        },
+        {
+          "total": 122.984,
+          "script": 28.493
+        },
+        {
+          "total": 125.772,
+          "script": 29.892
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 16.009,
+          "script": 1.738
+        },
+        {
+          "total": 15.925,
+          "script": 1.093
+        },
+        {
+          "total": 14.812,
+          "script": 1.292
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 388.253,
+          "script": 154.2
+        },
+        {
+          "total": 390.503,
+          "script": 154.508
+        },
+        {
+          "total": 388.211,
+          "script": 154.808
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 75.261,
+          "script": 11.844
+        },
+        {
+          "total": 68.016,
+          "script": 11.655
+        },
+        {
+          "total": 72.194,
+          "script": 12.236
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 37.138,
+          "script": 31.253
+        },
+        {
+          "total": 36.345,
+          "script": 31.924
+        },
+        {
+          "total": 33.227,
+          "script": 28.961
+        }
+      ]
+    },
+    "angular": {
+      "01_run1k": [
+        {
+          "total": 48.475,
+          "script": 4.929
+        },
+        {
+          "total": 48.988,
+          "script": 5.074
+        },
+        {
+          "total": 48.934,
+          "script": 5.246
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 48.923,
+          "script": 8.288
+        },
+        {
+          "total": 48.653,
+          "script": 8.368
+        },
+        {
+          "total": 47.757,
+          "script": 8.391
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 61.509,
+          "script": 6.792
+        },
+        {
+          "total": 75.449,
+          "script": 7.613
+        },
+        {
+          "total": 64.359,
+          "script": 4.971
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 29.555,
+          "script": 5.679
+        },
+        {
+          "total": 24.243,
+          "script": 5.624
+        },
+        {
+          "total": 20.228,
+          "script": 4.353
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 26.312,
+          "script": 1.282
+        },
+        {
+          "total": 26.783,
+          "script": 1.284
+        },
+        {
+          "total": 26.604,
+          "script": 1.812
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 28.322,
+          "script": 1.264
+        },
+        {
+          "total": 28.82,
+          "script": 1.338
+        },
+        {
+          "total": 28.565,
+          "script": 1.169
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 342.518,
+          "script": 38.568
+        },
+        {
+          "total": 347.425,
+          "script": 40.779
+        },
+        {
+          "total": 342.919,
+          "script": 38.39
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 82.167,
+          "script": 8.559
+        },
+        {
+          "total": 78.682,
+          "script": 8.019
+        },
+        {
+          "total": 79.885,
+          "script": 8.195
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 32.496,
+          "script": 28.109
+        },
+        {
+          "total": 33.685,
+          "script": 30.776
+        },
+        {
+          "total": 32.456,
+          "script": 30.443
+        }
+      ]
+    },
+    "solid": {
+      "01_run1k": [
+        {
+          "total": 27.212,
+          "script": 2.702
+        },
+        {
+          "total": 24.801,
+          "script": 2.467
+        },
+        {
+          "total": 26.463,
+          "script": 2.682
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 29.374,
+          "script": 4.974
+        },
+        {
+          "total": 28.815,
+          "script": 4.839
+        },
+        {
+          "total": 27.886,
+          "script": 4.862
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 71.935,
+          "script": 6.069
+        },
+        {
+          "total": 81.191,
+          "script": 4.2
+        },
+        {
+          "total": 71.853,
+          "script": 7.671
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 25.718,
+          "script": 5.746
+        },
+        {
+          "total": 15.69,
+          "script": 2.841
+        },
+        {
+          "total": 17.79,
+          "script": 2.319
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 18.122,
+          "script": 0.753
+        },
+        {
+          "total": 17.607,
+          "script": 0.924
+        },
+        {
+          "total": 20.433,
+          "script": 1.027
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 13.544,
+          "script": 0.313
+        },
+        {
+          "total": 13.403,
+          "script": 0.476
+        },
+        {
+          "total": 13.818,
+          "script": 0.466
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 256.476,
+          "script": 21.693
+        },
+        {
+          "total": 302.001,
+          "script": 36.099
+        },
+        {
+          "total": 257.276,
+          "script": 21.296
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 58.51,
+          "script": 4.834
+        },
+        {
+          "total": 62.8,
+          "script": 5.125
+        },
+        {
+          "total": 57.266,
+          "script": 4.686
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 23.982,
+          "script": 18.425
+        },
+        {
+          "total": 26.399,
+          "script": 19.179
+        },
+        {
+          "total": 24.53,
+          "script": 18.984
+        }
+      ]
+    },
+    "svelte": {
+      "01_run1k": [
+        {
+          "total": 26.99,
+          "script": 2.86
+        },
+        {
+          "total": 25.539,
+          "script": 2.684
+        },
+        {
+          "total": 25.767,
+          "script": 2.608
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 29.78,
+          "script": 5.603
+        },
+        {
+          "total": 29.339,
+          "script": 5.637
+        },
+        {
+          "total": 28.511,
+          "script": 5.393
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 69.261,
+          "script": 6.157
+        },
+        {
+          "total": 73.572,
+          "script": 7.464
+        },
+        {
+          "total": 64.751,
+          "script": 4.613
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 20.009,
+          "script": 4.377
+        },
+        {
+          "total": 27.237,
+          "script": 6.907
+        },
+        {
+          "total": 21.964,
+          "script": 6.614
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 17.716,
+          "script": 1.291
+        },
+        {
+          "total": 17.386,
+          "script": 0.837
+        },
+        {
+          "total": 18.248,
+          "script": 1.279
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 13.044,
+          "script": 0.523
+        },
+        {
+          "total": 13.641,
+          "script": 0.569
+        },
+        {
+          "total": 14.361,
+          "script": 0.598
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 255.225,
+          "script": 23.354
+        },
+        {
+          "total": 262.706,
+          "script": 33.783
+        },
+        {
+          "total": 272.471,
+          "script": 35.053
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 58.631,
+          "script": 5.45
+        },
+        {
+          "total": 60.908,
+          "script": 5.579
+        },
+        {
+          "total": 58.289,
+          "script": 5.513
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 26.544,
+          "script": 20.654
+        },
+        {
+          "total": 25.815,
+          "script": 20.325
+        },
+        {
+          "total": 25.089,
+          "script": 20.495
+        }
+      ]
+    },
+    "vue": {
+      "01_run1k": [
+        {
+          "total": 28.057,
+          "script": 3.681
+        },
+        {
+          "total": 27.601,
+          "script": 3.719
+        },
+        {
+          "total": 28.313,
+          "script": 3.768
+        }
+      ],
+      "02_replace1k": [
+        {
+          "total": 30.576,
+          "script": 6.162
+        },
+        {
+          "total": 29.603,
+          "script": 6.175
+        },
+        {
+          "total": 30.967,
+          "script": 6.236
+        }
+      ],
+      "03_update10th1k_x16": [
+        {
+          "total": 82.244,
+          "script": 10.706
+        },
+        {
+          "total": 80.533,
+          "script": 8.979
+        },
+        {
+          "total": 72.571,
+          "script": 8.24
+        }
+      ],
+      "04_select1k": [
+        {
+          "total": 24.821,
+          "script": 6.966
+        },
+        {
+          "total": 18.238,
+          "script": 4.528
+        },
+        {
+          "total": 16.877,
+          "script": 2.598
+        }
+      ],
+      "05_swap1k": [
+        {
+          "total": 17.75,
+          "script": 1.665
+        },
+        {
+          "total": 18.386,
+          "script": 1.767
+        },
+        {
+          "total": 16.413,
+          "script": 1.473
+        }
+      ],
+      "06_remove-one-1k": [
+        {
+          "total": 14.338,
+          "script": 1.403
+        },
+        {
+          "total": 14.832,
+          "script": 1.406
+        },
+        {
+          "total": 14.97,
+          "script": 1.648
+        }
+      ],
+      "07_create10k": [
+        {
+          "total": 263.312,
+          "script": 33.329
+        },
+        {
+          "total": 275.97,
+          "script": 32.045
+        },
+        {
+          "total": 277.608,
+          "script": 33.579
+        }
+      ],
+      "08_create1k-after1k_x2": [
+        {
+          "total": 64.12,
+          "script": 7.509
+        },
+        {
+          "total": 60.927,
+          "script": 7.187
+        },
+        {
+          "total": 61.921,
+          "script": 7.163
+        }
+      ],
+      "09_clear1k_x8": [
+        {
+          "total": 27.99,
+          "script": 23.281
+        },
+        {
+          "total": 27.126,
+          "script": 22.566
+        },
+        {
+          "total": 28.38,
+          "script": 23.592
         }
       ]
     }
@@ -304,41 +1046,193 @@
     }
   ],
   "memory": {
-    "bau": {
+    "vanillajs": {
       "21_ready-memory": [
-        1.812225341796875,
-        1.812225341796875,
-        1.812225341796875,
-        1.812225341796875,
-        1.812225341796875
+        1.7637710571289062,
+        1.7637710571289062,
+        1.7637710571289062
       ],
       "22_run-memory": [
-        2.4943771362304688,
-        2.4944114685058594,
-        2.494617462158203,
-        2.494598388671875,
-        2.494220733642578
+        2.0422210693359375,
+        2.0430946350097656,
+        2.0423736572265625
       ],
       "23_update5-memory": [
-        2.6349449157714844,
-        2.634571075439453,
-        2.633647918701172,
-        2.7562942504882812,
-        2.6348838806152344
+        2.2396507263183594,
+        2.2400436401367188,
+        2.239013671875
       ],
       "25_run-clear-memory": [
-        2.090118408203125,
-        2.090118408203125,
-        2.090118408203125,
-        2.090118408203125,
-        2.090118408203125
+        1.9466056823730469,
+        1.9466056823730469,
+        1.9466056823730469
       ],
       "26_run-10k-memory": [
-        6.489044189453125,
-        6.478057861328125,
-        6.4805755615234375,
-        6.482074737548828,
-        6.478912353515625
+        3.6423873901367188,
+        3.6488380432128906,
+        3.6455764770507812
+      ]
+    },
+    "bau": {
+      "21_ready-memory": [
+        1.7927894592285156,
+        1.7927894592285156,
+        1.7927894592285156
+      ],
+      "22_run-memory": [
+        2.5195045471191406,
+        2.5203170776367188,
+        2.5205726623535156
+      ],
+      "23_update5-memory": [
+        2.862445831298828,
+        2.8623733520507812,
+        2.86199951171875
+      ],
+      "25_run-clear-memory": [
+        2.0654754638671875,
+        2.0654754638671875,
+        2.0654754638671875
+      ],
+      "26_run-10k-memory": [
+        7.597190856933594,
+        7.600101470947266,
+        7.597095489501953
+      ]
+    },
+    "react": {
+      "21_ready-memory": [
+        2.268463134765625,
+        2.268463134765625,
+        2.233478546142578
+      ],
+      "22_run-memory": [
+        4.490596771240234,
+        4.45416259765625,
+        4.489906311035156
+      ],
+      "23_update5-memory": [
+        5.116081237792969,
+        5.115314483642578,
+        5.150737762451172
+      ],
+      "25_run-clear-memory": [
+        3.157634735107422,
+        3.1933441162109375,
+        3.1932907104492188
+      ],
+      "26_run-10k-memory": [
+        21.15149688720703,
+        21.186172485351562,
+        21.186481475830078
+      ]
+    },
+    "angular": {
+      "21_ready-memory": [
+        2.2394981384277344,
+        2.2394981384277344,
+        2.2394981384277344
+      ],
+      "22_run-memory": [
+        3.6967239379882812,
+        3.6968154907226562,
+        3.6963462829589844
+      ],
+      "23_update5-memory": [
+        3.9435501098632812,
+        3.943359375,
+        3.942840576171875
+      ],
+      "25_run-clear-memory": [
+        2.8981781005859375,
+        2.8981781005859375,
+        2.8981399536132812
+      ],
+      "26_run-10k-memory": [
+        12.760993957519531,
+        12.76287841796875,
+        12.760936737060547
+      ]
+    },
+    "solid": {
+      "21_ready-memory": [
+        1.9118881225585938,
+        1.9118881225585938,
+        1.9118881225585938
+      ],
+      "22_run-memory": [
+        3.1053848266601562,
+        3.1039695739746094,
+        3.104583740234375
+      ],
+      "23_update5-memory": [
+        3.1763076782226562,
+        3.17559814453125,
+        3.174762725830078
+      ],
+      "25_run-clear-memory": [
+        2.4552688598632812,
+        2.4552688598632812,
+        2.4552688598632812
+      ],
+      "26_run-10k-memory": [
+        10.325035095214844,
+        10.325218200683594,
+        10.323921203613281
+      ]
+    },
+    "svelte": {
+      "21_ready-memory": [
+        1.88177490234375,
+        1.88177490234375,
+        1.88177490234375
+      ],
+      "22_run-memory": [
+        3.3569412231445312,
+        3.3567657470703125,
+        3.3585968017578125
+      ],
+      "23_update5-memory": [
+        3.6116485595703125,
+        3.6100502014160156,
+        3.6120033264160156
+      ],
+      "25_run-clear-memory": [
+        2.451580047607422,
+        2.4523391723632812,
+        2.4523391723632812
+      ],
+      "26_run-10k-memory": [
+        13.358551025390625,
+        13.35775375366211,
+        13.359664916992188
+      ]
+    },
+    "vue": {
+      "21_ready-memory": [
+        2.008159637451172,
+        2.008159637451172,
+        2.0081825256347656
+      ],
+      "22_run-memory": [
+        4.026348114013672,
+        4.026065826416016,
+        4.026493072509766
+      ],
+      "23_update5-memory": [
+        4.244842529296875,
+        4.245113372802734,
+        4.245189666748047
+      ],
+      "25_run-clear-memory": [
+        2.4322280883789062,
+        2.4322280883789062,
+        2.4323196411132812
+      ],
+      "26_run-10k-memory": [
+        19.784751892089844,
+        19.784740447998047,
+        19.784740447998047
       ]
     }
   },
@@ -355,42 +1249,216 @@
     }
   ],
   "startup": {
+    "vanillajs": {
+      "31_first-paint": [
+        56,
+        52,
+        56
+      ],
+      "32_script-bootup": [
+        2.937,
+        4.476,
+        3.391
+      ]
+    },
     "bau": {
       "31_first-paint": [
         56,
         56,
-        56,
-        60,
-        60
+        56
       ],
       "32_script-bootup": [
-        6.316,
-        5.727,
-        7.058,
-        6.714,
-        5.661
+        6.206,
+        6.008,
+        4.651
+      ]
+    },
+    "react": {
+      "31_first-paint": [
+        104,
+        104,
+        104
+      ],
+      "32_script-bootup": [
+        44.056,
+        44.539,
+        45.399
+      ]
+    },
+    "angular": {
+      "31_first-paint": [
+        76,
+        76,
+        76
+      ],
+      "32_script-bootup": [
+        23.538,
+        22.551,
+        21.8
+      ]
+    },
+    "solid": {
+      "31_first-paint": [
+        60,
+        60,
+        64
+      ],
+      "32_script-bootup": [
+        9.513,
+        10.726,
+        11.261
+      ]
+    },
+    "svelte": {
+      "31_first-paint": [
+        64,
+        64,
+        68
+      ],
+      "32_script-bootup": [
+        12.299,
+        13.002,
+        12.48
+      ]
+    },
+    "vue": {
+      "31_first-paint": [
+        68,
+        64,
+        68
+      ],
+      "32_script-bootup": [
+        13.941,
+        12.83,
+        13.881
       ]
     }
   },
   "size": {
-    "bau": {
+    "vanillajs": {
       "files": [
-        "/assets/bau-DefAPP_A.js",
+        "/assets/vanillajs-BOHbYpBQ.js",
         "/assets/currentStyle-Ck1i0CdL.js",
         "/assets/data-Dyax8ZK7.js"
       ],
-      "minified": 12720,
-      "gzip": 5648,
-      "brotli": 5212
+      "minified": 2688,
+      "gzip": 1412,
+      "brotli": 1216
+    },
+    "bau": {
+      "files": [
+        "/assets/bau-DsOOL7Ah.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 11747,
+      "gzip": 5276,
+      "brotli": 4840
+    },
+    "react": {
+      "files": [
+        "/assets/react-C4MgEdU5.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 222202,
+      "gzip": 68771,
+      "brotli": 59380
+    },
+    "angular": {
+      "files": [
+        "/assets/angular-DUwHrjth.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 115271,
+      "gzip": 37911,
+      "brotli": 34093
+    },
+    "solid": {
+      "files": [
+        "/assets/solid-BNcDR5aM.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 63319,
+      "gzip": 24155,
+      "brotli": 22025
+    },
+    "svelte": {
+      "files": [
+        "/assets/svelte-CNLiKM4C.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 42155,
+      "gzip": 16539,
+      "brotli": 15039
+    },
+    "vue": {
+      "files": [
+        "/assets/vue-BEPR48tC.js",
+        "/assets/currentStyle-Ck1i0CdL.js",
+        "/assets/data-Dyax8ZK7.js"
+      ],
+      "minified": 66952,
+      "gzip": 25928,
+      "brotli": 23636
     }
   },
   "code": {
+    "vanillajs": {
+      "files": [
+        "index.html",
+        "main.js"
+      ],
+      "characters": 4145
+    },
     "bau": {
       "files": [
         "index.html",
         "main.js"
       ],
       "characters": 3718
+    },
+    "react": {
+      "files": [
+        "index.html",
+        "main.jsx"
+      ],
+      "characters": 3961
+    },
+    "angular": {
+      "files": [
+        "app.component.html",
+        "app.component.ts",
+        "index.html",
+        "main.ts"
+      ],
+      "characters": 4186
+    },
+    "solid": {
+      "files": [
+        "index.html",
+        "main.jsx"
+      ],
+      "characters": 3436
+    },
+    "svelte": {
+      "files": [
+        "Main.svelte",
+        "index.html",
+        "main.js"
+      ],
+      "characters": 3355
+    },
+    "vue": {
+      "files": [
+        "App.vue",
+        "index.html",
+        "main.js"
+      ],
+      "characters": 3958
     }
   }
 }

@@ -219,5 +219,23 @@ describe("zoomableImage", () => {
     expect(el.querySelector("img").style.width).toBe("");
   });
 
+  it("calls user bauMounted and bauUnmounted callbacks", async () => {
+    let mounted = 0;
+    let unmounted = 0;
+    const el = mount(
+      ZoomableImage({
+        src: big,
+        alt: "Chart",
+        bauMounted: () => mounted++,
+        bauUnmounted: () => unmounted++,
+      })
+    );
+    await nextFrame();
+    expect(mounted).toBe(1);
+    el.remove();
+    await nextFrame();
+    expect(unmounted).toBe(1);
+  });
+
   itMeetsWcag((design) => ZoomableImage({ ...design, src: big, alt: "Chart" }));
 });

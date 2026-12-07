@@ -52,6 +52,30 @@ const MyComponent = () =>
 `bauMounted` is also the place to give the focus to an element rendered at the moment it must
 get it: `bauMounted: ({ element }) => element.focus()`. The `autofocus` attribute does it too.
 
+## Forwarding lifecycle props
+
+When a component spreads `...props` onto an element that also defines its own `bauCreated`,
+`bauMounted`, `bauUnmounted`, or `bauChildMutated`, forward the caller's callback so it is not
+silently overwritten:
+
+```js
+const Panel = ({ ...props }, ...children) =>
+  div(
+    {
+      ...props,
+      bauMounted: (input) => {
+        observer.observe(input.element);
+        props.bauMounted?.(input);
+      },
+      bauUnmounted: (input) => {
+        observer.disconnect();
+        props.bauUnmounted?.(input);
+      },
+    },
+    children,
+  );
+```
+
 ## Example: scrolling
 
 This example listens to the _scroll_ event while the list is in the document, and shows

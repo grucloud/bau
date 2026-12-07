@@ -324,6 +324,7 @@ export default function (context, options = {}) {
         if (index !== undefined)
           element.scrollTop = (topOf(index) - anchorDistance) / scale();
       }
+      if (scrolled) checkScrolled();
       if (endPending && element.isConnected) {
         endPending = false;
         toEnd(opened && smoothEnd);
@@ -367,7 +368,10 @@ export default function (context, options = {}) {
         let row = rows.get(k);
         if (!row || toRaw(row.item) !== toRaw(item)) {
           // New, or its item replaced: a new element
-          row?.element.remove();
+          if (row) {
+            row.element.remove();
+            fixed || rowObserver.unobserve(row.element);
+          }
           const rowEl = Row(
             fixed ? { style: `height: ${itemHeight}px` } : {},
             Item(item, index)
@@ -414,6 +418,7 @@ export default function (context, options = {}) {
       let from = count;
       let shift = 0;
       const top = element.scrollTop * scale();
+      const inList = top - listTop();
       for (const { target, borderBoxSize } of entries) {
         const k = keyOfElement.get(target);
         const height = borderBoxSize[0].blockSize;
@@ -427,7 +432,7 @@ export default function (context, options = {}) {
           continue;
         }
         if (index < from) from = index;
-        if (anchorSize && topOf(index) < top) shift += height - before;
+        if (anchorSize && topOf(index) < inList) shift += height - before;
       }
       if (from == count) return;
       placeRows(from);
@@ -471,28 +476,33 @@ export default function (context, options = {}) {
           props.class,
         ],
         onscroll: () => render(false),
-        bauMounted: () => {
+        bauMounted: (input) => {
           // The height of the list, known once in the document, and when it
           // changes
           observer = new window.ResizeObserver(() => render(false));
           observer.observe(element);
+          props.bauMounted?.(input);
         },
-        bauUnmounted: () => {
+        bauUnmounted: (input) => {
           observer.disconnect();
           rowObserver?.disconnect();
+          props.bauUnmounted?.(input);
         },
       },
       wrap(listEl)
     );
 
+    const checkScrolled = () => {
+      if (!scrolled) return;
+      const max = element.scrollHeight - element.clientHeight;
+      if (Math.abs(element.scrollTop - Math.min(scrolled.top, max)) >= 1) return;
+      settle();
+      if (target) element.scrollTop = topOfTarget();
+    };
     // A smooth scroll is done once there: the end of an earlier scroll, an
     // instant one, can come after it started. The rows measured on the way
     // may have moved the target: scrolled to it again.
-    element.addEventListener("scrollend", () => {
-      if (!scrolled || Math.abs(element.scrollTop - scrolled.top) >= 1) return;
-      settle();
-      if (target) element.scrollTop = topOfTarget();
-    });
+    element.addEventListener("scrollend", checkScrolled);
     // The user scrolling stops a scroll to an item, and the following
     const stop = () => {
       stopFollowing();

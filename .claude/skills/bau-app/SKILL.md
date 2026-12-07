@@ -110,7 +110,7 @@ section(
   - One factory call per driven instance: the control drives the view its factory created.
   - The element stays a plain element: the view is used like any other component, the caller needs no ref.
 - A component takes one argument, an object of props, not several positional arguments: `InputWithError({ id, control })`, not `InputWithError(id, control)`.
-- Forward the props a component doesn't use itself: `function TextField({ label, multiline, ...props })` then `input({ ...props })`.
+- Forward the props a component doesn't use itself: `function TextField({ label, multiline, ...props })` then `input({ ...props })`. When the element also defines its own lifecycle props (`bauCreated`, `bauMounted`, `bauUnmounted`, `bauChildMutated`) after `...props`, forward the caller's callback too: `bauMounted: (input) => { ...; props.bauMounted?.(input); }`.
 - Like bau-ui, a factory may take options as its second argument for what is the same for all its instances: `dialog(context, { class: "flush" })`. Add it only where a caller needs it.
 
 ## No element variables, no DOM manipulation

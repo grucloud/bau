@@ -153,7 +153,10 @@ export default function (context, options = {}) {
         ...props,
         class: ["handle", direction],
         role: "separator",
-        bauMounted: ({ element }) => updateValue(element),
+        bauMounted: (input) => {
+          updateValue(input.element);
+          props.bauMounted?.(input);
+        },
       },
       children
     );
