@@ -102,14 +102,14 @@ export default function Bau(input) {
   // of it after that, the element was removed: its binding is dropped at
   // once, without waiting for another clean up.
   let isBindingAlive = (binding) => {
-    let { element } = binding;
-    if ((isArray(element) ? element[0] : element)?.isConnected) {
-      binding.detachedAt = -1;
+    let { el } = binding;
+    if ((isArray(el) ? el[0] : el)?.isConnected) {
+      binding.det = -1;
       return true;
     }
-    if (binding.detachedAt === -1) return false;
-    binding.detachedAt ??= _cleanUpCount;
-    return binding.detachedAt == _cleanUpCount && (_keptDetached = true);
+    if (binding.det === -1) return false;
+    binding.det ??= _cleanUpCount;
+    return binding.det == _cleanUpCount && (_keptDetached = true);
   };
   // Called at the end of processDom, which can run several times a frame:
   // a single clean up is pending at a time, so a binding is dropped only
@@ -189,8 +189,8 @@ export default function Bau(input) {
     let opsByBinding = new Map();
     for (let [state, op, count] of stateOps)
       for (let binding of state.bindings) {
-        if (count <= binding.since) continue;
-        if (!binding.renderItem) {
+        if (count <= binding.op) continue;
+        if (!binding.itm) {
           opsByBinding.set(binding, 0);
           continue;
         }
@@ -208,7 +208,7 @@ export default function Bau(input) {
       }
     };
     for (let [binding, entry] of opsByBinding) {
-      if (!binding.renderItem) {
+      if (!entry) {
         // Plain bindings re-render from the current value: once is enough
         update(binding);
         continue;
@@ -226,7 +226,7 @@ export default function Bau(input) {
       } else if (
         !changedItems.size &&
         ops.every((op) => op[0] == "setItem" && op[4].length == 1) &&
-        toItems(state.rawVal).length == binding.element.children.length
+        toItems(state.rawVal).length == binding.el.children.length
       ) {
         // Items set by index (a swap), the length unchanged: only the
         // elements at these indexes change
@@ -249,17 +249,16 @@ export default function Bau(input) {
   // have one, kept in dep; a Set only from the second one, as a Set for
   // each binding is most of its memory.
   let subscribe = (binding, dep) => {
-    if (
-      isState(dep) &&
-      binding.dep !== dep &&
-      !binding.depSet?.has(dep)
-    ) {
+    if (isState(dep) && binding.dep !== dep && !binding.all?.has(dep)) {
       binding.dep === undefined
         ? (binding.dep = dep)
-        : (binding.depSet ??= new Set()).add(dep);
+        : (binding.all ??= new Set()).add(dep);
       stateSet.add(dep);
       dep.bindings.push(binding);
     }
+  };
+  let subscribeAll = (binding, deps) => {
+    for (let dep of deps) subscribe(binding, dep);
   };
 
   // Re-render an inferred binding and subscribe it to the states read during
@@ -268,57 +267,78 @@ export default function Bau(input) {
   // unsubscribed, like bau.derive.
   // States are subscribed as they are read, with a tracker created once per
   // binding: no allocation on each render.
+  let _curBinding;
+  let _bindingDeps = { g: { add: (dep) => subscribe(_curBinding, dep) } };
+  let captureForBinding = (binding, fn, arg) => {
+    let prevBinding = _curBinding;
+    _curBinding = binding;
+    try {
+      return runAndCaptureDeps(fn, _bindingDeps, arg);
+    } finally {
+      _curBinding = prevBinding;
+    }
+  };
   let renderAndTrack = (binding) => {
     let prevDeps = _curDeps;
-    _curDeps = binding.tracker ??= {
-      g: { add: (dep) => subscribe(binding, dep) },
-    };
+    let prevBinding = _curBinding;
+    _curDeps = _bindingDeps;
+    _curBinding = binding;
     try {
-      return binding.renderInferred({ element: binding.element });
+      return binding.fn({ element: binding.el });
     } finally {
       _curDeps = prevDeps;
+      _curBinding = prevBinding;
     }
   };
 
-  // One monomorphic shape for all bindings (child, loop, and attribute/prop)
+  // One monomorphic shape for all bindings (child, loop, and attribute/prop):
+  // op: since, el: element, key: prop key, prp: isProp, fn: renderInferred,
+  // dps: deps, rnd: render, itm: renderItem, dep: first dep, all: dep Set,
+  // det: detachedAt
   class Binding {
-    constructor(element, k, isProp, renderInferred, deps, render, renderItem) {
-      this.since = _opCount;
-      this.element = element;
-      this.k = k;
-      this.isProp = isProp;
-      this.renderInferred = renderInferred;
-      this.deps = deps;
-      this.render = render;
-      this.renderItem = renderItem;
+    constructor(el, key, prp, fn, dps, rnd, itm) {
+      this.op = _opCount;
+      this.el = el;
+      this.key = key;
+      this.prp = prp;
+      this.fn = fn;
+      this.dps = dps;
+      this.rnd = rnd;
+      this.itm = itm;
       this.dep = undefined;
-      this.depSet = undefined;
-      this.detachedAt = undefined;
-      this.tracker = undefined;
+      this.all = undefined;
+      this.det = undefined;
     }
   }
 
   let updateBinding = (binding, op) => {
-    const { deps, element, renderInferred, render, renderItem, k, isProp } =
-      binding;
-    if (op) {
-      updateLoop(element, renderItem, op);
-      return;
-    }
-    if (k !== undefined) {
-      let val = renderInferred
-        ? renderAndTrack(binding)
-        : render
-        ? render({ element })(...deps.map(toVal))
-        : deps.val;
-      writeProp(element, k, isProp, val, true);
-      return;
-    }
+    let {
+      dps: deps,
+      el: element,
+      fn: renderInferred,
+      rnd: render,
+      itm: renderItem,
+      key,
+      prp: isProp,
+    } = binding;
+    if (op) return updateLoop(element, renderItem, op);
+    if (key !== undefined)
+      return writeProp(
+        element,
+        key,
+        isProp,
+        renderInferred
+          ? renderAndTrack(binding)
+          : render
+          ? render({ element })(...deps.map(toVal))
+          : deps.val,
+        true
+      );
     let newElement = renderInferred
       ? renderAndTrack(binding)
       : render({ element, renderItem })(...deps.map(toVal));
     if (newElement !== element) {
-      let newEls = toArray((binding.element = toDom(newElement)));
+      let newEls = toArray((binding.el = toDom(newElement)));
       let oldEls = toArray(element);
       if (oldEls.length == 1) {
         // The most common case
@@ -408,6 +428,12 @@ export default function Bau(input) {
       element.moveBefore && el.parentNode == element
         ? element.moveBefore(el, next)
         : element.insertBefore(el, next);
+    let appendItems = (items, offset) => {
+      let frag = document.createDocumentFragment();
+      for (let i = 0; i < items.length; i++)
+        frag.appendChild(renderDomItem(items[i], offset + i));
+      element.appendChild(frag);
+    };
     switch (method) {
       case "assign": {
         // Clearing a list: textContent is the fastest
@@ -415,13 +441,7 @@ export default function Bau(input) {
           element.textContent = "";
           return;
         }
-        if (!element.children.length) {
-          let frag = document.createDocumentFragment();
-          for (let i = 0; i < result.length; i++)
-            frag.appendChild(renderDomItem(result[i], i));
-          element.appendChild(frag);
-          return;
-        }
+        if (!element.children.length) return appendItems(result, 0);
         let old = [...element.children];
         // The old positions of each key: several for duplicates
         let byKey = new Map();
@@ -508,14 +528,9 @@ export default function Bau(input) {
         }
         return;
       }
-      case "push": {
-        for (let i = 0; i < args.length; i++)
-          // data already contains the pushed items
-          element.appendChild(
-            renderDomItem(args[i], data.length - args.length + i)
-          );
-        return;
-      }
+      case "push":
+        // data already contains the pushed items
+        return appendItems(args, data.length - args.length);
       case "unshift":
         element.prepend(...args.map((item, i) => renderDomItem(item, i)));
         return;
@@ -700,16 +715,12 @@ export default function Bau(input) {
       binding = new Binding(element, k, isProp, undefined, v);
       subscribe(binding, v);
     } else if (kind == 2) {
-      let deps = trackers.pop() ?? { g: new Set() };
-      val = runAndCaptureDeps(v, deps, { element });
       binding = new Binding(element, k, isProp, v);
-      for (let dep of deps.g) subscribe(binding, dep);
-      deps.g.clear();
-      trackers.push(deps);
+      val = captureForBinding(binding, v, { element });
     } else {
       val = v.renderProp({ element })(...v.deps.map(toVal));
       binding = new Binding(element, k, isProp, undefined, v.deps, v.renderProp);
-      for (let dep of v.deps) subscribe(binding, dep);
+      subscribeAll(binding, v.deps);
     }
     writeProp(element, k, isProp, val, false);
   };
@@ -811,19 +822,13 @@ export default function Bau(input) {
     });
   };
 
-  // The trackers of the states read by a render, reused: a Set for each
-  // binding left as garbage costs a GC when creating many elements
-  let trackers = [];
   // A binding records the states it reads (g); unlike derive, not the
   // states it sets (s)
   let bindInferred = (renderInferred) => {
-    let deps = trackers.pop() ?? { g: new Set() };
-    let el = toDom(runAndCaptureDeps(renderInferred, deps, NO_PROPS));
-    let binding = new Binding(el, undefined, undefined, renderInferred);
-    for (let dep of deps.g) subscribe(binding, dep);
-    deps.g.clear();
-    trackers.push(deps);
-    return el;
+    let binding = new Binding(undefined, undefined, undefined, renderInferred);
+    return (binding.el = toDom(
+      captureForBinding(binding, renderInferred, NO_PROPS)
+    ));
   };
 
   let bind = ({ deps, element, render, renderItem }) => {
@@ -837,7 +842,7 @@ export default function Bau(input) {
       render,
       renderItem
     );
-    for (let dep of deps) subscribe(binding, dep);
+    subscribeAll(binding, deps);
     return el;
   };
 
