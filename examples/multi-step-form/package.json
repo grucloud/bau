@@ -2,7 +2,7 @@
   "name": "frontendmentor-multi-step-form",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/multi-step-form/",
   "private": true,
-  "version": "0.308.0",
+  "version": "0.309.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,9 +19,9 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.308.0",
-    "@grucloud/bau-css": "^0.308.0",
-    "@grucloud/bau-ui": "^0.308.0",
+    "@grucloud/bau": "^0.309.0",
+    "@grucloud/bau-css": "^0.309.0",
+    "@grucloud/bau-ui": "^0.309.0",
     "bignumber.js": "9.1.2"
   }
 }
