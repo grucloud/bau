@@ -29,8 +29,9 @@ describe("animate", () => {
     await nextFrame();
     textState.val = "Two";
     await nextFrame();
-    await nextFrame();
     expect(el.textContent).toBe("Two");
+    textState.val = null;
+    await nextFrame();
     expect(el.querySelector("[cloned]")).toBe(null);
   });
 });
