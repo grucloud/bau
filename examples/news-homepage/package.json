@@ -2,7 +2,7 @@
   "name": "frontendmentor-news-homepage",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/news-homepage/",
   "private": true,
-  "version": "0.306.0",
+  "version": "0.307.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,8 +19,8 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.306.0",
-    "@grucloud/bau-css": "^0.306.0",
-    "@grucloud/bau-ui": "^0.306.0"
+    "@grucloud/bau": "^0.307.0",
+    "@grucloud/bau-css": "^0.307.0",
+    "@grucloud/bau-ui": "^0.307.0"
   }
 }

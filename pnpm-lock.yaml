@@ -224,7 +224,7 @@ importers:
   bau-astro:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../bau
     devDependencies:
       astro:
@@ -234,10 +234,10 @@ importers:
   bau-astro/examples/bau-astro-simple:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau
       '@grucloud/bau-astro':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../..
       astro:
         specifier: ^2.9.5
@@ -267,10 +267,10 @@ importers:
   bau-css/examples/bau-bau-css:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../..
     devDependencies:
       vite:
@@ -280,7 +280,7 @@ importers:
   bau-css/examples/react-bau-css:
     dependencies:
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../..
       react:
         specifier: ^18.2.0
@@ -317,7 +317,7 @@ importers:
   bau-css/examples/vanillajs-bau-css:
     dependencies:
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../..
     devDependencies:
       vite:
@@ -327,7 +327,7 @@ importers:
   bau-router:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../bau
     devDependencies:
       '@vitest/coverage-v8':
@@ -349,7 +349,7 @@ importers:
   bau-router/examples/no-router:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau
     devDependencies:
       '@playwright/test':
@@ -362,10 +362,10 @@ importers:
   bau-router/examples/routes:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau
       '@grucloud/bau-router':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../..
     devDependencies:
       '@playwright/test':
@@ -378,10 +378,10 @@ importers:
   bau-ui:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../bau-css
     devDependencies:
       '@vitest/browser-playwright':
@@ -409,16 +409,16 @@ importers:
   bau-ui/examples/bau-storybook:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau-css
       '@grucloud/bau-router':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau-router
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../..
       highlight.js:
         specifier: 11.9.0
@@ -440,7 +440,7 @@ importers:
   bau-ui/examples/bau-ui-template-js:
     dependencies:
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../..
     devDependencies:
       vite:
@@ -450,7 +450,7 @@ importers:
   bau-ui/examples/bau-ui-template-ts:
     dependencies:
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../..
     devDependencies:
       typescript:
@@ -472,7 +472,7 @@ importers:
   bausaurus:
     dependencies:
       '@grucloud/bausaurus-core':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:bausaurus-core
       '@rollup/plugin-virtual':
         specifier: 3.0.1
@@ -535,53 +535,53 @@ importers:
   bausaurus/bausaurus-core:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
 
   bausaurus/bausaurus-theme-classic:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
       '@grucloud/bausaurus-core':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../bausaurus-core
 
   bausaurus/example/bausaurus-doc:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau-ui
       '@grucloud/bausaurus-core':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bausaurus-core
       '@grucloud/bausaurus-theme-classic':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bausaurus-theme-classic
       rubico:
         specifier: 2.0.1
         version: 2.0.1
     devDependencies:
       '@grucloud/bausaurus':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../..
       '@playwright/test':
         specifier: 1.65.1
@@ -593,38 +593,38 @@ importers:
   bausaurus/example/bausaurus-template:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../../bau-ui
       '@grucloud/bausaurus-core':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bausaurus-core
       '@grucloud/bausaurus-theme-classic':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bausaurus-theme-classic
       rubico:
         specifier: 2.0.1
         version: 2.0.1
     devDependencies:
       '@grucloud/bausaurus':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../..
 
   examples/age-calculator-app:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -643,7 +643,7 @@ importers:
   examples/bau-ace-editor:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       highlight.js:
         specifier: 11.8.0
@@ -662,7 +662,7 @@ importers:
   examples/bau-d3:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       d3:
         specifier: 7.8.5
@@ -684,16 +684,16 @@ importers:
   examples/bau-kit:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-router':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-router
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
       rubico:
         specifier: 2.3.5
@@ -718,7 +718,7 @@ importers:
   examples/bau-tailwind:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
@@ -755,7 +755,7 @@ importers:
         specifier: ^22.3.2
         version: 22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@solidjs/web':
         specifier: ^2.0.4
@@ -822,10 +822,10 @@ importers:
   examples/bento-grid:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
     devDependencies:
       '@playwright/test':
@@ -841,13 +841,13 @@ importers:
   examples/blog-preview-card:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -866,7 +866,7 @@ importers:
   examples/button:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
@@ -879,13 +879,13 @@ importers:
   examples/calculator:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
       bignumber.js:
         specifier: 9.1.2
@@ -910,13 +910,13 @@ importers:
   examples/contact-form:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
       bignumber.js:
         specifier: 9.1.2
@@ -938,7 +938,7 @@ importers:
   examples/counter:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
@@ -951,7 +951,7 @@ importers:
   examples/derive:
     dependencies:
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -964,16 +964,16 @@ importers:
   examples/e-commerce-product-page:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-router':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-router
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
       bignumber.js:
         specifier: 9.1.2
@@ -995,7 +995,7 @@ importers:
   examples/exchange-rate:
     dependencies:
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1011,16 +1011,16 @@ importers:
   examples/f3code:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-router':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-router
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1039,13 +1039,13 @@ importers:
   examples/faq-accordion:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1064,16 +1064,16 @@ importers:
   examples/feed-reader:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-router':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-router
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1092,7 +1092,7 @@ importers:
   examples/fetch-data:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
@@ -1105,7 +1105,7 @@ importers:
   examples/form-login:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
@@ -1118,7 +1118,7 @@ importers:
   examples/form-stateless-login:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
@@ -1131,13 +1131,13 @@ importers:
   examples/gamer-sign-up-form:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1156,13 +1156,13 @@ importers:
   examples/gccd:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-router':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-router
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
       date-fns:
         specifier: 2.30.0
@@ -1187,10 +1187,10 @@ importers:
   examples/grid-layout:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
     devDependencies:
       '@playwright/test':
@@ -1203,7 +1203,7 @@ importers:
   examples/highlight:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       highlight.js:
         specifier: 11.8.0
@@ -1222,13 +1222,13 @@ importers:
   examples/interactive-comments-section:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
       dayjs:
         specifier: 1.11.13
@@ -1250,13 +1250,13 @@ importers:
   examples/interactive-rating-component:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1275,10 +1275,10 @@ importers:
   examples/ip-address-tracker:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       leaflet:
         specifier: 1.9.4
@@ -1297,13 +1297,13 @@ importers:
   examples/job-listings-with-filtering:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1322,16 +1322,16 @@ importers:
   examples/kanban-task-management:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-router':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-router
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1350,7 +1350,7 @@ importers:
   examples/launch-countdown-timer:
     dependencies:
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1369,7 +1369,7 @@ importers:
   examples/lifecycle:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       highlight.js:
         specifier: 11.8.0
@@ -1388,7 +1388,7 @@ importers:
   examples/list-drag-drop:
     dependencies:
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1401,7 +1401,7 @@ importers:
   examples/mathml:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
@@ -1414,13 +1414,13 @@ importers:
   examples/mortgage-repayment-calculator:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
       bignumber.js:
         specifier: 9.1.2
@@ -1442,13 +1442,13 @@ importers:
   examples/multi-step-form:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
       bignumber.js:
         specifier: 9.1.2
@@ -1470,7 +1470,7 @@ importers:
   examples/new-year-countdown:
     dependencies:
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1486,13 +1486,13 @@ importers:
   examples/news-homepage:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1511,13 +1511,13 @@ importers:
   examples/newsletter-signup-form:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1542,7 +1542,7 @@ importers:
   examples/optimistic-messages:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
@@ -1555,7 +1555,7 @@ importers:
   examples/playground:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
@@ -1568,13 +1568,13 @@ importers:
   examples/product-list-cart:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
       bignumber.js:
         specifier: 9.1.2
@@ -1596,13 +1596,13 @@ importers:
   examples/product-preview-card:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1621,13 +1621,13 @@ importers:
   examples/recipePage:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1646,16 +1646,16 @@ importers:
   examples/rest-countries:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-router':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-router
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1674,13 +1674,13 @@ importers:
   examples/result-summary-component:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1699,13 +1699,13 @@ importers:
   examples/social-link-profile:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1724,16 +1724,16 @@ importers:
   examples/table:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       '@grucloud/bau-css':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-css
       '@grucloud/bau-router':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-router
       '@grucloud/bau-ui':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau-ui
     devDependencies:
       '@playwright/test':
@@ -1752,7 +1752,7 @@ importers:
   examples/todo-minimal:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
@@ -1765,7 +1765,7 @@ importers:
   examples/todoapp:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
       todomvc-app-css:
         specifier: 2.4.3
@@ -1784,7 +1784,7 @@ importers:
   examples/tree-view:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.306.0
+        specifier: ^0.307.0
         version: link:../../bau
     devDependencies:
       '@playwright/test':
