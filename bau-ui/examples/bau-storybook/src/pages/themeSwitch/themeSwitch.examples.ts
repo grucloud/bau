@@ -7,6 +7,9 @@ import themeSwitchGridItem from "./themeSwitch-grid-item.ts";
 import themeSwitchDefault from "./themeSwitch-example-default.ts";
 // @ts-ignore
 import codeExampleDefault from "./themeSwitch-example-default.ts?raw";
+import themeSwitchStorageKey from "./themeSwitch-example-storage-key.ts";
+// @ts-ignore
+import codeExampleStorageKey from "./themeSwitch-example-storage-key.ts?raw";
 
 export const themeSwitchSpec = {
   title: "Theme Switch",
@@ -22,6 +25,12 @@ export const themeSwitchSpec = {
       description: "A simple themeSwitch.",
       code: codeExampleDefault,
       createComponent: themeSwitchDefault,
+    },
+    {
+      title: "Custom storageKey",
+      description: "A themeSwitch persisting the theme under a custom localStorage key.",
+      code: codeExampleStorageKey,
+      createComponent: themeSwitchStorageKey,
     },
   ],
   gridItem: themeSwitchGridItem,

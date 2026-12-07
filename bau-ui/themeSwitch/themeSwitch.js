@@ -4,23 +4,30 @@ import { ofColor } from "../constants.js";
 export default function (context, options = {}) {
   const { bau, css, window } = context;
   const { input } = bau.tags;
+  const storageKey = options.storageKey ?? "theme";
 
-  // The theme is kept for the next visit, when the storage is allowed
-  const setDataThemeAttribute = (theme) => {
-    window.document.documentElement.setAttribute("data-theme", theme);
+  const readStoredTheme = () => {
     try {
-      localStorage.setItem("theme", theme);
-    } catch (err) {}
+      return window.localStorage.getItem(storageKey);
+    } catch {
+      return null;
+    }
   };
 
-  // The theme stored, else the one of the system, light by default
-  let storedTheme;
-  try {
-    storedTheme = localStorage.getItem("theme");
-  } catch (err) {}
-  setDataThemeAttribute(
-    storedTheme ??
-      (window.matchMedia("(prefers-color-scheme: dark)").matches
+  // The theme is kept for the next visit, when the storage is allowed
+  const setTheme = (theme) => {
+    window.document.documentElement.setAttribute("data-theme", theme);
+    for (const el of window.document.getElementsByName("theme-switch")) {
+      el.checked = theme == "dark";
+    }
+    try {
+      window.localStorage.setItem(storageKey, theme);
+    } catch {}
+  };
+
+  setTheme(
+    readStoredTheme() ??
+      (window.matchMedia?.("(prefers-color-scheme: dark)").matches
         ? "dark"
         : "light")
   );
@@ -81,6 +88,7 @@ export default function (context, options = {}) {
         size = options.size ?? "md",
         variant = options.variant ?? "plain",
         color = options.color ?? "neutral",
+        onclick,
         ...props
       },
       children,
@@ -108,7 +116,8 @@ export default function (context, options = {}) {
         checked:
           window.document.documentElement.getAttribute("data-theme") == "dark",
         onclick: (event) => {
-          setDataThemeAttribute(event.target.checked ? "dark" : "light");
+          setTheme(event.target.checked ? "dark" : "light");
+          onclick?.(event);
         },
       },
       children
