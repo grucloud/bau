@@ -28,7 +28,8 @@ export default function pageBoard(context: AppContext) {
   // which are rendered again when the board changes.
   const boardFormContent = bau.state<BoardFormInput | undefined>(undefined);
   const boardFormDialogEl = BoardFormDialog({ content: boardFormContent });
-  const openBoardForm = (input: BoardFormInput = {}) => openDialog(boardFormDialogEl, boardFormContent, input);
+  const openBoardForm = (input: BoardFormInput = {}) => () =>
+    openDialog(boardFormDialogEl, boardFormContent, input);
 
   const taskFormContent = bau.state<TaskFormInput | undefined>(undefined);
   const taskFormDialogEl = TaskFormDialog({ content: taskFormContent });
@@ -50,7 +51,8 @@ export default function pageBoard(context: AppContext) {
         onConfirm: () => boardStore.deleteTask(board.id, task.id),
       }),
   });
-  const openTaskDialog = (input: TaskDialogInput) => openDialog(taskDialogEl, taskDialogContent, input);
+  const openTaskDialog = (input: TaskDialogInput) => () =>
+    openDialog(taskDialogEl, taskDialogContent, input);
 
   const Logo = logo(context);
   const Menu = menu(context);
@@ -291,7 +293,7 @@ export default function pageBoard(context: AppContext) {
         },
       },
       button(
-        { type: "button", class: "card", onclick: () => openTaskDialog({ board, task }) },
+        { type: "button", class: "card", onclick: openTaskDialog({ board, task }) },
         h3(task.title),
         p(subtasksDone(task)),
       ),
@@ -359,7 +361,7 @@ export default function pageBoard(context: AppContext) {
         {
           type: "button",
           class: "btn btn-primary btn-lg",
-          onclick: () => openBoardForm({ board, addColumn: true }),
+          onclick: openBoardForm({ board, addColumn: true }),
         },
         "+ Add New Column",
       ),
@@ -376,7 +378,7 @@ export default function pageBoard(context: AppContext) {
         : [
             p("There is no board yet. Create one to get started."),
             button(
-              { type: "button", class: "btn btn-primary btn-lg", onclick: () => openBoardForm() },
+              { type: "button", class: "btn btn-primary btn-lg", onclick: openBoardForm() },
               "+ Create New Board",
             ),
           ],
@@ -418,7 +420,7 @@ export default function pageBoard(context: AppContext) {
             Menu({
               label: "Board actions",
               items: [
-                { label: "Edit Board", onclick: () => openBoardForm({ board }) },
+                { label: "Edit Board", onclick: openBoardForm({ board }) },
                 {
                   label: "Delete Board",
                   danger: true,
@@ -452,7 +454,7 @@ export default function pageBoard(context: AppContext) {
           { class: "columns" },
           board.columns.map((column, index) => Column(board, column, index)),
           button(
-            { type: "button", class: "new-column", onclick: () => openBoardForm({ board, addColumn: true }) },
+            { type: "button", class: "new-column", onclick: openBoardForm({ board, addColumn: true }) },
             "+ New Column",
           ),
         );

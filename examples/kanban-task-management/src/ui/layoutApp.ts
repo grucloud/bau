@@ -130,7 +130,7 @@ export default function layoutApp(context: AppContext) {
   // once the user has clicked one of them.
   let toggled = false;
   const focusIfToggled = ({ element }: { element: HTMLElement }) => toggled && element.focus();
-  const toggle = (hidden: boolean) => {
+  const toggle = (hidden: boolean) => () => {
     toggled = true;
     sidebarHidden.val = hidden;
   };
@@ -147,7 +147,7 @@ export default function layoutApp(context: AppContext) {
           sidebarHidden.val
             ? div()
             : button(
-                { type: "button", class: "hide-sidebar", bauMounted: focusIfToggled, onclick: () => toggle(true) },
+                { type: "button", class: "hide-sidebar", bauMounted: focusIfToggled, onclick: toggle(true) },
                 Icon("eyeOff", 18),
                 "Hide Sidebar",
               ),
@@ -161,7 +161,7 @@ export default function layoutApp(context: AppContext) {
                 class: "show-sidebar",
                 "aria-label": "Show Sidebar",
                 bauMounted: focusIfToggled,
-                onclick: () => toggle(false),
+                onclick: toggle(false),
               },
               Icon("eye", 18),
             )

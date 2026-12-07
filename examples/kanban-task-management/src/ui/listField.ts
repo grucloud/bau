@@ -84,7 +84,7 @@ export default function listField(context: AppContext) {
     };
 
     // The focus goes to the next row, else the previous one, else the add button
-    const remove = (event: Event, index: number) => {
+    const remove = (index: number) => (event: Event) => {
       const next = current(event).filter((_, i) => i != index);
       const focused = next[Math.min(index, next.length - 1)];
       if (focused) focused.focus = true;
@@ -115,7 +115,7 @@ export default function listField(context: AppContext) {
             type: "button",
             class: "icon-button",
             "aria-label": `Remove ${itemLabel.toLowerCase()} ${index + 1}`,
-            onclick: (event: MouseEvent) => remove(event, index),
+            onclick: remove(index),
           },
           Icon("cross", 16),
         ),
