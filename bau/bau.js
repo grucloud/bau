@@ -713,10 +713,15 @@ export default function Bau(input) {
     else {
       v = attributeValue(v);
       if (v == null) rendered && element.removeAttribute(k);
-      else if (k == "class" && typeof element.className == "string") {
-        let s = "" + v;
-        element.className === s || (element.className = s);
-      } else {
+      else {
+        if (k == "class") {
+          let current = element.className;
+          if (typeof current == "string") {
+            let next = "" + v;
+            if (current !== next) element.className = next;
+            return;
+          }
+        }
         let cur = rendered ? element.getAttribute(k) : null;
         cur === "" + v || element.setAttribute(k, v);
       }
