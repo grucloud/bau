@@ -214,6 +214,10 @@ export default function Bau(input) {
         continue;
       }
       let { state, ops } = entry;
+      if (ops.length == 1 && ops[0]?.[0] == "assign" && !ops[0][1].length) {
+        update(binding, ops[0]);
+        continue;
+      }
       // Loop bindings: a state set to a value that is not an array (null
       // while loading...) has no item. Ops on a nested array are not for
       // this loop.
@@ -430,6 +434,9 @@ export default function Bau(input) {
     new Proxy(data, new ProxyHandler(state, data));
 
   let updateLoop = (element, renderDomItem, [method, result, args, data]) => {
+    // Clearing a list: textContent is the fastest
+    if (method == "assign" && !result.length)
+      return (element.textContent = "");
     let { key } = renderDomItem;
     // Move a kept element: moveBefore keeps its state (focus, iframe, video,
     // animations), where the browser has it; a new element is inserted
@@ -445,11 +452,6 @@ export default function Bau(input) {
     };
     switch (method) {
       case "assign": {
-        // Clearing a list: textContent is the fastest
-        if (!result.length) {
-          element.textContent = "";
-          return;
-        }
         if (!element.children.length) return appendItems(result, 0);
         let old = [...element.children];
         // The old positions of each key: several for duplicates
