@@ -1,0 +1,1 @@
+import{r as e}from"./index-BhhvjIG3.js";function t(t){let{div:n,h2:r,p:i}=t.bau.tags,a=e(t);return function(e,t,...o){return n({class:`empty`},a(e,{size:32}),r(t),...o.map(e=>typeof e==`string`?i(e):e))}}export{t};
