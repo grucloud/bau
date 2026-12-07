@@ -41,7 +41,7 @@ export const renderReport = (results: Results) => {
     const { meta, link, title, style, script } = bau.tags;
     const context = { bau };
     const model = toModel(results);
-    const { Named } = icon(context);
+    const { NamedVersion } = icon(context);
     const Page = page(context);
 
     document.documentElement.setAttribute("lang", "en");
@@ -59,7 +59,7 @@ export const renderReport = (results: Results) => {
     const data = {
       frameworks: model.frameworks.map((framework) => ({
         ...framework,
-        html: bau.tags.span(Named(framework)).innerHTML,
+        html: bau.tags.span(NamedVersion(framework)).innerHTML,
       })),
       reference: model.reference,
       rows: model.rows,
