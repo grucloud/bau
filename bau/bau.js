@@ -340,7 +340,9 @@ export default function Bau(input) {
       );
     let newElement = renderInferred
       ? renderAndTrack(binding)
-      : render({ element, renderItem })(...deps.map(toVal));
+      : render
+      ? render({ element, renderItem })(...deps.map(toVal))
+      : deps.rawVal;
     if (newElement !== element) {
       if (
         element.nodeType == 3 &&
@@ -665,15 +667,19 @@ export default function Bau(input) {
     return state;
   };
 
-  // The render of a state child: its value. Shared, not a closure keeping
-  // the children of the tag
-  let renderValue = () => (v) => v;
+  // A state child can read its value directly. It shares the DOM update
+  // path with rendered children, including transitions to arrays or nodes.
+  let bindStateChild = (state) => {
+    let el = toDom(state.rawVal);
+    subscribe(new Binding(el, undefined, undefined, undefined, state), state);
+    return el;
+  };
   let addOne = (element, child) => {
     if (isArray(child)) {
       add(element, child, 0);
     } else if (child != null) {
       let newChild = isState(child)
-        ? bind({ deps: [child], render: renderValue })
+        ? bindStateChild(child)
         : isFunction(child)
         ? bindInferred(child)
         : toDom(child);

@@ -68,6 +68,10 @@ then traces the measured click. The duration goes from the start of the
 click event to the end of the last frame that paints, as js-framework-benchmark.
 Chromium runs headless.
 
+For each CPU sample, the runner starts the trace after warmup, waits 50 ms,
+then forces synchronous major garbage collection before the timed click.
+This matches the order used by js-framework-benchmark's Puppeteer runner.
+
 Memory: a new page per iteration, the operations, then the JS heap used
 once idle and garbage collected. Start-up: a cold load in a new browser
 context with a 4× CPU slowdown: the first contentful paint, and the time
