@@ -111,41 +111,43 @@ jobs:
         run: pnpm install
 
       - name: build
+        if: matrix.name == 'bau-ui'
+        run: ${{ matrix.build_cmd }}
+
+      - name: build
+        if: matrix.name != 'bau-ui'
         run: |
-          if [ "${{ matrix.name }}" = "bau-ui" ]; then
-            ${{ matrix.build_cmd }}
-          else
-            FILTERS=$(node -e '
-              const fs = require("fs");
-              const pkgs = JSON.parse(require("child_process").execSync("pnpm ls -r --depth -1 --json", { encoding: "utf8" }));
-              const e2e = pkgs
-                .filter(p => p.name !== "@grucloud/bau-meta" && p.name !== "@grucloud/bau-ui-storybook" && p.path && fs.existsSync(p.path + "/package.json"))
-                .filter(p => JSON.parse(fs.readFileSync(p.path + "/package.json", "utf8")).scripts?.["test:e2e"])
-                .sort((a, b) => a.name.localeCompare(b.name));
-              console.log(e2e.filter((_, i) => i % 3 === ${{ matrix.shard }}).map(p => `--filter ${p.name}...`).join(" "));
-            ')
-            pnpm $FILTERS run build
-          fi
+          FILTERS=$(node -e '
+            const fs = require("fs");
+            const pkgs = JSON.parse(require("child_process").execSync("pnpm ls -r --depth -1 --json", { encoding: "utf8" }));
+            const e2e = pkgs
+              .filter(p => p.name !== "@grucloud/bau-meta" && p.name !== "@grucloud/bau-ui-storybook" && p.path && fs.existsSync(p.path + "/package.json"))
+              .filter(p => JSON.parse(fs.readFileSync(p.path + "/package.json", "utf8")).scripts?.["test:e2e"])
+              .sort((a, b) => a.name.localeCompare(b.name));
+            console.log(e2e.filter((_, i) => i % 3 === ${{ matrix.shard }}).map(p => `--filter ${p.name}...`).join(" "));
+          ')
+          pnpm $FILTERS run build
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --only-shell chromium
 
       - name: e2e test (${{ matrix.name }})
+        if: matrix.name == 'bau-ui'
+        run: ${{ matrix.cmd }}
+
+      - name: e2e test (${{ matrix.name }})
+        if: matrix.name != 'bau-ui'
         run: |
-          if [ "${{ matrix.name }}" = "bau-ui" ]; then
-            ${{ matrix.cmd }}
-          else
-            FILTERS=$(node -e '
-              const fs = require("fs");
-              const pkgs = JSON.parse(require("child_process").execSync("pnpm ls -r --depth -1 --json", { encoding: "utf8" }));
-              const e2e = pkgs
-                .filter(p => p.name !== "@grucloud/bau-meta" && p.name !== "@grucloud/bau-ui-storybook" && p.path && fs.existsSync(p.path + "/package.json"))
-                .filter(p => JSON.parse(fs.readFileSync(p.path + "/package.json", "utf8")).scripts?.["test:e2e"])
-                .sort((a, b) => a.name.localeCompare(b.name));
-              console.log(e2e.filter((_, i) => i % 3 === ${{ matrix.shard }}).map(p => `--filter ${p.name}`).join(" "));
-            ')
-            pnpm $FILTERS --workspace-concurrency=1 --no-bail run test:e2e
-          fi
+          FILTERS=$(node -e '
+            const fs = require("fs");
+            const pkgs = JSON.parse(require("child_process").execSync("pnpm ls -r --depth -1 --json", { encoding: "utf8" }));
+            const e2e = pkgs
+              .filter(p => p.name !== "@grucloud/bau-meta" && p.name !== "@grucloud/bau-ui-storybook" && p.path && fs.existsSync(p.path + "/package.json"))
+              .filter(p => JSON.parse(fs.readFileSync(p.path + "/package.json", "utf8")).scripts?.["test:e2e"])
+              .sort((a, b) => a.name.localeCompare(b.name));
+            console.log(e2e.filter((_, i) => i % 3 === ${{ matrix.shard }}).map(p => `--filter ${p.name}`).join(" "));
+          ')
+          pnpm $FILTERS --workspace-concurrency=1 --no-bail run test:e2e
 
       - name: Upload Playwright traces
         if: failure()
