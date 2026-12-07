@@ -101,6 +101,9 @@ handlers (`onclick`), and lifecycle methods (`bauMounted`).
   state, a message from a state. Reading the DOM is fine.
 - **A handler gets what it needs from its event**: `event.currentTarget`, the fields of a form
   from `form.elements`. A component does not keep its own elements in variables.
+- **Prefer curried event handlers** when passing parameters: `const remove = (id) => (event) => ...`
+  with `onclick: remove(id)`, instead of `onclick: (event) => remove({ id, event })` which
+  allocates an extra wrapper object on each event.
 - **Clean up in `bauUnmounted`** what `bauMounted` started: listeners on `window`, timers.
 - **Components are factories**: `(context) => Component`. The factory creates the styles, the
   sub-components and the shared states once; the component takes one object of props.

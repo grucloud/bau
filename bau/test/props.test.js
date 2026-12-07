@@ -112,6 +112,27 @@ describe("props", () => {
     expect(bauUnmounted).toHaveBeenCalledWith({ element: el });
   });
 
+  it("several elements with bauUnmounted share cleanup independently", async () => {
+    const firstUnmounted = vi.fn();
+    const secondUnmounted = vi.fn();
+    const first = mount(div({ bauUnmounted: firstUnmounted }));
+    const second = mount(div({ bauUnmounted: secondUnmounted }));
+    await nextFrame();
+    // Adding nodes does not trigger unmount cleanup
+    first.append(div());
+    await nextFrame();
+    expect(firstUnmounted).not.toHaveBeenCalled();
+    expect(secondUnmounted).not.toHaveBeenCalled();
+    // Removing one keeps watching the other
+    first.remove();
+    await nextFrame();
+    expect(firstUnmounted).toHaveBeenCalledTimes(1);
+    expect(secondUnmounted).not.toHaveBeenCalled();
+    second.remove();
+    await nextFrame();
+    expect(secondUnmounted).toHaveBeenCalledTimes(1);
+  });
+
   it("bauMounted is called for an element inserted a frame later", async () => {
     const bauMounted = vi.fn();
     const el = div({ bauMounted });

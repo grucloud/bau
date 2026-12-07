@@ -165,4 +165,14 @@ describe("children", () => {
     );
     assert.equal(el.innerHTML, "<span>bau!</span>");
   });
+
+  it("a reactive text child updates its text node in place", async () => {
+    const text = bau.state("a");
+    const el = mount(div(() => text.val));
+    const node = el.firstChild;
+    text.val = "b";
+    await nextFrame();
+    assert.equal(el.firstChild, node);
+    assert.equal(el.textContent, "b");
+  });
 });

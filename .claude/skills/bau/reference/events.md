@@ -60,7 +60,9 @@ const TestButtonClickMethod = () => {
 
 ### onclick curried
 
-`say` takes a message and returns an `onclick` handler:
+Prefer currying when a handler needs extra parameters: `say` takes a message and returns an
+`onclick` handler directly (`onclick: say("Hello")`), avoiding `(event) => say({ message, event })`
+and an extra wrapper object allocation on every event:
 
 ```js
 const TestButtonClickMethodCurried = () => {

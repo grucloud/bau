@@ -31,4 +31,13 @@ describe("tagsNS", () => {
     );
     assert.equal(el.namespaceURI, "http://www.w3.org/1998/Math/MathML");
   });
+
+  it("does not collide settable property cache between HTML and SVG tags", () => {
+    const { a } = bau.tags;
+    const { svg, a: svgA } = bau.tagsNS("http://www.w3.org/2000/svg");
+    const htmlLink = a({ href: "/home" }, "Home");
+    const svgLink = svg(svgA({ href: "#icon" }));
+    assert.equal(htmlLink.getAttribute("href"), "/home");
+    assert.equal(svgLink.firstChild.getAttribute("href"), "#icon");
+  });
 });
