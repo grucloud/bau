@@ -338,6 +338,15 @@ export default function Bau(input) {
       ? renderAndTrack(binding)
       : render({ element, renderItem })(...deps.map(toVal));
     if (newElement !== element) {
+      if (
+        element.nodeType == 3 &&
+        newElement != null &&
+        newElement !== false &&
+        typeof newElement != "object"
+      ) {
+        element.data = newElement;
+        return;
+      }
       let newEls = toArray((binding.el = toDom(newElement)));
       let oldEls = toArray(element);
       if (oldEls.length == 1) {
