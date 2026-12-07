@@ -133,11 +133,12 @@ return div(
   { class: "field" },
   p({ class: "field-label", id: listId }, text),
   () => ul({ class: className, role: "list", "aria-labelledby": listId }, rows.val.map(Row)),
-  button({ type: "button", onclick: (event) => add(event) }, "Add"),
+  button({ type: "button", onclick: add }, "Add"),
 );
 ```
 
 - A handler gets what it needs from its event: `event.currentTarget`, the `form` of a button, `event.currentTarget.children`.
+- Prefer curried event handlers when passing parameters (`const select = (item) => (event) => ...` with `onclick: select(item)`), instead of `onclick: (event) => select({ item, event })`.
 - In `onsubmit`, read the fields by name from `form.elements`: `const { title, description } = form.elements as TaskFormElements`, with a type listing them. Several inputs sharing a name: `form.elements.namedItem(name)` gives a `RadioNodeList` (several), the element (one) or `null` (none). No `querySelector` / `querySelectorAll`. The inputs keep what the user typed.
 - Do not add, remove or move elements by hand (`append`, `remove`, `after`, `insertBefore`, `replaceChildren`, `classList`, `setAttribute`). Render from a `bau.state`: a list of rows is a state array re-rendered on add / remove; a class comes from `class: () => [...]`; an error message is a state.
 - Prefer the browser's own state when it has one:
