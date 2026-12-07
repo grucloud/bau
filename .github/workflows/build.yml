@@ -91,7 +91,7 @@ jobs:
                 const { execSync } = require("child_process");
                 const pkgs = JSON.parse(execSync("pnpm ls -r --depth -1 --json", { encoding: "utf8" }));
                 const e2e = pkgs
-                  .filter(p => p.name !== "@grucloud/bau-ui-storybook" && p.path && fs.existsSync(p.path + "/package.json"))
+                  .filter(p => p.name !== "@grucloud/bau-meta" && p.name !== "@grucloud/bau-ui-storybook" && p.path && fs.existsSync(p.path + "/package.json"))
                   .filter(p => JSON.parse(fs.readFileSync(p.path + "/package.json", "utf8")).scripts?.["test:e2e"])
                   .sort((a, b) => a.name.localeCompare(b.name));
                 console.log(e2e.filter((_, i) => i % 2 === 0).map(p => `--filter ${p.name}`).join(" "));
@@ -104,7 +104,7 @@ jobs:
                 const { execSync } = require("child_process");
                 const pkgs = JSON.parse(execSync("pnpm ls -r --depth -1 --json", { encoding: "utf8" }));
                 const e2e = pkgs
-                  .filter(p => p.name !== "@grucloud/bau-ui-storybook" && p.path && fs.existsSync(p.path + "/package.json"))
+                  .filter(p => p.name !== "@grucloud/bau-meta" && p.name !== "@grucloud/bau-ui-storybook" && p.path && fs.existsSync(p.path + "/package.json"))
                   .filter(p => JSON.parse(fs.readFileSync(p.path + "/package.json", "utf8")).scripts?.["test:e2e"])
                   .sort((a, b) => a.name.localeCompare(b.name));
                 console.log(e2e.filter((_, i) => i % 2 === 1).map(p => `--filter ${p.name}`).join(" "));
