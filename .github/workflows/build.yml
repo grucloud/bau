@@ -31,13 +31,9 @@ jobs:
       - name: build
         run: npm run build
 
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
       - name: calculator test
         working-directory: examples/calculator
         run: npm test
-      - name: e2e test
-        run: npm run test:e2e
       - name: coverage
         working-directory: bau
         run: npm run test:coverage
@@ -78,11 +74,53 @@ jobs:
           name: bau-ui-coverage
           path: bau-ui/coverage/
           retention-days: 14
+
+  e2e:
+    name: e2e (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: bau-ui
+            cmd: pnpm --filter @grucloud/bau-ui-storybook run test:e2e
+          - name: frontendmentor
+            cmd: pnpm --filter 'frontendmentor-*' --workspace-concurrency=1 --no-bail run test:e2e
+          - name: examples
+            cmd: pnpm -r --filter '!@grucloud/bau-meta' --filter '!@grucloud/bau-ui-storybook' --filter '!frontendmentor-*' --workspace-concurrency=1 --no-bail run test:e2e
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: |
+            - recursive: true
+              args: [--no-frozen-lockfile]
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: build
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --only-shell chromium
+
+      - name: e2e test (${{ matrix.name }})
+        run: ${{ matrix.cmd }}
+
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-results
+          name: playwright-test-results-${{ matrix.name }}
           path: "**/test-results/"
           if-no-files-found: ignore
           retention-days: 7
