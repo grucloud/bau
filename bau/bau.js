@@ -816,7 +816,9 @@ export default function Bau(input) {
                 }
                 let kind = isState(v)
                   ? 1
-                  : isFunction(v) && (!k.startsWith("on") || v.isDerived)
+                  : typeof v == "function" &&
+                    (!k.startsWith("on") || v.isDerived) &&
+                    isFunction(v)
                   ? 2
                   : v.renderProp;
                 kind
