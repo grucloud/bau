@@ -1,9 +1,12 @@
 import Bau from "@grucloud/bau";
-import { buildData } from "../common/data.js";
+import { buildData as buildRows } from "../common/data.js";
 
 const bau = Bau();
 
 const { a, button, div, tr, td, table, tbody, h1, span } = bau.tags;
+
+const buildData = (count) =>
+  buildRows(count).map(({ id, label }) => ({ id, label: bau.state(label) }));
 
 const dataState = bau.state([]);
 // The selection: a state per row, true when it is selected. Selecting a row
@@ -30,18 +33,18 @@ const add = () => {
 };
 
 const update = () => {
-  for (let i = 0; i < dataState.val.length; i += 10) {
-    const r = dataState.val[i];
-    dataState.val[i].label = r.label + " !!!";
+  const data = dataState.val;
+  for (let i = 0; i < data.length; i += 10) {
+    data[i].label.val += " !!!";
   }
 };
 
 const swapRows = () => {
-  if (dataState.val.length > 998) {
-    const data = dataState.val;
+  const data = dataState.val;
+  if (data.length > 998) {
     const dataTmp = data[1];
-    dataState.val[1] = data[998];
-    dataState.val[998] = dataTmp;
+    data[1] = data[998];
+    data[998] = dataTmp;
   }
 };
 
@@ -50,7 +53,7 @@ const clear = () => {
   unselect();
 };
 
-const remove = ({ id, event }) => {
+const remove = (id) => (event) => {
   event.preventDefault();
   const idx = dataState.val.findIndex((d) => d.id === id);
   if (idx > -1) {
@@ -58,7 +61,7 @@ const remove = ({ id, event }) => {
   }
 };
 
-const select = ({ selected, event }) => {
+const select = (selected) => (event) => {
   event.preventDefault();
   unselect();
   selectedRow = selected;
@@ -69,22 +72,14 @@ const Row = ({ id, label }) => {
   const selected = bau.state(false);
   // No href, as the other frameworks: a link with an href takes the focus
   // when clicked, painted again
-  const labelLink = a({ onclick: (event) => select({ selected, event }) }, label);
   return tr(
-    {
-      class: () => (selected.val ? "danger" : ""),
-      // The label of the item changed: only its text is updated, the row is
-      // not rendered again
-      bauUpdate: (element, item) => {
-        labelLink.firstChild.nodeValue = item.label;
-      },
-    },
+    { class: () => (selected.val ? "danger" : "") },
     td({ class: "col-md-1" }, id),
-    td({ class: "col-md-4" }, labelLink),
+    td({ class: "col-md-4" }, a({ onclick: select(selected) }, label)),
     td(
       { class: "col-md-1" },
       a(
-        { onclick: (event) => remove({ id, event }) },
+        { onclick: remove(id) },
         span({ class: "glyphicon glyphicon-remove", "aria-hidden": true })
       )
     ),
