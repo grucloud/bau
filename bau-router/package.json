@@ -1,7 +1,7 @@
 {
   "name": "@grucloud/bau-router",
   "description": "A lean router",
-  "version": "0.307.0",
+  "version": "0.308.0",
   "type": "module",
   "module": "./bau-router.js",
   "license": "BSD",
@@ -23,7 +23,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.307.0"
+    "@grucloud/bau": "^0.308.0"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
