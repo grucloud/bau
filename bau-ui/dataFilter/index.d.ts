@@ -23,7 +23,7 @@ declare module "@grucloud/bau-ui/dataFilter" {
   // { name: "payee", label: "Pay to", type: "string", filter: filters.string }
   export default function (
     context: any,
-    options?: { class?: string }
+    options?: { class?: string; locale?: string }
   ): {
     // A search input: the values containing the text
     string: FilterComponent;

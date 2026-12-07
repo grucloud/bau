@@ -21,16 +21,21 @@ const passes = (field, value, filter) => {
           .toLowerCase()
           .includes(wanted().trim().toLowerCase())
       );
-    case "number":
-      return (
-        !(wanted("min") && value < Number(wanted("min"))) &&
-        !(wanted("max") && value > Number(wanted("max")))
-      );
-    case "date":
-      return (
-        !(wanted("from") && value < wanted("from")) &&
-        !(wanted("to") && value > wanted("to"))
-      );
+    case "number": {
+      const min = wanted("min");
+      const max = wanted("max");
+      if (!min && !max) return true;
+      if (value == null || value === "" || Number.isNaN(Number(value)))
+        return false;
+      const number = Number(value);
+      return !(min && number < Number(min)) && !(max && number > Number(max));
+    }
+    case "date": {
+      const from = wanted("from");
+      const to = wanted("to");
+      if (!from && !to) return true;
+      return Boolean(value) && !(from && value < from) && !(to && value > to);
+    }
     case "enum":
       return !wanted() || wanted().split(",").includes(value);
   }
@@ -88,7 +93,10 @@ export default function (context, options = {}) {
     dateStyle: "medium",
     timeZone: "UTC",
   });
-  const formatDate = (iso) => dateFormat.format(new Date(iso));
+  const formatDate = (iso) => {
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime()) ? iso : dateFormat.format(date);
+  };
   // "100–600", "≥ 100", "≤ 600"
   const range = ([from, to], format) =>
     from && to
@@ -317,8 +325,14 @@ export default function (context, options = {}) {
     );
   };
 
-  // The value of a key, following the filter
-  const valueOf = (filter, key) => () => filter.values()[key] ?? "";
+  // The value of a key, following the filter. Avoid writing back the same
+  // value to the DOM so partial input in date/number fields is not wiped.
+  const valueOf =
+    (filter, key) =>
+    ({ element } = {}) => {
+      const next = filter.values()[key] ?? "";
+      return element?.value === next ? undefined : next;
+    };
   // Changes the filter when the value changed: a date being typed, or a
   // number not valid yet, gives "" again and again. Empty: the key removed.
   const change = (filter, key, value) =>

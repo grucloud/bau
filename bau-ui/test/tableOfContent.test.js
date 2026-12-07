@@ -80,4 +80,22 @@ describe("tableOfContent", () => {
     await new Promise((resolve) => setTimeout(resolve, 150));
     expect(el.querySelectorAll("nav a")).toHaveLength(0);
   });
+
+  it("calls user bauMounted and bauUnmounted callbacks", async () => {
+    let mounted = 0;
+    let unmounted = 0;
+    const contentEl = article(p("Text"));
+    const el = mount(
+      TableOfContent({
+        contentEl,
+        bauMounted: () => mounted++,
+        bauUnmounted: () => unmounted++,
+      })
+    );
+    await nextFrame();
+    expect(mounted).toBe(1);
+    el.remove();
+    await nextFrame();
+    expect(unmounted).toBe(1);
+  });
 });

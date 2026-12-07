@@ -134,9 +134,10 @@ export default function (context, options = {}) {
         // the focus before the next frame
         // addEventListener: the DOM has no onfocusin property
         // No removeEventListener: collected with the element
-        bauCreated: ({ element }) => {
-          element.addEventListener("focusin", show);
-          element.addEventListener("focusout", hide);
+        bauCreated: (input) => {
+          input.element.addEventListener("focusin", show);
+          input.element.addEventListener("focusout", hide);
+          props.bauCreated?.(input);
         },
         // Dismissed without moving the pointer or the focus
         // A block: a handler returning false would cancel every other key

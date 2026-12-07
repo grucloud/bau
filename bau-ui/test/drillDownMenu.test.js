@@ -153,4 +153,22 @@ describe("drillDownMenu", () => {
     await nextFrame();
     expect(document.activeElement.getAttribute("aria-label")).toBe("Back");
   });
+
+  it("calls user bauMounted and bauUnmounted callbacks", async () => {
+    let mounted = 0;
+    let unmounted = 0;
+    const DrillDownMenu = drillDownMenu(context);
+    const el = mount(
+      DrillDownMenu({
+        tree: { data: { name: "Root" }, children: [] },
+        bauMounted: () => mounted++,
+        bauUnmounted: () => unmounted++,
+      })
+    );
+    await nextFrame();
+    expect(mounted).toBe(1);
+    el.remove();
+    await nextFrame();
+    expect(unmounted).toBe(1);
+  });
 });

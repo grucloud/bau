@@ -125,4 +125,21 @@ describe("modal", () => {
     expect(new URLSearchParams(location.search).get("modal")).toBe("edit");
     dialog.close();
   });
+
+  it("calls user bauMounted and bauUnmounted callbacks", async () => {
+    let mounted = 0;
+    let unmounted = 0;
+    const Modal = modal(context);
+    const el = mount(
+      Modal({
+        bauMounted: () => mounted++,
+        bauUnmounted: () => unmounted++,
+      })
+    );
+    await nextFrame();
+    expect(mounted).toBe(1);
+    el.remove();
+    await nextFrame();
+    expect(unmounted).toBe(1);
+  });
 });

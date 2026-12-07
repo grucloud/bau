@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { userEvent } from "vitest/browser";
 
 import dataFilter, { filterRows, keyOf } from "../dataFilter";
 import dataTable from "../dataTable";
@@ -86,6 +87,40 @@ describe("filterRows", () => {
 
   it("the filters of several fields: all must pass", () => {
     expect(ids({ status: "unpaid", "amount-max": "600" })).toEqual(["2"]);
+  });
+
+  it("missing number or date values do not pass active range filters", () => {
+    const withMissing = [
+      ...rows,
+      { id: "4", payee: null, amount: null, dueDate: null, status: "paid" },
+      {
+        id: "5",
+        payee: undefined,
+        amount: undefined,
+        dueDate: undefined,
+        status: "paid",
+      },
+      { id: "6", payee: "", amount: 200, dueDate: "", status: "paid" },
+      { id: "7", payee: "Blank", amount: "", dueDate: "2026-06-01", status: "paid" },
+      { id: "8", payee: "Invalid", amount: Number.NaN, dueDate: "2026-06-01", status: "paid" },
+    ];
+    const matchIds = (filter) =>
+      filterRows({ schema, rows: withMissing, filter }).map(({ id }) => id);
+    expect(matchIds({ "amount-max": "500" })).toEqual(["1", "2", "6"]);
+    expect(matchIds({ "amount-min": "-10" })).toEqual(["1", "2", "3", "6"]);
+    expect(matchIds({ "dueDate-from": "2026-01-01" })).toEqual([
+      "1",
+      "2",
+      "3",
+      "7",
+      "8",
+    ]);
+    expect(matchIds({ "dueDate-to": "2026-12-31" })).toEqual([
+      "1",
+      "2",
+      "7",
+      "8",
+    ]);
   });
 });
 
@@ -326,5 +361,33 @@ describe("dataFilter", () => {
       filter: { values: () => ({}), set: () => {} },
     });
     expect(el.className).toContain("data-filter");
+  });
+
+  it("an invalid date in filter state does not throw while rendering the badge", () => {
+    const { badge } = render({ "dueDate-from": "invalid" });
+    expect(badge("dueDate")).toBeDefined();
+  });
+
+  it("editing a date or number input mid-entry does not clear incomplete input", async () => {
+    const { button, field } = render({
+      "dueDate-from": "2026-12-01",
+      "amount-min": "100",
+    });
+    button("dueDate").click();
+    const from = field("dueDate", "dueDate-from");
+    from.focus();
+    // Clearing a segment in a date input temporarily emits ""
+    await userEvent.keyboard("{Backspace}");
+    await nextFrame();
+    await userEvent.keyboard("05");
+    expect(from.value).toMatch(/^2026-(05-01|12-05)$/);
+
+    button("amount").click();
+    const min = field("amount", "amount-min");
+    min.focus();
+    // Replacing an existing number with "-" temporarily emits "" (badInput)
+    await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}-50");
+    await nextFrame();
+    expect(min.value).toBe("-50");
   });
 });
