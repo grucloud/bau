@@ -104,6 +104,10 @@ handlers (`onclick`), and lifecycle methods (`bauMounted`).
 - **Prefer curried event handlers** when passing parameters: `const remove = (id) => (event) => ...`
   with `onclick: remove(id)`, instead of `onclick: (event) => remove({ id, event })` which
   allocates an extra wrapper object on each event.
+- **Pass a `State` directly as a prop** when the state already holds the attribute or property
+  value (`{ class: selected }`, `{ disabled: disabledState }`), instead of wrapping it in a
+  function (`{ class: () => (selected.val ? "danger" : "") }`): it avoids a per-element closure
+  and re-tracking overhead on creation and updates.
 - **Clean up in `bauUnmounted`** what `bauMounted` started: listeners on `window`, timers.
 - **Components are factories**: `(context) => Component`. The factory creates the styles, the
   sub-components and the shared states once; the component takes one object of props.

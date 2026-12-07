@@ -14,7 +14,7 @@ const dataState = bau.state([]);
 // are updated, not every row of the table.
 let selectedRow;
 const unselect = () => {
-  if (selectedRow) selectedRow.val = false;
+  if (selectedRow) selectedRow.val = "";
   selectedRow = undefined;
 };
 
@@ -65,15 +65,15 @@ const select = (selected) => (event) => {
   event.preventDefault();
   unselect();
   selectedRow = selected;
-  selected.val = true;
+  selected.val = "danger";
 };
 
 const Row = ({ id, label }) => {
-  const selected = bau.state(false);
+  const selected = bau.state("");
   // No href, as the other frameworks: a link with an href takes the focus
   // when clicked, painted again
   return tr(
-    { class: () => (selected.val ? "danger" : "") },
+    { class: selected },
     td({ class: "col-md-1" }, id),
     td({ class: "col-md-4" }, a({ onclick: select(selected) }, label)),
     td(

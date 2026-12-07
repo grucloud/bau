@@ -44,7 +44,7 @@ export const STYLE = `
   .fw { display: inline-flex; align-items: center; gap: 7px; }
   .fw .name { font-size: 15px; white-space: nowrap; }
   table.summary .fw .name { font-size: 16px; }
-  .fw .version { margin-left: 6px; color: var(--dim); font-size: 11px; font-weight: normal; }
+  .version { margin-left: 6px; color: var(--dim); font-size: 11px; font-weight: normal; }
   .picker { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .picker button {
     display: inline-flex; align-items: center; gap: 7px;
