@@ -47,6 +47,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --only-shell chromium
+
+      - name: Run benchmark
+        run: |
+          pnpm --filter @grucloud/bau run build
+          pnpm --dir examples/benchmark run bench
+
       # gh-pages pushes from its own clone of origin: the token goes in the
       # URL, the credentials of actions/checkout are not in that clone
       - name: Deploy
