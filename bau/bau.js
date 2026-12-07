@@ -803,6 +803,12 @@ export default function Bau(input) {
                 autofocus ||= k.length == 9 && k.toLowerCase() == "autofocus";
                 let isProp = (byKey[k] ??=
                   getPropDescriptor(proto, k)?.set ?? 0);
+                if (typeof v == "string") {
+                  if (isProp) element[k] = v;
+                  else if (!namespace && k == "class") element.className = v;
+                  else element.setAttribute(k, v);
+                  continue;
+                }
                 let kind = isState(v)
                   ? 1
                   : isFunction(v) && (!k.startsWith("on") || v.isDerived)
@@ -812,8 +818,6 @@ export default function Bau(input) {
                   ? bindProp(element, k, v, isProp, kind)
                   : isProp
                   ? (element[k] = v)
-                  : !namespace && k == "class" && typeof v == "string"
-                  ? (element.className = v)
                   : element.setAttribute(k, attributeValue(v));
               }
               a0.bauChildMutated &&
