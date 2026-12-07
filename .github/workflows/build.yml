@@ -76,7 +76,16 @@ jobs:
           retention-days: 14
 
   e2e:
+    name: e2e (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: bau-ui
+            cmd: pnpm --filter @grucloud/bau-ui-storybook run test:e2e
+          - name: examples
+            cmd: pnpm -r --filter '!@grucloud/bau-ui-storybook' --workspace-concurrency=1 --no-bail run test:e2e
 
     steps:
       - name: Checkout repository
@@ -102,14 +111,14 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: e2e test
-        run: npm run test:e2e
+      - name: e2e test (${{ matrix.name }})
+        run: ${{ matrix.cmd }}
 
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-results
+          name: playwright-test-results-${{ matrix.name }}
           path: "**/test-results/"
           if-no-files-found: ignore
           retention-days: 7
