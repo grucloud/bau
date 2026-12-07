@@ -709,8 +709,7 @@ export default function Bau(input) {
         element.className === s || (element.className = s);
       } else {
         let cur = rendered ? element.getAttribute(k) : null;
-        (cur === "" + v || (cur === null && v === "" && k == "class")) ||
-          element.setAttribute(k, v);
+        cur === "" + v || element.setAttribute(k, v);
       }
     }
   };
