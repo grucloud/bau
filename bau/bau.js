@@ -268,17 +268,21 @@ export default function Bau(input) {
   // Re-render an inferred binding and subscribe it to the states read during
   // this run too: a state read behind a condition that was false on the first
   // run is tracked once the condition becomes true. States are never
-  // unsubscribed, like bau.derive.
-  // States are subscribed as they are read, with a tracker created once per
-  // binding: no allocation on each render.
+  // unsubscribed, like bau.derive. All inferred bindings share one tracker.
   let _curBinding;
   let _bindingDeps = { g: { add: (dep) => subscribe(_curBinding, dep) } };
   let captureForBinding = (binding, fn, arg) => {
+    let prevDeps = _curDeps;
     let prevBinding = _curBinding;
+    _curDeps = _bindingDeps;
     _curBinding = binding;
     try {
-      return runAndCaptureDeps(fn, _bindingDeps, arg);
+      return fn(arg);
+    } catch (error) {
+      onError({ error });
+      return arg;
     } finally {
+      _curDeps = prevDeps;
       _curBinding = prevBinding;
     }
   };
