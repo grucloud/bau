@@ -253,7 +253,7 @@ export default function Bau(input) {
   // have one, kept in dep; a Set only from the second one, as a Set for
   // each binding is most of its memory.
   let subscribe = (binding, dep) => {
-    if (isState(dep) && binding.dep !== dep && !binding.all?.has(dep)) {
+    if (binding.dep !== dep && !binding.all?.has(dep)) {
       binding.dep === undefined
         ? (binding.dep = dep)
         : (binding.all ??= new Set()).add(dep);
@@ -261,8 +261,9 @@ export default function Bau(input) {
       dep.bindings.push(binding);
     }
   };
+  // Explicit dependency lists can also contain plain values.
   let subscribeAll = (binding, deps) => {
-    for (let dep of deps) subscribe(binding, dep);
+    for (let dep of deps) if (isState(dep)) subscribe(binding, dep);
   };
 
   // Re-render an inferred binding and subscribe it to the states read during
