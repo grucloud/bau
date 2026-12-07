@@ -679,18 +679,16 @@ export default function Bau(input) {
     return el;
   };
   let addOne = (element, child) => {
-    if (isArray(child)) {
-      add(element, child, 0);
-    } else if (child != null) {
-      let newChild = isState(child)
-        ? bindStateChild(child)
-        : isFunction(child)
-        ? bindInferred(child)
-        : toDom(child);
-      isArray(newChild)
-        ? element.append(...newChild)
-        : element.appendChild(newChild);
-    }
+    if (isArray(child)) return add(element, child, 0);
+    if (child == null) return;
+    let newChild;
+    if (isState(child)) newChild = bindStateChild(child);
+    else if (isFunction(child)) newChild = bindInferred(child);
+    // Static arrays were handled above, so a static child produces one node.
+    else return element.appendChild(toDom(child));
+    isArray(newChild)
+      ? element.append(...newChild)
+      : element.appendChild(newChild);
   };
   // The children from start: the arguments of a tag after its props
   let add = (element, children, start) => {
