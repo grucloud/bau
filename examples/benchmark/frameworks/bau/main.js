@@ -9,23 +9,16 @@ const buildData = (count) =>
   buildRows(count).map(({ id, label }) => ({ id, label: bau.state(label) }));
 
 const dataState = bau.state([]);
-// The selection: a state per row, true when it is selected. Selecting a row
-// changes the state of the previous row and the new one: only those two rows
-// are updated, not every row of the table.
-let selectedRow;
-const unselect = () => {
-  if (selectedRow) selectedRow.val = "";
-  selectedRow = undefined;
-};
+const selectedId = bau.state(0);
 
 const run = () => {
   dataState.val = buildData(1000);
-  unselect();
+  selectedId.val = 0;
 };
 
 const runLots = () => {
   dataState.val = buildData(10000);
-  unselect();
+  selectedId.val = 0;
 };
 
 const add = () => {
@@ -50,7 +43,7 @@ const swapRows = () => {
 
 const clear = () => {
   dataState.val = [];
-  unselect();
+  selectedId.val = 0;
 };
 
 const remove = (id) => (event) => {
@@ -61,21 +54,18 @@ const remove = (id) => (event) => {
   }
 };
 
-const select = (selected) => (event) => {
+const select = (id) => (event) => {
   event.preventDefault();
-  unselect();
-  selectedRow = selected;
-  selected.val = "danger";
+  selectedId.val = id;
 };
 
 const Row = ({ id, label }) => {
-  const selected = bau.state("");
   // No href, as the other frameworks: a link with an href takes the focus
   // when clicked, painted again
   return tr(
-    { class: selected },
+    { class: () => (selectedId.val === id ? "danger" : "") },
     td({ class: "col-md-1" }, id),
-    td({ class: "col-md-4" }, a({ onclick: select(selected) }, label)),
+    td({ class: "col-md-4" }, a({ onclick: select(id) }, label)),
     td(
       { class: "col-md-1" },
       a(
