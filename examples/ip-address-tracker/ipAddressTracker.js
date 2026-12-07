@@ -1,5 +1,15 @@
 import leaflet from "leaflet";
 import "leaflet/dist/leaflet.css";
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+delete leaflet.Icon.Default.prototype._getIconUrl;
+leaflet.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
 
 const IPIFY_APIKEY = import.meta.env.VITE_IPIFY_APIKEY;
 const CORS_API_KEY = import.meta.env.VITE_CORS_API_KEY;

@@ -33,8 +33,11 @@ jobs:
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
-      - name: test
-        run: npm run test:all
+      - name: calculator test
+        working-directory: examples/calculator
+        run: npm test
+      - name: e2e test
+        run: npm run test:e2e
       - name: coverage
         working-directory: bau
         run: npm run test:coverage
