@@ -1,7 +1,7 @@
 {
   "name": "bau-tailwind-example",
   "private": true,
-  "version": "0.305.0",
+  "version": "0.306.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,7 @@
     "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.305.0"
+    "@grucloud/bau": "^0.306.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
