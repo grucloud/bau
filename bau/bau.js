@@ -522,20 +522,13 @@ export default function Bau(input) {
       }
       case "setItems": {
         let items = new Map();
-        for (let [, , , d, [index]] of args) items.set(+index, d[index]);
-        let indexes = [...items.keys()].sort((a, b) => a - b);
-        let el = element.firstElementChild;
-        let at = 0;
-        for (let index of indexes) {
-          for (; el && at < index; at++) el = el.nextElementSibling;
-          if (!el) break;
-          let next = el.nextElementSibling;
-          let val = items.get(index);
-          el.bauUpdate
-            ? el.bauUpdate(el, val)
-            : el.replaceWith(renderDomItem(val, index));
-          el = next;
-          at++;
+        for (let [, , , d, [index]] of args) items.set(+index, toRaw(d)[index]);
+        for (let [index, val] of items) {
+          let el = element.children[index];
+          el &&
+            (el.bauUpdate
+              ? el.bauUpdate(el, val)
+              : el.replaceWith(renderDomItem(val, index)));
         }
         return;
       }
