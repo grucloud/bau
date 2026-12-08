@@ -2,7 +2,7 @@
   "name": "frontendmentor-bento-grid",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/bento-grid/",
   "private": true,
-  "version": "0.310.0",
+  "version": "0.311.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -18,7 +18,7 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.310.0",
-    "@grucloud/bau-css": "^0.310.0"
+    "@grucloud/bau": "^0.311.0",
+    "@grucloud/bau-css": "^0.311.0"
   }
 }

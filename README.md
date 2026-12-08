@@ -104,8 +104,8 @@ The repository is a pnpm workspace:
 pnpm install
 pnpm test                # the unit tests of the packages
 pnpm test:e2e:install    # once: the Chromium of Playwright
-pnpm test:e2e            # the end to end tests of the examples
-pnpm test:all            # both
+pnpm test:e2e            # the end-to-end tests of the examples, after pnpm build
+pnpm test:all            # unit tests, a fresh build, and end-to-end tests
 ```
 
 To work on one example, run its own scripts: `cd examples/feed-reader && npm run dev`, or `npm run test:e2e`.

@@ -3,4 +3,5 @@ test-results
 playwright-report
 playwright/.cache
 dist
-results/report.html
+results/*report.html
+results/*-results.json

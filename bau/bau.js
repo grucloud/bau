@@ -253,7 +253,7 @@ export default function Bau(input) {
   // have one, kept in dep; a Set only from the second one, as a Set for
   // each binding is most of its memory.
   let subscribe = (binding, dep) => {
-    if (isState(dep) && binding.dep !== dep && !binding.all?.has(dep)) {
+    if (binding.dep !== dep && !binding.all?.has(dep)) {
       binding.dep === undefined
         ? (binding.dep = dep)
         : (binding.all ??= new Set()).add(dep);
@@ -261,24 +261,29 @@ export default function Bau(input) {
       dep.bindings.push(binding);
     }
   };
+  // Explicit dependency lists can also contain plain values.
   let subscribeAll = (binding, deps) => {
-    for (let dep of deps) subscribe(binding, dep);
+    for (let dep of deps) if (isState(dep)) subscribe(binding, dep);
   };
 
   // Re-render an inferred binding and subscribe it to the states read during
   // this run too: a state read behind a condition that was false on the first
   // run is tracked once the condition becomes true. States are never
-  // unsubscribed, like bau.derive.
-  // States are subscribed as they are read, with a tracker created once per
-  // binding: no allocation on each render.
+  // unsubscribed, like bau.derive. All inferred bindings share one tracker.
   let _curBinding;
   let _bindingDeps = { g: { add: (dep) => subscribe(_curBinding, dep) } };
   let captureForBinding = (binding, fn, arg) => {
+    let prevDeps = _curDeps;
     let prevBinding = _curBinding;
+    _curDeps = _bindingDeps;
     _curBinding = binding;
     try {
-      return runAndCaptureDeps(fn, _bindingDeps, arg);
+      return fn(arg);
+    } catch (error) {
+      onError({ error });
+      return arg;
     } finally {
+      _curDeps = prevDeps;
       _curBinding = prevBinding;
     }
   };
@@ -340,7 +345,9 @@ export default function Bau(input) {
       );
     let newElement = renderInferred
       ? renderAndTrack(binding)
-      : render({ element, renderItem })(...deps.map(toVal));
+      : render
+      ? render({ element, renderItem })(...deps.map(toVal))
+      : deps.rawVal;
     if (newElement !== element) {
       if (
         element.nodeType == 3 &&
@@ -665,22 +672,24 @@ export default function Bau(input) {
     return state;
   };
 
-  // The render of a state child: its value. Shared, not a closure keeping
-  // the children of the tag
-  let renderValue = () => (v) => v;
+  // A state child can read its value directly. It shares the DOM update
+  // path with rendered children, including transitions to arrays or nodes.
+  let bindStateChild = (state) => {
+    let el = toDom(state.rawVal);
+    subscribe(new Binding(el, undefined, undefined, undefined, state), state);
+    return el;
+  };
   let addOne = (element, child) => {
-    if (isArray(child)) {
-      add(element, child, 0);
-    } else if (child != null) {
-      let newChild = isState(child)
-        ? bind({ deps: [child], render: renderValue })
-        : isFunction(child)
-        ? bindInferred(child)
-        : toDom(child);
-      isArray(newChild)
-        ? element.append(...newChild)
-        : element.appendChild(newChild);
-    }
+    if (isArray(child)) return add(element, child, 0);
+    if (child == null) return;
+    let newChild;
+    if (isState(child)) newChild = bindStateChild(child);
+    else if (isFunction(child)) newChild = bindInferred(child);
+    // Static arrays were handled above, so a static child produces one node.
+    else return element.appendChild(toDom(child));
+    isArray(newChild)
+      ? element.append(...newChild)
+      : element.appendChild(newChild);
   };
   // The children from start: the arguments of a tag after its props
   let add = (element, children, start) => {
@@ -704,10 +713,15 @@ export default function Bau(input) {
     else {
       v = attributeValue(v);
       if (v == null) rendered && element.removeAttribute(k);
-      else if (k == "class" && typeof element.className == "string") {
-        let s = "" + v;
-        element.className === s || (element.className = s);
-      } else {
+      else {
+        if (k == "class") {
+          let current = element.className;
+          if (typeof current == "string") {
+            let next = "" + v;
+            if (current !== next) element.className = next;
+            return;
+          }
+        }
         let cur = rendered ? element.getAttribute(k) : null;
         cur === "" + v || element.setAttribute(k, v);
       }
@@ -794,17 +808,23 @@ export default function Bau(input) {
                 autofocus ||= k.length == 9 && k.toLowerCase() == "autofocus";
                 let isProp = (byKey[k] ??=
                   getPropDescriptor(proto, k)?.set ?? 0);
+                if (typeof v == "string") {
+                  if (isProp) element[k] = v;
+                  else if (!namespace && k == "class") element.className = v;
+                  else element.setAttribute(k, v);
+                  continue;
+                }
                 let kind = isState(v)
                   ? 1
-                  : isFunction(v) && (!k.startsWith("on") || v.isDerived)
+                  : typeof v == "function" &&
+                    (!k.startsWith("on") || v.isDerived) &&
+                    isFunction(v)
                   ? 2
                   : v.renderProp;
                 kind
                   ? bindProp(element, k, v, isProp, kind)
                   : isProp
                   ? (element[k] = v)
-                  : !namespace && k == "class" && typeof v == "string"
-                  ? (element.className = v)
                   : element.setAttribute(k, attributeValue(v));
               }
               a0.bauChildMutated &&

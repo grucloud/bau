@@ -105,6 +105,11 @@ const measure = async (
       rate: benchmark.throttle,
     });
     await browser.startTracing(page, { categories: TRACE_CATEGORIES });
+    // Match js-framework-benchmark's collection before the measured click.
+    await page.waitForTimeout(50);
+    await page.evaluate(
+      "window.gc({ type: 'major', execution: 'sync', flavor: 'last-resort' })"
+    );
     await benchmark.run(page);
     // Lets the page paint the result
     await page.evaluate(
@@ -127,7 +132,10 @@ const pad = (s: string, n: number) => s.padEnd(n);
 const main = async () => {
   if (!args["no-build"]) await exec(vite, ["build", "--logLevel", "warn"]);
   const server = await serve(args.port);
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    args: ["--js-flags=--expose-gc"],
+  });
   const browserName = `Chromium ${browser.version()}`;
   const samples: Results["samples"] = {};
   const memory: NonNullable<Results["memory"]> = {};
