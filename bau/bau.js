@@ -4,13 +4,13 @@ let getType = (obj) => Object.prototype.toString.call(obj).slice(8, -1);
 let protoOf = Object.getPrototypeOf;
 // The same answers as getType, without building a string for the common
 // cases: called for each prop and child of each element created
-let isObject = (val) => {
+let isObject = (val, Node) => {
   if (val == null || typeof val != "object" || isArray(val)) return false;
   let proto = protoOf(val);
   return (proto === Object.prototype || proto === null) &&
     typeof val[Symbol.toStringTag] != "string"
     ? true
-    : getType(val) == "Object";
+    : !(Node && val instanceof Node) && getType(val) == "Object";
 };
 let isFunction = (obj) =>
   typeof obj == "function" &&
@@ -59,7 +59,7 @@ let LIFECYCLE_PROPS = [
 // The props of a tag without any
 let NO_PROPS = Object.freeze({});
 
-let isProps = (arg) => !isState(arg) && isObject(arg);
+let isProps = (arg, Node) => isObject(arg, Node) && !isState(arg);
 export const toPropsAndChildren = (args) =>
   isProps(args[0]) ? [args[0], args.slice(1)] : [{}, args];
 
@@ -67,7 +67,7 @@ export default function Bau(input) {
   let _window = input?.window ?? window;
   // Told of an error thrown by a derivation or a render; logged by default
   let onError = input?.onError ?? (({ error }) => console.error(error));
-  let { document } = _window;
+  let { document, Node } = _window;
   let stateSet = new Set();
   let _stateOps = [];
   let _curDeps;
@@ -799,7 +799,7 @@ export default function Bau(input) {
           return function () {
             let len = arguments.length;
             let a0 = arguments[0];
-            let hasProps = len > 0 && isProps(a0);
+            let hasProps = len > 0 && isProps(a0, Node);
             let element = protoEl.cloneNode(false);
             let autofocus = false;
             let hasLifecycle = false;
