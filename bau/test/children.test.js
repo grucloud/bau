@@ -17,6 +17,16 @@ describe("children", () => {
     assert.equal(el.outerHTML, "<div>ab</div>");
   });
 
+  it("appends all nodes from a state child with an initial array", async () => {
+    const value = bau.state([span("a"), span("b")]);
+    const el = mount(div(value));
+    assert.equal(el.innerHTML, "<span>a</span><span>b</span>");
+
+    value.val = "text";
+    await nextFrame();
+    assert.equal(el.innerHTML, "text");
+  });
+
   it("a state rendering null or false is a hidden span", async () => {
     const value = bau.state(null);
     const el = div(value);

@@ -674,19 +674,23 @@ export default function Bau(input) {
 
   // A state child can read its value directly. It shares the DOM update
   // path with rendered children, including transitions to arrays or nodes.
-  let bindStateChild = (state) => {
-    let el = toDom(state.rawVal);
+  let bindStateChild = (element, state) => {
+    let value = state.rawVal;
+    let text = typeof value == "string";
+    let el = text ? document.createTextNode(value) : toDom(value);
     subscribe(new Binding(el, undefined, undefined, undefined, state), state);
-    return el;
+    if (text || !isArray(el)) element.appendChild(el);
+    else element.append(...el);
   };
   let addOne = (element, child) => {
     if (isArray(child)) return add(element, child, 0);
     if (child == null) return;
-    let newChild;
-    if (isState(child)) newChild = bindStateChild(child);
-    else if (isFunction(child)) newChild = bindInferred(child);
+    if (typeof child == "object" && child.nodeType)
+      return element.appendChild(child);
+    if (isState(child)) return bindStateChild(element, child);
     // Static arrays were handled above, so a static child produces one node.
-    else return element.appendChild(toDom(child));
+    if (!isFunction(child)) return element.appendChild(toDom(child));
+    let newChild = bindInferred(child);
     isArray(newChild)
       ? element.append(...newChild)
       : element.appendChild(newChild);
