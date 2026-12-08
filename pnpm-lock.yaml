@@ -208,6 +208,9 @@ importers:
       '@vitest/utils':
         specifier: ^5.1.2
         version: 5.1.2
+      happy-dom:
+        specifier: ^21.0.4
+        version: 21.0.4
       playwright:
         specifier: 1.65.1
         version: 1.65.1

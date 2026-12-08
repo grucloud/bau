@@ -44,6 +44,24 @@ describe("props", () => {
     expect(onclick).not.toHaveBeenCalled();
   });
 
+  it("an event handler with renderProp follows its dependencies", async () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const handler = bau.state(first);
+    const onclick = Object.assign(() => {}, {
+      deps: [handler],
+      renderProp: () => (current) => current,
+    });
+    const el = mount(div({ onclick }));
+    el.click();
+    expect(first).toHaveBeenCalledTimes(1);
+
+    handler.val = second;
+    await nextFrame();
+    el.click();
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
   it("a derived prop renders from its deps", async () => {
     const visible = bau.state(true);
     const el = div({

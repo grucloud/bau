@@ -90,7 +90,9 @@ handlers (`onclick`), and lifecycle methods (`bauMounted`).
   subscribe that render.
 - **A derivation never writes a state it reads**, and nothing writes to a derived state. A
   derivation is never unsubscribed: create it once, in a factory or a store.
-- **Arrays are mutated in place**: `todos.val.push(item)`, `todos.val.splice(i, 1)`,
+- **Prefer `.map()` for array transformations in application code.** Use it when
+  each input item produces one output item.
+- **Array states are mutated in place**: `todos.val.push(item)`, `todos.val.splice(i, 1)`,
   `messages.val.unshift(...older)`. `bau.loop` applies each change to the DOM; a reactive function
   mapping the array renders the whole list. Not `messages.val = [...older, ...messages.val]` or
   `[...messages.val, ...newer]`: the spread reads each item through the state's proxy, which wraps

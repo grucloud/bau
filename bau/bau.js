@@ -4,13 +4,13 @@ let getType = (obj) => Object.prototype.toString.call(obj).slice(8, -1);
 let protoOf = Object.getPrototypeOf;
 // The same answers as getType, without building a string for the common
 // cases: called for each prop and child of each element created
-let isObject = (val) => {
+let isObject = (val, Node) => {
   if (val == null || typeof val != "object" || isArray(val)) return false;
   let proto = protoOf(val);
   return (proto === Object.prototype || proto === null) &&
     typeof val[Symbol.toStringTag] != "string"
     ? true
-    : getType(val) == "Object";
+    : !(Node && val instanceof Node) && getType(val) == "Object";
 };
 let isFunction = (obj) =>
   typeof obj == "function" &&
@@ -59,7 +59,7 @@ let LIFECYCLE_PROPS = [
 // The props of a tag without any
 let NO_PROPS = Object.freeze({});
 
-let isProps = (arg) => !isState(arg) && isObject(arg);
+let isProps = (arg, Node) => isObject(arg, Node) && !isState(arg);
 export const toPropsAndChildren = (args) =>
   isProps(args[0]) ? [args[0], args.slice(1)] : [{}, args];
 
@@ -67,7 +67,7 @@ export default function Bau(input) {
   let _window = input?.window ?? window;
   // Told of an error thrown by a derivation or a render; logged by default
   let onError = input?.onError ?? (({ error }) => console.error(error));
-  let { document } = _window;
+  let { document, Node } = _window;
   let stateSet = new Set();
   let _stateOps = [];
   let _curDeps;
@@ -130,12 +130,17 @@ export default function Bau(input) {
     _cleanUpCount++;
     _keptDetached = false;
     stateSet.forEach((state) => {
-      // In place: no array allocated for each state
+      // Compact in place, writing only when a binding was dropped.
       let { bindings } = state;
       let kept = 0;
-      for (let binding of bindings)
-        isBindingAlive(binding) && (bindings[kept++] = binding);
-      bindings.length = kept;
+      for (let i = 0; i < bindings.length; i++) {
+        let binding = bindings[i];
+        if (isBindingAlive(binding)) {
+          if (kept !== i) bindings[kept] = binding;
+          kept++;
+        }
+      }
+      if (kept < bindings.length) bindings.length = kept;
       !kept && !state.computed && stateSet.delete(state);
     });
     // A binding is kept detached by one clean up only: the next one drops
@@ -674,19 +679,23 @@ export default function Bau(input) {
 
   // A state child can read its value directly. It shares the DOM update
   // path with rendered children, including transitions to arrays or nodes.
-  let bindStateChild = (state) => {
-    let el = toDom(state.rawVal);
+  let bindStateChild = (element, state) => {
+    let value = state.rawVal;
+    let text = typeof value == "string";
+    let el = text ? document.createTextNode(value) : toDom(value);
     subscribe(new Binding(el, undefined, undefined, undefined, state), state);
-    return el;
+    if (text || !isArray(el)) element.appendChild(el);
+    else element.append(...el);
   };
   let addOne = (element, child) => {
     if (isArray(child)) return add(element, child, 0);
     if (child == null) return;
-    let newChild;
-    if (isState(child)) newChild = bindStateChild(child);
-    else if (isFunction(child)) newChild = bindInferred(child);
+    if (typeof child == "object" && child.nodeType)
+      return element.appendChild(child);
+    if (isState(child)) return bindStateChild(element, child);
     // Static arrays were handled above, so a static child produces one node.
-    else return element.appendChild(toDom(child));
+    if (!isFunction(child)) return element.appendChild(toDom(child));
+    let newChild = bindInferred(child);
     isArray(newChild)
       ? element.append(...newChild)
       : element.appendChild(newChild);
@@ -791,33 +800,56 @@ export default function Bau(input) {
             ? document.createElementNS(namespace, name)
             : h(name);
           let proto = protoOf(protoEl);
-          let byKey = {};
+          let byKey = Object.create(null);
           return function () {
             let len = arguments.length;
             let a0 = arguments[0];
-            let hasProps = len > 0 && isProps(a0);
+            let hasProps = len > 0 && isProps(a0, Node);
             let element = protoEl.cloneNode(false);
             let autofocus = false;
+            let hasLifecycle = false;
             if (hasProps) {
               for (let k in a0) {
                 if (!Object.hasOwn(a0, k)) continue;
                 let v = a0[k];
-                if (k == "bauUpdate") element[k] = v;
-                if (v == null || (k[0] == "b" && LIFECYCLE_PROPS.includes(k)))
+                if (k[0] == "b" && LIFECYCLE_PROPS.includes(k)) {
+                  if (k == "bauUpdate") element[k] = v;
+                  else hasLifecycle = true;
                   continue;
-                autofocus ||= k.length == 9 && k.toLowerCase() == "autofocus";
-                let isProp = (byKey[k] ??=
-                  getPropDescriptor(proto, k)?.set ?? 0);
+                }
+                if (v == null) continue;
+                let {
+                  isProp,
+                  autofocus: isAutofocus,
+                  htmlClass,
+                  event,
+                } = (byKey[k] ??= {
+                  isProp: !!getPropDescriptor(proto, k)?.set,
+                  autofocus: k.length == 9 && k.toLowerCase() == "autofocus",
+                  htmlClass: !namespace && k == "class",
+                  event: k.startsWith("on"),
+                });
+                autofocus ||= isAutofocus;
                 if (typeof v == "string") {
                   if (isProp) element[k] = v;
-                  else if (!namespace && k == "class") element.className = v;
+                  else if (htmlClass) element.className = v;
                   else element.setAttribute(k, v);
+                  continue;
+                }
+                if (
+                  typeof v == "function" &&
+                  isProp &&
+                  event &&
+                  !v.isDerived &&
+                  !("renderProp" in v)
+                ) {
+                  element[k] = v;
                   continue;
                 }
                 let kind = isState(v)
                   ? 1
                   : typeof v == "function" &&
-                    (!k.startsWith("on") || v.isDerived) &&
+                    (!event || v.isDerived) &&
                     isFunction(v)
                   ? 2
                   : v.renderProp;
@@ -827,7 +859,7 @@ export default function Bau(input) {
                   ? (element[k] = v)
                   : element.setAttribute(k, attributeValue(v));
               }
-              a0.bauChildMutated &&
+              hasLifecycle && a0.bauChildMutated &&
                 observerChildNode(element, a0.bauChildMutated);
             }
             let start = hasProps ? 1 : 0;
@@ -843,7 +875,7 @@ export default function Bau(input) {
               element.autofocus &&
               element.focus &&
               whenConnected(element, () => element.focus());
-            if (hasProps) {
+            if (hasLifecycle) {
               a0.bauCreated?.({ element });
               (a0.bauMounted || a0.bauUnmounted) &&
                 whenConnected(element, () => {

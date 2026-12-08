@@ -25,12 +25,14 @@
     "build": "vite build",
     "bundle-visualizer": "vite-bundle-visualizer",
     "test": "vitest run",
+    "test:perf": "node --test test/cpu.perf.js",
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-istanbul": "^5.1.2",
     "@vitest/utils": "^5.1.2",
+    "happy-dom": "^21.0.4",
     "playwright": "1.65.1",
     "vite": "^8.4.1",
     "vite-bundle-visualizer": "1.2.1",
