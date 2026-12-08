@@ -822,6 +822,17 @@ export default function Bau(input) {
                   else element.setAttribute(k, v);
                   continue;
                 }
+                if (
+                  typeof v == "function" &&
+                  isProp &&
+                  k[0] == "o" &&
+                  k[1] == "n" &&
+                  !v.isDerived &&
+                  !("renderProp" in v)
+                ) {
+                  element[k] = v;
+                  continue;
+                }
                 let kind = isState(v)
                   ? 1
                   : typeof v == "function" &&
