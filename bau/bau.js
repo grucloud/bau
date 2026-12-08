@@ -130,12 +130,17 @@ export default function Bau(input) {
     _cleanUpCount++;
     _keptDetached = false;
     stateSet.forEach((state) => {
-      // In place: no array allocated for each state
+      // Compact in place, writing only when a binding was dropped.
       let { bindings } = state;
       let kept = 0;
-      for (let binding of bindings)
-        isBindingAlive(binding) && (bindings[kept++] = binding);
-      bindings.length = kept;
+      for (let i = 0; i < bindings.length; i++) {
+        let binding = bindings[i];
+        if (isBindingAlive(binding)) {
+          if (kept !== i) bindings[kept] = binding;
+          kept++;
+        }
+      }
+      if (kept < bindings.length) bindings.length = kept;
       !kept && !state.computed && stateSet.delete(state);
     });
     // A binding is kept detached by one clean up only: the next one drops
