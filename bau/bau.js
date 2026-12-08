@@ -800,12 +800,13 @@ export default function Bau(input) {
             ? document.createElementNS(namespace, name)
             : h(name);
           let proto = protoOf(protoEl);
+          let clone = namespace || name.includes("-");
           let byKey = Object.create(null);
           return function () {
             let len = arguments.length;
             let a0 = arguments[0];
             let hasProps = len > 0 && isProps(a0, Node);
-            let element = protoEl.cloneNode(false);
+            let element = clone ? protoEl.cloneNode(false) : h(name);
             let autofocus = false;
             let hasLifecycle = false;
             if (hasProps) {
