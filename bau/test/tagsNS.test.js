@@ -1,6 +1,7 @@
 import { describe, it, assert } from "vitest";
 
 import Bau from "../bau";
+import { mount, nextFrame } from "./helpers";
 
 describe("tagsNS", () => {
   const bau = Bau();
@@ -30,6 +31,17 @@ describe("tagsNS", () => {
       "<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>"
     );
     assert.equal(el.namespaceURI, "http://www.w3.org/1998/Math/MathML");
+  });
+
+  it("updates a reactive SVG class through the attribute", async () => {
+    const { svg, circle } = bau.tagsNS("http://www.w3.org/2000/svg");
+    const className = bau.state("idle");
+    const el = mount(svg(circle({ class: className }))).firstElementChild;
+    assert.equal(el.getAttribute("class"), "idle");
+
+    className.val = "active";
+    await nextFrame();
+    assert.equal(el.getAttribute("class"), "active");
   });
 
   it("does not collide settable property cache between HTML and SVG tags", () => {
