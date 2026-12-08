@@ -800,7 +800,7 @@ export default function Bau(input) {
             ? document.createElementNS(namespace, name)
             : h(name);
           let proto = protoOf(protoEl);
-          let byKey = {};
+          let byKey = Object.create(null);
           return function () {
             let len = arguments.length;
             let a0 = arguments[0];
@@ -818,20 +818,28 @@ export default function Bau(input) {
                   continue;
                 }
                 if (v == null) continue;
-                autofocus ||= k.length == 9 && k.toLowerCase() == "autofocus";
-                let isProp = (byKey[k] ??=
-                  getPropDescriptor(proto, k)?.set ?? 0);
+                let {
+                  isProp,
+                  autofocus: isAutofocus,
+                  htmlClass,
+                  event,
+                } = (byKey[k] ??= {
+                  isProp: !!getPropDescriptor(proto, k)?.set,
+                  autofocus: k.length == 9 && k.toLowerCase() == "autofocus",
+                  htmlClass: !namespace && k == "class",
+                  event: k.startsWith("on"),
+                });
+                autofocus ||= isAutofocus;
                 if (typeof v == "string") {
                   if (isProp) element[k] = v;
-                  else if (!namespace && k == "class") element.className = v;
+                  else if (htmlClass) element.className = v;
                   else element.setAttribute(k, v);
                   continue;
                 }
                 if (
                   typeof v == "function" &&
                   isProp &&
-                  k[0] == "o" &&
-                  k[1] == "n" &&
+                  event &&
                   !v.isDerived &&
                   !("renderProp" in v)
                 ) {
@@ -841,7 +849,7 @@ export default function Bau(input) {
                 let kind = isState(v)
                   ? 1
                   : typeof v == "function" &&
-                    (!k.startsWith("on") || v.isDerived) &&
+                    (!event || v.isDerived) &&
                     isFunction(v)
                   ? 2
                   : v.renderProp;
