@@ -802,13 +802,17 @@ export default function Bau(input) {
             let hasProps = len > 0 && isProps(a0);
             let element = protoEl.cloneNode(false);
             let autofocus = false;
+            let hasLifecycle = false;
             if (hasProps) {
               for (let k in a0) {
                 if (!Object.hasOwn(a0, k)) continue;
                 let v = a0[k];
-                if (k == "bauUpdate") element[k] = v;
-                if (v == null || (k[0] == "b" && LIFECYCLE_PROPS.includes(k)))
+                if (k[0] == "b" && LIFECYCLE_PROPS.includes(k)) {
+                  if (k == "bauUpdate") element[k] = v;
+                  else hasLifecycle = true;
                   continue;
+                }
+                if (v == null) continue;
                 autofocus ||= k.length == 9 && k.toLowerCase() == "autofocus";
                 let isProp = (byKey[k] ??=
                   getPropDescriptor(proto, k)?.set ?? 0);
@@ -831,7 +835,7 @@ export default function Bau(input) {
                   ? (element[k] = v)
                   : element.setAttribute(k, attributeValue(v));
               }
-              a0.bauChildMutated &&
+              hasLifecycle && a0.bauChildMutated &&
                 observerChildNode(element, a0.bauChildMutated);
             }
             let start = hasProps ? 1 : 0;
@@ -847,7 +851,7 @@ export default function Bau(input) {
               element.autofocus &&
               element.focus &&
               whenConnected(element, () => element.focus());
-            if (hasProps) {
+            if (hasLifecycle) {
               a0.bauCreated?.({ element });
               (a0.bauMounted || a0.bauUnmounted) &&
                 whenConnected(element, () => {
