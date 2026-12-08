@@ -2,7 +2,7 @@
   "name": "frontendmentor-job-listings-with-filtering",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/job-listings-with-filtering/",
   "private": true,
-  "version": "0.311.0",
+  "version": "0.312.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,8 +19,8 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.311.0",
-    "@grucloud/bau-css": "^0.311.0",
-    "@grucloud/bau-ui": "^0.311.0"
+    "@grucloud/bau": "^0.312.0",
+    "@grucloud/bau-css": "^0.312.0",
+    "@grucloud/bau-ui": "^0.312.0"
   }
 }

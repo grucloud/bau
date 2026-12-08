@@ -1,7 +1,7 @@
 {
   "name": "@grucloud/bau-astro",
   "description": "Use Bau within Astro",
-  "version": "0.311.0",
+  "version": "0.312.0",
   "private": true,
   "type": "module",
   "author": "Frederic Heem",
@@ -32,7 +32,7 @@
   ],
   "scripts": {},
   "dependencies": {
-    "@grucloud/bau": "^0.311.0"
+    "@grucloud/bau": "^0.312.0"
   },
   "devDependencies": {
     "astro": "^2.9.6"

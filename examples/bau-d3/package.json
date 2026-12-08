@@ -1,7 +1,7 @@
 {
   "name": "bau-d3-example",
   "private": true,
-  "version": "0.311.0",
+  "version": "0.312.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,7 @@
     "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.311.0",
+    "@grucloud/bau": "^0.312.0",
     "d3": "7.8.5"
   },
   "devDependencies": {

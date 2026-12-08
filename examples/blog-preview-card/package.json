@@ -2,7 +2,7 @@
   "name": "frontendmentor-blog-preview-card",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/blog-preview-card/",
   "private": true,
-  "version": "0.311.0",
+  "version": "0.312.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,8 +19,8 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.311.0",
-    "@grucloud/bau-css": "^0.311.0",
-    "@grucloud/bau-ui": "^0.311.0"
+    "@grucloud/bau": "^0.312.0",
+    "@grucloud/bau-css": "^0.312.0",
+    "@grucloud/bau-ui": "^0.312.0"
   }
 }
