@@ -1,6 +1,6 @@
 import { describe, it, assert } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { mount, nextFrame, texts } from "./helpers";
 
 // bau.loop passes the item and its index to the render function

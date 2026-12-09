@@ -163,9 +163,7 @@ export default function Bau(input) {
   let _updating = false;
   let updateDom = (state, op) => {
     !_stateOps.length &&
-      (_updating
-        ? raf(processDom)
-        : queueMicrotask(processDom));
+      (_updating ? raf(processDom) : queueMicrotask(processDom));
     _stateOps.push([state, op, ++_opCount]);
     if (state.listeners) for (let s of state.listeners) s.dirty = true;
   };
@@ -448,8 +446,7 @@ export default function Bau(input) {
 
   let updateLoop = (element, renderDomItem, [method, result, args, data]) => {
     // Clearing a list: textContent is the fastest
-    if (method == "assign" && !result.length)
-      return (element.textContent = "");
+    if (method == "assign" && !result.length) return (element.textContent = "");
     let { key } = renderDomItem;
     // Move a kept element: moveBefore keeps its state (focus, iframe, video,
     // animations), where the browser has it; a new element is inserted
@@ -717,7 +714,12 @@ export default function Bau(input) {
   // The value of an attribute: a list of classes, nested lists included,
   // is joined
   let attributeValue = (v) =>
-    isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v;
+    isArray(v)
+      ? v
+          .flat(Infinity)
+          .filter((c) => c)
+          .join(" ")
+      : v;
 
   // Writes a property or attribute; on updates (`rendered`), skips unchanged
   // attributes and removes null/undefined ones.
@@ -764,7 +766,14 @@ export default function Bau(input) {
     } else {
       if (kind === prepareProp) return prepareProp(element, k, v, isProp);
       val = v.renderProp({ element })(...v.deps.map(toVal));
-      binding = new Binding(element, k, isProp, undefined, v.deps, v.renderProp);
+      binding = new Binding(
+        element,
+        k,
+        isProp,
+        undefined,
+        v.deps,
+        v.renderProp
+      );
       subscribeAll(binding, v.deps);
     }
     writeProp(element, k, isProp, val, false);
@@ -867,7 +876,8 @@ export default function Bau(input) {
                   ? (element[k] = v)
                   : element.setAttribute(k, attributeValue(v));
               }
-              hasLifecycle && a0.bauChildMutated &&
+              hasLifecycle &&
+                a0.bauChildMutated &&
                 observerChildNode(element, a0.bauChildMutated);
             }
             let start = hasProps ? 1 : 0;

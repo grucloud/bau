@@ -41,3 +41,5 @@ See the [guide and examples](https://github.com/grucloud/bau#readme) and the [te
 ```sh
 npm test
 ```
+
+Use `npm test -- --project server` to run only the two Happy DOM CPU variants.

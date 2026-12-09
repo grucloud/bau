@@ -36,7 +36,7 @@ const vite = `${root}node_modules/.bin/vite`;
 
 const { values: args } = parseArgs({
   options: {
-    count: { type: "string", default: "3" },
+    count: { type: "string", default: "8" },
     framework: { type: "string", multiple: true },
     benchmark: { type: "string", multiple: true },
     port: { type: "string", default: "5188" },
@@ -147,7 +147,11 @@ const main = async () => {
         const runs: Durations[] = [];
         for (let i = 0; i < count; i++) {
           runs.push(
-            await measure(browser, `${server.url}frameworks/${name}/`, benchmark)
+            await measure(
+              browser,
+              `${server.url}frameworks/${name}/`,
+              benchmark
+            )
           );
         }
         samples[name][benchmark.id] = runs;
@@ -211,7 +215,8 @@ const main = async () => {
 
   // The size of the JavaScript of each framework, from the build
   const size: Record<string, Size> = {};
-  for (const { name } of frameworks) size[name] = await sizeOf(`${root}dist/`, name);
+  for (const { name } of frameworks)
+    size[name] = await sizeOf(`${root}dist/`, name);
   // The code of each implementation, as written
   const code: Record<string, Code> = {};
   for (const { name } of frameworks) code[name] = await codeOf(root, name);
@@ -271,9 +276,7 @@ const main = async () => {
     }
     console.log(
       pad("geometric mean", 28) +
-        ranked
-          .map(({ name }) => pad(`${scores[name].toFixed(2)}`, 18))
-          .join("")
+        ranked.map(({ name }) => pad(`${scores[name].toFixed(2)}`, 18)).join("")
     );
   }
   if (memoryBenchmarks.length) {
@@ -332,13 +335,18 @@ const main = async () => {
         ranked
           .map(({ name }) => {
             const c = sz[name][id];
-            return pad(`${(c.value / 1024).toFixed(1)} (${c.ratio.toFixed(2)})`, 18);
+            return pad(
+              `${(c.value / 1024).toFixed(1)} (${c.ratio.toFixed(2)})`,
+              18
+            );
           })
           .join("")
     );
   const { cells: cd } = summarizeCode(results);
   console.log(
-    `\n${pad("code (ratio)", 28)}${ranked.map(({ title }) => pad(title, 18)).join("")}`
+    `\n${pad("code (ratio)", 28)}${ranked
+      .map(({ title }) => pad(title, 18))
+      .join("")}`
   );
   for (const id of ["characters"])
     console.log(

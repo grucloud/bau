@@ -1,6 +1,6 @@
 import { describe, it, assert, beforeEach } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { mount, nextFrame } from "./helpers";
 
 // The DOM is updated in a microtask: after the code that changed the states,

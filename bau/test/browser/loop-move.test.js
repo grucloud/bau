@@ -1,6 +1,6 @@
 import { describe, it, assert, afterEach } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { mount, nextFrame } from "./helpers";
 
 // A loop moves the elements of the items kept: with moveBefore, where the

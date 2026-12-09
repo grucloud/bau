@@ -1,6 +1,6 @@
 import { describe, it, assert, expect, vi } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { mount, nextFrame, texts } from "./helpers";
 
 // A loop state that is not an array (null while loading...) has no item

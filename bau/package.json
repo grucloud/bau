@@ -31,7 +31,6 @@
     "build": "vite build",
     "bundle-visualizer": "vite-bundle-visualizer",
     "test": "vitest run",
-    "test:perf": "node --test test/cpu.perf.js",
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {

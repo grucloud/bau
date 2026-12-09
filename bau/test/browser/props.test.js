@@ -1,6 +1,6 @@
 import { describe, it, assert, expect, vi } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { mount, nextFrame } from "./helpers";
 
 describe("props", () => {
@@ -40,8 +40,11 @@ describe("props", () => {
 
   it("an event handler is not called on creation", () => {
     const onclick = vi.fn();
+    const oncustom = vi.fn();
     div({ onclick });
+    div({ oncustom });
     expect(onclick).not.toHaveBeenCalled();
+    expect(oncustom).not.toHaveBeenCalled();
   });
 
   it("an event handler with renderProp follows its dependencies", async () => {

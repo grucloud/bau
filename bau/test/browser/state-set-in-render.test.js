@@ -1,6 +1,6 @@
 import { describe, it, assert } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { mount, nextFrame } from "./helpers";
 
 // A state changed by a render while bau updates the DOM is shown at the

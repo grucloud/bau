@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import Bau from "../bau";
-import templateFactory from "../template";
+import Bau from "../../bau";
+import templateFactory from "../../template";
 import { mount, nextFrame } from "./helpers";
 
 describe("template", () => {
