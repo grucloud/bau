@@ -1,6 +1,6 @@
 {
   "name": "js-framework-benchmark-bau",
-  "version": "0.312.0",
+  "version": "0.313.0",
   "description": "js-framework-benchmark, reproduced: bau compared to other frameworks",
   "homepage": "https://grucloud.github.io/bau/benchmark/",
   "private": true,
@@ -39,7 +39,7 @@
     "@angular/compiler": "^22.3.2",
     "@angular/core": "^22.3.2",
     "@angular/platform-browser": "^22.3.2",
-    "@grucloud/bau": "^0.312.0",
+    "@grucloud/bau": "^0.313.0",
     "@solidjs/web": "^2.0.4",
     "bootstrap": "3.3.6",
     "react": "^19.3.1",
