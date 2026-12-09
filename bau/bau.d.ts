@@ -62,12 +62,12 @@ export type PropsHTMLElement<TElement extends HTMLElement> = {
     key in keyof TElement as key extends `on${string}`
     ? key
     : never
-  ]?: key extends 'oninput'
+  ]?: TemplateProp | (key extends 'oninput'
     // we use InputEvent for 'oninput'
     // this is not 100% type correct, but it is convenient and backwards compatible
     ? ReplaceEventHandlerParameter<ReplaceEventHandlerParameter<TElement[key], { target: TElement}>, InputEvent>
     // for all other events (and also for oninput) we set the target to TElement
-    : ReplaceEventHandlerParameter<TElement[key], { target: TElement}>
+    : ReplaceEventHandlerParameter<TElement[key], { target: TElement}>)
 };
 
 export type PropsLifecycle<TElement extends HTMLElement> = {
@@ -115,6 +115,35 @@ type StateOptions<T> = {
 declare function state<T>(initVal?: T, options?: StateOptions<T>): State<T>;
 declare function tagsNS(namespaceURI: string): Tags;
 declare function bind(input: BindInput): HTMLElement;
+
+declare const templateProp: unique symbol;
+export type TemplateProp = { readonly [templateProp]: true };
+
+type ChildState = { readonly rawVal: unknown };
+export type TemplateFactory<Template extends Function = Function> = (context: {
+  document: Document;
+  isState(value: unknown): value is ChildState;
+  subscribeChild(node: Node, state: ChildState): void;
+  getPropKind(value: unknown, event: boolean): unknown;
+  bindProp(
+    node: Element,
+    key: string,
+    value: unknown,
+    isProp: boolean,
+    kind: unknown
+  ): void;
+  writeProp(
+    node: Element,
+    key: string,
+    isProp: boolean,
+    value: unknown,
+    rendered: boolean
+  ): void;
+}) => {
+  prepareProp(node: Element, key: string, value: unknown, isProp: boolean): void;
+  template: Template;
+};
+
 declare function derive<T>(
   computed: (previous: T | undefined) => T,
   options?: StateOptions<T>
@@ -137,10 +166,16 @@ export type BauInstance = {
   loop: typeof loop;
 };
 
-export default function Bau(input?: {
+type BauOptions = {
   window?: Window;
   // An error thrown by a derivation or a render; console.error by default
   onError?: (input: { error: unknown }) => void;
-}): BauInstance;
+  templateFactory?: TemplateFactory;
+};
+
+export default function Bau<Template extends Function>(
+  input: BauOptions & { templateFactory: TemplateFactory<Template> }
+): BauInstance & { template: Template };
+export default function Bau(input?: BauOptions): BauInstance;
 
 export function toPropsAndChildren(...args: any): any[];

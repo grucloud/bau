@@ -24,7 +24,7 @@ export default defineConfig(({ command, mode, ssrBuild }) => {
         // Instrumented with istanbul: v8 coverage merges the test files badly
         // in browser mode
         provider: "istanbul",
-        include: ["bau.js"],
+        include: ["bau.js", "template.js"],
         reporter: ["text", "html", "lcov"],
         // Fail when the coverage drops below 100%
         thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },

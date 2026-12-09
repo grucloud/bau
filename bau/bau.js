@@ -68,6 +68,7 @@ export default function Bau(input) {
   // Told of an error thrown by a derivation or a render; logged by default
   let onError = input?.onError ?? (({ error }) => console.error(error));
   let { document, Node } = _window;
+  let prepareProp;
   let stateSet = new Set();
   let _stateOps = [];
   let _curDeps;
@@ -677,13 +678,16 @@ export default function Bau(input) {
     return state;
   };
 
+  let subscribeChild = (node, state) =>
+    subscribe(new Binding(node, undefined, undefined, undefined, state), state);
+
   // A state child can read its value directly. It shares the DOM update
   // path with rendered children, including transitions to arrays or nodes.
   let bindStateChild = (element, state) => {
     let value = state.rawVal;
     let text = typeof value == "string";
     let el = text ? document.createTextNode(value) : toDom(value);
-    subscribe(new Binding(el, undefined, undefined, undefined, state), state);
+    subscribeChild(el, state);
     if (text || !isArray(el)) element.appendChild(el);
     else element.append(...el);
   };
@@ -737,6 +741,14 @@ export default function Bau(input) {
     }
   };
 
+  let getPropKind = (v, event) =>
+    isState(v)
+      ? 1
+      : v.renderProp ||
+        (typeof v == "function" && (!event || v.isDerived) && isFunction(v)
+          ? 2
+          : 0);
+
   // Binds a prop to a state (kind 1), a function (kind 2) or a renderProp
   // without allocating per-attribute setter or wrapper closures.
   let bindProp = (element, k, v, isProp, kind) => {
@@ -750,6 +762,7 @@ export default function Bau(input) {
       binding = new Binding(element, k, isProp, v);
       val = captureForBinding(binding, v, { element });
     } else {
+      if (kind === prepareProp) return prepareProp(element, k, v, isProp);
       val = v.renderProp({ element })(...v.deps.map(toVal));
       binding = new Binding(element, k, isProp, undefined, v.deps, v.renderProp);
       subscribeAll(binding, v.deps);
@@ -847,13 +860,7 @@ export default function Bau(input) {
                   element[k] = v;
                   continue;
                 }
-                let kind = isState(v)
-                  ? 1
-                  : typeof v == "function" &&
-                    (!event || v.isDerived) &&
-                    isFunction(v)
-                  ? 2
-                  : v.renderProp;
+                let kind = getPropKind(v, event);
                 kind
                   ? bindProp(element, k, v, isProp, kind)
                   : isProp
@@ -938,7 +945,7 @@ export default function Bau(input) {
     });
   };
 
-  return {
+  let bau = {
     tags: tagsNS(),
     tagsNS,
     state: createState,
@@ -947,4 +954,17 @@ export default function Bau(input) {
     derive,
     stateSet,
   };
+  if (input?.templateFactory) {
+    const feature = input.templateFactory({
+      document,
+      isState,
+      subscribeChild,
+      getPropKind,
+      bindProp,
+      writeProp,
+    });
+    prepareProp = feature.prepareProp;
+    bau.template = feature.template;
+  }
+  return bau;
 }
