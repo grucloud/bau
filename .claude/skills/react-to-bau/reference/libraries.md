@@ -110,22 +110,39 @@ These kit components have no bau-ui counterpart: use the platform, or compose ba
 
 ## Data fetching: React Query, SWR, RTK Query
 
-A cache of requests is a store: an entry per key, with its data, error and loading states, made on
-first use and shared by every component asking for that key.
+In React, TanStack Query owns the lifecycle of the request declared by the hook.
+During a Bau migration, move the read and write into a store. Start the read
+from app initialization or a route action, and call the mutation from an
+event handler. The component reads the store's states. See
+[Data fetching in Bau apps](../../../../doc/data-fetching.md) for more examples.
 
 ```jsx
 // React, with TanStack Query
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
+async function fetchTodos({ signal }) {
+  const response = await fetch("/api/todos", { signal });
+  if (!response.ok) throw new Error(`Could not load todos (${response.status})`);
+  return response.json();
+}
+
+async function addTodo(title) {
+  const response = await fetch("/api/todos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title }),
+  });
+  if (!response.ok) throw new Error(`Could not add todo (${response.status})`);
+}
+
 export default function Todos() {
   const client = useQueryClient();
   const { data, isPending, error } = useQuery({
     queryKey: ["todos"],
-    queryFn: () => fetch("/api/todos").then((response) => response.json()),
+    queryFn: fetchTodos,
   });
   const add = useMutation({
-    mutationFn: (title) =>
-      fetch("/api/todos", { method: "POST", body: JSON.stringify({ title }) }),
+    mutationFn: addTodo,
     onSuccess: () => client.invalidateQueries({ queryKey: ["todos"] }),
   });
   if (isPending) return <p>Loading…</p>;
@@ -144,81 +161,79 @@ export default function Todos() {
 ```
 
 ```js
-// Bau.js, stores/queryStore.js
-// The answers of GET requests, by URL: fetched once, shared, fetched again
-// when invalidated
-export default function queryStore({ bau, window }) {
-  const entries = new Map();
+// Bau.js, stores/todosStore.js
+import BauQuery from "@grucloud/bau-query";
 
-  const load = async (url, entry) => {
-    entry.loading.val = true;
-    try {
-      const response = await window.fetch(url);
-      if (!response.ok)
-        throw Error(`${response.status} ${response.statusText}`);
-      entry.data.val = await response.json();
-      entry.error.val = undefined;
-    } catch (error) {
-      entry.error.val = error;
-    } finally {
-      entry.loading.val = false;
-    }
-  };
-
-  return {
-    // The states of url, its request sent on the first call
-    query: (url) => {
-      let entry = entries.get(url);
-      if (!entry) {
-        entry = {
-          data: bau.state(),
-          error: bau.state(),
-          loading: bau.state(true),
-        };
-        entries.set(url, entry);
-        load(url, entry);
-      }
-      return entry;
+export default function todosStore(context) {
+  const { window } = context;
+  const { query, mutation } = BauQuery(context);
+  const url = "/api/todos";
+  const todoList = query({
+    queryKey: ["todos"],
+    queryFn: async ({ signal }) => {
+      const response = await window.fetch(url, { signal });
+      if (!response.ok) throw new Error(`Could not load todos (${response.status})`);
+      return response.json();
     },
-    // Fetches url again, if some component asked for it
-    invalidate: (url) => entries.has(url) && load(url, entries.get(url)),
-  };
+    initialData: [],
+  });
+  const load = () =>
+    todoList.run().catch(() => {
+      // The view displays the read error.
+    });
+  const add = mutation({
+    mutationKey: ["todos", "create"],
+    mutationFn: async (title) => {
+      const response = await window.fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      if (!response.ok) throw new Error(`Could not add todo (${response.status})`);
+    },
+    onSuccess: load,
+  });
+
+  return { todoList, load, add };
 }
 ```
 
 ```js
 // Bau.js, ui/todos.js
-export default function todos(context) {
-  const { bau, window, stores } = context;
+export default function todos({ bau, stores }) {
   const { div, ul, li, p, button } = bau.tags;
-  const { query, invalidate } = stores.query;
-
-  const add = async (title) => {
-    await window.fetch("/api/todos", {
-      method: "POST",
-      body: JSON.stringify({ title }),
+  const { todoList, add } = stores.todos;
+  const { data, error, isPending } = todoList;
+  const { error: addError, isPending: adding, run: addTodo } = add;
+  const onAdd = () => {
+    void addTodo("New").catch(() => {
+      // The view displays the write error.
     });
-    invalidate("/api/todos");
   };
-
   return function Todos() {
-    const { data, error, loading } = query("/api/todos");
     return div(
       () =>
         error.val
-          ? p({ role: "alert" }, error.val.message)
-          : data.val
-            ? ul(data.val.map((todo) => li(todo.title)))
-            : p("Loading…"),
-      button({ onclick: () => add("New") }, "Add"),
+          ? p({ role: "alert" }, error.val)
+          : isPending.val
+            ? p("Loading…")
+            : ul(data.val.map((todo) => li(todo.title))),
+      () => (addError.val ? p({ role: "alert" }, addError.val.message) : ""),
+      button(
+        { type: "button", disabled: adding, onclick: onAdd },
+        "Add"
+      ),
     );
   };
 }
 ```
 
-Created in `main.js`: `context.stores = { query: queryStore(context) }`. Add what the app uses, not
-more: a time after which an entry is stale, a retry. Optimistic updates:
-[hook-useOptimistic.md](hook-useOptimistic.md).
+In `main.js`, set `context.stores = { todos: todosStore(context) }`. Start with
+`void context.stores.todos.load()` before mounting the view. Each new run of
+the read aborts the previous pending request.
+The Add button starts a Bau mutation. Its `onSuccess` callback reloads the list
+and keeps the button disabled until the reload finishes.
+For optimistic updates, see [hook-useOptimistic.md](hook-useOptimistic.md).
 
 ## i18n: react-i18next, react-intl, Lingui
 

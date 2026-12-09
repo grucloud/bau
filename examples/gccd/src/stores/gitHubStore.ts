@@ -1,7 +1,7 @@
 import { Context } from "@grucloud/bau-ui/context";
 import alert from "@grucloud/bau-ui/alert";
 
-import useQuery from "../utils/useQuery";
+import BauQuery from "@grucloud/bau-query";
 import { getAccessToken } from "../utils/authUtils";
 
 const defaultHeaders = ({ access_token, password }: any) => ({
@@ -13,7 +13,7 @@ const defaultHeaders = ({ access_token, password }: any) => ({
 export default function (context: Context) {
   const { bau, window } = context;
   const { div } = bau.tags;
-  const query = useQuery(context);
+  const { query } = BauQuery(context);
   const Alert = alert(context, {
     color: "danger",
   });
@@ -68,8 +68,9 @@ export default function (context: Context) {
   };
 
   return {
-    authenticatedUserQuery: query(
-      async ({ access_token, password }: any) => {
+    authenticatedUserQuery: query({
+      queryKey: ["github", "authenticatedUser"],
+      queryFn: async (_, { access_token, password }: any) => {
         try {
           const response = await fetch(`https://api.github.com/user`, {
             method: "GET",
@@ -84,25 +85,27 @@ export default function (context: Context) {
           throw error;
         }
       },
-      { initialState: {} }
-    ),
-    listRepoQuery: query(
-      ({ username, password }: any) =>
+      initialData: {},
+    }),
+    listRepoQuery: query({
+      queryKey: ["github", "listRepo"],
+      queryFn: (_, { username, password }: any) =>
         doFetch({
           buildUrl: () => `https://api.github.com/users/${username}/repos`,
           password,
         }),
-      { initialState: [] }
-    ),
-    listBranchesQuery: query(
-      ({ username, repo, password }: any) =>
+      initialData: [],
+    }),
+    listBranchesQuery: query({
+      queryKey: ["github", "listBranches"],
+      queryFn: (_, { username, repo, password }: any) =>
         doFetch({
           buildUrl: () =>
             `https://api.github.com/repos/${username}/${repo}/branches`,
           searchParam: { protected: false },
           password,
         }),
-      { initialState: [] }
-    ),
+      initialData: [],
+    }),
   };
 }

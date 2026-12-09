@@ -7,12 +7,13 @@ import checkbox from "@grucloud/bau-ui/checkbox";
 import treeView from "@grucloud/bau-ui/treeView";
 import button from "@grucloud/bau-ui/button";
 
-import useQuery from "../utils/useQuery";
+import BauQuery from "@grucloud/bau-query";
 import tableSkeleton from "./tableSkeleton";
 import runLogsModal from "./run/runLogsModal";
 
 export default function (context: Context) {
   const { bau, css, window, stores, config } = context;
+  const { createRun } = stores.run;
   const { form, article, header, pre, a, p, label } = bau.tags;
 
   const className = css`
@@ -91,7 +92,7 @@ export default function (context: Context) {
 
     const selectedCount = bau.state(0);
 
-    const query = useQuery(context);
+    const { query } = BauQuery(context);
 
     const onsubmit = async (event: any) => {
       event.preventDefault();
@@ -99,9 +100,11 @@ export default function (context: Context) {
       const formEl = event.target.closest("form");
       const ids = pluck("id")([...getAllChecked(event)]);
 
-      const { run_id, container_id } = await stores.run.createQuery.run(
-        { org_id, project_id, workspace_id },
-        {
+      const { run_id, container_id } = await createRun.run({
+        org_id,
+        project_id,
+        workspace_id,
+        data: {
           kind: "destroy",
           engine: config.engine,
           args: pipe([
@@ -109,8 +112,8 @@ export default function (context: Context) {
             map(prepend("--id ")),
             callProp("join", " "),
           ])(),
-        }
-      );
+        },
+      });
       const search = new URLSearchParams(window.location.search);
       search.set("run_id", run_id);
       if (container_id) {
@@ -129,8 +132,9 @@ export default function (context: Context) {
       modalEl.showModal();
     };
 
-    const getResources = query(
-      async (stateUrl: any) => {
+    const getResources = query({
+      queryKey: ["resources", "getResources"],
+      queryFn: async (_, stateUrl: any) => {
         try {
           const response = await fetch(stateUrl);
           if (response.ok) {
@@ -142,8 +146,8 @@ export default function (context: Context) {
           throw error;
         }
       },
-      { initialState: [] }
-    );
+      initialData: [],
+    });
 
     const getCheckboxId = ({ id, name }: any) => id ?? name;
     const getCheckboxEl = (data: any): HTMLInputElement =>
@@ -243,7 +247,7 @@ export default function (context: Context) {
         )
       ),
       article(() =>
-        getResources.loading.val
+        getResources.isPending.val
           ? TableSkeleton({ columnsSize: 2, rowSize: 20 })
           : TreeView({ tree: toTree(getResources.data.val) })
       )

@@ -14,6 +14,9 @@ import cloudAuthenticationList from "../../components/cloudAuthentication/cloudA
 
 export default function (context: Context) {
   const { bau, stores, config, css } = context;
+  const { getAllByWorkspaceQuery: workspaceRunsQuery } = stores.run;
+  const { getAllByWorkspaceQuery: workspaceCloudAuthenticationsQuery } =
+    stores.cloudAuthentication;
   const { h2, p, header, a, section } = bau.tags;
   const { getByIdQuery } = stores.workspace;
   const KeyValueList = keyValueList(context, {
@@ -43,8 +46,8 @@ export default function (context: Context) {
     const { org_id, project_id, workspace_id } = props;
 
     getByIdQuery.run({ org_id, project_id, workspace_id });
-    stores.run.getAllByWorkspaceQuery.run({ org_id, project_id, workspace_id });
-    stores.cloudAuthentication.getAllByWorkspaceQuery.run({
+    workspaceRunsQuery.run({ org_id, project_id, workspace_id });
+    workspaceCloudAuthenticationsQuery.run({
       org_id,
       project_id,
       workspace_id,
@@ -54,7 +57,7 @@ export default function (context: Context) {
       {
         name: "runs",
         Header: () => "Runs",
-        Content: () => section(RunList(stores.run.getAllByWorkspaceQuery)),
+        Content: () => section(RunList(workspaceRunsQuery)),
       },
       {
         name: "cloudAuthentication",
@@ -67,10 +70,7 @@ export default function (context: Context) {
               ListItem,
               label: "+ Add",
             }),
-            () =>
-              CloudAuthenticationList(
-                stores.cloudAuthentication.getAllByWorkspaceQuery
-              )
+            () => CloudAuthenticationList(workspaceCloudAuthenticationsQuery)
           ),
       },
       {

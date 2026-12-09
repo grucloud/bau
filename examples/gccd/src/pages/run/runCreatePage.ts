@@ -13,6 +13,8 @@ import kvRepository from "../../components/kvRepository";
 
 export default function (context: Context) {
   const { bau, stores, config, css, router } = context;
+  const { getByIdQuery } = stores.project;
+  const { createRun } = stores.run;
   const { h1, header, footer } = bau.tags;
   const KvOrg = kvOrg(context);
   const KvProject = kvProject(context);
@@ -42,26 +44,25 @@ export default function (context: Context) {
     console.assert(project_id);
     console.assert(workspace_id);
 
-    stores.project.getByIdQuery.run({ org_id, project_id });
+    getByIdQuery.run({ org_id, project_id });
 
     const onsubmit = async (event: any) => {
       event.preventDefault();
       const { reason, kind } = event.target.elements;
-      const { run_id, container_id } = await stores.run.createQuery.run(
-        { org_id, project_id, workspace_id },
-        {
+      const { run_id, container_id } = await createRun.run({
+        org_id,
+        project_id,
+        workspace_id,
+        data: {
           reason: reason.value,
           kind: kind.value,
           engine: config.engine,
-        }
-      );
+        },
+      });
       console.log("run_id", run_id, "container_id", container_id);
       const search = new URLSearchParams(window.location.search);
       search.set("modal", "run-dialog");
-      search.set(
-        "repository_url",
-        stores.project.getByIdQuery.data.val.repository_url
-      );
+      search.set("repository_url", getByIdQuery.data.val.repository_url);
 
       if (container_id) {
         search.set("container_id", container_id);
@@ -83,15 +84,14 @@ export default function (context: Context) {
             KvWorkspace({ org_id, project_id, workspace_id }),
             () =>
               KvRepository({
-                repository_url:
-                  stores.project.getByIdQuery.data.val.repository_url,
+                repository_url: getByIdQuery.data.val.repository_url,
               })
           )
         ),
         RunCreateContent({}),
         footer(
           LoadingButton(
-            { type: "submit", loading: stores.run.createQuery.loading },
+            { type: "submit", loading: createRun.isPending },
             "Create"
           ),
           ButtonBack()

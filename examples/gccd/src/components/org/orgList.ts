@@ -55,12 +55,12 @@ export default function (context: Context) {
 
   const headers = ["Organisation", "Projects"];
 
-  return function OrgList({ data, loading }: any) {
+  return function OrgList({ data, isPending }: any) {
     return TableContainer(
       table(
         thead(headers.map((header) => th({ scope: "col" }, header))),
         () => {
-          if (loading.val) {
+          if (isPending.val) {
             return TableSkeleton({ columnsSize: 2, rowSize: 1 });
           } else if (data.val.length) {
             return tbody(data.val.map(ListItem));

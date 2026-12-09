@@ -15,11 +15,11 @@ export default function (context: Context) {
     `,
   });
 
-  return function OrgDetailContent({ data, loading }: any) {
+  return function OrgDetailContent({ data, isPending }: any) {
     return section(h2("Summary"), () =>
       TableContainer(
         table(
-          loading.val
+          isPending.val
             ? TableSkeleton({ columnsSize: 2, rowSize: 1 })
             : tr(th("Organisation Id"), td(data.val.org_id))
         )

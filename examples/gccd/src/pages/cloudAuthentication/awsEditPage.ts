@@ -11,6 +11,7 @@ import configAwsFormContent, {
 
 export default function (context: Context) {
   const { bau, stores, router } = context;
+  const { getByIdQuery, patchCloudAuthentication } = stores.cloudAuthentication;
   const { h1, header, footer } = bau.tags;
   const ButtonBack = buttonBack(context);
   const LoadingButton = loadingButton(context, {
@@ -28,7 +29,7 @@ export default function (context: Context) {
     workspace_id,
     cloud_authentication_id,
   }: any) {
-    stores.cloudAuthentication.getByIdQuery.run({
+    getByIdQuery.run({
       org_id,
       project_id,
       workspace_id,
@@ -37,13 +38,16 @@ export default function (context: Context) {
     const onsubmit = async (event: any) => {
       event.preventDefault();
 
-      await stores.cloudAuthentication.patchQuery.run(
-        { org_id, project_id, workspace_id, cloud_authentication_id },
-        {
+      await patchCloudAuthentication.run({
+        org_id,
+        project_id,
+        workspace_id,
+        cloud_authentication_id,
+        data: {
           provider_type: "aws",
           env_vars: awsFormElementToData(event),
-        }
-      );
+        },
+      });
 
       router.navigate(
         `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
@@ -55,15 +59,13 @@ export default function (context: Context) {
         { onsubmit },
         header(h1("Edit the AWS Profile")),
         () =>
-          stores.cloudAuthentication.getByIdQuery.data.val &&
-          ConfigAwsFormContent(
-            stores.cloudAuthentication.getByIdQuery.data.val.env_vars
-          ),
+          getByIdQuery.data.val &&
+          ConfigAwsFormContent(getByIdQuery.data.val.env_vars),
         footer(
           LoadingButton(
             {
               type: "submit",
-              loading: stores.cloudAuthentication.patchQuery.loading,
+              loading: patchCloudAuthentication.isPending,
             },
             "Save"
           ),

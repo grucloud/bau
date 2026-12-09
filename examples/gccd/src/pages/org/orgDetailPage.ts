@@ -10,6 +10,7 @@ import projectList from "../../components/project/projectList";
 
 export default function (context: Context) {
   const { bau, stores, config } = context;
+  const { getAllByOrgQuery } = stores.project;
   const { h1, h2, div, p } = bau.tags;
   const { getByIdQuery } = stores.org;
 
@@ -27,13 +28,13 @@ export default function (context: Context) {
   return function OrgDetailPage(props: any) {
     const { org_id } = props;
     getByIdQuery.run(org_id);
-    stores.project.getAllByOrgQuery.run({ org_id });
+    getAllByOrgQuery.run({ org_id });
 
     const tabDefs: Tabs = [
       {
         name: "projects",
         Header: () => "Projects",
-        Content: () => div(ProjectList(stores.project.getAllByOrgQuery)),
+        Content: () => div(ProjectList(getAllByOrgQuery)),
       },
       {
         name: "summary",

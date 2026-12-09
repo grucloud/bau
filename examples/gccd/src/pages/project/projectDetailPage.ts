@@ -14,6 +14,7 @@ import kvProject from "../../components/kvProject";
 
 export default function (context: Context) {
   const { bau, stores, config, css } = context;
+  const { getAllByProject } = stores.workspace;
   const { h1, h2, div, section } = bau.tags;
   const { getByIdQuery } = stores.project;
 
@@ -43,7 +44,7 @@ export default function (context: Context) {
   return function ProjectDetailPage(props: any) {
     const { org_id, project_id } = props;
     getByIdQuery.run({ org_id, project_id });
-    stores.workspace.getAllByProject.run({ org_id, project_id });
+    getAllByProject.run({ org_id, project_id });
 
     const tabDefs: Tabs = [
       {
@@ -62,7 +63,7 @@ export default function (context: Context) {
               },
               "+ New Workspace"
             ),
-            div(() => WorkspaceList(stores.workspace.getAllByProject))
+            div(() => WorkspaceList(getAllByProject))
           ),
       },
       {
@@ -104,9 +105,9 @@ export default function (context: Context) {
       //   a({ href: `${config.base}/org/${org_id}` }, org_id)
       // ),
       bau.bind({
-        deps: [getByIdQuery.loading],
-        render: () => (loading) =>
-          loading ? TabsSkeleton({ columnsSize: 3 }) : Tabs(props),
+        deps: [getByIdQuery.isPending],
+        render: () => (isPending) =>
+          isPending ? TabsSkeleton({ columnsSize: 3 }) : Tabs(props),
       })
     );
   };

@@ -17,7 +17,7 @@ export default function (context: Context) {
 
   const isCompleted = isIn(["completed", "error"]);
 
-  return function RunDetailContent({ data, loading }: any) {
+  return function RunDetailContent({ data, isPending }: any) {
     return section(() => {
       const {
         org_id,
@@ -33,7 +33,7 @@ export default function (context: Context) {
         created_at,
         updated_at,
       } = data.val;
-      return loading.val
+      return isPending.val
         ? TableSkeleton({ columnsSize: 2, rowSize: 8 })
         : div(
             {

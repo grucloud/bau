@@ -7,6 +7,7 @@ import inputDelete from "../../components/inputDelete";
 
 export default function (context: Context) {
   const { bau, stores, router } = context;
+  const { deleteProject } = stores.project;
   const { h1, header, span, section, footer } = bau.tags;
 
   const Paper = paper(context);
@@ -19,11 +20,9 @@ export default function (context: Context) {
   const InputDelete = inputDelete(context);
 
   return function ProjectDestroyPage({ org_id, project_id }: any) {
-    const { deleteQuery } = stores.project;
-
     const onsubmit = async (event: any) => {
       event.preventDefault();
-      await deleteQuery.run({ org_id, project_id });
+      await deleteProject.run({ org_id, project_id });
       router.navigate(`/org/${org_id}`);
     };
 
@@ -37,7 +36,7 @@ export default function (context: Context) {
           LoadingButton(
             {
               type: "submit",
-              loading: deleteQuery.loading,
+              loading: deleteProject.isPending,
             },
             "Remove"
           )

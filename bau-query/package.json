@@ -1,0 +1,46 @@
+{
+  "name": "@grucloud/bau-query",
+  "description": "Async queries and mutations for Bau.js",
+  "version": "0.314.0",
+  "type": "module",
+  "module": "./bau-query.js",
+  "exports": {
+    ".": {
+      "types": "./bau-query.d.ts",
+      "default": "./bau-query.js"
+    }
+  },
+  "license": "BSD",
+  "files": [
+    "bau-query.js",
+    "bau-query.d.ts",
+    "query.js",
+    "mutation.js"
+  ],
+  "types": "bau-query.d.ts",
+  "keywords": [
+    "Bau",
+    "query",
+    "fetch"
+  ],
+  "author": "Frederic Heem",
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@grucloud/bau": "^0.314.0"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "happy-dom": "^21.0.4",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grucloud/bau.git",
+    "directory": "bau-query"
+  }
+}

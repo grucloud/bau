@@ -7,6 +7,7 @@ import workspaceCreateContent from "./workspaceCreateContent";
 
 export default function (context: Context) {
   const { bau, stores } = context;
+  const { createWorkspace } = stores.workspace;
   const { footer } = bau.tags;
   const Form = form(context);
   const ButtonPrevious = button(context, {
@@ -28,7 +29,11 @@ export default function (context: Context) {
       console.log(project_id);
       const payload = Object.fromEntries(new FormData(event.currentTarget));
       try {
-        await stores.workspace.createQuery.run({ org_id, project_id }, payload);
+        await createWorkspace.run({
+          org_id,
+          project_id,
+          data: payload,
+        });
         onSubmitted({ ...payload, org_id, project_id });
       } catch (error) {}
     };
@@ -45,7 +50,7 @@ export default function (context: Context) {
       footer(
         previousHref && ButtonPrevious({ href: previousHref }, "Previous"),
         LoadingButton(
-          { type: "submit", loading: stores.workspace.createQuery.loading },
+          { type: "submit", loading: createWorkspace.isPending },
           "Create Workspace"
         )
       )

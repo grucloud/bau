@@ -11,6 +11,7 @@ import configAwsFormContent, {
 
 export default function (context: Context) {
   const { bau, stores } = context;
+  const { createCloudAuthentication } = stores.cloudAuthentication;
   const { h1, header, footer } = bau.tags;
   const ButtonBack = buttonBack(context);
   const LoadingButton = loadingButton(context, {
@@ -31,13 +32,15 @@ export default function (context: Context) {
     const onsubmit = async (event: any) => {
       event.preventDefault();
 
-      await stores.cloudAuthentication.createQuery.run(
-        { org_id, project_id, workspace_id },
-        {
+      await createCloudAuthentication.run({
+        org_id,
+        project_id,
+        workspace_id,
+        data: {
           provider_type: "aws",
           env_vars: awsFormElementToData(event),
-        }
-      );
+        },
+      });
       onSubmitted({ org_id, project_id, workspace_id });
     };
 
@@ -50,7 +53,7 @@ export default function (context: Context) {
           LoadingButton(
             {
               type: "submit",
-              loading: stores.cloudAuthentication.createQuery.loading,
+              loading: createCloudAuthentication.isPending,
             },
             "Create"
           ),

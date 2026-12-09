@@ -1,7 +1,7 @@
 import { Context } from "@grucloud/bau-ui/context";
 import alert from "@grucloud/bau-ui/alert";
 
-import useQuery from "../utils/useQuery";
+import BauQuery from "@grucloud/bau-query";
 import { getAccessToken } from "../utils/authUtils";
 
 const gitlabBaseUrl = "https://gitlab.com/api/v4";
@@ -14,7 +14,7 @@ const defaultHeaders = ({ access_token, password }: any) => ({
 export default function (context: Context) {
   const { bau, window } = context;
   const { div } = bau.tags;
-  const query = useQuery(context);
+  const { query } = BauQuery(context);
   const Alert = alert(context, {
     color: "danger",
   });
@@ -79,8 +79,9 @@ export default function (context: Context) {
   };
 
   return {
-    authenticatedUserQuery: query(
-      async ({ access_token, password }: any) => {
+    authenticatedUserQuery: query({
+      queryKey: ["gitlab", "authenticatedUser"],
+      queryFn: async (_, { access_token, password }: any) => {
         try {
           const response = await fetch(`${gitlabBaseUrl}/user`, {
             method: "GET",
@@ -95,10 +96,11 @@ export default function (context: Context) {
           throw error;
         }
       },
-      { initialState: {} }
-    ),
-    listRepoQuery: query(
-      ({ password, access_token }: any) =>
+      initialData: {},
+    }),
+    listRepoQuery: query({
+      queryKey: ["gitlab", "listRepo"],
+      queryFn: (_, { password, access_token }: any) =>
         doFetch({
           buildUrl: () => `${gitlabBaseUrl}/projects`,
           password,
@@ -108,17 +110,18 @@ export default function (context: Context) {
               (repo) => !repo.name_with_namespace.includes("deleted")
             ),
         }),
-      { initialState: [] }
-    ),
-    listBranchesQuery: query(
-      ({ repo, password, access_token }: any) =>
+      initialData: [],
+    }),
+    listBranchesQuery: query({
+      queryKey: ["gitlab", "listBranches"],
+      queryFn: (_, { repo, password, access_token }: any) =>
         doFetch({
           buildUrl: () =>
             `${gitlabBaseUrl}/projects/${repo}/repository/branches`,
           password,
           access_token,
         }),
-      { initialState: [] }
-    ),
+      initialData: [],
+    }),
   };
 }
