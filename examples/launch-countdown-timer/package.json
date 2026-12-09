@@ -2,7 +2,7 @@
   "name": "frontendmentor-launch-countdown-timer",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/launch-countdown-timer/",
   "private": true,
-  "version": "0.313.0",
+  "version": "0.314.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,6 +19,6 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau-ui": "^0.313.0"
+    "@grucloud/bau-ui": "^0.314.0"
   }
 }
