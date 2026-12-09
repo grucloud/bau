@@ -1,0 +1,23 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "bau",
+  "description": "Skills for writing Bau.js web apps",
+  "owner": {
+    "name": "GruCloud"
+  },
+  "plugins": [
+    {
+      "name": "bau",
+      "description": "Write and structure Bau.js web apps: the bau skill (tags, state, derive, bind, loop, routing), the bau-app skill (context, stores, lazy routes, dialogs), and react-to-bau for migrations.",
+      "source": "./",
+      "strict": false,
+      "homepage": "https://github.com/grucloud/bau",
+      "license": "MIT",
+      "skills": [
+        "./.claude/skills/bau",
+        "./.claude/skills/bau-app",
+        "./.claude/skills/react-to-bau"
+      ]
+    }
+  ]
+}
