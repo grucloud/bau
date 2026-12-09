@@ -2,7 +2,7 @@
   "name": "frontendmentor-gamer-sign-up-form",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/gamer-sign-up-form/",
   "private": true,
-  "version": "0.314.0",
+  "version": "0.315.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,8 +19,8 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.314.0",
-    "@grucloud/bau-css": "^0.314.0",
-    "@grucloud/bau-ui": "^0.314.0"
+    "@grucloud/bau": "^0.315.0",
+    "@grucloud/bau-css": "^0.315.0",
+    "@grucloud/bau-ui": "^0.315.0"
   }
 }
