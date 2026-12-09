@@ -5,6 +5,8 @@ packages:
   - "bau/**"
   - "bau-css"
   - "bau-css/**"
+  - "bau-query"
+  - "bau-query/**"
   - "bau-router"
   - "bau-router/**"
   - "bau-ui"

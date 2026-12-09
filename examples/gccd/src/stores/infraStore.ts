@@ -1,25 +1,38 @@
 import { Context } from "@grucloud/bau-ui/context";
-import useQuery, { type QueryOptions } from "../utils/useQuery";
+import BauQuery from "@grucloud/bau-query";
 
 export default function (context: Context) {
   const { rest } = context;
-  const query = useQuery(context);
+  const { query, mutation } = BauQuery(context);
 
-  const getAllQuery = query(({ signal }: QueryOptions) =>
-    rest.get("infra", {}, { signal })
-  );
-  const createQuery = query((data: any) => rest.post("infra", data));
-  const getByIdQuery = query((id: string, { signal }: QueryOptions) =>
-    rest.get(`infra/${id}`, {}, { signal })
-  );
-  const destroyQuery = query((id: string) => rest.del(`infra/${id}`));
-  const patchQuery = query((id: string, data: any) =>
-    rest.patch(`infra/${id}`, data)
-  );
+  const getAllQuery = query({
+    queryKey: ["infra", "getAll"],
+    queryFn: ({ signal }) => rest.get("infra", {}, { signal }),
+  });
+  const createInfra = mutation({
+    mutationKey: ["infra", "create"],
+    mutationFn: (data: object) => rest.post("infra", data),
+  });
+  const getByIdQuery = query({
+    queryKey: ["infra", "getById"],
+    queryFn: ({ signal }, id: string) =>
+      rest.get(`infra/${id}`, {}, { signal }),
+  });
+  const deleteInfra = mutation({
+    mutationKey: ["infra", "destroy"],
+    mutationFn: (id: string) => rest.del(`infra/${id}`),
+  });
+  const patchInfra = mutation({
+    mutationKey: ["infra", "patch"],
+    mutationFn: ({ id, data }: { id: string; data: object }) =>
+      rest.patch(`infra/${id}`, data),
+  });
 
-  const scanQuery = query(({ id }: any) =>
-    rest.post(`cloudDiagram/`, { infra_id: id })
-  );
+  const scanInfra = mutation({
+    mutationKey: ["infra", "scan"],
+    mutationFn: ({ id }: { id: string }) =>
+      rest.post(`cloudDiagram/`, { infra_id: id }),
+  });
 
   const infraStore = {
     getAll: async () => {
@@ -30,11 +43,11 @@ export default function (context: Context) {
       // }
     },
     getAllQuery,
-    createQuery,
+    createInfra,
     getByIdQuery,
-    destroyQuery,
-    patchQuery,
-    scanQuery,
+    deleteInfra,
+    patchInfra,
+    scanInfra,
   };
 
   return infraStore;

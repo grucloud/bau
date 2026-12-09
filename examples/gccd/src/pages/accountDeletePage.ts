@@ -15,7 +15,7 @@ export default function (context: Context) {
   const FormDestroy = formDestroy(context);
   const ButtonBack = buttonBack(context);
 
-  const { accountDeleteQuery } = stores.auth;
+  const { deleteAccount } = stores.auth;
 
   const Button = button(context);
 
@@ -24,7 +24,7 @@ export default function (context: Context) {
 
   const onsubmit = async (event: any) => {
     event.preventDefault();
-    await accountDeleteQuery.run();
+    await deleteAccount.run();
     window.document.dispatchEvent(
       new CustomEvent("alert.add", {
         detail: {

@@ -24,11 +24,11 @@ export default function (context: Context) {
     workspace_id,
     run_id,
   }: any) {
-    const { deleteQuery } = stores.run;
+    const { deleteRun } = stores.run;
 
     const onsubmit = async (event: any) => {
       event.preventDefault();
-      await deleteQuery.run({ org_id, project_id, workspace_id, run_id });
+      await deleteRun.run({ org_id, project_id, workspace_id, run_id });
       router.navigate(
         `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
       );
@@ -44,7 +44,7 @@ export default function (context: Context) {
           LoadingButton(
             {
               type: "submit",
-              loading: deleteQuery.loading,
+              loading: deleteRun.isPending,
             },
             "Remove"
           )

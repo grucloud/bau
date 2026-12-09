@@ -6,6 +6,7 @@ import orgList from "../../components/org/orgList";
 
 export default function (context: Context) {
   const { bau, stores, config } = context;
+  const { getAllQuery } = stores.org;
   const { h1, header } = bau.tags;
   const ButtonAdd = button(context, { color: "primary", variant: "solid" });
   const Page = page(context);
@@ -13,7 +14,7 @@ export default function (context: Context) {
   const OrgList = orgList(context);
 
   return function OrgListPage({}) {
-    stores.org.getAllQuery.run();
+    getAllQuery.run();
 
     return Page(
       header(
@@ -25,7 +26,7 @@ export default function (context: Context) {
           "+ New Organisation"
         )
       ),
-      OrgList(stores.org.getAllQuery)
+      OrgList(getAllQuery)
     );
   };
 }

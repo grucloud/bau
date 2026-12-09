@@ -24,11 +24,11 @@ export default function (context: Context) {
     workspace_id,
     cloud_authentication_id,
   }: any) {
-    const { deleteQuery } = stores.cloudAuthentication;
+    const { deleteCloudAuthentication } = stores.cloudAuthentication;
 
     const onsubmit = async (event: any) => {
       event.preventDefault();
-      await deleteQuery.run({
+      await deleteCloudAuthentication.run({
         org_id,
         project_id,
         workspace_id,
@@ -52,7 +52,7 @@ export default function (context: Context) {
           LoadingButton(
             {
               type: "submit",
-              loading: deleteQuery.loading,
+              loading: deleteCloudAuthentication.isPending,
             },
             "Remove"
           )

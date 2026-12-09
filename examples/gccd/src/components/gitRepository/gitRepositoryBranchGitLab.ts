@@ -40,7 +40,7 @@ export default (context: Context) => {
               });
             }
           },
-          loading: listRepoQuery.loading.val,
+          loading: listRepoQuery.isPending.val,
         })
       );
 
@@ -58,7 +58,7 @@ export default (context: Context) => {
           defaultOption: listBranchesQuery.data.val.find(
             ({ name }: any) => name == branchState.val
           ),
-          loading: listBranchesQuery.loading.val,
+          loading: listBranchesQuery.isPending.val,
           onSelect: (item: any) => {
             branchState.val = item.name;
           },

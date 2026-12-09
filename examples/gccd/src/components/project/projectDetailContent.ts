@@ -16,13 +16,13 @@ export default function (context: Context) {
     `,
   });
 
-  return function ProjectDetailContent({ data, loading }: any) {
+  return function ProjectDetailContent({ data, isPending }: any) {
     const { project_id, org_id } = data.val;
     return section(
       h2("Summary"),
       TableContainer(
         table(() =>
-          loading.val
+          isPending.val
             ? TableSkeleton({ columnsSize: 2, rowSize: 2 })
             : tbody(
                 tr(th("Organisation"), td(org_id)),

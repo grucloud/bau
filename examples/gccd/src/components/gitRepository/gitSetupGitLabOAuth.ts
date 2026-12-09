@@ -13,7 +13,7 @@ export default (context: Context) => {
   const Spinner = spinner(context);
 
   const Authenticating = () => () =>
-    authenticatedUserQuery.loading.val
+    authenticatedUserQuery.isPending.val
       ? div(
           Chip(
             { variant: "outline", color: "neutral" },

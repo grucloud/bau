@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@grucloud/bau": "^0.314.0",
+    "@grucloud/bau-query": "^0.314.0",
     "@grucloud/bau-router": "^0.314.0",
     "@grucloud/bau-ui": "^0.314.0",
     "date-fns": "2.30.0",

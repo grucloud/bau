@@ -167,8 +167,8 @@ export default function clock(context) {
 
 ## Fetch data
 
-Call the fetch where the page is created, and set states. The states are in the factory: they are
-reset first, or the page of another user would show the previous one while loading.
+When the route ID changes, let a route action start the store's request for that ID.
+The Bau view reads the query's reactive `data`, `isPending`, and `error` states.
 
 ```jsx
 // React
@@ -195,31 +195,6 @@ export default function PageUser({ id }) {
 }
 ```
 
-```js
-// Bau.js, ui/pageUser.js
-export default function pageUser(context) {
-  const { bau } = context;
-  const { div, p } = bau.tags;
-  const user = bau.state(undefined);
-  const error = bau.state(undefined);
-
-  return function PageUser({ id }) {
-    user.val = undefined;
-    error.val = undefined;
-    fetch(`/api/users/${id}`)
-      .then((response) => response.json())
-      .then((value) => (user.val = value))
-      .catch((e) => (error.val = e.message));
-
-    return div(() =>
-      error.val
-        ? p({ role: "alert" }, error.val)
-        : user.val
-          ? p(user.val.name)
-          : p("Loading…"),
-    );
-  };
-}
-```
-
-A cache like React Query's is a store: a state per key, filled on first use.
+See [Data fetching in Bau apps](../../../../doc/data-fetching.md) for the Bau
+store, view, and request trigger. Use the query's abort signal to cancel a
+request when a new route ID starts another load.

@@ -11,6 +11,7 @@ import socialLogin from "../components/socialLogin";
 
 export default (context: Context) => {
   const { bau, css, config, stores } = context;
+  const { setResult } = stores.auth;
   const { section, h1, footer, header, label, img } = bau.tags;
   const Divider = divider(context);
 
@@ -55,7 +56,7 @@ export default (context: Context) => {
         if (response.ok) {
           const json = await response.json();
           console.log(json);
-          stores.auth.setResult(json);
+          setResult(json);
         } else if (response.status == 401) {
           errorMessageState.val = "Invalid email or password";
         } else {

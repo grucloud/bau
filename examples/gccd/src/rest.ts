@@ -12,7 +12,7 @@ export default function (context: Context) {
     "Content-Type": "application/json",
   };
 
-  // signal: aborts the request, see useQuery
+  // Forward the signal from Bau Query to cancel superseded requests.
   type FetchOptions = { signal?: AbortSignal };
 
   async function doFetch(

@@ -7,6 +7,7 @@ import projectCreateContent from "./projectCreateContent";
 
 export default function (context: Context) {
   const { bau, stores } = context;
+  const { createProject } = stores.project;
   const { footer } = bau.tags;
   const Form = form(context);
   const ButtonPrevious = button(context, {
@@ -27,7 +28,7 @@ export default function (context: Context) {
         new FormData(event.target.closest("form"))
       );
       try {
-        await stores.project.createQuery.run({ org_id }, payload);
+        await createProject.run({ org_id, data: payload });
         onSubmitted({ ...payload, org_id });
       } catch (error) {}
     };
@@ -43,7 +44,7 @@ export default function (context: Context) {
       footer(
         ButtonPrevious({ href: previousHref }, "Previous"),
         LoadingButton(
-          { type: "submit", loading: stores.project.createQuery.loading },
+          { type: "submit", loading: createProject.isPending },
           "Create Project"
         )
       )

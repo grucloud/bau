@@ -20,7 +20,7 @@ export default (context: Context) => {
     }).toString();
 
   const Authenticating = () => () =>
-    authenticatedUserQuery.loading.val
+    authenticatedUserQuery.isPending.val
       ? div(
           Chip(
             { variant: "outline", color: "neutral" },

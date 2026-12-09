@@ -65,13 +65,13 @@ export default function (context: Context) {
     "Status",
   ];
 
-  return function RunList({ data, loading }: any) {
+  return function RunList({ data, isPending }: any) {
     return section(
       TableContainer(
         table(
           thead(headers.map((header) => th({ scope: "col" }, header))),
           () =>
-            loading.val
+            isPending.val
               ? TableSkeleton({ columnsSize: 6 })
               : tbody(data.val.map(ListItem))
         )

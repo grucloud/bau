@@ -12,6 +12,7 @@ import gitRepositoryBranch from "../gitRepository/gitRepositoryBranch";
 
 export default function (context: Context) {
   const { bau, css, window, stores, config } = context;
+  const { patchProject } = stores.project;
   const { h2, section, fieldset, legend, footer, img } = bau.tags;
 
   const Form = form(context);
@@ -40,7 +41,7 @@ export default function (context: Context) {
       console.assert(onSubmitted);
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
-      await stores.project.patchQuery.run({ org_id, project_id }, payload);
+      await patchProject.run({ org_id, project_id, data: payload });
       onSubmitted({ ...payload, org_id, project_id });
     };
 
@@ -234,7 +235,7 @@ export default function (context: Context) {
       footer(
         previousHref && ButtonPrevious({ href: previousHref }, "Previous"),
         LoadingButton(
-          { type: "submit", loading: stores.project.patchQuery.loading },
+          { type: "submit", loading: patchProject.isPending },
           "Save"
         )
       )

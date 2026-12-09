@@ -11,7 +11,7 @@ import input from "@grucloud/bau-ui/input";
 import selectGoogleRegion from "./selectGoogleRegion";
 import selectGoogleZone from "./selectGoogleZone";
 import { googleAuthorize } from "./googleAuthorize";
-import useQuery from "../../utils/useQuery";
+import BauQuery from "@grucloud/bau-query";
 
 type ConfigGoogleFormContentProp = {
   GOOGLE_CREDENTIALS?: Record<string, any>;
@@ -56,17 +56,18 @@ export default (context: Context) => {
   } = bau.tags;
   const { svg, use } = bau.tagsNS("http://www.w3.org/2000/svg");
 
-  const query = useQuery(context);
+  const { query } = BauQuery(context);
 
   const RadioButtonGroup = radioButtonGroup(context);
 
-  const getProjectQuery = query(
-    async () => {
+  const getProjectQuery = query({
+    queryKey: ["google-regions", "getProject"],
+    queryFn: async () => {
       const { default: regions } = await import("./googleRegion.json");
       return regions;
     },
-    { initialState: [] }
-  );
+    initialData: [],
+  });
   const Spinner = spinner(context);
   const SelectGoogleRegion = selectGoogleRegion(context);
   const SelectGoogleZone = selectGoogleZone(context);
@@ -415,13 +416,13 @@ export default (context: Context) => {
           SelectGoogleRegion({
             value: GOOGLE_REGION,
             regions: getProjectQuery.data.val.map(({ name }: any) => name),
-            loading: getProjectQuery.loading.val,
+            loading: getProjectQuery.isPending.val,
             onchange: (event: any) => {
               regionState.val = event.target.value;
             },
           }),
           Spinner({
-            visibility: getProjectQuery.loading.val,
+            visibility: getProjectQuery.isPending.val,
           })
         )
       ),

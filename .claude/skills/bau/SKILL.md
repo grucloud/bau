@@ -92,6 +92,8 @@ handlers (`onclick`), and lifecycle methods (`bauMounted`).
   derivation is never unsubscribed: create it once, in a factory or a store.
 - **Prefer `.map()` for array transformations in application code.** Use it when
   each input item produces one output item.
+- **Keep component CSS next to the component function** in the same JavaScript or
+  TypeScript file. Reserve separate `.css` files for global styles.
 - **Array states are mutated in place**: `todos.val.push(item)`, `todos.val.splice(i, 1)`,
   `messages.val.unshift(...older)`. `bau.loop` applies each change to the DOM; a reactive function
   mapping the array renders the whole list. Not `messages.val = [...older, ...messages.val]` or

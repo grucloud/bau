@@ -52,7 +52,7 @@ export default (context: Context) => {
       LoadingButton(
         {
           type: "button",
-          loading: authenticatedUserQuery.loading,
+          loading: authenticatedUserQuery.isPending,
           onclick: testCredential,
         },
         "Test Credentials"

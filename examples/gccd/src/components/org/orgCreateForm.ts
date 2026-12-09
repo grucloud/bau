@@ -6,6 +6,7 @@ import orgCreateContent from "./orgCreateContent";
 
 export default function (context: Context) {
   const { bau, stores } = context;
+  const { createOrg } = stores.org;
   const { footer } = bau.tags;
   const Form = form(context);
   const LoadingButton = loadingButton(context, {
@@ -22,7 +23,7 @@ export default function (context: Context) {
         new FormData(event.target.closest("form"))
       );
       try {
-        await stores.org.createQuery.run(payload);
+        await createOrg.run(payload);
         onSubmitted(payload);
       } catch (error) {}
     };
@@ -33,7 +34,7 @@ export default function (context: Context) {
       OrgCreateContent({}),
       footer(
         LoadingButton(
-          { type: "submit", loading: stores.org.createQuery.loading },
+          { type: "submit", loading: createOrg.isPending },
           "Create Organisation"
         )
       )

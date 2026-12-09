@@ -74,6 +74,7 @@ The guide is written as a [skill for AI coding agents](./.claude/skills/bau/SKIL
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | [bau](./bau)                                           | The core library                                                                                   |
 | [bau-css](./bau-css)                                   | CSS in JS in about 35 lines of code: `css`, `keyframes` and `createGlobalStyles`                   |
+| [bau-query](./bau-query)                               | Cancellable async queries with reactive data, error, and loading states                            |
 | [bau-ui](https://grucloud.github.io/bau/bau-ui)        | 50+ themable components: Button, Input, Tabs, Tree View, Modal, Lazy...                            |
 | [bau-router](./bau-router)                             | A router: nested routes as regular expressions, link interception, under 1 kB minified and gzipped |
 | [bausaurus](https://grucloud.github.io/bau/bausaurus/) | A static site generator for documentation written in Markdown                                      |
@@ -94,6 +95,7 @@ The [examples](./examples) directory has about 50 apps, from a counter to comple
 - [feed-reader](./examples/feed-reader): an RSS reader with bau-router, lazy loaded pages and a feed proxy.
 - [kanban-task-management](./examples/kanban-task-management): boards, columns and tasks with drag and drop, dialogs, forms and a dark theme.
 - [gccd](./examples/gccd): a cloud management console, with a mock of its API to run it without a backend.
+- [Data fetching](./doc/data-fetching.md) covers Bau Query, cancellation, and the examples that fetch data.
 - [todoapp](./examples/todoapp), [todo-minimal](./examples/todo-minimal), [lifecycle](./examples/lifecycle), [bau-d3](./examples/bau-d3), [mathml](./examples/mathml)...
 
 ## Development

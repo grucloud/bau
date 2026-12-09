@@ -25,7 +25,7 @@ export default (context: Context) => {
   const Paper = paper(context);
 
   return function LogoutPage() {
-    const { logout, logoutQuery } = stores.auth;
+    const { logout, logoutMutation } = stores.auth;
     logout();
     return Paper(
       Form(
@@ -34,7 +34,9 @@ export default (context: Context) => {
           h1("Logout from Grucloud")
         ),
         section(() =>
-          logoutQuery.loading.val ? "Logout ..." : "Successfully logged out."
+          logoutMutation.isPending.val
+            ? "Logout ..."
+            : "Successfully logged out."
         ),
         footer(
           Button(

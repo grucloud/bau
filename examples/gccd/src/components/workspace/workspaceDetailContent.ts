@@ -17,12 +17,12 @@ export default function (context: Context) {
 
   const ButtonDelete = button(context, { variant: "outline", color: "danger" });
 
-  return function WorkspaceDetailContent({ data, loading }: any) {
+  return function WorkspaceDetailContent({ data, isPending }: any) {
     const { org_id, project_id, workspace_id } = data.val;
     return section(
       TableContainer(
         table(() =>
-          loading.val
+          isPending.val
             ? TableSkeleton({ columnsSize: 2, rowSize: 3 })
             : tbody(
                 tr(

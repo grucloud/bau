@@ -19,11 +19,11 @@ export default function (context: Context) {
   const FormDestroy = formDestroy(context);
 
   return function OrgDestroyPage({ org_id }: any) {
-    const { deleteQuery } = stores.org;
+    const { deleteOrg } = stores.org;
 
     const onsubmit = async (event: any) => {
       event.preventDefault();
-      await deleteQuery.run({ org_id });
+      await deleteOrg.run({ org_id });
       router.navigate(`/`);
     };
 
@@ -37,7 +37,7 @@ export default function (context: Context) {
           LoadingButton(
             {
               type: "submit",
-              loading: deleteQuery.loading,
+              loading: deleteOrg.isPending,
             },
             "Remove"
           )

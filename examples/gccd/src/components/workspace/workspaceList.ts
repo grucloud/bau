@@ -42,13 +42,13 @@ export default function (context: Context) {
 
   const headers = ["Organisation", "Projects", "Workspaces"];
 
-  return function WorkspaceList({ data, loading }: any) {
+  return function WorkspaceList({ data, isPending }: any) {
     return section(
       TableContainer(
         table(
           thead(headers.map((header) => th({ scope: "col" }, header))),
           () =>
-            loading.val
+            isPending.val
               ? TableSkeleton({ columnsSize: 3, rowSize: 3 })
               : tbody(data.val.map(ListItem))
         )
