@@ -2,7 +2,7 @@
 
 A small JavaScript library to build reactive user interfaces for the web: about 3 kB minified and gzipped.
 
-No JSX, no templates, no virtual DOM, no compiler: a component is a plain function that returns a real DOM element.
+A component is a plain function that returns a real DOM element. Bau needs no JSX, virtual DOM, or compiler.
 
 ## Install
 
@@ -34,10 +34,12 @@ document.getElementById("app").replaceChildren(Counter());
 
 ## Documentation
 
-See the [guide and the examples](https://github.com/grucloud/bau#readme).
+See the [guide and examples](https://github.com/grucloud/bau#readme) and the [template guide](https://github.com/grucloud/bau/blob/main/doc/template.md).
 
 ## Tests
 
 ```sh
 npm test
 ```
+
+Use `npm test -- --project server` to run only the two Happy DOM CPU variants.

@@ -1,6 +1,6 @@
 import { describe, it, vi, expect, assert } from "vitest";
 
-import Bau, { toPropsAndChildren } from "../bau";
+import Bau, { toPropsAndChildren } from "../../bau";
 
 describe("tags", () => {
   const bau = Bau();

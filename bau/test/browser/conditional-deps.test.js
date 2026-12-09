@@ -1,6 +1,6 @@
 import { describe, it, assert, vi, expect } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { mount, nextFrame } from "./helpers";
 
 // A reactive function (a child or a prop given as a function) is subscribed

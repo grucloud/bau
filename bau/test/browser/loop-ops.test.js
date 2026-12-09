@@ -1,6 +1,6 @@
 import { describe, it, assert } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { mount, nextFrame, texts } from "./helpers";
 
 // The DOM of a loop follows each array method of its state

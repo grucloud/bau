@@ -1,6 +1,6 @@
 import { describe, it, assert } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { mount, nextFrame } from "./helpers";
 
 // Which array ops a bau.loop applies to its own elements.

@@ -68,6 +68,7 @@ export default function Bau(input) {
   // Told of an error thrown by a derivation or a render; logged by default
   let onError = input?.onError ?? (({ error }) => console.error(error));
   let { document, Node } = _window;
+  let prepareProp;
   let stateSet = new Set();
   let _stateOps = [];
   let _curDeps;
@@ -162,9 +163,7 @@ export default function Bau(input) {
   let _updating = false;
   let updateDom = (state, op) => {
     !_stateOps.length &&
-      (_updating
-        ? raf(processDom)
-        : queueMicrotask(processDom));
+      (_updating ? raf(processDom) : queueMicrotask(processDom));
     _stateOps.push([state, op, ++_opCount]);
     if (state.listeners) for (let s of state.listeners) s.dirty = true;
   };
@@ -447,8 +446,7 @@ export default function Bau(input) {
 
   let updateLoop = (element, renderDomItem, [method, result, args, data]) => {
     // Clearing a list: textContent is the fastest
-    if (method == "assign" && !result.length)
-      return (element.textContent = "");
+    if (method == "assign" && !result.length) return (element.textContent = "");
     let { key } = renderDomItem;
     // Move a kept element: moveBefore keeps its state (focus, iframe, video,
     // animations), where the browser has it; a new element is inserted
@@ -457,10 +455,10 @@ export default function Bau(input) {
         ? element.moveBefore(el, next)
         : element.insertBefore(el, next);
     let appendItems = (items, offset) => {
-      let frag = document.createDocumentFragment();
+      let nodes = new Array(items.length);
       for (let i = 0; i < items.length; i++)
-        frag.appendChild(renderDomItem(items[i], offset + i));
-      element.appendChild(frag);
+        nodes[i] = renderDomItem(items[i], offset + i);
+      for (let node of nodes) element.insertBefore(node, null);
     };
     switch (method) {
       case "assign": {
@@ -677,13 +675,16 @@ export default function Bau(input) {
     return state;
   };
 
+  let subscribeChild = (node, state) =>
+    subscribe(new Binding(node, undefined, undefined, undefined, state), state);
+
   // A state child can read its value directly. It shares the DOM update
   // path with rendered children, including transitions to arrays or nodes.
   let bindStateChild = (element, state) => {
     let value = state.rawVal;
     let text = typeof value == "string";
     let el = text ? document.createTextNode(value) : toDom(value);
-    subscribe(new Binding(el, undefined, undefined, undefined, state), state);
+    subscribeChild(el, state);
     if (text || !isArray(el)) element.appendChild(el);
     else element.append(...el);
   };
@@ -713,7 +714,12 @@ export default function Bau(input) {
   // The value of an attribute: a list of classes, nested lists included,
   // is joined
   let attributeValue = (v) =>
-    isArray(v) ? v.flat(Infinity).filter((c) => c).join(" ") : v;
+    isArray(v)
+      ? v
+          .flat(Infinity)
+          .filter((c) => c)
+          .join(" ")
+      : v;
 
   // Writes a property or attribute; on updates (`rendered`), skips unchanged
   // attributes and removes null/undefined ones.
@@ -737,6 +743,14 @@ export default function Bau(input) {
     }
   };
 
+  let getPropKind = (v, event) =>
+    isState(v)
+      ? 1
+      : v.renderProp ||
+        (typeof v == "function" && (!event || v.isDerived) && isFunction(v)
+          ? 2
+          : 0);
+
   // Binds a prop to a state (kind 1), a function (kind 2) or a renderProp
   // without allocating per-attribute setter or wrapper closures.
   let bindProp = (element, k, v, isProp, kind) => {
@@ -750,8 +764,16 @@ export default function Bau(input) {
       binding = new Binding(element, k, isProp, v);
       val = captureForBinding(binding, v, { element });
     } else {
+      if (kind === prepareProp) return prepareProp(element, k, v, isProp);
       val = v.renderProp({ element })(...v.deps.map(toVal));
-      binding = new Binding(element, k, isProp, undefined, v.deps, v.renderProp);
+      binding = new Binding(
+        element,
+        k,
+        isProp,
+        undefined,
+        v.deps,
+        v.renderProp
+      );
       subscribeAll(binding, v.deps);
     }
     writeProp(element, k, isProp, val, false);
@@ -847,20 +869,15 @@ export default function Bau(input) {
                   element[k] = v;
                   continue;
                 }
-                let kind = isState(v)
-                  ? 1
-                  : typeof v == "function" &&
-                    (!event || v.isDerived) &&
-                    isFunction(v)
-                  ? 2
-                  : v.renderProp;
+                let kind = getPropKind(v, event);
                 kind
                   ? bindProp(element, k, v, isProp, kind)
                   : isProp
                   ? (element[k] = v)
                   : element.setAttribute(k, attributeValue(v));
               }
-              hasLifecycle && a0.bauChildMutated &&
+              hasLifecycle &&
+                a0.bauChildMutated &&
                 observerChildNode(element, a0.bauChildMutated);
             }
             let start = hasProps ? 1 : 0;
@@ -938,7 +955,7 @@ export default function Bau(input) {
     });
   };
 
-  return {
+  let bau = {
     tags: tagsNS(),
     tagsNS,
     state: createState,
@@ -947,4 +964,17 @@ export default function Bau(input) {
     derive,
     stateSet,
   };
+  if (input?.templateFactory) {
+    const feature = input.templateFactory({
+      document,
+      isState,
+      subscribeChild,
+      getPropKind,
+      bindProp,
+      writeProp,
+    });
+    prepareProp = feature.prepareProp;
+    bau.template = feature.template;
+  }
+  return bau;
 }

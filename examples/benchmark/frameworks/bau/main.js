@@ -1,24 +1,24 @@
 import Bau from "@grucloud/bau";
+import templateFactory from "@grucloud/bau/template";
 import { buildData as buildRows } from "../common/data.js";
 
-const bau = Bau();
+const bau = Bau({ templateFactory });
 
-const { a, button, div, tr, td, table, tbody, h1, span } = bau.tags;
+const { tags, template } = bau;
+const { a, button, div, tr, td, table, tbody, h1, span } = tags;
 
 const buildData = (count) =>
   buildRows(count).map(({ id, label }) => ({ id, label: bau.state(label) }));
 
 const dataState = bau.state([]);
-const selectedId = bau.state(0);
+let currentSelection;
 
 const run = () => {
   dataState.val = buildData(1000);
-  selectedId.val = 0;
 };
 
 const runLots = () => {
   dataState.val = buildData(10000);
-  selectedId.val = 0;
 };
 
 const add = () => {
@@ -43,38 +43,53 @@ const swapRows = () => {
 
 const clear = () => {
   dataState.val = [];
-  selectedId.val = 0;
 };
 
 const remove = (id) => (event) => {
   event.preventDefault();
-  const idx = dataState.val.findIndex((d) => d.id === id);
-  if (idx > -1) {
-    dataState.val.splice(idx, 1);
-  }
+  const data = dataState.val;
+  const idx = data.findIndex((d) => d.id === id);
+  if (idx > -1) data.splice(idx, 1);
 };
 
-const select = (id) => (event) => {
+const select = (selected) => (event) => {
   event.preventDefault();
-  selectedId.val = id;
+  if (selected === currentSelection) return;
+  if (currentSelection) currentSelection.val = "";
+  currentSelection = selected;
+  selected.val = "danger";
 };
 
-const Row = ({ id, label }) => {
+const RowTemplate = template(({ text, prop }) => {
   // No href, as the other frameworks: a link with an href takes the focus
   // when clicked, painted again
   return tr(
-    { class: () => (selectedId.val === id ? "danger" : "") },
-    td({ class: "col-md-1" }, id),
-    td({ class: "col-md-4" }, a({ onclick: select(id) }, label)),
+    { class: prop(({ selected }) => selected) },
+    td(
+      { class: "col-md-1" },
+      text(({ id }) => id)
+    ),
+    td(
+      { class: "col-md-4" },
+      a(
+        { onclick: prop(({ selected }) => select(selected)) },
+        text(({ label }) => label)
+      )
+    ),
     td(
       { class: "col-md-1" },
       a(
-        { onclick: remove(id) },
+        { onclick: prop(({ id }) => remove(id)) },
         span({ class: "glyphicon glyphicon-remove", "aria-hidden": true })
       )
     ),
     td({ class: "col-md-6" })
   );
+});
+
+const Row = ({ id, label }) => {
+  const selected = bau.state("");
+  return RowTemplate({ id, label, selected });
 };
 
 const Button = ({ id, title, onclick }) =>

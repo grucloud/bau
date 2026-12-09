@@ -1,6 +1,6 @@
 import { describe, it, assert, vi, expect } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { mount, nextFrame } from "./helpers";
 
 describe("state object", () => {

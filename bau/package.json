@@ -6,12 +6,18 @@
   "module": "bau.js",
   "exports": {
     ".": "./bau.js",
-    "./bau.js": "./bau.js"
+    "./bau.js": "./bau.js",
+    "./template": {
+      "types": "./template.d.ts",
+      "default": "./template.js"
+    }
   },
   "license": "BSD",
   "files": [
     "bau.js",
-    "bau.d.ts"
+    "bau.d.ts",
+    "template.js",
+    "template.d.ts"
   ],
   "types": "bau.d.ts",
   "keywords": [
@@ -25,7 +31,6 @@
     "build": "vite build",
     "bundle-visualizer": "vite-bundle-visualizer",
     "test": "vitest run",
-    "test:perf": "node --test test/cpu.perf.js",
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {

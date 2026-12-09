@@ -1,6 +1,6 @@
 import { describe, it, assert } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 
 // The value of an array state behaves like the array. How a loop renders
 // each method is tested in loop-ops.test.js.

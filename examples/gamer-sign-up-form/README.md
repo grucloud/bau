@@ -54,7 +54,7 @@ The challenge asks for a behavior the browser's own validation (`:user-invalid`)
 
 So the form uses `novalidate`. A bau state holds each value and whether the field has been checked; the error messages, the check icons, the meter and the readout are derived from these states.
 
-The error messages read the values only once their field is checked (`checked.val ? fault() : undefined`). This needs `@grucloud/bau` with conditional dependencies: a reactive function is subscribed to the states it reads on every run, not only the first one (see `bau/test/conditional-deps.test.js`).
+The error messages read the values only once their field is checked (`checked.val ? fault() : undefined`). This needs `@grucloud/bau` with conditional dependencies: a reactive function is subscribed to the states it reads on every run, not only the first one (see `bau/test/browser/conditional-deps.test.js`).
 
 ### Accessibility
 

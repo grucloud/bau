@@ -1,6 +1,6 @@
 import { describe, it, assert } from "vitest";
 
-import Bau from "../bau";
+import Bau from "../../bau";
 import { cleanedUp, mount, nextFrame } from "./helpers";
 
 // An element created before it is in the document, then inserted by the
