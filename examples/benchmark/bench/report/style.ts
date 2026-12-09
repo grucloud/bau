@@ -26,6 +26,55 @@ export const STYLE = `
   .about p { margin: 0 0 10px; }
   a { color: var(--accent); }
   .versus { color: var(--c); font-weight: 700; }
+  .podiums { margin-bottom: 24px; }
+  .podiums h2 { margin-top: 0; }
+  .podium-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .podium-card {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+  }
+  .podium-card h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-size: 15px; font-weight: 650; }
+  .podium-category-icon { width: 36px; height: 36px; flex: none; color: var(--dim); }
+  .podium-detail { font-size: 12px; font-weight: normal; color: var(--dim); }
+  .podium-places {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .podium-places[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+  .podium-places[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .podium-places[data-count="3"] .podium-place { grid-row: 1; }
+  .podium-places[data-count="3"] .podium-place:nth-child(1) { grid-column: 2; }
+  .podium-places[data-count="3"] .podium-place:nth-child(2) { grid-column: 1; }
+  .podium-places[data-count="3"] .podium-place:nth-child(3) { grid-column: 3; }
+  .podium-place {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: center;
+    gap: 3px;
+    min-height: 78px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--c);
+    border-radius: 6px;
+    background: var(--bg);
+    text-align: center;
+  }
+  .podium-place:nth-child(1) { min-height: 106px; }
+  .podium-place:nth-child(2) { min-height: 92px; }
+  .podium-rank { color: var(--c); font-weight: 700; font-size: 18px; }
+  .podium-gap { color: var(--dim); font-size: 12px; }
+  @media (max-width: 700px) {
+    .podium-grid { grid-template-columns: minmax(0, 1fr); }
+  }
   /* Stays at the top of the page while scrolling */
   .banner {
     position: sticky;

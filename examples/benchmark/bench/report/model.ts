@@ -52,7 +52,7 @@ export type Measure = {
 
 export const toModel = (results: Results) => {
   const { meta, benchmarks } = results;
-  const { cells, ranked } = summarize(results);
+  const { cells, ranked, scores: cpuScores } = summarize(results);
   const memory = summarizeMemory(results);
   const size = summarizeSize(results);
   const startup = summarizeStartup(results);
@@ -76,6 +76,35 @@ export const toModel = (results: Results) => {
     color: colorOf[name],
     version,
   }));
+
+  const podiums = [
+    { key: "cpu", title: "CPU", worse: "slower", scores: cpuScores },
+    { key: "memory", title: "Memory", worse: "more memory", scores: memory.scores },
+    { key: "startup", title: "Startup time", worse: "slower", scores: startup.scores },
+    {
+      key: "size",
+      title: "Size",
+      detail: "Brotli-compressed JavaScript",
+      worse: "larger",
+      scores: Object.fromEntries(
+        frameworks.map(({ name }) => [name, size.cells[name]?.brotli?.value])
+      ),
+    },
+  ].map(({ key, title, detail, worse, scores }) => {
+    const ranked = frameworks
+      .filter(({ name }) => name !== "vanillajs")
+      .map((framework) => ({ framework, score: scores[framework.name] ?? NaN }))
+      .filter(({ score }) => Number.isFinite(score) && score > 0)
+      .sort((a, b) => a.score - b.score)
+      .slice(0, 3);
+    const winner = ranked[0]?.score ?? 1;
+    const places = ranked.map(({ framework, score }) => ({
+      framework,
+      gap: (score / winner - 1) * 100,
+      tied: score < winner * 1.02,
+    }));
+    return { key, title, detail, worse, places };
+  });
 
   const valuesOf = (
     valueCells: Record<string, Record<string, ValueCell>>,
@@ -223,6 +252,7 @@ export const toModel = (results: Results) => {
     heading: `${referenceFramework.title} Benchmark`,
     reference: referenceFramework.name,
     frameworks,
+    podiums,
     tables,
     measures,
     values,
