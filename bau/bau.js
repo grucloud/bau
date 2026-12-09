@@ -455,10 +455,10 @@ export default function Bau(input) {
         ? element.moveBefore(el, next)
         : element.insertBefore(el, next);
     let appendItems = (items, offset) => {
-      let frag = document.createDocumentFragment();
+      let nodes = new Array(items.length);
       for (let i = 0; i < items.length; i++)
-        frag.appendChild(renderDomItem(items[i], offset + i));
-      element.appendChild(frag);
+        nodes[i] = renderDomItem(items[i], offset + i);
+      for (let node of nodes) element.insertBefore(node, null);
     };
     switch (method) {
       case "assign": {
