@@ -1,14 +1,16 @@
 import banner from "./banner.ts";
+import podium from "./podium.ts";
 import summary from "./summary.ts";
 import measures from "./measures.ts";
 import type { Model } from "./model.ts";
 
-// The page: the title, the purpose, "Compared to", the summary, the tables,
-// then how it is measured and the run
+// The page: the title, the purpose, the podium, the comparison tables,
+// then how it is measured and the run.
 export default function page(context) {
   const { bau } = context;
   const { main, h1, div, p, a, b, span, footer } = bau.tags;
   const Banner = banner(context);
+  const Podium = podium(context);
   const Summary = summary(context);
   const Measures = measures(context);
 
@@ -72,6 +74,7 @@ export default function page(context) {
           "."
         )
       ),
+      Podium(model),
       Banner(model),
       Summary(model),
       Measures(model),
