@@ -1,7 +1,7 @@
 {
   "name": "@grucloud/bau-query",
   "description": "Async queries and mutations for Bau.js",
-  "version": "0.316.0",
+  "version": "0.317.0",
   "type": "module",
   "module": "./bau-query.js",
   "exports": {
@@ -30,7 +30,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.316.0"
+    "@grucloud/bau": "^0.317.0"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",

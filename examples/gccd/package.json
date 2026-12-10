@@ -1,7 +1,7 @@
 {
   "name": "gcmp",
   "private": true,
-  "version": "0.316.0",
+  "version": "0.317.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -24,10 +24,10 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.316.0",
-    "@grucloud/bau-query": "^0.316.0",
-    "@grucloud/bau-router": "^0.316.0",
-    "@grucloud/bau-ui": "^0.316.0",
+    "@grucloud/bau": "^0.317.0",
+    "@grucloud/bau-query": "^0.317.0",
+    "@grucloud/bau-router": "^0.317.0",
+    "@grucloud/bau-ui": "^0.317.0",
     "date-fns": "2.30.0",
     "jose": "4.15.2",
     "rubico": "2.3.1"

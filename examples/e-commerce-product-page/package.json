@@ -2,7 +2,7 @@
   "name": "frontendmentor-e-commerce-product-page",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/e-commerce-product-page/",
   "private": true,
-  "version": "0.316.0",
+  "version": "0.317.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,10 +19,10 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.316.0",
-    "@grucloud/bau-css": "^0.316.0",
-    "@grucloud/bau-router": "^0.316.0",
-    "@grucloud/bau-ui": "^0.316.0",
+    "@grucloud/bau": "^0.317.0",
+    "@grucloud/bau-css": "^0.317.0",
+    "@grucloud/bau-router": "^0.317.0",
+    "@grucloud/bau-ui": "^0.317.0",
     "bignumber.js": "9.1.2"
   }
 }
