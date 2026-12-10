@@ -1,4 +1,4 @@
-import{a as e,d as t,i as n,n as r,o as i,t as a}from"./index-CK5RzokD.js";import{t as o}from"./empty-Cbnyj7vM.js";function s(s){let{bau:c,css:l,config:u,stores:d}=s,{data:f}=d,{div:p,p:m,a:h,span:g,section:_,h1:v,h2:y,header:b,ul:x}=c.tags,S=o(s),{listClass:C}=a(s),{ItemRow:w}=r(s);return function(){let r=f.prefs.lastVisit,a=r??Date.now()-864e5,o=r?`since your last visit, ${i(a)} (${n(a)})`:`in the last 24 hours`,s=l`
+import{a as e,d as t,i as n,n as r,o as i,t as a}from"./index-JAimoq4p.js";import{t as o}from"./empty-D9XysBZ8.js";function s(s){let{bau:c,css:l,config:u,stores:d}=s,{data:f}=d,{div:p,p:m,a:h,span:g,section:_,h1:v,h2:y,header:b,ul:x}=c.tags,S=o(s),{listClass:C}=a(s),{ItemRow:w}=r(s);return function(){let r=f.prefs.lastVisit,a=r??Date.now()-864e5,o=r?`since your last visit, ${i(a)} (${n(a)})`:`in the last 24 hours`,s=l`
       .digest-header {
         padding: var(--space-5) var(--space-6) var(--space-4);
         border-bottom: 1px solid var(--color-border-subtle);

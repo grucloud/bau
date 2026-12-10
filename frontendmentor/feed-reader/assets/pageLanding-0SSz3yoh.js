@@ -1,4 +1,4 @@
-import{r as e}from"./index-CK5RzokD.js";function t(t){let{bau:n,css:r,config:i}=t,a=e(t),{div:o,header:s,main:c,footer:l,section:u,h1:d,h2:f,h3:p,p:m,a:h,span:g,ul:_,li:v}=n.tags,y=r`
+import{r as e}from"./index-JAimoq4p.js";function t(t){let{bau:n,css:r,config:i}=t,a=e(t),{div:o,header:s,main:c,footer:l,section:u,h1:d,h2:f,h3:p,p:m,a:h,span:g,ul:_,li:v}=n.tags,y=r`
     min-height: 100vh;
     display: flex;
     flex-direction: column;
