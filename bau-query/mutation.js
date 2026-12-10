@@ -74,6 +74,7 @@ export default function createMutation({ bau }) {
       }
     };
 
+    // Resolves to { data } or { error }; never rejects.
     const run = async (input) => {
       const id = ++latest;
       clearResult();
@@ -111,8 +112,7 @@ export default function createMutation({ bau }) {
         }
       }
 
-      if (!succeeded) throw failure;
-      return result;
+      return succeeded ? { data: result } : { error: failure };
     };
 
     return {

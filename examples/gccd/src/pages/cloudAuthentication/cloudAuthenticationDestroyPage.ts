@@ -28,12 +28,13 @@ export default function (context: Context) {
 
     const onsubmit = async (event: any) => {
       event.preventDefault();
-      await deleteCloudAuthentication.run({
+      const { error } = await deleteCloudAuthentication.run({
         org_id,
         project_id,
         workspace_id,
         cloud_authentication_id,
       });
+      if (error) return;
       router.navigate(
         `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
       );

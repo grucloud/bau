@@ -24,7 +24,8 @@ export default function (context: Context) {
 
   const onsubmit = async (event: any) => {
     event.preventDefault();
-    await deleteAccount.run();
+    const { error } = await deleteAccount.run();
+    if (error) return;
     window.document.dispatchEvent(
       new CustomEvent("alert.add", {
         detail: {

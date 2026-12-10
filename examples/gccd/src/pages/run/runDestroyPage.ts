@@ -28,7 +28,13 @@ export default function (context: Context) {
 
     const onsubmit = async (event: any) => {
       event.preventDefault();
-      await deleteRun.run({ org_id, project_id, workspace_id, run_id });
+      const { error } = await deleteRun.run({
+        org_id,
+        project_id,
+        workspace_id,
+        run_id,
+      });
+      if (error) return;
       router.navigate(
         `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`
       );

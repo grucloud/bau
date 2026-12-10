@@ -23,7 +23,8 @@ export default function (context: Context) {
 
     const onsubmit = async (event: any) => {
       event.preventDefault();
-      await deleteOrg.run({ org_id });
+      const { error } = await deleteOrg.run({ org_id });
+      if (error) return;
       router.navigate(`/`);
     };
 

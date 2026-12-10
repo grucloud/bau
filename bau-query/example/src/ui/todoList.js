@@ -2,11 +2,8 @@ export default function todoList({ bau, stores }) {
   const { main, h1, button, p, ul, li } = bau.tags;
   const { run, isPending, error, data, completed } = stores.todo.todos;
 
-  const loadTodos = () => {
-    void run().catch(() => {
-      // The view displays the query's error state.
-    });
-  };
+  // A failure is in the query's error state, displayed by the view
+  const loadTodos = () => run();
 
   return function TodoList() {
     return main(

@@ -43,8 +43,11 @@ export default (context: Context) => {
       const form = event.target.closest("form");
       const { username, password } = form.elements;
       if (username.value && password.value) {
-        await authenticatedUserQuery.run({ password: password.value });
-        onAuthenticated();
+        // No data on a failure (the alert shows the error) or when superseded
+        const { data: user } = await authenticatedUserQuery.run({
+          password: password.value,
+        });
+        if (user) onAuthenticated();
       }
     };
 

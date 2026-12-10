@@ -49,7 +49,7 @@ export default function (context: Context) {
     const onsubmit = async (event: any) => {
       event.preventDefault();
       const { reason, kind } = event.target.elements;
-      const { run_id, container_id } = await createRun.run({
+      const { data, error } = await createRun.run({
         org_id,
         project_id,
         workspace_id,
@@ -59,6 +59,8 @@ export default function (context: Context) {
           engine: config.engine,
         },
       });
+      if (error) return;
+      const { run_id, container_id } = data;
       console.log("run_id", run_id, "container_id", container_id);
       const search = new URLSearchParams(window.location.search);
       search.set("modal", "run-dialog");

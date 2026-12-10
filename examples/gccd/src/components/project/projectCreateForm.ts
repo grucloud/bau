@@ -27,10 +27,9 @@ export default function (context: Context) {
       const payload = Object.fromEntries(
         new FormData(event.target.closest("form"))
       );
-      try {
-        await createProject.run({ org_id, data: payload });
-        onSubmitted({ ...payload, org_id });
-      } catch (error) {}
+      const { error } = await createProject.run({ org_id, data: payload });
+      if (error) return;
+      onSubmitted({ ...payload, org_id });
     };
 
   return function ProjectCreateForm({

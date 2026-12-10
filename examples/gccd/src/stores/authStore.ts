@@ -44,9 +44,8 @@ export default function (context: Context) {
   };
 
   const logout = () => {
-    void logoutMutation.run().catch(() => {
-      // The REST client reports the error. Sign out locally in either case.
-    });
+    // The REST client reports an error: sign out locally in either case
+    logoutMutation.run();
     reset();
   };
 
