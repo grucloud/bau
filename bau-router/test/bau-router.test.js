@@ -4,7 +4,7 @@ import Bau from "@grucloud/bau";
 import BauRouter, { isRouterLink } from "../bau-router";
 
 // A page: its title, and a component showing it
-const page = (title) => ({ title, component: () => document.createTextNode(title) });
+const page = (title) => ({ title: () => title, component: () => document.createTextNode(title) });
 
 // One router for the file: it listens to the clicks on the document
 const resolved = [];
@@ -15,7 +15,7 @@ const router = BauRouter({
   container,
   routes: () => {
     // Added in routes(): hears the first page
-    context.router.on("show", ({ route }) => resolved.push(route.title));
+    context.router.on("show", ({ route }) => resolved.push(route.title()));
     return [
       { path: "", action: () => page("home") },
       { path: "about", action: () => page("about") },
@@ -33,7 +33,7 @@ const router = BauRouter({
     ];
   },
 });
-const titleOf = (pathname) => router.resolve({ pathname }).title;
+const titleOf = (pathname) => router.resolve({ pathname }).title();
 
 const link = (attributes) => {
   const anchor = document.createElement("a");

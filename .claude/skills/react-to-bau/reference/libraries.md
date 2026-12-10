@@ -256,8 +256,9 @@ import { createContext } from "@grucloud/bau-ui/context";
 import messages from "./messages.js"; // { en: { hello: "Hello" }, fr: { hello: "Bonjour" } }
 
 const context = createContext({ config: {} });
+const { bau } = context;
 // A state of the context's bau, the one the components render with
-context.lang = context.bau.state("en");
+context.lang = bau.state("en");
 // Reads lang: a reactive function calling tr follows the language
 context.tr = (key) => messages[context.lang.val][key] ?? key;
 ```
@@ -392,8 +393,8 @@ Not needed: read the fields from the form on submit, validate with the browser's
 Helmet lets any component declare the `<title>` and `<meta>` of the page, the deepest winning,
 and collects them for the server render. React 19 hoists `<title>` and `<meta>` by itself.
 
-In bau, the head follows the page: the route action returns `title` and `description` with the
-component, and one `show` listener of the router writes them in `<head>`. See
+In bau, the head follows the page: the route action returns `title` and `meta`, functions, with
+the component, and the router writes them in `<head>`, following the states they read. See
 [Title and meta](../../bau/reference/routing.md#title-and-meta).
 
 ```jsx
@@ -407,8 +408,8 @@ component, and one `show` listener of the router writes them in `<head>`. See
 ```js
 // Bau: the route
 action: ({ match }) => ({
-  title: "User",
-  description: "The profile of a user",
+  title: () => "User · My App",
+  meta: () => ({ description: "The profile of a user" }),
   component: () => PageUser(match.groups),
 }),
 ```

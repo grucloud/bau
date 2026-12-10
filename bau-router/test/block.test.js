@@ -6,7 +6,7 @@ import BauRouter from "../bau-router";
 // The pages created, by title
 const created = [];
 const page = (title) => ({
-  title,
+  title: () => title,
   component: () => {
     created.push(title);
     return document.createTextNode(title);

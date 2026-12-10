@@ -50,11 +50,11 @@ const createRoutes = (context) => [
     children: [
       {
         path: "",
-        action: () => ({ title: "MyDefaultPage", component: MyDefaultPage(context) }),
+        action: () => ({ title: () => "MyDefaultPage", component: MyDefaultPage(context) }),
       },
       {
         path: "page2",
-        action: () => ({ title: "MyPage2", component: MyPage2(context) }),
+        action: () => ({ title: () => "MyPage2", component: MyPage2(context) }),
       },
       // The page when no route is found: any other path
       { path: ".*", action: () => pageNotFound(context) },
@@ -65,7 +65,7 @@ const createRoutes = (context) => [
 const pageNotFound = ({ bau, t }) => {
   const { h1, div } = bau.tags;
   return {
-    title: t("Page Not Found"),
+    title: () => t("Page Not Found"),
     component: () => div(h1(t("Page Not Found"))),
   };
 };

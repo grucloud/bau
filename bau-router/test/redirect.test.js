@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import Bau from "@grucloud/bau";
 import BauRouter from "../bau-router";
 
-const page = (title) => ({ title, component: () => document.createTextNode(title) });
+const page = (title) => ({ title: () => title, component: () => document.createTextNode(title) });
 const layout = ({ outlet }) => {
   const section = document.createElement("section");
   section.append(outlet.val);

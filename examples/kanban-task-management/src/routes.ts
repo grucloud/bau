@@ -20,7 +20,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
         {
           path: "",
           action: () => ({
-            title: boardStore.boards.val[0]?.name ?? "Kanban",
+            title: () => `${boardStore.boards.val[0]?.name ?? "Kanban"} · Kanban`,
             component: () => Lazy({ getModule: () => import("./ui/pageBoard") }),
           }),
         },
@@ -32,7 +32,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
               action: ({ match }: Match) => {
                 const boardId = decodeURIComponent(match.groups!.boardId);
                 return {
-                  title: boardStore.getBoard(boardId)?.name ?? "Board not found",
+                  title: () => `${boardStore.getBoard(boardId)?.name ?? "Board not found"} · Kanban`,
                   component: () => Lazy({ getModule: () => import("./ui/pageBoard"), props: { boardId } }),
                 };
               },
@@ -43,7 +43,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
           // Any other path
           path: ".*",
           action: () => ({
-            title: "Page not found",
+            title: () => "Page not found · Kanban",
             component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
           }),
         },

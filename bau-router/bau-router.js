@@ -62,7 +62,7 @@ export const isRouterLink = (event, anchor) => {
 // routes can take context.router.
 export default function Router({ context, base = "", container, routes }) {
   const { bau, window } = context;
-  const { history } = window;
+  const { document, history } = window;
   let pages;
 
   // The page of a path: the chain of its routes, and the match of its regex;
@@ -129,6 +129,45 @@ export default function Router({ context, base = "", container, routes }) {
     return { result, depth, child, created };
   };
 
+  // The title of the page shown, a function: the document's title follows
+  // the states it reads, a name loaded after the page shows
+  const pageTitle = bau.state();
+  bau.derive(() => {
+    const title = pageTitle.val?.();
+    if (title) document.title = title;
+  });
+
+  // The <meta name> tags of the page shown, a function giving { name:
+  // content }: the tags follow the states it reads. A name the page does not
+  // give, or gives undefined, gets back its tag of the html, or none.
+  const pageMeta = bau.state();
+  // The content of each name in the html, null for none: kept from the first
+  // page setting it
+  const metaOfHtml = new Map();
+  const metaTag = (name) => {
+    for (const tag of document.head.querySelectorAll("meta[name]"))
+      if (tag.name == name) return tag;
+  };
+  // The tag of name with this content, created when missing; null: none
+  const writeTag = (name, content) => {
+    let tag = metaTag(name);
+    if (content == null) return tag?.remove();
+    if (!tag) {
+      tag = document.createElement("meta");
+      tag.name = name;
+      document.head.append(tag);
+    }
+    tag.content = content;
+  };
+  const writeMeta = (meta = {}) => {
+    for (const name in meta)
+      if (meta[name] != null && !metaOfHtml.has(name))
+        metaOfHtml.set(name, metaTag(name)?.content ?? null);
+    for (const [name, content] of metaOfHtml)
+      writeTag(name, meta[name] ?? content);
+  };
+  bau.derive(() => writeMeta(pageMeta.val?.()));
+
   // The location of the page shown
   let from;
   // A listener navigating shows the newer page: this one stops
@@ -155,7 +194,11 @@ export default function Router({ context, base = "", container, routes }) {
     if (depth) levels[depth - 1].outlet.val = child;
     else container.replaceChildren(child);
     levels = [...levels.slice(0, depth), ...created];
-    if (result.title) window.document.title = result.title;
+    pageTitle.val = result.title;
+    const title = result.title?.();
+    if (title) document.title = title;
+    pageMeta.val = result.meta;
+    writeMeta(result.meta?.());
     const input = { from, to, route: result };
     from = to;
     for (const listener of listeners.show) {
@@ -321,7 +364,7 @@ export default function Router({ context, base = "", container, routes }) {
     });
   });
 
-  window.document.addEventListener("click", (event) => {
+  document.addEventListener("click", (event) => {
     const anchor = event.target.closest?.("a");
     // A link out of the base: another app of the origin
     if (!anchor || !isRouterLink(event, anchor) || !inBase(anchor.pathname)) return;
@@ -341,8 +384,8 @@ export default function Router({ context, base = "", container, routes }) {
       route.preload();
     }
   };
-  window.document.addEventListener("pointerover", preload);
-  window.document.addEventListener("focusin", preload);
+  document.addEventListener("pointerover", preload);
+  document.addEventListener("focusin", preload);
 
   const router = {
     // The result of the action of a path: { title, component }

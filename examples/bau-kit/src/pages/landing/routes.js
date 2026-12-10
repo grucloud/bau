@@ -11,7 +11,7 @@ export const createRoutes = ({ context, LayoutDefault }) => [
       {
         path: "",
         action: () => ({
-          title: "Home",
+          title: () => "Home",
           component: main(context),
         }),
       },

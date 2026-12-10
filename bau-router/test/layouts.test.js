@@ -13,7 +13,7 @@ const layout = (name) => ({ outlet }) => {
   created.push(name);
   return section({ class: name }, aside(name), () => outlet.val);
 };
-const page = (title) => ({ title, component: () => h1(title) });
+const page = (title) => ({ title: () => title, component: () => h1(title) });
 
 // The app layout around the pages but the landing; the settings layout
 // around the settings pages

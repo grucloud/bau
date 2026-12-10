@@ -30,7 +30,7 @@ export const createRoutes = ({
             }
             return {
               routerContext,
-              title: "Countries",
+              title: () => "Countries - Rest Countries",
               component: () => RestCountries(),
             };
           },
@@ -45,7 +45,7 @@ export const createRoutes = ({
             const name = decodeURIComponent(groups.country);
             store.getByName.run({ name }).catch(() => {}); // The error is displayed from the query's error state
             return {
-              title: name,
+              title: () => `${name} - Rest Countries`,
               component: () => Country(groups),
             };
           },

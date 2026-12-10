@@ -6,8 +6,13 @@ declare module "@grucloud/bau-router" {
 
   // The page of a route
   export type RouteResult = {
-    // The title of the document
-    title?: string;
+    // The title of the document, a function: the title follows the states it
+    // reads, () => `${getUser.data.val?.name ?? "User"} · My App`
+    title?: () => string;
+    // The <meta name> tags of the page, a function: the tags follow the states
+    // it reads, () => ({ description: "The profile of a user", robots: "noindex" }).
+    // A name not given, or undefined, gets back its tag of the html, or none.
+    meta?: () => Record<string, string | undefined>;
     // The element of the page
     component: () => HTMLElement;
   };

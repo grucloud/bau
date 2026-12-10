@@ -5,7 +5,7 @@ import BauRouter from "../bau-router";
 
 const bau = Bau();
 const { div, h1 } = bau.tags;
-const page = (title) => ({ title, component: () => h1(title) });
+const page = (title) => ({ title: () => title, component: () => h1(title) });
 
 // What happened, in order: the event, the paths, the page in the container
 const events = [];
@@ -21,7 +21,7 @@ const router = BauRouter({
   routes: () => {
     // In routes(), the router is in the context: the first page is heard
     context.router.on("show", ({ from, to, route }) =>
-      events.push(["show", pathOf(from), pathOf(to), route.title, shown()])
+      events.push(["show", pathOf(from), pathOf(to), route.title(), shown()])
     );
     return [
       { path: "", action: () => page("home") },

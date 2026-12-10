@@ -31,7 +31,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
       // The landing page, without the layout of the app
       path: "",
       action: () => ({
-        title: "Your front page for tech content",
+        title: () => "Your front page for tech content · Frontpage",
         component: () => Lazy({ getModule: () => import("./ui/pageLanding") }),
       }),
     },
@@ -43,28 +43,28 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
         {
           path: "all",
           action: () => ({
-            title: "All items",
+            title: () => "All items · Frontpage",
             component: () => Lazy({ getModule: () => import("./ui/pageAllItems") }),
           }),
         },
         {
           path: "digest",
           action: () => ({
-            title: "Digest",
+            title: () => "Digest · Frontpage",
             component: () => Lazy({ getModule: () => import("./ui/pageDigest") }),
           }),
         },
         {
           path: "saved",
           action: () => ({
-            title: "Saved",
+            title: () => "Saved · Frontpage",
             component: () => Lazy({ getModule: () => import("./ui/pageSaved") }),
           }),
         },
         {
           path: "feeds",
           action: () => ({
-            title: "Feeds",
+            title: () => "Feeds · Frontpage",
             component: () => Lazy({ getModule: () => import("./ui/pageManage") }),
           }),
         },
@@ -72,7 +72,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
           // The feeds without a category
           path: "category",
           action: () => ({
-            title: "Uncategorized",
+            title: () => "Uncategorized · Frontpage",
             component: () => Lazy({ getModule: () => import("./ui/pageCategory") }),
           }),
           children: [
@@ -81,7 +81,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
               action: ({ match }: Match) => {
                 const props = decode(match.groups);
                 return {
-                  title: props.category,
+                  title: () => `${props.category} · Frontpage`,
                   component: () => Lazy({ getModule: () => import("./ui/pageCategory"), props }),
                 };
               },
@@ -97,7 +97,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
                 const props = decode(match.groups);
                 const feed = data.getFeed(props.feedId);
                 return {
-                  title: feed ? feedTitle(feed) : "Feed",
+                  title: () => `${feed ? feedTitle(feed) : "Feed"} · Frontpage`,
                   component: () => Lazy({ getModule: () => import("./ui/pageFeedView"), props }),
                 };
               },
@@ -112,7 +112,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
               action: ({ match }: Match) => {
                 const props = decode(match.groups);
                 return {
-                  title: data.findItem(props.itemId)?.title ?? "Article",
+                  title: () => `${data.findItem(props.itemId)?.title ?? "Article"} · Frontpage`,
                   component: () => Lazy({ getModule: () => import("./ui/pageReader"), props }),
                 };
               },
@@ -122,7 +122,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
         {
           path: "search",
           action: () => ({
-            title: "Search",
+            title: () => "Search · Frontpage",
             component: () => Lazy({ getModule: () => import("./ui/pageSearch") }),
           }),
           children: [
@@ -131,7 +131,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
               action: ({ match }: Match) => {
                 const props = decode(match.groups);
                 return {
-                  title: `Search: ${props.query}`,
+                  title: () => `Search: ${props.query} · Frontpage`,
                   component: () => Lazy({ getModule: () => import("./ui/pageSearch"), props }),
                 };
               },
@@ -142,7 +142,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
           // Any other path
           path: ".*",
           action: () => ({
-            title: "Not found",
+            title: () => "Not found · Frontpage",
             component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
           }),
         },
