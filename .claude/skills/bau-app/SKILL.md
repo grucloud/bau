@@ -14,8 +14,8 @@ The reference apps are in the grucloud/bau monorepo: `examples/feed-reader` and 
 - **Minimal code, no extra layers.** No wrapper, registry or module that only passes things through. Import what you need, straight from where it lives.
 - **No speculative options.** Add a parameter or an options argument only when a caller needs it.
 - **The context is the one object passed around.** Every component factory takes it and destructures what it needs.
-- **States go in stores only when several components share them.** A state used by one component is created in its factory function. If several instances need one state, create the factory once and share it.
-- **Keep asynchronous requests outside component renders.** Use a store or a [query from `@grucloud/bau-query`](../../../doc/data-fetching.md), trigger initial loads from app initialization or a route action, and let event handlers call actions.
+- **States go in stores only when several components share them.** A state used by one component is created in its factory function. If several instances need one state, create the factory once and share it. Requests are the exception: they live in the store of their REST resource, even when one page uses them.
+- **Requests live in stores, one store per REST resource.** Each request is a [query or a mutation from `@grucloud/bau-query`](../../../doc/data-fetching.md) in its resource's store; no component calls `fetch` or `BauQuery`. Start the initial loads from a route action and the later ones from event handlers, with `run()`, never from a render. See [Stores](#stores).
 - **Stores hold states, the context holds the rest.** A function or an object that acts for the whole app, like `refresher` (fetch the feeds) or the router (`context.router.navigate(path)`), is not state: put it on the context, not in `stores`. A store keeps the functions that change its own states, like `addBoard` in the board store.
 - **No element variables, no DOM manipulation** (see below). Render from states; let the browser keep the state it already has.
 - **One top-level component per file.** Its factory usually returns the component function, which returns an element. When the page must drive the component (scroll it, open it, show a toast), the factory returns an object with the view and its control: `const { VirtualList, scrollToIndex, isAtEnd } = virtualList(context)`, or only the control, like a toaster returning `{ showToast, hideToast }`. Small helpers used only by that component can stay in the same file.
@@ -213,32 +213,75 @@ export type ListStore = ReturnType<typeof listStore>;
 
 The current path is not a store: it is `context.router.location`.
 
-Before adding a store, grep who uses it: if only one component reads and writes it, make it local instead. A domain store (the app data with its persistence and the functions that change it) is fine in `stores/` too.
+Before adding a store of states, grep who uses it: if only one component reads and writes it, make it local instead. A domain store (the app data with its persistence and the functions that change it) is fine in `stores/` too.
 
-Prefer one store per REST resource: `/api/places` in `placeStore`, `/api/properties` in `propertyStore`, not both in a `catalogStore`. The store holds the queries and mutations of its resource and the functions that run them, `loadPlaces`; pages and routes take them from `context.stores.place`. A page that shows two resources reads both stores.
+### A store per REST resource
+
+Every request lives in the store of its REST resource: `/api/places` in `placeStore`, `/api/properties` in `propertyStore`, `/api/availability` in `availabilityStore`, not several resources in a `catalogStore`. The store is in `stores/` even when one page uses it.
+
+- **One query or mutation per operation, named after it**: `getAllPlaces`, `getPlace`, `getAvailability`, `createPlace`. The store returns them as they are, `{ getAllPlaces }`: no `loadPlaces` wrapper, no cache or "load once" helper around `run()`.
+- **The query function does the whole request**: the url, the `signal`, the status check, the parsing, and the error messages. A failure rejects with the message the page shows.
+- **Values known when it runs are its arguments**: `getAvailability.run({ place, from, to, persons })`, received after the query context, `queryFn: ({ signal }, { place, from, to })`. A new run aborts the pending one.
+- **Callers take the query from the context and run it**: `const { getAllPlaces } = context.stores.place`. The query keeps the error in its state for the page to show, so the call site only silences the rejection: `getAllPlaces.run().catch(() => {})`.
+- **The page reads its states in a reactive function**: `isPending`, `error`, `data`, `completed`, each through `.val`; "Try again" calls `run()` again.
+- **Each entry creates the stores its pages use**: `context.stores = { place: placeStore(context) }`, before `BauRouter`. A page showing two resources reads both stores.
 
 ```js
 // src/stores/placeStore.js
 import BauQuery from "@grucloud/bau-query";
 
 export default function placeStore(context) {
+  const { window } = context;
   const { query } = BauQuery(context);
-  const places = query({
+  const getAllPlaces = query({
     queryKey: ["places"],
     queryFn: async ({ signal }) => {
-      const response = await context.window.fetch("/api/places", { signal });
+      const response = await window.fetch("/api/places", { signal });
       if (!response.ok) throw new Error(`Could not load places (${response.status})`);
       return response.json();
     },
     initialData: [],
   });
-  // The query keeps the error in its state for the view to show
-  const loadPlaces = () => {
-    places.run().catch(() => {});
-  };
-  return { places, loadPlaces };
+  return { getAllPlaces };
 }
 ```
+
+```js
+// src/ui/landingPlaces.js
+export default function landingPlaces({ bau, stores }) {
+  const { button, li, p, ul } = bau.tags;
+  const { data, error, completed, run } = stores.place.getAllPlaces;
+  const retry = () => run().catch(() => {});
+
+  return function LandingPlaces() {
+    return () => {
+      if (error.val) return p({ role: "status" }, "We couldn’t load the places. ", button({ type: "button", onclick: retry }, "Try again"));
+      if (!completed.val) return p({ role: "status" }, "Loading places…");
+      return ul(data.val.map(({ name }) => li(name)));
+    };
+  };
+}
+```
+
+A route whose action needs the data, to find the page's item or its title, waits for it in its `redirect`, which the router awaits before the action:
+
+```js
+{
+  path: "places/(?<slug>[^/]+)/?",
+  redirect: async () => {
+    await getAllPlaces.run().catch(() => {});
+  },
+  action: ({ match }) => {
+    if (getAllPlaces.error.val) return { title: "Error", component: PageError };
+    const place = getAllPlaces.data.val.find(({ slug }) => slug === match.groups.slug);
+    return place
+      ? { title: place.name, component: pagePlace(context, place) }
+      : { title: "Page not found", component: PageNotFound };
+  },
+},
+```
+
+The action handles the failure with an error page: a redirect that rejects fails the navigation, and on the first page there is no layout yet to show it.
 
 ## main.ts
 
@@ -364,7 +407,7 @@ and cast once: `createContext({ config }) as AppContext`.
 ## Checklist before finishing
 
 1. `tsc --noEmit -p .` passes.
-2. Every state in `stores/` is used by at least two modules (grep for it).
+2. Every state in `stores/` is used by at least two modules (grep for it); queries and mutations live in the store of their REST resource, and no file outside `stores/` calls `fetch` or `BauQuery`.
 3. No re-export layers, no unused files or options left behind; README updated if it lists files or the context.
 4. No component keeps its own element in a variable to use it in handlers, and no DOM manipulation: grep for `querySelector`, `append(`, `.remove()`, `insertBefore`, `classList`, `setAttribute`.
 5. One top-level component per file; its factory returns the component function, or, when the page drives it, an object with the view and its control (`{ VirtualList, scrollToIndex, isAtEnd }`, `{ showToast }`), never methods attached to the element; components take one props object; dialogs are suffixed `Dialog` and opened with `showModal()`, their content driven by a state.
