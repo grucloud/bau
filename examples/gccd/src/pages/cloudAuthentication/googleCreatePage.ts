@@ -36,7 +36,7 @@ export default function (context: Context) {
     const onsubmit = async (event: any) => {
       event.preventDefault();
 
-      await createCloudAuthentication.run({
+      const { error } = await createCloudAuthentication.run({
         org_id,
         project_id,
         workspace_id,
@@ -48,6 +48,8 @@ export default function (context: Context) {
           },
         },
       });
+
+      if (error) return;
       onSubmitted({ org_id, project_id, workspace_id });
     };
 

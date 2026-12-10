@@ -177,10 +177,8 @@ export default function todosStore(context) {
     },
     initialData: [],
   });
-  const load = () =>
-    todoList.run().catch(() => {
-      // The view displays the read error.
-    });
+  // A failure is in the query's error state, for the view to display
+  const load = () => todoList.run();
   const add = mutation({
     mutationKey: ["todos", "create"],
     mutationFn: async (title) => {
@@ -205,11 +203,8 @@ export default function todos({ bau, stores }) {
   const { todoList, add } = stores.todos;
   const { data, error, isPending } = todoList;
   const { error: addError, isPending: adding, run: addTodo } = add;
-  const onAdd = () => {
-    void addTodo("New").catch(() => {
-      // The view displays the write error.
-    });
-  };
+  // The view displays the write error
+  const onAdd = () => addTodo("New");
   return function Todos() {
     return div(
       () =>

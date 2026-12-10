@@ -26,7 +26,7 @@ export const createRoutes = ({
           path: "",
           action: (routerContext: any) => {
             if (store.getAll.data.val.length == 0) {
-              store.getAll.run().catch(() => {}); // The error is displayed from the query's error state
+              store.getAll.run(); // The error is displayed from the query's error state
             }
             return {
               routerContext,
@@ -43,7 +43,7 @@ export const createRoutes = ({
 
             // "United%20States%20of%20America" in the url
             const name = decodeURIComponent(groups.country);
-            store.getByName.run({ name }).catch(() => {}); // The error is displayed from the query's error state
+            store.getByName.run({ name }); // The error is displayed from the query's error state
             return {
               title: name,
               component: () => Country(groups),

@@ -100,7 +100,7 @@ export default function (context: Context) {
       const formEl = event.target.closest("form");
       const ids = pluck("id")([...getAllChecked(event)]);
 
-      const { run_id, container_id } = await createRun.run({
+      const { data: created, error } = await createRun.run({
         org_id,
         project_id,
         workspace_id,
@@ -114,6 +114,10 @@ export default function (context: Context) {
           ])(),
         },
       });
+
+      if (error) return;
+
+      const { run_id, container_id } = created;
       const search = new URLSearchParams(window.location.search);
       search.set("run_id", run_id);
       if (container_id) {

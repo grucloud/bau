@@ -47,7 +47,7 @@ export default function (context: Context) {
     });
     const onsubmit = async (event: any) => {
       event.preventDefault();
-      await patchCloudAuthentication.run({
+      const { error } = await patchCloudAuthentication.run({
         org_id,
         project_id,
         workspace_id,
@@ -60,6 +60,7 @@ export default function (context: Context) {
           },
         },
       });
+      if (error) return;
 
       router.navigate(
         `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}`

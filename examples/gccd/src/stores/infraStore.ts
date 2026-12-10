@@ -36,7 +36,7 @@ export default function (context: Context) {
 
   const infraStore = {
     getAll: async () => {
-      const response: any = await getAllQuery.run();
+      const { data: response } = await getAllQuery.run();
       return response;
       // if (!response.length) {
       //   window.history.pushState("", "", "/infra/create");

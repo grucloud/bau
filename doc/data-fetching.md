@@ -66,16 +66,17 @@ const context = createContext({ config: {} });
 context.stores = { todo: todoStore(context) };
 
 const TodoList = todoList(context);
-void context.stores.todo.todos.run().catch(() => {
-  // The query recorded the error. TodoList displays it.
-});
+context.stores.todo.todos.run(); // A failure is in the query's error state: TodoList displays it
 document.getElementById("app").replaceChildren(TodoList());
 ```
 
 - Read `data`, `isPending`, `error`, and `completed` through `.val`. On failure,
-  `error.val` holds the message and `run()` rejects. Await or catch it at the call site.
+  `error.val` holds the message.
+- `run()` never rejects: it resolves to `{ data }`, `{ error }` with the thrown error,
+  or `{ aborted: true }`. A call site that does not await needs no `catch`; one that
+  awaits reads the outcome, `const { data, error } = await query.run()`.
 - The query function receives `{ queryKey, signal }`. Forward `signal` to `fetch`. Each run aborts
-  the previous run of that query. An aborted run resolves to `undefined` and leaves
+  the previous run of that query. An aborted run resolves to `{ aborted: true }` and leaves
   the latest run's state alone, even if the action ignored its signal.
 - Keep separate queries for independent operations. For an example of reloading
   a query after a write, see the [React-to-Bau migration guide](../.claude/skills/react-to-bau/reference/libraries.md#data-fetching-react-query-swr-rtk-query).

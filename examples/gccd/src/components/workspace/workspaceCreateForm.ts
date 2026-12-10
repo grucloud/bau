@@ -28,14 +28,13 @@ export default function (context: Context) {
       console.log(org_id);
       console.log(project_id);
       const payload = Object.fromEntries(new FormData(event.currentTarget));
-      try {
-        await createWorkspace.run({
-          org_id,
-          project_id,
-          data: payload,
-        });
-        onSubmitted({ ...payload, org_id, project_id });
-      } catch (error) {}
+      const { error } = await createWorkspace.run({
+        org_id,
+        project_id,
+        data: payload,
+      });
+      if (error) return;
+      onSubmitted({ ...payload, org_id, project_id });
     };
 
   return function WorkspaceCreateForm({

@@ -220,9 +220,9 @@ Before adding a store of states, grep who uses it: if only one component reads a
 Every request lives in the store of its REST resource: `/api/places` in `placeStore`, `/api/properties` in `propertyStore`, `/api/availability` in `availabilityStore`, not several resources in a `catalogStore`. The store is in `stores/` even when one page uses it.
 
 - **One query or mutation per operation, named after it**: `getAllPlaces`, `getPlace`, `getAvailability`, `createPlace`. The store returns them as they are, `{ getAllPlaces }`: no `loadPlaces` wrapper, no cache or "load once" helper around `run()`.
-- **The query function does the whole request**: the url, the `signal`, the status check, the parsing, and the error messages. A failure rejects with the message the page shows.
+- **The query function does the whole request**: the url, the `signal`, the status check, the parsing, and the error messages. A failure throws the message the page shows: the query keeps it in `error`.
 - **Values known when it runs are its arguments**: `getAvailability.run({ place, from, to, persons })`, received after the query context, `queryFn: ({ signal }, { place, from, to })`. A new run aborts the pending one.
-- **Callers take the query from the context and run it**: `const { getAllPlaces } = context.stores.place`. The query keeps the error in its state for the page to show, so the call site only silences the rejection: `getAllPlaces.run().catch(() => {})`.
+- **Callers take the query from the context and run it**: `const { getAllPlaces } = context.stores.place`. `run()` never rejects: a failure is in the query's `error` state for the page to show, so the call site is just `getAllPlaces.run()`, without `catch`. Code that awaits reads the outcome, `{ data }`, `{ error }` or `{ aborted: true }`: `const { data: user, error } = await getUser.run({ id }); if (error) return;`.
 - **The page reads its states in a reactive function**: `isPending`, `error`, `data`, `completed`, each through `.val`; "Try again" calls `run()` again.
 - **Each entry creates the stores its pages use**: `context.stores = { place: placeStore(context) }`, before `BauRouter`. A page showing two resources reads both stores.
 
@@ -251,7 +251,7 @@ export default function placeStore(context) {
 export default function landingPlaces({ bau, stores }) {
   const { button, li, p, ul } = bau.tags;
   const { data, error, completed, run } = stores.place.getAllPlaces;
-  const retry = () => run().catch(() => {});
+  const retry = () => run();
 
   return function LandingPlaces() {
     return () => {
@@ -269,7 +269,7 @@ A route whose action needs the data, to find the page's item or its title, waits
 {
   path: "places/(?<slug>[^/]+)/?",
   redirect: async () => {
-    await getAllPlaces.run().catch(() => {});
+    await getAllPlaces.run();
   },
   action: ({ match }) => {
     if (getAllPlaces.error.val) return { title: "Error", component: PageError };
@@ -281,7 +281,7 @@ A route whose action needs the data, to find the page's item or its title, waits
 },
 ```
 
-The action handles the failure with an error page: a redirect that rejects fails the navigation, and on the first page there is no layout yet to show it.
+The action handles the failure with an error page, from the query's `error`.
 
 ## main.ts
 

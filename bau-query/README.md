@@ -47,11 +47,8 @@ export default function todoList({ bau, stores }) {
         {
           type: "button",
           disabled: isPending,
-          onclick: () => {
-            void run().catch(() => {
-              // The query's error state is rendered below.
-            });
-          },
+          // A failure is in the query's error state, rendered below
+          onclick: () => run(),
         },
         "Refresh todos"
       ),
@@ -90,9 +87,7 @@ export default function createRoutes(context) {
     {
       path: "todos",
       action: () => {
-        void run().catch(() => {
-          // TodoList displays the error from the query state.
-        });
+        run(); // TodoList displays the error from the query state
         return { title: "Todos", component: TodoList };
       },
     },
@@ -117,9 +112,7 @@ const context = createContext({ config: {} });
 context.stores = { todo: todoStore(context) };
 
 const TodoList = todoList(context);
-void context.stores.todo.todos.run().catch(() => {
-  // TodoList displays the error from the query state.
-});
+context.stores.todo.todos.run(); // TodoList displays the error from the query state
 document.getElementById("app").replaceChildren(TodoList());
 ```
 
@@ -133,18 +126,28 @@ document.getElementById("app").replaceChildren(TodoList());
   Forward `signal` to the request to cancel its work.
 - Each call to `query` creates its own states. To share a query across
   views, create it once in a store and pass that store through the context.
+- `run()` never rejects. It resolves to `{ data }` on success, `{ error }`
+  with the thrown error on failure, or `{ aborted: true }` when a newer run
+  superseded it. A call site that does not await needs no `catch`; one that
+  does reads the outcome:
+
+  ```js
+  const { data: user, error } = await authenticatedUser.run({ password });
+  if (error) return;
+  ```
+
 - A new run supersedes the previous pending run of that query. A superseded
-  run resolves to `undefined` and cannot update the latest run's states.
-- A successful run returns the action's result. A nullish result restores
-  `initialData`, which defaults to `undefined`.
-- A failure stores its message in `error.val` and rejects the run. Catch the
-  rejection at the call site when a view displays the error state.
+  run cannot update the latest run's states.
+- A successful run sets `data.val` to the action's result. A nullish result
+  restores `initialData`, which defaults to `undefined`.
+- A failure stores its message in `error.val` for the view.
 
 ## Mutations
 
 Use `mutation({ mutationKey, mutationFn })` for a write. Declare it in the
-store and call `run(variables)` from an event handler. The promise returns
-the write result or rejects on failure.
+store and call `run(variables)` from an event handler. Like a query's,
+`run()` never rejects: it resolves to `{ data }` with the write result, or
+`{ error }` with the thrown error. Writes are never superseded.
 
 ```js
 import BauQuery from "@grucloud/bau-query";
@@ -167,10 +170,9 @@ export default function todoStore(context) {
   return { addTodo };
 }
 
-// In an event handler
-void stores.todo.addTodo.run({ title: "Write the agenda" }).catch(() => {
-  // The view reads the mutation's error state.
-});
+// In an event handler: the view reads the mutation's error state
+const { error } = await stores.todo.addTodo.run({ title: "Write the agenda" });
+if (error) return;
 ```
 
 - `mutationFn(variables, context)` receives the optional `mutationKey` and

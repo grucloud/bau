@@ -22,10 +22,9 @@ export default function (context: Context) {
       const payload = Object.fromEntries(
         new FormData(event.target.closest("form"))
       );
-      try {
-        await createOrg.run(payload);
-        onSubmitted(payload);
-      } catch (error) {}
+      const { error } = await createOrg.run(payload);
+      if (error) return;
+      onSubmitted(payload);
     };
 
   return function OrgCreateForm({ onSubmitted }: any) {

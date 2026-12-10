@@ -41,7 +41,12 @@ export default function (context: Context) {
       console.assert(onSubmitted);
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
-      await patchProject.run({ org_id, project_id, data: payload });
+      const { error } = await patchProject.run({
+        org_id,
+        project_id,
+        data: payload,
+      });
+      if (error) return;
       onSubmitted({ ...payload, org_id, project_id });
     };
 

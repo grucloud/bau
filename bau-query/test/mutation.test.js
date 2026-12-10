@@ -40,7 +40,7 @@ test("run forwards variables and awaits lifecycle callbacks", async () => {
   expect(create.variables.val).toEqual(input);
   expect(create.submittedAt.val).toBeGreaterThan(0);
 
-  await expect(request).resolves.toEqual(saved);
+  await expect(request).resolves.toEqual({ data: saved });
   const context = { mutationKey: key, meta };
   expect(events).toEqual(["optimistic", "write", "success", "settled"]);
   expect(onMutate).toHaveBeenCalledWith(input, context);
@@ -52,7 +52,7 @@ test("run forwards variables and awaits lifecycle callbacks", async () => {
   expect(create.isPending.val).toBe(false);
 });
 
-test("run rejects a failed write and records the error without retrying", async () => {
+test("run returns a failed write and records the error without retrying", async () => {
   const failure = new Error("Write failed");
   const onError = vi.fn();
   const onSettled = vi.fn();
@@ -60,7 +60,7 @@ test("run rejects a failed write and records the error without retrying", async 
     throw failure;
   });
   const create = makeMutation()({ mutationFn, onError, onSettled });
-  await expect(create.run("draft")).rejects.toBe(failure);
+  await expect(create.run("draft")).resolves.toEqual({ error: failure });
 
   const context = { mutationKey: undefined, meta: undefined };
   expect(create.error.val).toBe(failure);
@@ -84,9 +84,9 @@ test("overlapping writes complete independently and the latest owns the view sta
   const older = create.run("first");
   const newer = create.run("second");
   requests.get("second")("new result");
-  await expect(newer).resolves.toBe("new result");
+  await expect(newer).resolves.toEqual({ data: "new result" });
   requests.get("first")("old result");
-  await expect(older).resolves.toBe("old result");
+  await expect(older).resolves.toEqual({ data: "old result" });
   expect(create.data.val).toBe("new result");
   expect(create.variables.val).toBe("second");
   expect(onSuccess).toHaveBeenCalledTimes(2);
@@ -106,7 +106,7 @@ test("reset clears the visible state without cancelling a pending write", async 
   const pending = create.run();
   create.reset();
   finish("saved");
-  await expect(pending).resolves.toBe("saved");
+  await expect(pending).resolves.toEqual({ data: "saved" });
   expect(create.isIdle.val).toBe(true);
   expect(create.data.val).toBeUndefined();
   expect(create.variables.val).toBeUndefined();
@@ -131,7 +131,7 @@ test("retries only the mutation function when explicitly requested", async () =>
     retryDelay,
   });
 
-  await expect(create.run()).resolves.toBe(42);
+  await expect(create.run()).resolves.toEqual({ data: 42 });
   expect(onMutate).toHaveBeenCalledTimes(1);
   expect(mutationFn).toHaveBeenCalledTimes(2);
   expect(retryDelay).toHaveBeenCalledWith(0, failure);

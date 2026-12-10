@@ -9,14 +9,16 @@ export default function createQuery({ bau }) {
     const isPending = bau.state(false);
     const completed = bau.state(false);
     let controller;
+    const aborted = { aborted: true };
 
+    // Resolves to { data }, { error } or { aborted: true }; never rejects.
     const run = async (...args) => {
       const previous = controller;
       const current = new AbortController();
       controller = current;
       previous?.abort();
       // An abort listener can start another run synchronously.
-      if (current.signal.aborted) return;
+      if (current.signal.aborted) return aborted;
 
       try {
         error.val = "";
@@ -27,17 +29,17 @@ export default function createQuery({ bau }) {
           { queryKey, signal: current.signal },
           ...args
         );
-        if (current.signal.aborted) return;
+        if (current.signal.aborted) return aborted;
 
         data.val = result ?? initialData;
         completed.val = true;
-        return result;
+        return { data: result };
       } catch (exception) {
-        if (current.signal.aborted) return;
+        if (current.signal.aborted) return aborted;
 
         error.val = String(exception?.message ?? exception);
         completed.val = true;
-        throw exception;
+        return { error: exception };
       } finally {
         if (controller === current) {
           controller = undefined;

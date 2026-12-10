@@ -22,7 +22,8 @@ export default function (context: Context) {
   return function ProjectDestroyPage({ org_id, project_id }: any) {
     const onsubmit = async (event: any) => {
       event.preventDefault();
-      await deleteProject.run({ org_id, project_id });
+      const { error } = await deleteProject.run({ org_id, project_id });
+      if (error) return;
       router.navigate(`/org/${org_id}`);
     };
 

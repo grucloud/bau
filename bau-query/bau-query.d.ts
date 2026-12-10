@@ -7,12 +7,19 @@ export type QueryFunctionContext<Key extends QueryKey = QueryKey> = {
   signal: AbortSignal;
 };
 
+/** What a run resolves to: the data, the error thrown, or aborted by a newer run. */
+export type QueryResult<Result> =
+  | { data: Result; error?: undefined; aborted?: undefined }
+  | { data?: undefined; error: Error; aborted?: undefined }
+  | { data?: undefined; error?: undefined; aborted: true };
+
 export type Query<Args extends unknown[], Result, InitialState> = {
   data: State<NonNullable<Result> | InitialState>;
   error: State<string>;
   isPending: State<boolean>;
   completed: State<boolean>;
-  run: (...args: Args) => Promise<Result | undefined>;
+  /** Resolves to { data }, { error } or { aborted: true }; never rejects. */
+  run: (...args: Args) => Promise<QueryResult<Result>>;
 };
 
 export type QueryFactory = <
@@ -76,8 +83,14 @@ export type MutationOptions<Data, Variables, Failure> = MutationCallbacks<
   retryDelay?: number | ((failureCount: number, error: Failure) => number);
 };
 
+/** What a write resolves to: the data, or the error thrown. */
+export type MutationResult<Data, Failure> =
+  | { data: Data; error?: undefined }
+  | { data?: undefined; error: Failure };
+
 export type Mutation<Data, Variables, Failure> = {
-  run: (variables: Variables) => Promise<Data>;
+  /** Resolves to { data } or { error }; never rejects. */
+  run: (variables: Variables) => Promise<MutationResult<Data, Failure>>;
   reset: () => void;
   status: State<MutationStatus>;
   data: State<Data | undefined>;

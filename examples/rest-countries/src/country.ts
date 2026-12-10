@@ -26,7 +26,7 @@ export default function (context: Context, { store }: any) {
     const data = getByName.data.val[0];
     // Island countries have no borders: no request (it would be a 400)
     if (data?.borders?.length) {
-      findBorder.run(data.borders).catch(() => {}); // The error is displayed from the query's error state
+      findBorder.run(data.borders); // The error is displayed from the query's error state
     }
   });
 

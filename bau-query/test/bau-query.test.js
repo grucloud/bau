@@ -20,7 +20,7 @@ test("runs a query function with the declared key and abort signal", async () =>
 
   expect(queryFn).not.toHaveBeenCalled();
   expect(data.val).toBeNull();
-  await expect(run()).resolves.toEqual({ id: 42 });
+  await expect(run()).resolves.toEqual({ data: { id: 42 } });
   expect(queryFn).toHaveBeenCalledWith({
     queryKey,
     signal: expect.any(AbortSignal),
@@ -43,8 +43,8 @@ test("cancels the previous run of a keyed query", async () => {
 
   expect(data.val).toBeUndefined();
   const previous = run();
-  await expect(run()).resolves.toBe("latest");
-  await expect(previous).resolves.toBeUndefined();
+  await expect(run()).resolves.toEqual({ data: "latest" });
+  await expect(previous).resolves.toEqual({ aborted: true });
   expect(previousSignal.aborted).toBe(true);
   expect(data.val).toBe("latest");
 });
@@ -69,7 +69,7 @@ test("starts explicitly and exposes the result through Bau states", async () => 
   const request = run(42);
   expect(isPending.val).toBe(true);
   const result = { id: 42, aborted: false };
-  await expect(request).resolves.toEqual(result);
+  await expect(request).resolves.toEqual({ data: result });
   expect(data.val).toEqual(result);
   expect(error.val).toBe("");
   expect(isPending.val).toBe(false);
@@ -87,11 +87,11 @@ test("starts from the configured value again after a nullish result", async () =
   expect(data.val).toBe(0);
   await run();
   expect(data.val).toBe(7);
-  await expect(run()).resolves.toBeNull();
+  await expect(run()).resolves.toEqual({ data: null });
   expect(data.val).toBe(0);
 });
 
-test("records a failure and clears it on retry", async () => {
+test("returns and records a failure, and clears it on retry", async () => {
   const failure = new Error("Request failed");
   const queryFn = vi
     .fn()
@@ -102,7 +102,7 @@ test("records a failure and clears it on retry", async () => {
     queryFn,
   });
 
-  await expect(run()).rejects.toBe(failure);
+  await expect(run()).resolves.toEqual({ error: failure });
   expect(error.val).toBe("Request failed");
   expect(isPending.val).toBe(false);
   expect(completed.val).toBe(true);
@@ -139,7 +139,7 @@ test.each(["resolve", "reject"])(
     expect(requests[1].signal.aborted).toBe(false);
 
     requests[0][finish]("stale");
-    await expect(older).resolves.toBeUndefined();
+    await expect(older).resolves.toEqual({ aborted: true });
     expect(first.data.val).toBeUndefined();
     expect(first.error.val).toBe("");
     expect(first.isPending.val).toBe(true);
@@ -167,9 +167,9 @@ test("keeps a run started by an abort listener", async () => {
   const query = makeQuery()({ queryKey: ["name"], queryFn });
 
   const first = query.run("first");
-  await expect(query.run("superseded")).resolves.toBeUndefined();
-  await expect(latest).resolves.toBe("from abort listener");
-  await expect(first).resolves.toBeUndefined();
+  await expect(query.run("superseded")).resolves.toEqual({ aborted: true });
+  await expect(latest).resolves.toEqual({ data: "from abort listener" });
+  await expect(first).resolves.toEqual({ aborted: true });
   expect(queryFn).toHaveBeenCalledTimes(2);
   expect(query.data.val).toBe("from abort listener");
 });
