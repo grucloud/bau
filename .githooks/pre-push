@@ -1,0 +1,5 @@
+#!/bin/sh
+# Before a push: all the tests, as on CI: the unit tests, the coverage of the
+# libraries, the build and the e2e tests of every package.
+# Skip it with: git push --no-verify
+exec pnpm test:all
