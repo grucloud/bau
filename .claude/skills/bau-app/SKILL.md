@@ -58,7 +58,7 @@ src/
   main.ts             creates the context, the stores, the context helpers, starts BauRouter
   context.ts          AppContext type (TypeScript)
   routes.ts           the route tree in its layouts, lazy-loads the pages
-  stores/             one file per shared store: dataStore.ts, listStore.ts…
+  stores/             one file per shared store, one per REST resource: dataStore.ts, placeStore.ts…
   ui/                 components; router pages are page*.ts, layouts layout*.ts, dialogs *Dialog.ts
 ```
 
@@ -214,6 +214,31 @@ export type ListStore = ReturnType<typeof listStore>;
 The current path is not a store: it is `context.router.location`.
 
 Before adding a store, grep who uses it: if only one component reads and writes it, make it local instead. A domain store (the app data with its persistence and the functions that change it) is fine in `stores/` too.
+
+Prefer one store per REST resource: `/api/places` in `placeStore`, `/api/properties` in `propertyStore`, not both in a `catalogStore`. The store holds the queries and mutations of its resource and the functions that run them, `loadPlaces`; pages and routes take them from `context.stores.place`. A page that shows two resources reads both stores.
+
+```js
+// src/stores/placeStore.js
+import BauQuery from "@grucloud/bau-query";
+
+export default function placeStore(context) {
+  const { query } = BauQuery(context);
+  const places = query({
+    queryKey: ["places"],
+    queryFn: async ({ signal }) => {
+      const response = await context.window.fetch("/api/places", { signal });
+      if (!response.ok) throw new Error(`Could not load places (${response.status})`);
+      return response.json();
+    },
+    initialData: [],
+  });
+  // The query keeps the error in its state for the view to show
+  const loadPlaces = () => {
+    places.run().catch(() => {});
+  };
+  return { places, loadPlaces };
+}
+```
 
 ## main.ts
 
