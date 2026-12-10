@@ -31,17 +31,32 @@ const router = BauRouter({
       path: "",
       layout: LayoutApp,
       children: [
-        { path: "", action: () => ({ title: "Home", component: PageHome }) },
+        { path: "", action: () => ({ title: () => "Home", component: PageHome }) },
         {
           path: "users/(?<id>\\d+)",
-          action: ({ match }) => ({ title: "User", component: () => PageUser(match.groups) }),
+          action: ({ match }) => ({ title: () => "User", component: () => PageUser(match.groups) }),
         },
         // Not found: any other path
-        { path: ".*", action: () => ({ title: "Not found", component: PageNotFound }) },
+        { path: ".*", action: () => ({ title: () => "Not found", component: PageNotFound }) },
       ],
     },
   ],
 });
+
+// The title and the meta tags are functions: set again when the states they read change, a name
+// loaded after the page shows
+{
+  path: "users/(?<id>\\d+)",
+  action: ({ match }) => {
+    getUser.run({ id: match.groups.id });
+    return {
+      title: () => getUser.data.val?.name ?? "User",
+      // The <meta name> tags, following the states too
+      meta: () => ({ description: `The profile of ${getUser.data.val?.name ?? "a user"}` }),
+      component: PageUser,
+    };
+  },
+};
 
 // A guard: for this route and its children, a path to go to, or nothing to stay
 { path: "admin", layout: LayoutAdmin, redirect: async () => !(await isAdmin()) && "/login", children };

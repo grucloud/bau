@@ -18,7 +18,7 @@ export const createRoutes = ({
     {
       path: "",
       action: () => ({
-        title: "Dashboard",
+        title: () => "Dashboard - GruCloud",
         component: () =>
           Lazy({
             getModule: () => import("./pages/org/orgListPage"),
@@ -28,7 +28,7 @@ export const createRoutes = ({
     {
       path: "workspaces",
       action: () => ({
-        title: "Workspaces",
+        title: () => "Workspaces - GruCloud",
         component: () =>
           Lazy({
             getModule: () => import("./pages/workspace/workspaceUserPage"),
@@ -38,7 +38,7 @@ export const createRoutes = ({
     {
       path: "projects",
       action: () => ({
-        title: "Projects",
+        title: () => "Projects - GruCloud",
         component: () =>
           Lazy({
             getModule: () => import("./pages/project/projectUserPage"),
@@ -48,7 +48,7 @@ export const createRoutes = ({
     {
       path: "runs",
       action: () => ({
-        title: "Runs",
+        title: () => "Runs - GruCloud",
         component: () =>
           Lazy({
             getModule: () => import("./pages/run/runUserPage"),
@@ -58,7 +58,7 @@ export const createRoutes = ({
     {
       path: "org",
       action: () => ({
-        title: "Organisations",
+        title: () => "Organisations - GruCloud",
         component: () =>
           Lazy({
             getModule: () => import("./pages/org/orgListPage"),
@@ -68,7 +68,7 @@ export const createRoutes = ({
         {
           path: "create",
           action: () => ({
-            title: "Create New Organisation",
+            title: () => "Create New Organisation - GruCloud",
             component: () =>
               Lazy({
                 getModule: () => import("./pages/org/orgCreatePage"),
@@ -78,7 +78,7 @@ export const createRoutes = ({
         {
           path: "(?<org_id>.[^/]+)",
           action: ({ match: { groups } }: any) => ({
-            title: "Organisation Details",
+            title: () => "Organisation Details - GruCloud",
             component: () =>
               Lazy({
                 getModule: () => import("./pages/org/orgDetailPage"),
@@ -89,7 +89,7 @@ export const createRoutes = ({
             {
               path: "destroy",
               action: ({ match: { groups } }: any) => ({
-                title: "Delete Organisation",
+                title: () => "Delete Organisation - GruCloud",
                 component: () =>
                   Lazy({
                     getModule: () => import("./pages/org/orgDestroyPage"),
@@ -100,7 +100,7 @@ export const createRoutes = ({
             {
               path: "projects",
               action: ({ match: { groups } }: any) => ({
-                title: " Project",
+                title: () => " Project - GruCloud",
                 component: () =>
                   Lazy({
                     getModule: () => import("./pages/org/orgDetailPage"),
@@ -111,7 +111,7 @@ export const createRoutes = ({
                 {
                   path: "create",
                   action: ({ match: { groups } }: any) => ({
-                    title: "Create Project",
+                    title: () => "Create Project - GruCloud",
                     component: () =>
                       Lazy({
                         getModule: () =>
@@ -123,7 +123,7 @@ export const createRoutes = ({
                 {
                   path: "(?<project_id>.[^/]+)",
                   action: ({ match: { groups } }: any) => ({
-                    title: "Project Details",
+                    title: () => "Project Details - GruCloud",
                     component: () =>
                       Lazy({
                         getModule: () =>
@@ -135,7 +135,7 @@ export const createRoutes = ({
                     {
                       path: "destroy",
                       action: ({ match: { groups } }: any) => ({
-                        title: "Delete Project",
+                        title: () => "Delete Project - GruCloud",
                         component: () =>
                           Lazy({
                             getModule: () =>
@@ -147,7 +147,7 @@ export const createRoutes = ({
                     {
                       path: "workspaces",
                       action: ({ match: { groups } }: any) => ({
-                        title: "workspaces",
+                        title: () => "workspaces - GruCloud",
                         component: () =>
                           Lazy({
                             getModule: () =>
@@ -159,7 +159,7 @@ export const createRoutes = ({
                         {
                           path: "create",
                           action: ({ match: { groups } }: any) => ({
-                            title: "Create Workspace",
+                            title: () => "Create Workspace - GruCloud",
                             component: () =>
                               Lazy({
                                 getModule: () =>
@@ -173,7 +173,7 @@ export const createRoutes = ({
                         {
                           path: "(?<workspace_id>.[^/]+)",
                           action: ({ match: { groups } }: any) => ({
-                            title: "Workspace Details",
+                            title: () => "Workspace Details - GruCloud",
                             component: () =>
                               Lazy({
                                 getModule: () =>
@@ -187,7 +187,7 @@ export const createRoutes = ({
                             {
                               path: "destroy",
                               action: ({ match: { groups } }: any) => ({
-                                title: "Delete Workspace",
+                                title: () => "Delete Workspace - GruCloud",
                                 component: () =>
                                   Lazy({
                                     getModule: () =>
@@ -201,7 +201,7 @@ export const createRoutes = ({
                             {
                               path: "cloud_authentication",
                               action: ({ match: { groups } }: any) => ({
-                                title: "Cloud Authentication",
+                                title: () => "Cloud Authentication - GruCloud",
                                 component: () =>
                                   Lazy({
                                     getModule: () =>
@@ -215,7 +215,7 @@ export const createRoutes = ({
                                 {
                                   path: "create",
                                   action: ({ match: { groups } }: any) => ({
-                                    title: "Cloud Authentication",
+                                    title: () => "Cloud Authentication - GruCloud",
                                     component: () =>
                                       Lazy({
                                         getModule: () =>
@@ -229,7 +229,7 @@ export const createRoutes = ({
                                     {
                                       path: "aws",
                                       action: ({ match: { groups } }: any) => ({
-                                        title: "Create AWS Authentication",
+                                        title: () => "Create AWS Authentication - GruCloud",
                                         component: () =>
                                           Lazy({
                                             getModule: () =>
@@ -255,7 +255,7 @@ export const createRoutes = ({
                                     {
                                       path: "azure",
                                       action: ({ match: { groups } }: any) => ({
-                                        title: "Create Azure Authentication",
+                                        title: () => "Create Azure Authentication - GruCloud",
                                         component: () =>
                                           Lazy({
                                             getModule: () =>
@@ -282,7 +282,7 @@ export const createRoutes = ({
                                       path: "google",
                                       action: ({ match: { groups } }: any) => ({
                                         title:
-                                          "Create Google Cloud Authentication",
+                                          () => "Create Google Cloud Authentication - GruCloud",
                                         component: () =>
                                           Lazy({
                                             getModule: () =>
@@ -310,7 +310,7 @@ export const createRoutes = ({
                                 {
                                   path: "(?<cloud_authentication_id>[^/]+)",
                                   action: ({ match: { groups } }: any) => ({
-                                    title: "Cloud Authentication",
+                                    title: () => "Cloud Authentication - GruCloud",
                                     component: () =>
                                       Lazy({
                                         getModule: () =>
@@ -324,7 +324,7 @@ export const createRoutes = ({
                                     {
                                       path: "destroy",
                                       action: ({ match: { groups } }: any) => ({
-                                        title: "Delete Cloud Authentication",
+                                        title: () => "Delete Cloud Authentication - GruCloud",
                                         component: () =>
                                           Lazy({
                                             getModule: () =>
@@ -338,7 +338,7 @@ export const createRoutes = ({
                                     {
                                       path: "edit",
                                       action: ({ match: { groups } }: any) => ({
-                                        title: "Edit Cloud Authentication",
+                                        title: () => "Edit Cloud Authentication - GruCloud",
                                         component: () =>
                                           Lazy({
                                             getModule: () =>
@@ -354,7 +354,7 @@ export const createRoutes = ({
                                           action: ({
                                             match: { groups },
                                           }: any) => ({
-                                            title: "Edit AWS Authentication",
+                                            title: () => "Edit AWS Authentication - GruCloud",
                                             component: () =>
                                               Lazy({
                                                 getModule: () =>
@@ -370,7 +370,7 @@ export const createRoutes = ({
                                           action: ({
                                             match: { groups },
                                           }: any) => ({
-                                            title: "Edit Azure Authentication",
+                                            title: () => "Edit Azure Authentication - GruCloud",
                                             component: () =>
                                               Lazy({
                                                 getModule: () =>
@@ -387,7 +387,7 @@ export const createRoutes = ({
                                             match: { groups },
                                           }: any) => ({
                                             title:
-                                              "Edit Google Cloud Authentication",
+                                              () => "Edit Google Cloud Authentication - GruCloud",
                                             component: () =>
                                               Lazy({
                                                 getModule: () =>
@@ -407,7 +407,7 @@ export const createRoutes = ({
                             {
                               path: "runs",
                               action: ({ match: { groups } }: any) => ({
-                                title: "List run",
+                                title: () => "List run - GruCloud",
                                 component: () =>
                                   Lazy({
                                     getModule: () =>
@@ -421,7 +421,7 @@ export const createRoutes = ({
                                 {
                                   path: "create",
                                   action: ({ match: { groups } }: any) => ({
-                                    title: "Create Run",
+                                    title: () => "Create Run - GruCloud",
                                     component: () =>
                                       Lazy({
                                         getModule: () =>
@@ -433,7 +433,7 @@ export const createRoutes = ({
                                 {
                                   path: "(?<run_id>[^/]+)",
                                   action: ({ match: { groups } }: any) => ({
-                                    title: "Run Details",
+                                    title: () => "Run Details - GruCloud",
                                     component: () =>
                                       Lazy({
                                         getModule: () =>
@@ -445,7 +445,7 @@ export const createRoutes = ({
                                     {
                                       path: "logs",
                                       action: ({ match: { groups } }: any) => ({
-                                        title: "Run Logs",
+                                        title: () => "Run Logs - GruCloud",
                                         component: () =>
                                           Lazy({
                                             getModule: () =>
@@ -459,7 +459,7 @@ export const createRoutes = ({
                                     {
                                       path: "destroy",
                                       action: ({ match: { groups } }: any) => ({
-                                        title: "Delete Run",
+                                        title: () => "Delete Run - GruCloud",
                                         component: () =>
                                           Lazy({
                                             getModule: () =>
@@ -489,7 +489,7 @@ export const createRoutes = ({
     {
       path: "profile",
       action: () => ({
-        title: "Profile",
+        title: () => "Profile - GruCloud",
         component: () =>
           Lazy({
             getModule: () => import("./pages/profilePage"),
@@ -499,7 +499,7 @@ export const createRoutes = ({
     {
       path: "accountDelete",
       action: () => ({
-        title: "Delete Account",
+        title: () => "Delete Account - GruCloud",
         component: () =>
           Lazy({
             getModule: () => import("./pages/accountDeletePage"),
@@ -517,8 +517,8 @@ export const createRoutes = ({
         {
           path: "login",
           action: () => ({
-            title: "Login",
-            description: "Login to GruCloud",
+            title: () => "Login - GruCloud",
+            meta: () => ({ description: "Login to GruCloud" }),
             component: () =>
               Lazy({
                 getModule: () => import("./pages/loginPage"),
@@ -528,7 +528,7 @@ export const createRoutes = ({
         {
           path: "logout",
           action: () => ({
-            title: "Logout",
+            title: () => "Logout - GruCloud",
             component: () =>
               Lazy({
                 getModule: () => import("./pages/logoutPage"),

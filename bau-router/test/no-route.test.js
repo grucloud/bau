@@ -5,7 +5,7 @@ import BauRouter from "../bau-router";
 
 const bau = Bau();
 const { div, h1 } = bau.tags;
-const page = (title) => ({ title, component: () => h1(title) });
+const page = (title) => ({ title: () => title, component: () => h1(title) });
 
 history.replaceState({}, "", "/");
 
@@ -16,7 +16,7 @@ describe("no route", () => {
       container: div(),
       routes: () => [{ path: "", action: () => page("home") }],
     });
-    expect(router.resolve({ pathname: "/" }).title).toBe("home");
+    expect(router.resolve({ pathname: "/" }).title()).toBe("home");
     expect(() => router.resolve({ pathname: "/nowhere" })).toThrow("No route for /nowhere");
   });
 

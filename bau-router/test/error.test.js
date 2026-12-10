@@ -5,7 +5,7 @@ import BauRouter from "../bau-router";
 
 const bau = Bau();
 const { div, h1, section } = bau.tags;
-const page = (title) => ({ title, component: () => h1(title) });
+const page = (title) => ({ title: () => title, component: () => h1(title) });
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 // What goes wrong, set by the tests
@@ -35,7 +35,7 @@ const router = BauRouter({
       action: () => {
         if (fail.action) throw fail.action;
         return {
-          title: "broken",
+          title: () => "broken",
           component: () => {
             if (fail.component) throw fail.component;
             return h1("broken");

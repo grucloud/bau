@@ -10,7 +10,8 @@ export const createRoutes = (
     LayoutDefault,
   }: { cartState: State<CartItem[]>; LayoutDefault: Layout }
 ) => {
-  const { div } = context.bau.tags;
+  const { bau } = context;
+  const { div } = bau.tags;
   const ProductPage = productPage(context, { cartState });
 
   return [
@@ -22,7 +23,7 @@ export const createRoutes = (
         {
           path: "",
           action: () => ({
-            title: "Product",
+            title: () => "Product - E-commerce Product Page",
             component: () => ProductPage(),
           }),
         },
@@ -30,7 +31,7 @@ export const createRoutes = (
           // Any other path
           path: ".*",
           action: () => ({
-            title: "Page Not Found",
+            title: () => "Page Not Found - E-commerce Product Page",
             component: () => div("Not Found"),
           }),
         },

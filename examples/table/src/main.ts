@@ -19,7 +19,7 @@ BauRouter({
     return [
       {
         path: "",
-        action: () => ({ title: "Invoices", component: PageInvoices }),
+        action: () => ({ title: () => "Invoices", component: PageInvoices }),
       },
       // Any other path: the invoices
       { path: ".*", redirect: "/" },

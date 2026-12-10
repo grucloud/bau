@@ -24,11 +24,6 @@ BauRouter({
   base: config.base,
   container: document.getElementById("app")!,
   routes: () => {
-    // The title of each page, the first one included
-    context.router.on(
-      "show",
-      ({ route }) => (document.title = `${route.title} · F3 Code`)
-    );
     return createRoutes({
       context,
       LayoutApp: layoutApp(context),

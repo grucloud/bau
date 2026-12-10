@@ -1,5 +1,5 @@
 import { createContext } from "@grucloud/bau-ui/context";
-import BauRouter, { type RouteResult } from "@grucloud/bau-router";
+import BauRouter from "@grucloud/bau-router";
 import { layoutDefault } from "./layoutDefault";
 import { createRoutes } from "./routes";
 import "./style.css";
@@ -7,8 +7,9 @@ import "./style.css";
 const config = { base: "/bau/frontendmentor/e-commerce-product-page" };
 
 const context = createContext({ config });
+const { bau } = context;
 
-const cartState = context.bau.state<CartItem[]>([
+const cartState = bau.state<CartItem[]>([
   // {
   //   name: "Fall Limited Edition Sneakers",
   //   price: 125,
@@ -22,12 +23,6 @@ BauRouter({
   base: config.base,
   container: document.getElementById("app")!,
   routes: () => {
-    // The title of each page, the first one included
-    context.router.on(
-      "show",
-      ({ route }: { route: RouteResult }) =>
-        (document.title = `${route.title} - E-commerce Product Page`)
-    );
     return createRoutes(context, {
       cartState,
       LayoutDefault: layoutDefault(context, { cartState }),

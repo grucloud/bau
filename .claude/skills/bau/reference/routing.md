@@ -15,11 +15,8 @@ BauRouter({
   container: document.getElementById("app"), // where the page is shown
   // Called once, with context.router set: the factories can take it
   routes: () => {
-    // A listener added here hears the first page: the title suffix, the focus
-    context.router.on(
-      "show",
-      ({ route }) => (document.title = `${route.title} · My App`),
-    );
+    // A listener added here hears the first page: the focus, analytics
+    context.router.on("show", ({ to }) => analytics.page(to.pathname));
     return createRoutes({ context, LayoutApp: layoutApp(context) });
   },
 });
@@ -28,9 +25,11 @@ BauRouter({
 - `routes` is a function: the router puts itself in the context first, so the factories created
   while building the routes, the layouts and the pages, can take `router` from the context.
   `router.location` is already set then.
-- The router sets `document.title` to the `title` of the page. A [`show` listener](#events) gets
-  the result of the route, with any other key the action returned: a title suffix, a
-  [description](#title-and-meta).
+- The router sets `document.title` to the `title` of the page, a function: again each time a
+  state it reads changes, until another page shows. A title carries its suffix itself:
+  `() => "Home · My App"`. `meta` sets the `<meta name>` tags the same way:
+  [Title and meta](#title-and-meta). A [`show` listener](#events) gets the result of the route,
+  with any other key the action returned.
 - It shows the first page at once, then a page for each new path: a link clicked, `navigate`,
   back and forward.
 
@@ -41,7 +40,7 @@ export const createRoutes = ({ context, LayoutApp }) => {
   const Lazy = lazy(context);
   return [
     // The landing page, without layout: in the container
-    { path: "", action: () => ({ title: "Home", component: PageLanding }) },
+    { path: "", action: () => ({ title: () => "Home", component: PageLanding }) },
     {
       // No action: a layout around its children; "" adds nothing to the path
       path: "",
@@ -50,7 +49,7 @@ export const createRoutes = ({ context, LayoutApp }) => {
         {
           path: "users/(?<id>\\d+)",
           action: ({ match }) => ({
-            title: "User",
+            title: () => "User",
             component: () =>
               Lazy({
                 getModule: () => import("./ui/pageUser"),
@@ -61,7 +60,7 @@ export const createRoutes = ({ context, LayoutApp }) => {
         // The page not found: any other path, last
         {
           path: ".*",
-          action: () => ({ title: "Not found", component: PageNotFound }),
+          action: () => ({ title: () => "Not found", component: PageNotFound }),
         },
       ],
     },
@@ -152,7 +151,7 @@ A route validates the query and gives its defaults with `search`; it applies to 
 {
   path: "items",
   search: (raw) => ({ page: Number(raw.page ?? 1), sort: raw.sort ?? "name" }),
-  action: ({ search }) => ({ title: `Page ${search.page}`, component: () => PageItems(search) }),
+  action: ({ search }) => ({ title: () => `Page ${search.page}`, component: () => PageItems(search) }),
 }
 
 router.location.val.search.page; // 1, a number
@@ -232,43 +231,29 @@ if (router.location.val === at) router.navigate("/");
 ## Title and meta
 
 What React Helmet does, without a library: the action returns the head of its page with the
-component, and one `show` listener writes it in `<head>`.
+component, `title` and `meta`, both functions. The router writes them in `<head>` when the page
+shows, then each time a state they read changes, until another page shows.
 
 ```js
-// The <meta name> tag, created when the page has none
-const setMeta = (name, content) => {
-  let meta = document.head.querySelector(`meta[name="${name}"]`);
-  if (!meta) {
-    meta = document.createElement("meta");
-    meta.name = name;
-    document.head.append(meta);
-  }
-  meta.content = content ?? "";
-};
-
-// In routes(): heard for the first page too
-context.router.on("show", ({ route }) => {
-  document.title = `${route.title} · My App`;
-  setMeta("description", route.description);
-});
-
-// A route
-{
-  path: "users/(?<id>\\d+)",
-  action: ({ match }) => ({
-    title: "User",
-    description: "The profile of a user",
-    component: () => PageUser(match.groups),
-  }),
-}
+action: ({ match }) => {
+  getUser.run({ id: match.groups.id });
+  const name = () => getUser.data.val?.name;
+  return {
+    title: () => `${name() ?? "User"} · My App`,
+    // <meta name> tags: { name: content }
+    meta: () => ({ description: `The profile of ${name() ?? "a user"}`, robots: "noindex" }),
+    component: PageUser,
+  };
+},
 ```
 
-- A page without `description` empties the one of the page before.
-- A title known once the data is loaded, a user's name, is set by the page:
-  `document.title = user.name`.
+- `meta` sets `<meta name>` tags, creating those missing. A name the next page does not give, or
+  gives `undefined`, gets back its tag of the html, `index.html`, or none: a `noindex` does not
+  stay on the pages after.
+- A title carries its suffix itself, `· My App`: a `show` listener is not for the head.
 - Search engines run the JavaScript and read them; the link previews of social networks and chat
   apps, Open Graph and Twitter cards, do not: those pages need to be rendered on the server or at
-  build, with bau-astro.
+  build, with bau-astro. `meta` sets only `<meta name>` tags, not `<meta property="og:...">`.
 
 ## Errors
 

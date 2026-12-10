@@ -8,7 +8,7 @@ history.replaceState({}, "", "/");
 const created = [];
 const page = (title) => {
   created.push(title);
-  return { title, component: () => document.createTextNode(title) };
+  return { title: () => title, component: () => document.createTextNode(title) };
 };
 const container = document.createElement("main");
 const router = BauRouter({
@@ -69,8 +69,8 @@ describe("search", () => {
   });
 
   it("resolves a path with its query", () => {
-    expect(router.resolve({ pathname: "/items/1" }).title).toBe("item 1 info");
-    expect(router.resolve({ pathname: "/items", search: "?page=5" }).title).toBe("items page 5");
-    expect(router.resolve({ pathname: "/nowhere" }).title).toBe("not found");
+    expect(router.resolve({ pathname: "/items/1" }).title()).toBe("item 1 info");
+    expect(router.resolve({ pathname: "/items", search: "?page=5" }).title()).toBe("items page 5");
+    expect(router.resolve({ pathname: "/nowhere" }).title()).toBe("not found");
   });
 });

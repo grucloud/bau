@@ -263,25 +263,22 @@ export default function landingPlaces({ bau, stores }) {
 }
 ```
 
-A route whose action needs the data, to find the page's item or its title, waits for it in its `redirect`, which the router awaits before the action:
+The page of an item loads it in its action, without waiting: the page shows at once, with its loading state. Its title, the item's name, is a function: the router sets it again once the data is there.
 
 ```js
 {
   path: "places/(?<slug>[^/]+)/?",
-  redirect: async () => {
-    await getAllPlaces.run();
-  },
   action: ({ match }) => {
-    if (getAllPlaces.error.val) return { title: "Error", component: PageError };
-    const place = getAllPlaces.data.val.find(({ slug }) => slug === match.groups.slug);
-    return place
-      ? { title: place.name, component: pagePlace(context, place) }
-      : { title: "Page not found", component: PageNotFound };
+    getPlace.run({ slug: match.groups.slug });
+    return {
+      title: () => getPlace.data.val?.name ?? (getPlace.error.val ? "Place" : "Loading…"),
+      component: PagePlace,
+    };
   },
 },
 ```
 
-The action handles the failure with an error page, from the query's `error`.
+The page checks `completed` first: it is `false` from the start of `run()`, so the page shows "Loading…", not the item shown before. Then the error, with a "Try again" button calling `router.refresh()`, which runs the action again; then no data, "Place not found", when the query resolves a 404 to no data.
 
 ## main.ts
 
@@ -300,14 +297,12 @@ BauRouter({
   base: config.base,
   container: document.getElementById("app")!,
   routes: () => {
-    // The title of each page, the first one included
-    context.router.on("show", ({ route }) => (document.title = `${route.title} · My App`));
     return createRoutes({ context, LayoutApp: layoutApp(context) });
   },
 });
 ```
 
-Assign helpers explicitly rather than with `Object.assign`, so the reader sees what the context holds. The router sets `document.title` to the title of the route; a `show` listener, `router.on("show", ...)`, is for what comes on top, a suffix, the focus. Added in `routes()`, it hears the first page too.
+Assign helpers explicitly rather than with `Object.assign`, so the reader sees what the context holds. The router sets `document.title` to the title of the route, a function, which carries any suffix itself. A `show` listener, `router.on("show", ...)`, is for what comes on top, the focus, analytics. Added in `routes()`, it hears the first page too.
 
 A factory created before `BauRouter`, like a store, has no `context.router` yet: it reads `context.router` when its function runs. The factories created in `routes()`, the layout and the pages, destructure it: `const { router } = context`.
 
@@ -323,7 +318,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
       // The landing page, without the layout of the app
       path: "",
       action: () => ({
-        title: "Home",
+        title: () => "Home",
         component: () => Lazy({ getModule: () => import("./ui/pageLanding") }),
       }),
     },
@@ -338,7 +333,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
             {
               path: "(?<feedId>[^/]+)",
               action: ({ match }: { match: RegExpMatchArray }) => ({
-                title: "Feed",
+                title: () => "Feed",
                 component: () =>
                   Lazy({
                     getModule: () => import("./ui/pageFeedView"),
@@ -352,7 +347,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
           // Any other path
           path: ".*",
           action: () => ({
-            title: "Not found",
+            title: () => "Not found",
             component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
           }),
         },

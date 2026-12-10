@@ -5,7 +5,6 @@ import alertStack from "@grucloud/bau-ui/alertStack";
 import { initialScreenFadeOut } from "./initialScreenFadeOut.js";
 import { layoutDefault } from "./layoutDefault.js";
 import { createRoutes } from "./routes.js";
-import { onShow } from "./onShow.js";
 import { createStyles } from "./style.js";
 import rest from "./rest";
 import config from "./config";
@@ -52,9 +51,6 @@ BauRouter({
   context,
   base: config.base,
   container: document.getElementById("app")!,
-  routes: () => {
-    // The title and the description of each page, the first one included
-    context.router.on("show", onShow);
-    return createRoutes({ context, LayoutDefault: layoutDefault(context) });
-  },
+  routes: () =>
+    createRoutes({ context, LayoutDefault: layoutDefault(context) }),
 });

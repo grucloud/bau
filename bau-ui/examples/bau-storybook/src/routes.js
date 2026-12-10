@@ -72,63 +72,63 @@ export const createRoutes = ({ context, LayoutDefault }) => {
     {
       path: "",
       action: () => ({
-        title: "Bau UI",
+        title: () => "Bau UI",
         component: landingPage(context),
       }),
     },
     {
       path: "GettingStarted",
       action: () => ({
-        title: "Getting Started",
+        title: () => "Getting Started",
         component: gettingStarted(context),
       }),
     },
     {
       path: "components",
       action: () => ({
-        title: "Component",
+        title: () => "Component",
         component: Gallery,
       }),
       children: [
         {
           path: "accordion",
           action: () => ({
-            title: "Accordion",
+            title: () => "Accordion",
             component: accordionExamples(context),
           }),
         },
         {
           path: "alert",
           action: () => ({
-            title: "Alert",
+            title: () => "Alert",
             component: alertExamples(context),
           }),
         },
         {
           path: "alertStack",
           action: () => ({
-            title: "Alert Stack",
+            title: () => "Alert Stack",
             component: alertStackExamples(context),
           }),
         },
         {
           path: "animate",
           action: () => ({
-            title: "Animate",
+            title: () => "Animate",
             component: animateExamples(context),
           }),
         },
         {
           path: "autocomplete",
           action: () => ({
-            title: "Autocomplete",
+            title: () => "Autocomplete",
             component: autocompleteExamples(context),
           }),
         },
         {
           path: "avatar",
           action: () => ({
-            title: "Avatar",
+            title: () => "Avatar",
             component: avatarExamples(context),
           }),
         },
@@ -136,147 +136,147 @@ export const createRoutes = ({ context, LayoutDefault }) => {
         {
           path: "badge",
           action: () => ({
-            title: "Badge",
+            title: () => "Badge",
             component: badgeExamples(context),
           }),
         },
         {
           path: "breadcrumb",
           action: () => ({
-            title: "Breadcrumb",
+            title: () => "Breadcrumb",
             component: breadcrumbExamples(context),
           }),
         },
         {
           path: "button",
           action: () => ({
-            title: "Button",
+            title: () => "Button",
             component: buttonExamples(context),
           }),
         },
         {
           path: "buttonGroup",
           action: () => ({
-            title: "Button Group",
+            title: () => "Button Group",
             component: buttonGroupExamples(context),
           }),
         },
         {
           path: "calendar",
           action: () => ({
-            title: "Calendar",
+            title: () => "Calendar",
             component: calendarExamples(context),
           }),
         },
         {
           path: "carousel",
           action: () => ({
-            title: "Carousel",
+            title: () => "Carousel",
             component: carouselExamples(context),
           }),
         },
         {
           path: "chip",
           action: () => ({
-            title: "Chip",
+            title: () => "Chip",
             component: chipExamples(context),
           }),
         },
         {
           path: "checkbox",
           action: () => ({
-            title: "Checkbox",
+            title: () => "Checkbox",
             component: checkboxExamples(context),
           }),
         },
         {
           path: "collapsible",
           action: () => ({
-            title: "Collapsible",
+            title: () => "Collapsible",
             component: collapsibleExamples(context),
           }),
         },
         {
           path: "copyButton",
           action: () => ({
-            title: "Copy Button",
+            title: () => "Copy Button",
             component: copyButtonExamples(context),
           }),
         },
         {
           path: "dataTable",
           action: () => ({
-            title: "Data Table",
+            title: () => "Data Table",
             component: dataTableExamples(context),
           }),
         },
         {
           path: "divider",
           action: () => ({
-            title: "Divider",
+            title: () => "Divider",
             component: dividerExamples(context),
           }),
         },
         {
           path: "drawer",
           action: () => ({
-            title: "Drawer",
+            title: () => "Drawer",
             component: drawerExamples(context),
           }),
         },
         {
           path: "dropdownMenu",
           action: () => ({
-            title: "Dropdown Menu ",
+            title: () => "Dropdown Menu ",
             component: dropdownMenuExamples(context),
           }),
         },
         {
           path: "drillDownMenu",
           action: () => ({
-            title: "DrillDown Menu",
+            title: () => "DrillDown Menu",
             component: drillDownMenuExamples(context),
           }),
         },
         {
           path: "fileInput",
           action: () => ({
-            title: "File Input",
+            title: () => "File Input",
             component: fileInputExamples(context),
           }),
         },
         {
           path: "form",
           action: () => ({
-            title: "Form",
+            title: () => "Form",
             component: formExamples(context),
           }),
         },
         {
           path: "input",
           action: () => ({
-            title: "Input",
+            title: () => "Input",
             component: inputExamples(context),
           }),
         },
         {
           path: "inputSearch",
           action: () => ({
-            title: "Input Search",
+            title: () => "Input Search",
             component: inputSearchExamples(context),
           }),
         },
         {
           path: "keyValueList",
           action: () => ({
-            title: "Key Value List",
+            title: () => "Key Value List",
             component: keyValueListExamples(context),
           }),
         },
         {
           path: "lazy",
           action: () => ({
-            title: "Lazy",
+            title: () => "Lazy",
             component: lazyExamples(context),
           }),
         },
@@ -284,35 +284,35 @@ export const createRoutes = ({ context, LayoutDefault }) => {
         {
           path: "linearProgress",
           action: () => ({
-            title: "Linear Progress",
+            title: () => "Linear Progress",
             component: linearProgressExamples(context),
           }),
         },
         {
           path: "list",
           action: () => ({
-            title: "List",
+            title: () => "List",
             component: listExamples(context),
           }),
         },
         {
           path: "loadingButton",
           action: () => ({
-            title: "Loading Button",
+            title: () => "Loading Button",
             component: loadingButtonExamples(context),
           }),
         },
         {
           path: "modal",
           action: () => ({
-            title: "Modal",
+            title: () => "Modal",
             component: modalExamples(context),
           }),
         },
         {
           path: "multiSelect",
           action: () => ({
-            title: "Multi Select",
+            title: () => "Multi Select",
             component: multiSelectExamples(context),
           }),
         },
@@ -320,189 +320,189 @@ export const createRoutes = ({ context, LayoutDefault }) => {
         {
           path: "paginationNavigation",
           action: () => ({
-            title: "Pagination Navigation",
+            title: () => "Pagination Navigation",
             component: paginationNavigationExamples(context),
           }),
         },
         {
           path: "paper",
           action: () => ({
-            title: "Paper",
+            title: () => "Paper",
             component: paperExamples(context),
           }),
         }, //
         {
           path: "popover",
           action: () => ({
-            title: "Popover",
+            title: () => "Popover",
             component: popoverExamples(context),
           }),
         },
         {
           path: "radioButton",
           action: () => ({
-            title: "Radio Button",
+            title: () => "Radio Button",
             component: radioButtonExamples(context),
           }),
         },
         {
           path: "radioButtonGroup",
           action: () => ({
-            title: "Radio Button Group",
+            title: () => "Radio Button Group",
             component: radioButtonGroupExamples(context),
           }),
         },
         {
           path: "select",
           action: () => ({
-            title: "Select",
+            title: () => "Select",
             component: selectExamples(context),
           }),
         },
         {
           path: "resizable",
           action: () => ({
-            title: "Resizable",
+            title: () => "Resizable",
             component: resizableExamples(context),
           }),
         },
         {
           path: "selectNative",
           action: () => ({
-            title: "Select Native",
+            title: () => "Select Native",
             component: selectNativeExamples(context),
           }),
         },
         {
           path: "skeleton",
           action: () => ({
-            title: "Skeleton",
+            title: () => "Skeleton",
             component: skeletonExamples(context),
           }),
         },
         {
           path: "slider",
           action: () => ({
-            title: "Slider",
+            title: () => "Slider",
             component: sliderExamples(context),
           }),
         },
         {
           path: "spinner",
           action: () => ({
-            title: "Spinner",
+            title: () => "Spinner",
             component: spinnerExamples(context),
           }),
         },
         {
           path: "stepper",
           action: () => ({
-            title: "Stepper",
+            title: () => "Stepper",
             component: stepperExamples(context),
           }),
         },
         {
           path: "switch",
           action: () => ({
-            title: "Switch",
+            title: () => "Switch",
             component: switchExamples(context),
           }),
         },
         {
           path: "table",
           action: () => ({
-            title: "Table",
+            title: () => "Table",
             component: tableExamples(context),
           }),
         },
         {
           path: "tableOfContent",
           action: () => ({
-            title: "Table",
+            title: () => "Table",
             component: tableOfContentExamples(context),
           }),
         },
         {
           path: "tablePagination",
           action: () => ({
-            title: "Table Pagination",
+            title: () => "Table Pagination",
             component: tablePaginationExamples(context),
           }),
         },
         {
           path: "tabs",
           action: () => ({
-            title: "Tabs",
+            title: () => "Tabs",
             component: tabsExamples(context),
           }),
         },
         {
           path: "textareaAutosize",
           action: () => ({
-            title: "Textarea Autosize",
+            title: () => "Textarea Autosize",
             component: textareaAutosizeExamples(context),
           }),
         },
         {
           path: "textViewer",
           action: () => ({
-            title: "Text Viewer",
+            title: () => "Text Viewer",
             component: textViewerExamples(context),
           }),
         },
         {
           path: "toggle",
           action: () => ({
-            title: "Toggle",
+            title: () => "Toggle",
             component: toggleExamples(context),
           }),
         },
         {
           path: "toggleGroup",
           action: () => ({
-            title: "Toggle Group",
+            title: () => "Toggle Group",
             component: toggleGroupExamples(context),
           }),
         },
         {
           path: "tooltip",
           action: () => ({
-            title: "Tooltip",
+            title: () => "Tooltip",
             component: tooltipExamples(context),
           }),
         },
         {
           path: "themeSwitch",
           action: () => ({
-            title: "Theme Switch",
+            title: () => "Theme Switch",
             component: themeSwitchExamples(context),
           }),
         },
         {
           path: "fileTree",
           action: () => ({
-            title: "File Tree",
+            title: () => "File Tree",
             component: fileTreeExamples(context),
           }),
         },
         {
           path: "treeView",
           action: () => ({
-            title: "Tree View",
+            title: () => "Tree View",
             component: treeViewExamples(context),
           }),
         },
         {
           path: "virtualList",
           action: () => ({
-            title: "Virtual List",
+            title: () => "Virtual List",
             component: virtualListExamples(context),
           }),
         },
         {
           path: "zoomableImage",
           action: () => ({
-            title: "Zoomable Image",
+            title: () => "Zoomable Image",
             component: zoomableImageExamples(context),
           }),
         },
@@ -511,7 +511,7 @@ export const createRoutes = ({ context, LayoutDefault }) => {
     {
       path: "pages",
       action: () => ({
-        title: "Pages",
+        title: () => "Pages",
         component: pagesList(context),
       }),
     },
