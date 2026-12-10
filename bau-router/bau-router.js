@@ -148,25 +148,23 @@ export default function Router({ context, base = "", container, routes }) {
     for (const tag of document.head.querySelectorAll("meta[name]"))
       if (tag.name == name) return tag;
   };
+  // The tag of name with this content, created when missing; null: none
+  const writeTag = (name, content) => {
+    let tag = metaTag(name);
+    if (content == null) return tag?.remove();
+    if (!tag) {
+      tag = document.createElement("meta");
+      tag.name = name;
+      document.head.append(tag);
+    }
+    tag.content = content;
+  };
   const writeMeta = (meta = {}) => {
-    for (const name in meta) {
-      const content = meta[name];
-      if (content == null) continue;
-      let tag = metaTag(name);
-      if (!metaOfHtml.has(name)) metaOfHtml.set(name, tag ? tag.content : null);
-      if (!tag) {
-        tag = document.createElement("meta");
-        tag.name = name;
-        document.head.append(tag);
-      }
-      tag.content = content;
-    }
-    for (const [name, content] of metaOfHtml) {
-      if (meta[name] != null) continue;
-      const tag = metaTag(name);
-      if (content == null) tag?.remove();
-      else if (tag) tag.content = content;
-    }
+    for (const name in meta)
+      if (meta[name] != null && !metaOfHtml.has(name))
+        metaOfHtml.set(name, metaTag(name)?.content ?? null);
+    for (const [name, content] of metaOfHtml)
+      writeTag(name, meta[name] ?? content);
   };
   bau.derive(() => writeMeta(pageMeta.val?.()));
 

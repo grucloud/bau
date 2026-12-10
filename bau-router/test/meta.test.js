@@ -89,4 +89,10 @@ describe("meta", () => {
     await settled();
     expect(metaOf("description")).toBe("The app");
   });
+
+  it("a name undefined without a tag: none is created", () => {
+    router.navigate("/public");
+    expect(metaOf("description")).toBe("A public page");
+    expect(metaOf("robots")).toBeUndefined();
+  });
 });
