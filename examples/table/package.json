@@ -1,7 +1,7 @@
 {
   "name": "table",
   "private": true,
-  "version": "0.315.0",
+  "version": "0.316.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,9 +17,9 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.315.0",
-    "@grucloud/bau-css": "^0.315.0",
-    "@grucloud/bau-router": "^0.315.0",
-    "@grucloud/bau-ui": "^0.315.0"
+    "@grucloud/bau": "^0.316.0",
+    "@grucloud/bau-css": "^0.316.0",
+    "@grucloud/bau-router": "^0.316.0",
+    "@grucloud/bau-ui": "^0.316.0"
   }
 }
