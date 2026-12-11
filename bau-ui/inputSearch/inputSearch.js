@@ -12,15 +12,29 @@ export default function (context, options = {}) {
 
   // A data url does not see the CSS variables: colors readable in the light
   // and the dark theme, at least 3:1, WCAG 1.4.11
+  // The icon at the padding of the input, the text after it: one class more
+  // than the size rules of Input, whose padding would win otherwise
   const className = css`
     &.inputSearch {
-      padding-left: 1.8rem;
       background-image: ${icon("hsl(0, 0%, 50%)")};
       background-repeat: no-repeat;
-      background-size: 1rem;
-      background-position: 0.3rem;
       &.solid {
         background-image: ${icon("hsl(0, 0%, 85%)")};
+      }
+      &.input.sm {
+        background-size: 0.75rem;
+        background-position: 0.5rem center;
+        padding-left: 1.75rem;
+      }
+      &.input.md {
+        background-size: 0.875rem;
+        background-position: 0.75rem center;
+        padding-left: 2.125rem;
+      }
+      &.input.lg {
+        background-size: 1rem;
+        background-position: 1rem center;
+        padding-left: 2.5rem;
       }
     }
   `;
