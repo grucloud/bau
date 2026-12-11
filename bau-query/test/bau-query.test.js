@@ -114,6 +114,16 @@ test("returns and records a failure, and clears it on retry", async () => {
   expect(data.val).toBe(0);
 });
 
+test("records a failure that is not an Error as its text", async () => {
+  const { error, run } = makeQuery()({
+    queryKey: ["count"],
+    queryFn: () => Promise.reject("Offline"),
+  });
+
+  await expect(run()).resolves.toEqual({ error: "Offline" });
+  expect(error.val).toBe("Offline");
+});
+
 test.each(["resolve", "reject"])(
   "ignores a superseded request that tries to %s",
   async (finish) => {

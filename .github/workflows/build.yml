@@ -31,9 +31,6 @@ jobs:
       - name: build
         run: ${{ matrix.build_cmd }}
 
-      - name: calculator test
-        working-directory: examples/calculator
-        run: npm test
       - name: coverage
         working-directory: bau
         run: npm run test:coverage
@@ -73,6 +70,16 @@ jobs:
         with:
           name: bau-ui-coverage
           path: bau-ui/coverage/
+          retention-days: 14
+      - name: bau-query coverage
+        working-directory: bau-query
+        run: npm run test:coverage
+      - name: Upload bau-query coverage report
+        if: ${{ !cancelled() && hashFiles('bau-query/coverage/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bau-query-coverage
+          path: bau-query/coverage/
           retention-days: 14
 
   e2e:

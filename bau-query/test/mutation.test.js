@@ -139,3 +139,102 @@ test("retries only the mutation function when explicitly requested", async () =>
   expect(create.failureCount.val).toBe(0);
   expect(create.failureReason.val).toBeNull();
 });
+
+test("requires a mutation function", () => {
+  const mutation = makeMutation();
+  expect(() => mutation({})).toThrow(
+    new TypeError("mutation requires a mutationFn")
+  );
+});
+
+test("a failing onError or onSettled is logged, the write still resolves to its error", async () => {
+  const failure = new Error("Rejected");
+  const observerFailure = new Error("Observer failed");
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const onSettled = vi.fn();
+  const create = makeMutation()({
+    mutationFn: () => Promise.reject(failure),
+    onError: () => {
+      throw observerFailure;
+    },
+    onSettled,
+  });
+
+  await expect(create.run()).resolves.toEqual({ error: failure });
+  expect(log).toHaveBeenCalledWith(observerFailure);
+  // The next observer is still told
+  expect(onSettled).toHaveBeenCalledWith(undefined, failure, undefined, {
+    mutationKey: undefined,
+    meta: undefined,
+  });
+  expect(create.error.val).toBe(failure);
+  log.mockRestore();
+});
+
+test("retries after a delay doubling from one second by default", async () => {
+  vi.useFakeTimers();
+  try {
+    const mutationFn = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("First"))
+      .mockRejectedValueOnce(new Error("Second"))
+      .mockResolvedValueOnce("saved");
+    const create = makeMutation()({ mutationFn, retry: 2 });
+
+    const result = create.run();
+    await vi.advanceTimersByTimeAsync(999);
+    expect(mutationFn).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    // The second attempt fails at once: 2 failures, then 2 seconds
+    expect(mutationFn).toHaveBeenCalledTimes(2);
+    expect(create.failureCount.val).toBe(2);
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(mutationFn).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(result).resolves.toEqual({ data: "saved" });
+    expect(create.failureCount.val).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("retry as a function decides each retry from the attempt and the failure", async () => {
+  const temporary = new Error("Temporary");
+  const final = new Error("Final");
+  const mutationFn = vi
+    .fn()
+    .mockRejectedValueOnce(temporary)
+    .mockRejectedValueOnce(final);
+  const retry = vi.fn((attempt, failure) => failure === temporary);
+  const create = makeMutation()({ mutationFn, retry, retryDelay: 0 });
+
+  await expect(create.run()).resolves.toEqual({ error: final });
+  expect(retry.mock.calls).toEqual([
+    [0, temporary],
+    [1, final],
+  ]);
+  expect(mutationFn).toHaveBeenCalledTimes(2);
+  expect(create.failureCount.val).toBe(2);
+  expect(create.failureReason.val).toBe(final);
+});
+
+test("a retry of an older write leaves the failures of the latest one", async () => {
+  const rejections = [];
+  const mutationFn = vi.fn((input) =>
+    input === "first" && rejections.length === 0
+      ? new Promise((_, reject) => rejections.push(reject))
+      : Promise.resolve(`${input} saved`)
+  );
+  const create = makeMutation()({ mutationFn, retry: 1, retryDelay: 0 });
+
+  const older = create.run("first");
+  await expect(create.run("second")).resolves.toEqual({
+    data: "second saved",
+  });
+  // The older write fails once, then retries: the view keeps the latest
+  rejections[0](new Error("Temporary"));
+  await expect(older).resolves.toEqual({ data: "first saved" });
+  expect(create.failureCount.val).toBe(0);
+  expect(create.failureReason.val).toBeNull();
+  expect(create.data.val).toBe("second saved");
+});

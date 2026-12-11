@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-const PORT = Number(process.env.E2E_PORT ?? 5227);
+const PORT = Number(process.env.E2E_PORT ?? 5234);
 // Must match `base` in vite.config.js
 const BASE_PATH = "/bau/frontendmentor/kanban-task-management/";
 

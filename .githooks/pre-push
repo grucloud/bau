@@ -1,5 +1,7 @@
 #!/bin/sh
-# Before a push: all the tests, as on CI: the unit tests, the coverage of the
-# libraries, the build and the e2e tests of every package.
-# Skip it with: git push --no-verify
-exec pnpm test:all
+# Before a push: the tests of what changed since origin/main, as on CI: the
+# coverage of the libraries changed, the unit and e2e tests of the packages
+# changed or depending on one changed. A change at the root runs them all.
+# CI runs them all on every push.
+# All of them: pnpm test:all. Skip it with: git push --no-verify
+exec pnpm test:changed
