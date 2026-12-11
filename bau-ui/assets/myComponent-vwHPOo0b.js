@@ -1,0 +1,1 @@
+function e(e){let{bau:t,css:n}=e,{div:r}=t.tags,i=n``;function a({message:e}){return r({class:i},r(`Heavy Component`),r(e))}return{MyComponent:a}}export{e as default};
