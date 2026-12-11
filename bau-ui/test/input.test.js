@@ -36,6 +36,27 @@ describe("input", () => {
     expect(el.value).toBe("Paris");
   });
 
+  it("draws its focus ring inside its box, not clipped by a parent", async () => {
+    const { div, textarea, button } = context.bau.tags;
+    const el = mount(
+      div(
+        { style: "overflow: hidden" },
+        Input({ "aria-label": "City" }),
+        textarea({ "aria-label": "Notes" }),
+        button("Save")
+      )
+    );
+    const [field, area, saveButton] = el.children;
+    for (const focused of [field, area]) {
+      await userEvent.tab();
+      expect(document.activeElement).toBe(focused);
+      expect(getComputedStyle(focused).outlineOffset).toBe("-1px");
+    }
+    await userEvent.tab();
+    expect(document.activeElement).toBe(saveButton);
+    expect(getComputedStyle(saveButton).outlineOffset).toBe("2px");
+  });
+
   it("is accessible with a label", async () => {
     await expectAccessible(mount(label("City ", Input({ name: "city" }))));
     for (const variant of ["plain", "outline", "solid"])
