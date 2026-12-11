@@ -433,6 +433,21 @@ describe("dataTable", () => {
       expect(width(header(el, "payee"))).toBe(200);
     });
 
+    it("a number column narrower than its name: the start of the name shown", async () => {
+      const { el } = await render({
+        payee: 200,
+        amount: 40,
+        dueDate: 120,
+        currency: 100,
+        status: 80,
+      });
+      const amount = header(el, "amount");
+      // Cut at its end like the other columns, not at its start
+      expect(
+        amount.querySelector(".name").getBoundingClientRect().left
+      ).toBeGreaterThanOrEqual(amount.getBoundingClientRect().left);
+    });
+
     it("the edge of a header dragged: its column resized, kept once dropped", async () => {
       const { widths, el, resizer } = await render();
       const before = [...el.querySelectorAll("thead th")].map((th) =>

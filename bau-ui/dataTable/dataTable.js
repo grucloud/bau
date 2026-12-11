@@ -114,8 +114,10 @@ export default function (context, options = {}) {
       align-items: center;
       gap: 0.25rem;
     }
+    /* A number to the right; its name wider than its column cut at its end,
+       like the others, not at its start */
     & th.number > div {
-      justify-content: flex-end;
+      justify-content: safe flex-end;
     }
     & th .name[draggable] {
       cursor: grab;
