@@ -29,15 +29,15 @@ export default (context: Context, componentOptions?: any) => {
       span(option.group)
     );
 
-  const MultiSelectGridItem = (props: any) =>
+  const GridItem = (props: any) =>
     MultiSelect({
       ...props,
       options,
       Option,
-      getOptionValue: ({ code }: any) => code,
-      getOptionLabel: ({ label }: any) => label,
+      getOptionValue: ({ group }: any) => group,
+      getOptionLabel: ({ group }: any) => group,
       label: "Select services",
     });
 
-  return { MultiSelectGridItem };
+  return { GridItem };
 };

@@ -51,7 +51,7 @@ import switchExamples from "./pages/switch/switch.examples";
 import tabsExamples from "./pages/tabs/tabs.examples";
 import tableExamples from "./pages/table/table.examples";
 import tableOfContentExamples from "./pages/tableOfContent/tableOfContent.examples";
-import tablePaginationExamples from "./pages/table/tablePagination.examples";
+import tablePaginationExamples from "./pages/tablePagination/tablePagination.examples";
 import textareaAutosizeExamples from "./pages/textareaAutosize/textareaAutosize.examples";
 import textViewerExamples from "./pages/textViewer/textViewer.examples";
 import toggleExamples from "./pages/toggle/toggle.examples";

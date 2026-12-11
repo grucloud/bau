@@ -46,7 +46,7 @@ export default (context: Context) => {
     `,
   });
 
-  const TablePaginationExample = () => {
+  const Example = () => {
     const rowsState = bau.state(rows);
 
     const paginationState = bau.state({
@@ -78,5 +78,5 @@ export default (context: Context) => {
     );
   };
 
-  return { TablePaginationExample };
+  return { Example };
 };
