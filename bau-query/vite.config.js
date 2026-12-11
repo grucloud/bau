@@ -16,6 +16,12 @@ export default defineConfig({
       provider: "v8",
       include: ["bau-query.js", "query.js", "mutation.js"],
       reporter: ["text", "html", "lcov"],
+      thresholds: {
+        statements: 100,
+        branches: 100,
+        functions: 100,
+        lines: 100,
+      },
     },
   },
 });
