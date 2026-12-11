@@ -5,7 +5,7 @@ import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("keyValueList", () => {
   const { li, label, span } = context.bau.tags;
-  const KeyValueList = keyValueList(context);
+  const { KeyValueList } = keyValueList(context);
 
   it("a list of keys and values", async () => {
     const el = mount(

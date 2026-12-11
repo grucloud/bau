@@ -3,9 +3,9 @@ import { Context } from "@grucloud/bau-ui/context";
 
 export default (context: Context, options?: any) => {
   const { bau } = context;
-  const Toggle = toggle(context, options);
+  const { Toggle } = toggle(context, options);
 
-  return (props: any) => {
+  const GridItem = (props: any) => {
     const selectedState = bau.state(false);
     return Toggle(
       {
@@ -16,4 +16,6 @@ export default (context: Context, options?: any) => {
       "Toggle Me"
     );
   };
+
+  return { GridItem };
 };

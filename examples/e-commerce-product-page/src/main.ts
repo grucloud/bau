@@ -25,7 +25,7 @@ BauRouter({
   routes: () => {
     return createRoutes(context, {
       cartState,
-      LayoutDefault: layoutDefault(context, { cartState }),
+      LayoutDefault: layoutDefault(context, { cartState }).LayoutDefault,
     });
   },
 });

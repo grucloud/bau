@@ -1,6 +1,5 @@
 // The dialog to add a board, or to edit one: its name and its columns.
 
-import type { State } from "@grucloud/bau";
 import type { AppContext } from "../context";
 import { sameName, type Board } from "../stores/boardStore";
 import dialog from "./dialog";
@@ -18,9 +17,11 @@ export default function boardFormDialog(context: AppContext) {
   const { bau, stores, router } = context;
   const { form, h2, button, div, header, footer } = bau.tags;
   const { board: boardStore } = stores;
-  const Dialog = dialog(context);
-  const TextField = textField(context);
-  const ListField = listField(context);
+  const { Dialog, open, close } = dialog(context);
+  // What the dialog shows, set as it opens
+  const content = bau.state<BoardFormInput | undefined>(undefined);
+  const { TextField } = textField(context);
+  const { ListField } = listField(context);
 
   // The form, made again each time the dialog opens
   const Form = ({ board, addColumn = false }: BoardFormInput) => {
@@ -88,9 +89,7 @@ export default function boardFormDialog(context: AppContext) {
     );
   };
 
-  // content: the state of what the dialog shows. The dialog is opened with
-  // showModal(), closed with close(): no state for that.
-  return function BoardFormDialog({ content }: { content: State<BoardFormInput | undefined> }) {
+  function BoardFormDialog() {
     return Dialog(
       { id: "board-form", "aria-label": () => (content.val?.board ? "Edit Board" : "Add New Board") },
       // Rendered when content changes only: bind, with its dependency given, doesn't
@@ -100,5 +99,13 @@ export default function boardFormDialog(context: AppContext) {
         render: () => (value: BoardFormInput) => (value ? Form(value) : div()),
       }),
     );
+  }
+
+  // The dialog, and its control: open(input) shows it with the board, or a new one;
+  // a valid form closes it, with method "dialog"
+  const openWith = (input: BoardFormInput) => {
+    content.val = input;
+    open();
   };
+  return { BoardFormDialog, open: openWith, close };
 }

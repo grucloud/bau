@@ -14,7 +14,7 @@ export default function (context: Context) {
   const { bau, window } = context;
   const { div } = bau.tags;
   const { query } = BauQuery(context);
-  const Alert = alert(context, {
+  const { Alert } = alert(context, {
     color: "danger",
   });
 
@@ -46,23 +46,15 @@ export default function (context: Context) {
         const json = await response.json();
         return json;
       } else {
-        document.dispatchEvent(
-          new CustomEvent("alert.add", {
-            detail: {
-              Component: () =>
-                Alert(div(response.statusText), div(response.status)),
-            },
-          })
-        );
+        context.alerts?.add({
+          Component: () =>
+            Alert(div(response.statusText), div(response.status)),
+        });
       }
     } catch (error: any) {
-      document.dispatchEvent(
-        new CustomEvent("alert.add", {
-          detail: {
-            Component: () => Alert(error.message),
-          },
-        })
-      );
+      context.alerts?.add({
+        Component: () => Alert(error.message),
+      });
       throw error;
     }
   };

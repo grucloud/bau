@@ -27,6 +27,8 @@ export const buttonGroupSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(buttonGroupSpec);
+  const { PageExample } = pageExample(context);
+  const ButtonGroupExamples = () => PageExample(buttonGroupSpec);
+
+  return { ButtonGroupExamples };
 };

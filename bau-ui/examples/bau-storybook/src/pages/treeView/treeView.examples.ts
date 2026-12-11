@@ -37,6 +37,8 @@ export const treeviewSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(treeviewSpec);
+  const { PageExample } = pageExample(context);
+  const TreeViewExamples = () => PageExample(treeviewSpec);
+
+  return { TreeViewExamples };
 };

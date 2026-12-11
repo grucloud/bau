@@ -28,6 +28,8 @@ export const linearProgressSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(linearProgressSpec);
+  const { PageExample } = pageExample(context);
+  const LinearProgressExamples = () => PageExample(linearProgressSpec);
+
+  return { LinearProgressExamples };
 };

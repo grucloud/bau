@@ -6,7 +6,7 @@ export default function (context: Context) {
   const { bau, css, config } = context;
   const { nav, li } = bau.tags;
 
-  const Button = button(context, {
+  const { Button } = button(context, {
     class: css`
       &.button {
         justify-content: flex-start;
@@ -14,7 +14,7 @@ export default function (context: Context) {
       }
     `,
   });
-  const List = list(context);
+  const { List } = list(context);
 
   const links = [
     { name: "Runs", href: "runs" },
@@ -30,7 +30,7 @@ export default function (context: Context) {
     border-right: 1px solid var(--color-emphasis-100);
   `;
 
-  return function NavBarMenu() {
+  function NavBarMenu() {
     return nav(
       { class: className },
       List(
@@ -39,5 +39,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { NavBarMenu };
 }

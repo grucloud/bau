@@ -15,5 +15,5 @@ declare module "@grucloud/bau-ui/themeSwitch" {
   export default function (
     context: any,
     option?: ThemeSwitchOptions
-  ): Component;
+  ): { ThemeSwitch: Component };
 }

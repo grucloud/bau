@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/buttonGroup" {
 
   type Component = import("../bau-ui").Component<ButtonGroupProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { ButtonGroup: Component };
 }

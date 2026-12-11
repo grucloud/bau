@@ -40,9 +40,11 @@ export default function counter(context) {
   const { button } = bau.tags;
   const count = bau.state(0);
 
-  return function Counter() {
+  function Counter() {
     return button({ onclick: () => count.val++ }, "Clicked ", count, " times");
-  };
+  }
+
+  return { Counter };
 }
 ```
 
@@ -129,7 +131,7 @@ export default function todos(context) {
     form.reset();
   };
 
-  return function Todos() {
+  function Todos() {
     return div(
       form({ onsubmit }, input({ name: "title" }), button("Add")),
       () =>
@@ -148,7 +150,9 @@ export default function todos(context) {
           ),
         ),
     );
-  };
+  }
+
+  return { Todos };
 }
 ```
 

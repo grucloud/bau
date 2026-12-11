@@ -13,12 +13,14 @@ const app = (context) => {
   const { bau, css } = context;
   const { main } = bau.tags;
 
-  const IpAddressTracker = ipAddressTracker(context);
+  const { IpAddressTracker } = ipAddressTracker(context);
 
-  return function () {
+  function App() {
     return main(IpAddressTracker());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app").replaceChildren(App());

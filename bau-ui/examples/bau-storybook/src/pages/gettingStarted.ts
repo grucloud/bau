@@ -7,8 +7,8 @@ export default function (context: Context) {
   const { bau, css } = context;
   const { article, h1, p, code, a, ul, li } = bau.tags;
 
-  const Highligher = highligher(context);
-  return function GettingStarted() {
+  const { HighlighContainer: Highligher } = highligher(context);
+  function GettingStarted() {
     return article(
       {
         class: css`
@@ -46,7 +46,7 @@ npm install`,
         " by passing the context object:"
       ),
       Highligher({
-        text: `const Button = button(context);`,
+        text: `const { Button } = button(context);`,
       }),
       p("Last step is to place the button into the tree of component:"),
       Highligher({
@@ -102,5 +102,7 @@ npm install`,
         )
       )
     );
-  };
+  }
+
+  return { GettingStarted };
 }

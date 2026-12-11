@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/tableOfContent" {
 
   type Component = import("../bau-ui").Component<TableOfContentProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { TableOfContent: Component };
 }

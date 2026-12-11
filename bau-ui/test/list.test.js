@@ -5,7 +5,7 @@ import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("list", () => {
   const { li } = context.bau.tags;
-  const List = list(context);
+  const { List } = list(context);
 
   it("a list of items, with its classes", async () => {
     const el = mount(List({ class: ["a", "b"] }, li("One"), li("Two")));

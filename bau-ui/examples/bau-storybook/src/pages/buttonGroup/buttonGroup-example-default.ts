@@ -12,10 +12,10 @@ export default (context: Context) => {
   const color = "primary";
   const variant = "solid";
 
-  const Button = button(context, { color, variant });
-  const ButtonGroup = buttonGroup(context, { color, variant });
+  const { Button } = button(context, { color, variant });
+  const { ButtonGroup } = buttonGroup(context, { color, variant });
 
-  return () => {
+  const Example = () => {
     const onClick = (group: string) => (_event: any) => {
       alert(group);
     };
@@ -26,4 +26,6 @@ export default (context: Context) => {
       )
     );
   };
+
+  return { Example };
 };

@@ -5,9 +5,9 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { bau, css } = context;
   const { div, p, em } = bau.tags;
-  const Button = button(context);
+  const { Button } = button(context);
 
-  const Tooltip = tooltip(context);
+  const { Tooltip } = tooltip(context);
 
   const TooltipContent = () =>
     div(
@@ -19,7 +19,7 @@ export default (context: Context) => {
       p("A ", em("tooltip"), " can be any component")
     );
 
-  return () => {
+  const TooltipExampleCustom = () => {
     return Tooltip(
       {
         titleEl: TooltipContent(),
@@ -60,4 +60,6 @@ export default (context: Context) => {
       Button({}, "tooltip")
     );
   };
+
+  return { TooltipExampleCustom };
 };

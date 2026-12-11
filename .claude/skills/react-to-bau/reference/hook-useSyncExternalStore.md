@@ -52,7 +52,7 @@ export default function statusBar(context) {
   const online = bau.state(window.navigator.onLine);
   const update = () => (online.val = window.navigator.onLine);
 
-  return function StatusBar() {
+  function StatusBar() {
     return h1(
       {
         // Listened while the element is in the page
@@ -68,7 +68,9 @@ export default function statusBar(context) {
       },
       () => (online.val ? "✅ Online" : "❌ Disconnected"),
     );
-  };
+  }
+
+  return { StatusBar };
 }
 ```
 
@@ -111,7 +113,7 @@ export default function layout(context) {
   const isMobile = bau.state(query.matches);
   const update = () => (isMobile.val = query.matches);
 
-  return function Layout() {
+  function Layout() {
     return p(
       {
         bauMounted: () => {
@@ -122,7 +124,9 @@ export default function layout(context) {
       },
       () => (isMobile.val ? "📱 Mobile" : "🖥️ Desktop"),
     );
-  };
+  }
+
+  return { Layout };
 }
 ```
 
@@ -197,8 +201,8 @@ const context = createContext({ config: {} });
 // Listened once, before the factories
 context.stores = { online: onlineStore(context) };
 
-const StatusBar = statusBar(context);
-const SaveButton = saveButton(context);
+const { StatusBar } = statusBar(context);
+const { SaveButton } = saveButton(context);
 document.getElementById("app").replaceChildren(StatusBar(), SaveButton());
 ```
 
@@ -209,9 +213,11 @@ export default function statusBar(context) {
   const { h1 } = bau.tags;
   const { online } = stores.online;
 
-  return function StatusBar() {
+  function StatusBar() {
     return h1(() => (online.val ? "✅ Online" : "❌ Disconnected"));
-  };
+  }
+
+  return { StatusBar };
 }
 ```
 
@@ -222,11 +228,13 @@ export default function saveButton(context) {
   const { button } = bau.tags;
   const { online } = stores.online;
 
-  return function SaveButton() {
+  function SaveButton() {
     return button({ disabled: () => !online.val }, () =>
       online.val ? "Save progress" : "Reconnecting…",
     );
-  };
+  }
+
+  return { SaveButton };
 }
 ```
 
@@ -261,9 +269,11 @@ export default function todoCount(context) {
   const todos = bau.state(store.getState().todos);
   store.subscribe(() => (todos.val = store.getState().todos));
 
-  return function TodoCount() {
+  function TodoCount() {
     return p(() => todos.val.length, " todos");
-  };
+  }
+
+  return { TodoCount };
 }
 ```
 

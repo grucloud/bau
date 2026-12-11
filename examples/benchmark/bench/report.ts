@@ -42,7 +42,7 @@ export const renderReport = (results: Results) => {
     const context = { bau };
     const model = toModel(results);
     const { NamedVersion } = icon(context);
-    const Page = page(context);
+    const { Page } = page(context);
 
     document.documentElement.setAttribute("lang", "en");
     document.head.append(

@@ -17,7 +17,7 @@ export default function reactIsland(context) {
   const { bau } = context;
   const { div } = bau.tags;
 
-  return function ReactIsland({ Component, props }) {
+  function ReactIsland({ Component, props }) {
     let root;
     return div({
       bauMounted: ({ element }) => {
@@ -26,7 +26,9 @@ export default function reactIsland(context) {
       },
       bauUnmounted: () => root.unmount(),
     });
-  };
+  }
+
+  return { ReactIsland };
 }
 ```
 
@@ -75,9 +77,11 @@ export default function counter(context) {
   const { button } = bau.tags;
   const { count } = stores.counter;
 
-  return function Counter() {
+  function Counter() {
     return button({ onclick: () => count.val++ }, () => `Bau.js: ${count.val}`);
-  };
+  }
+
+  return { Counter };
 }
 ```
 

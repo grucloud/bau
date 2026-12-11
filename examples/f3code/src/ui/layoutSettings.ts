@@ -22,7 +22,7 @@ export default function layoutSettings(context: AppContext) {
     }
   `;
 
-  return function LayoutSettings({ outlet }: { outlet: State<HTMLElement> }) {
+  function LayoutSettings({ outlet }: { outlet: State<HTMLElement> }) {
     return section(
       { class: className },
       nav(
@@ -42,5 +42,7 @@ export default function layoutSettings(context: AppContext) {
       ),
       div(() => outlet.val)
     );
-  };
+  }
+
+  return { LayoutSettings };
 }

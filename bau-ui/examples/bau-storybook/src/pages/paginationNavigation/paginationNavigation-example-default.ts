@@ -5,7 +5,7 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
-  const PaginationNavigation = paginationNavigation(context, {
+  const { PaginationNavigation } = paginationNavigation(context, {
     variant: "solid",
     color: "primary",
   });
@@ -23,11 +23,13 @@ export default (context: Context) => {
     },
   };
 
-  return () => {
+  const Example = () => {
     return section(
       PaginationNavigation({
         data,
       })
     );
   };
+
+  return { Example };
 };

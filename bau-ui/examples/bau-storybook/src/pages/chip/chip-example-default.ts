@@ -5,12 +5,14 @@ export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
 
-  const Chip = chip(context, { variant: "outline", color: "primary" });
+  const { Chip } = chip(context, { variant: "outline", color: "primary" });
 
-  return () => {
+  const Example = () => {
     return section(
       //
       Chip("My Chip")
     );
   };
+
+  return { Example };
 };

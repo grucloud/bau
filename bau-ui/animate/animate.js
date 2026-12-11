@@ -3,7 +3,7 @@ export default function (context, options = {}) {
   const { div } = bau.tags;
   const noop = () => undefined;
 
-  return function Animate(
+  function Animate(
     { animationHide = noop, animationShow = noop, ...props },
     child
   ) {
@@ -60,5 +60,7 @@ export default function (context, options = {}) {
       },
       child
     );
-  };
+  }
+
+  return { Animate };
 }

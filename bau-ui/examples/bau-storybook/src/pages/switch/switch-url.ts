@@ -8,11 +8,11 @@ export default (context: Context) => {
 
   const switchName = "my-shinny-switch";
 
-  const Switch = createSwitch(context, {
+  const { Switch } = createSwitch(context, {
     variant: "outline",
     color: "primary",
   });
-  const Button = button(context, {
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
@@ -25,7 +25,7 @@ export default (context: Context) => {
     }
   `;
 
-  return () => {
+  const Example = () => {
     const search = new URLSearchParams(window.location.search);
 
     const onchange = (event: any) => {
@@ -60,4 +60,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

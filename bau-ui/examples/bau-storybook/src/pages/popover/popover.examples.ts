@@ -27,6 +27,8 @@ export const popoverSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(popoverSpec);
+  const { PageExample } = pageExample(context);
+  const PopoverExamples = () => PageExample(popoverSpec);
+
+  return { PopoverExamples };
 };

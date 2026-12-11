@@ -55,11 +55,13 @@ export default function field(context) {
   const { bau } = context;
   const { div, label, input } = bau.tags;
 
-  return function Field({ label: text }) {
+  function Field({ label: text }) {
     // One id per field created
     const id = `field-${++lastId}`;
     return div(label({ for: id }, text), input({ id }));
-  };
+  }
+
+  return { Field };
 }
 ```
 
@@ -70,11 +72,13 @@ import field from "./field";
 export default function signupForm(context) {
   const { bau } = context;
   const { form } = bau.tags;
-  const Field = field(context);
+  const { Field } = field(context);
 
-  return function SignupForm() {
+  function SignupForm() {
     return form(Field({ label: "Name" }), Field({ label: "Email" }));
-  };
+  }
+
+  return { SignupForm };
 }
 ```
 

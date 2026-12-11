@@ -8,35 +8,31 @@ import buttonBack from "../components/buttonBack";
 import inputDelete from "../components/inputDelete";
 
 export default function (context: Context) {
-  const { bau, stores, window, config, router } = context;
+  const { bau, stores, config, router } = context;
   const { section, h1, footer, header, label } = bau.tags;
 
-  const Alert = alert(context, { color: "success" });
-  const FormDestroy = formDestroy(context);
-  const ButtonBack = buttonBack(context);
+  const { Alert } = alert(context, { color: "success" });
+  const { FormDestroy } = formDestroy(context);
+  const { ButtonBack } = buttonBack(context);
 
   const { deleteAccount } = stores.auth;
 
-  const Button = button(context);
+  const { Button } = button(context);
 
-  const Paper = paper(context);
-  const InputDelete = inputDelete(context);
+  const { Paper } = paper(context);
+  const { InputDelete } = inputDelete(context);
 
   const onsubmit = async (event: any) => {
     event.preventDefault();
     const { error } = await deleteAccount.run();
     if (error) return;
-    window.document.dispatchEvent(
-      new CustomEvent("alert.add", {
-        detail: {
-          Component: () => Alert("Account Deleted"),
-        },
-      })
-    );
+    context.alerts?.add({
+      Component: () => Alert("Account Deleted"),
+    });
     router.navigate(config.loginPath);
   };
 
-  return function UserDeletePage({}) {
+  function UserDeletePage({}) {
     return Paper(
       FormDestroy(
         { onsubmit },
@@ -60,5 +56,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { UserDeletePage };
 }

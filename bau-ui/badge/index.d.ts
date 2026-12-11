@@ -8,5 +8,8 @@ declare module "@grucloud/bau-ui/badge" {
 
   type Component = import("../bau-ui").Component<BadgeProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Badge: Component };
 }

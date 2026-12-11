@@ -2,7 +2,7 @@ import { type Context } from "@grucloud/bau-ui/context";
 import breadcrumbs from "@grucloud/bau-ui/breadcrumbs";
 export default function (context: Context) {
   const { bau, router } = context;
-  const Breadcrumbs = breadcrumbs(context, {
+  const { Breadcrumbs } = breadcrumbs(context, {
     size: "sm",
     variant: "plain",
     color: "neutral",
@@ -32,10 +32,12 @@ export default function (context: Context) {
     return splitted;
   });
 
-  return function BreadcrumbsNav() {
+  function BreadcrumbsNav() {
     return () =>
       Breadcrumbs({
         items: breadcrumbsState.val,
       });
-  };
+  }
+
+  return { BreadcrumbsNav };
 }

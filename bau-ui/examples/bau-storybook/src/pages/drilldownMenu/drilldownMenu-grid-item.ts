@@ -27,12 +27,14 @@ export default (context: Context, options: object) => {
     ],
   };
 
-  const DrillDownMenu = drillDownMenu(context, options);
+  const { DrillDownMenu } = drillDownMenu(context, options);
 
-  return (props: any) =>
+  const GridItem = (props: any) =>
     DrillDownMenu({
       id: `drilldown-gallery`,
       tree,
       ...props,
     });
+
+  return { GridItem };
 };

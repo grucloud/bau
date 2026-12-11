@@ -67,7 +67,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Button(...args) {
+  function Button(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -100,5 +100,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { Button };
 }

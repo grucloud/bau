@@ -8,7 +8,7 @@ export default function (context) {
   const { bau, css, createGlobalStyles } = context;
   const { article } = bau.tags;
 
-  const ButtonCopyText = buttonCopyText(context);
+  const { ButtonCopyText } = buttonCopyText(context);
 
   createHighlightStyle(createGlobalStyles);
 
@@ -19,7 +19,7 @@ export default function (context) {
     });
   };
 
-  return function MainContent({ contentHtml }) {
+  function MainContent({ contentHtml }) {
     const el = article({
       id: "main-content",
       class: css`
@@ -30,5 +30,7 @@ export default function (context) {
 
     updateContent(el, { contentHtml });
     return el;
-  };
+  }
+
+  return { MainContent };
 }

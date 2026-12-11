@@ -7,8 +7,8 @@ import { context, mount, nextFrame, expectAccessible } from "./helpers";
 
 describe("carousel", () => {
   const { div, a, span } = context.bau.tags;
-  const Carousel = carousel(context);
-  const Button = button(context);
+  const { Carousel } = carousel(context);
+  const { Button } = button(context);
   const slides = ["One", "Two", "Three"];
   const Slide = (name) => div(a({ href: `/${name}` }, name));
   const shown = (el) =>

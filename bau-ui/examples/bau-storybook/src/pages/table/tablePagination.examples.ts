@@ -6,8 +6,8 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { section, div, h3, h2, tr } = bau.tags;
 
-  const TablePagination = tablePagination(context);
-  const TablePaginationAsync = tablePaginationAsync(context);
+  const { TablePaginationExample } = tablePagination(context);
+  const { TablePaginationAsync } = tablePaginationAsync(context);
 
   const Container = (...children: any[]) =>
     div(
@@ -31,14 +31,16 @@ export default (context: Context) => {
       children
     );
 
-  return () => {
+  const TablePaginationExamples = () => {
     return section(
       { id: "pagination" },
       h2(tr("Table Pagination")),
       h3("Asynchronous Pagination"),
       Container(TablePaginationAsync()),
       h3("Simple Pagination"),
-      Container(TablePagination())
+      Container(TablePaginationExample())
     );
   };
+
+  return { TablePaginationExamples };
 };

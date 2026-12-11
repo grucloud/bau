@@ -28,6 +28,8 @@ export const dividerSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(dividerSpec);
+  const { PageExample } = pageExample(context);
+  const DividerExamples = () => PageExample(dividerSpec);
+
+  return { DividerExamples };
 };

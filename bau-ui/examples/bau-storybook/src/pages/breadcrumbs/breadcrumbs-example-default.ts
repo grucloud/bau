@@ -18,15 +18,17 @@ export default (context: Context) => {
     ],
   };
 
-  const Breadcrumbs = breadcrumbs(context, {
+  const { Breadcrumbs } = breadcrumbs(context, {
     variant: "outline",
     color: "neutral",
   });
 
-  return () => {
+  const Example = () => {
     return section(
       //
       Breadcrumbs(breadcrumbsProps)
     );
   };
+
+  return { Example };
 };

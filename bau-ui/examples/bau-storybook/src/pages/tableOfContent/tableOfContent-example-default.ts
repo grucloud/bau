@@ -4,7 +4,7 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { bau, css } = context;
   const { h1, h2, h3, section, article } = bau.tags;
-  const TableOfContent = tableOfContent(context);
+  const { TableOfContent } = tableOfContent(context);
 
   const contentEl = article(
     {
@@ -21,7 +21,7 @@ export default (context: Context) => {
     h3({ id: "h3-2-1" }, "h3 2 1")
   );
 
-  return () => {
+  const Example = () => {
     return section(
       {
         class: css`
@@ -35,4 +35,6 @@ export default (context: Context) => {
       TableOfContent({ contentEl })
     );
   };
+
+  return { Example };
 };

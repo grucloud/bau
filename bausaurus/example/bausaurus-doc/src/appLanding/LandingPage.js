@@ -4,8 +4,8 @@ import features from "./Features";
 export default function (context) {
   const { bau, css } = context;
   const { main, span, a, code } = bau.tags;
-  const Hero = hero(context);
-  const Features = features(context);
+  const { Hero } = hero(context);
+  const { Features } = features(context);
 
   const className = css`
     grid-area: main;
@@ -59,7 +59,7 @@ export default function (context) {
     },
   ];
 
-  return function LandingPage({}) {
+  function LandingPage({}) {
     return main(
       { class: className },
       Hero({
@@ -69,5 +69,7 @@ export default function (context) {
       }),
       Features({ title: "Everything a documentation site needs", featuresContent })
     );
-  };
+  }
+
+  return { LandingPage };
 }

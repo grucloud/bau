@@ -49,7 +49,7 @@ export default function (
     }
   `;
 
-  return () => {
+  const QuantitySelector = () => {
     return div(
       { class: className },
       button(
@@ -69,4 +69,6 @@ export default function (
       )
     );
   };
+
+  return { QuantitySelector };
 }

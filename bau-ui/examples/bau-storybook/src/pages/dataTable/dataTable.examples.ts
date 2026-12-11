@@ -91,6 +91,8 @@ export const dataTableSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(dataTableSpec);
+  const { PageExample } = pageExample(context);
+  const DataTableExamples = () => PageExample(dataTableSpec);
+
+  return { DataTableExamples };
 };

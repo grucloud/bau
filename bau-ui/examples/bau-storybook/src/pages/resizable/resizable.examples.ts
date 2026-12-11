@@ -54,6 +54,8 @@ export const resizableSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(resizableSpec);
+  const { PageExample } = pageExample(context);
+  const ResizableExamples = () => PageExample(resizableSpec);
+
+  return { ResizableExamples };
 };

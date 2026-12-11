@@ -2,7 +2,8 @@
 
 A Bau component is a function that returns a real DOM element. To share the Bau instance, the CSS
 functions and the configuration without global variables, components are created with dependency
-injection: a function takes a _context_ and returns the component.
+injection: a function takes a _context_ and returns an object with the component, keyed by its
+name: `const { Header } = header(context)`.
 
 CSS comes from [bau-css](../../../../bau-css), a CSS-in-JS library in about 35 lines of code.
 
@@ -90,9 +91,11 @@ export default function (context) {
     background: red;
   `;
 
-  return function MyMainComponent({ city }) {
+  function MyMainComponent({ city }) {
     return div({ class: className }, label(t("City:")), city);
-  };
+  }
+
+  return { MyMainComponent };
 }
 ```
 
@@ -106,7 +109,7 @@ import myMainComponent from "./MyMainComponent";
 
 const context = createContext();
 
-const MyMainComponent = myMainComponent(context);
+const { MyMainComponent } = myMainComponent(context);
 
 document
   .getElementById("app")
@@ -131,9 +134,11 @@ export default function (context) {
     border: 1px dashed lightgray;
   `;
 
-  return function Header({ title }) {
+  function Header({ title }) {
     return header({ class: className }, h1(title));
-  };
+  }
+
+  return { Header };
 }
 ```
 
@@ -147,18 +152,20 @@ export default function (context) {
   const { bau, css, t, config } = context;
   const { div, label } = bau.tags;
 
-  const Header = header(context);
+  const { Header } = header(context);
 
   const className = css`
     background: red;
   `;
 
-  return function MyMainComponent({ city }) {
+  function MyMainComponent({ city }) {
     return div(
       Header({ title: config.title }),
       div({ class: className }, label(t("City:")), city),
     );
-  };
+  }
+
+  return { MyMainComponent };
 }
 ```
 

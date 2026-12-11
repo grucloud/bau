@@ -8,12 +8,12 @@ import chart from "./components/chartBundleSize";
 export default function (context) {
   const { bau, css, config } = context;
   const { div, p, a, section } = bau.tags;
-  const Hero = hero(context);
-  const Features = features(context);
-  const Button = button(context);
-  const Chip = chip(context);
+  const { Hero } = hero(context);
+  const { Features } = features(context);
+  const { Button } = button(context);
+  const { Chip } = chip(context);
 
-  const ChartBundleSize = chart(context);
+  const { ChartBundleSize } = chart(context);
 
   const ChipStack = (...children) =>
     div(
@@ -162,7 +162,7 @@ export default function (context) {
         "Source Code"
       )
     );
-  return function Main() {
+  function Main() {
     return div(
       {
         class: className,
@@ -176,5 +176,7 @@ export default function (context) {
       ChartBundleSize({ data: bundleSizes }),
       CallToAction()
     );
-  };
+  }
+
+  return { Main };
 }

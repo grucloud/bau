@@ -1,4 +1,4 @@
-export const asyncView = ({ context, getModule, Loader }) => {
+export const asyncView = ({ context, getModule, name, Loader }) => {
   const { tr, bau } = context;
   const { div } = bau.tags;
   const loading = bau.state(false);
@@ -9,7 +9,7 @@ export const asyncView = ({ context, getModule, Loader }) => {
     try {
       loading.val = true;
       const module = await getModule();
-      view.val = module.default(context);
+      view.val = module.default(context)[name];
     } catch (e) {
       error.val = tr("Error loading");
     } finally {
@@ -17,12 +17,14 @@ export const asyncView = ({ context, getModule, Loader }) => {
     }
   };
 
-  return function AsyncView() {
+  function AsyncView() {
     fetchModule();
     return div(
       () => (loading.val ? Loader() : ""),
       error,
       () => (view.val ? view.val() : "")
     );
-  };
+  }
+
+  return { AsyncView };
 };

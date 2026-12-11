@@ -4,9 +4,9 @@ export default function (context) {
   const { bau, css } = context;
   const { div } = bau.tags;
 
-  const DrillDownMenu = drillDownMenu(context);
+  const { DrillDownMenu } = drillDownMenu(context);
 
-  return function NavBar({ tree, pathnameState }) {
+  function NavBar({ tree, pathnameState }) {
     return div(
       {
         class: css`
@@ -25,5 +25,7 @@ export default function (context) {
         pathnameState,
       })
     );
-  };
+  }
+
+  return { NavBar };
 }

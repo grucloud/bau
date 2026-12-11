@@ -6,12 +6,12 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { bau } = context;
   const { section, hr } = bau.tags;
-  const Button = button(context, { variant: "solid", color: "primary" });
-  const LinearProgress = linearProgress(context);
+  const { Button } = button(context, { variant: "solid", color: "primary" });
+  const { LinearProgress } = linearProgress(context);
 
   const runningState = bau.state(false);
 
-  return () =>
+  const Example = () =>
     section(
       Button(
         {
@@ -25,4 +25,6 @@ export default (context: Context) => {
         running: runningState,
       })
     );
+
+  return { Example };
 };

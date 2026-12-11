@@ -16,21 +16,21 @@ export default function (context: Context) {
   const { getByIdQuery } = stores.project;
   const { createRun } = stores.run;
   const { h1, header, footer } = bau.tags;
-  const KvOrg = kvOrg(context);
-  const KvProject = kvProject(context);
-  const KvWorkspace = kvWorkspace(context);
-  const KvRepository = kvRepository(context);
+  const { KvOrg } = kvOrg(context);
+  const { KvProject } = kvProject(context);
+  const { KvWorkspace } = kvWorkspace(context);
+  const { KvRepository } = kvRepository(context);
 
   //
-  const ButtonBack = buttonBack(context);
-  const LoadingButton = loadingButton(context, {
+  const { ButtonBack } = buttonBack(context);
+  const { LoadingButton } = loadingButton(context, {
     color: "primary",
     variant: "solid",
   });
-  const Page = page(context);
-  const Form = form(context);
-  const RunCreateContent = runCreateContent(context);
-  const KeyValueList = keyValueList(context, {
+  const { Page } = page(context);
+  const { Form } = form(context);
+  const { RunCreateContent } = runCreateContent(context);
+  const { KeyValueList } = keyValueList(context, {
     class: css`
       &.keyValueList {
         flex-direction: row;
@@ -39,7 +39,7 @@ export default function (context: Context) {
     `,
   });
 
-  return function RunCreatePage({ org_id, project_id, workspace_id }: any) {
+  function RunCreatePage({ org_id, project_id, workspace_id }: any) {
     console.assert(org_id);
     console.assert(project_id);
     console.assert(workspace_id);
@@ -100,5 +100,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { RunCreatePage };
 }

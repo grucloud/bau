@@ -26,5 +26,8 @@ BauRouter({
   base: config.base,
   container: document.getElementById("app"),
   routes: () =>
-    createRoutes({ context, LayoutDefault: layoutDefault(context) }),
+    createRoutes({
+      context,
+      LayoutDefault: layoutDefault(context).LayoutDefault,
+    }),
 });

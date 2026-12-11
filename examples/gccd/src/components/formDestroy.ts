@@ -4,7 +4,7 @@ import form from "@grucloud/bau-ui/form";
 
 export default function (context: Context) {
   const { css } = context;
-  const Form = form(context);
+  const { Form } = form(context);
 
   const className = css`
     max-width: 500px;
@@ -16,7 +16,7 @@ export default function (context: Context) {
     }
   `;
 
-  return function FormDestroy(...args: any[]) {
+  function FormDestroy(...args: any[]) {
     let [props, children] = toPropsAndChildren(args);
     return Form(
       {
@@ -25,5 +25,7 @@ export default function (context: Context) {
       },
       children
     );
-  };
+  }
+
+  return { FormDestroy };
 }

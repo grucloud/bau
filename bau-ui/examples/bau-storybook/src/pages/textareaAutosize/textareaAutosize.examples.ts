@@ -38,6 +38,8 @@ export const textareaAutosizeSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(textareaAutosizeSpec);
+  const { PageExample } = pageExample(context);
+  const TextareaAutosizeExamples = () => PageExample(textareaAutosizeSpec);
+
+  return { TextareaAutosizeExamples };
 };

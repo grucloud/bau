@@ -91,7 +91,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Stepper({
+  function Stepper({
     color,
     variant = "plain",
     size,
@@ -184,5 +184,7 @@ export default function (context, options = {}) {
         )
       )
     );
-  };
+  }
+
+  return { Stepper };
 }

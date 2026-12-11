@@ -7,13 +7,13 @@ export default (context: Context) => {
 
   const showState = bau.state(false);
 
-  const Lazy = lazy(context, {
+  const { Lazy } = lazy(context, {
     loading: () => div("My Custom Loading"),
     error: (_error: any) => div("My Custom Error"),
   });
-  const Button = button(context);
+  const { Button } = button(context);
 
-  return () =>
+  const Example = () =>
     section(
       Button({ onclick: () => (showState.val = !showState.val) }, () =>
         showState.val ? "Hide" : "Show"
@@ -22,7 +22,10 @@ export default (context: Context) => {
         showState.val &&
         Lazy({
           getModule: () => import("./myComponent"),
+          name: "MyComponent",
           props: { message: "Additional Props here" },
         })
     );
+
+  return { Example };
 };

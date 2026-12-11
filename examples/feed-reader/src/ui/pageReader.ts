@@ -11,7 +11,7 @@ import { itemParts } from "./itemList";
 export default function reader(context: AppContext) {
   const { bau, css, config, stores } = context;
   const { data, list } = stores;
-  const Icon = icon(context);
+  const { Icon } = icon(context);
   const { article, nav, header, div, h1, p, a, span, time, section } = bau.tags;
   const { Monogram, SaveButton, ReadButton } = itemParts(context);
 
@@ -185,7 +185,7 @@ export default function reader(context: AppContext) {
     }
   `;
 
-  return function PageReader({ itemId }: { itemId: string }) {
+  function PageReader({ itemId }: { itemId: string }) {
     const item = data.findItem(itemId);
     if (!item) {
       return section(
@@ -274,6 +274,8 @@ export default function reader(context: AppContext) {
           )
         : undefined,
     );
-  };
+  }
+
+  return { PageReader };
 }
 

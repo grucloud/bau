@@ -6,18 +6,18 @@ import tableSkeleton from "../tableSkeleton";
 export default function (context: Context) {
   const { bau, css, config } = context;
   const { h2, table, tr, td, th, section, a, div, tbody } = bau.tags;
-  const TableContainer = tableContainer(context, {
+  const { TableContainer } = tableContainer(context, {
     class: css`
       & th {
         text-align: left;
       }
     `,
   });
-  const TableSkeleton = tableSkeleton(context);
+  const { TableSkeleton } = tableSkeleton(context);
 
-  const ButtonDelete = button(context, { variant: "outline", color: "danger" });
+  const { Button: ButtonDelete } = button(context, { variant: "outline", color: "danger" });
 
-  return function WorkspaceDetailContent({ data, isPending }: any) {
+  function WorkspaceDetailContent({ data, isPending }: any) {
     const { org_id, project_id, workspace_id } = data.val;
     return section(
       TableContainer(
@@ -54,5 +54,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { WorkspaceDetailContent };
 }

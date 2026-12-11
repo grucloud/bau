@@ -51,7 +51,7 @@ export default function (context, options = {}) {
         div({ class: `label ${text}` }, label ?? name)
       );
 
-  return function PaginationNavigation({
+  function PaginationNavigation({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -75,5 +75,7 @@ export default function (context, options = {}) {
       previous?.href && Link({ text: "Previous" })(previous),
       next?.href && Link({ text: "Next" })(next)
     );
-  };
+  }
+
+  return { PaginationNavigation };
 }

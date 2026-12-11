@@ -5,9 +5,9 @@ export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
 
-  const Button = button(context, { color: "primary", variant: "outline" });
+  const { Button } = button(context, { color: "primary", variant: "outline" });
 
-  return () => {
+  const Example = () => {
     const onclick = () => {
       alert("Click");
     };
@@ -17,4 +17,6 @@ export default (context: Context) => {
       Button({ disabled: true, onclick }, "Click me")
     );
   };
+
+  return { Example };
 };

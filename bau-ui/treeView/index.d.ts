@@ -21,5 +21,8 @@ declare module "@grucloud/bau-ui/treeView" {
     renderMenuItem: ComponentGeneric;
   } & ComponentOption;
 
-  export default function (context: Object, option: Option): Component;
+  export default function (
+    context: Object,
+    option: Option
+  ): { TreeView: Component };
 }

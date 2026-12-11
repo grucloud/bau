@@ -58,11 +58,13 @@ A component is created by a factory that takes the context:
 export default function pageBoard(context) {
   const { bau, css, stores } = context;
   const { board: boardStore } = stores;
-  const TaskDialog = taskDialog(context);
+  const { TaskDialog } = taskDialog(context);
 
-  return function PageBoard({ boardId }) {
+  function PageBoard({ boardId }) {
     // ...
-  };
+  }
+
+  return { PageBoard };
 }
 ```
 
@@ -80,8 +82,8 @@ A component returns its element; it doesn't keep it in a variable to use it in i
 
 ### Dialogs and forms
 
-- [dialog](./src/ui/dialog.ts) wraps the `Modal` of [bau-ui](../../bau-ui/modal) with the style of the app, and is used like it: `Dialog({ id, "aria-label" }, ...children)` returns a native `<dialog>`, which the component puts in its tree and opens with `showModal()`. The focus stays in it, Escape and a click on the backdrop close it, and the focus goes back to the button that opened it.
-- A dialog is opened with `showModal()` and closed with `close()`: no state for that. The forms in a dialog have `method="dialog"`: a valid form is submitted, which closes the dialog. A state drives its content: the board page has one for each of its dialogs, `BoardFormDialog`, `TaskFormDialog`, `TaskDialog` and `ConfirmDeleteDialog`. To open one, `openDialog(dialogEl, content, value)` sets that state, the task to show for instance, then calls `showModal()` at the next frame, once bau has rendered the content, so that the field with the `autofocus` attribute gets the focus. The dialogs are in the page, not in the header or the columns, which are rendered again when the board changes. The layout has the boards menu of the mobile header and the form of a new board.
+- [dialog](./src/ui/dialog.ts) wraps the `modal` of [bau-ui](../../bau-ui/modal) with the style of the app, and is used like it: `dialog(context)` returns `{ Dialog, open, close }`, one dialog. `Dialog({ id, "aria-label" }, ...children)` returns a native `<dialog>`, which the component puts in its tree; `open()` and `close()` open and close it. The focus stays in it, Escape and a click on the backdrop close it, and the focus goes back to the button that opened it.
+- No state for open or closed. The forms in a dialog have `method="dialog"`: a valid form is submitted, which closes the dialog. Each dialog factory, `boardFormDialog`, `taskFormDialog`, `taskDialog` and `confirmDeleteDialog`, keeps a state of its content and returns its component with its control: `open(value)` sets that state, the task to show for instance, then opens the dialog once bau has rendered the content, so that the field with the `autofocus` attribute gets the focus. The dialogs are in the page, not in the header or the columns, which are rendered again when the board changes. The layout has the boards menu of the mobile header, closed by its links through the `onClose` of [boardNav](./src/ui/boardNav.ts), and the form of a new board.
 - The content of a dialog is rendered with `bau.bind({ deps: [content], render })`: again when the state changes, but not when a state read while rendering changes, like the boards behind the task shown.
 - [boardFormDialog](./src/ui/boardFormDialog.ts) and [taskFormDialog](./src/ui/taskFormDialog.ts) use [TextField](./src/ui/textField.ts), a text field with its label, and [ListField](./src/ui/listField.ts), a list of fields with remove buttons for the columns and the subtasks. Both return their element; the form reads the values by the names of the inputs when it is submitted. The inputs keep their values themselves; the rows of a list are in a state, rendered again when one is added or removed. An empty field, or a name already used, shows its error in the field and gets the focus. [fieldError](./src/ui/fieldError.ts) uses the constraint validation of the browser: the form sets the errors with `setCustomValidity()`, and each field shows the one of its `invalid` event in a state. No code adds or removes elements by hand. The subtasks are optional: an empty one is left out, so a task can have none.
 - [taskDialog](./src/ui/taskDialog.ts), the dialog of a task, is rendered once each time it opens: checking a subtask updates the count, and the board behind, without rendering the dialog again, which would lose the focus.

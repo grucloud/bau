@@ -6,13 +6,13 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { form, article, footer, label } = bau.tags;
 
-  const Checkbox = checkbox(context, { color: "neutral", variant: "outline" });
-  const Button = button(context, {
+  const { Checkbox } = checkbox(context, { color: "neutral", variant: "outline" });
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const checkboxState = bau.state(false);
 
     const onChange = (event: any) => (checkboxState.val = event.target.checked);
@@ -48,4 +48,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

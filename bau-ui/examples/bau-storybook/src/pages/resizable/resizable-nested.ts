@@ -78,7 +78,7 @@ export default (context: Context) => {
       div("Footer")
     );
 
-  return () => {
+  const Example = () => {
     return section(
       PanelGroup(
         NavBar(),
@@ -87,4 +87,6 @@ export default (context: Context) => {
       )
     );
   };
+
+  return { Example };
 };

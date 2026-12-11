@@ -4,7 +4,7 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { bau, css } = context;
   const { section } = bau.tags;
-  return function ComponentSizes({ item }: any) {
+  function ComponentSizes({ item }: any) {
     return section(
       {
         class: css`
@@ -17,8 +17,10 @@ export default (context: Context) => {
       Sizes.map((size, index) =>
         item(context, {
           size,
-        })({ color: "success", variant: "outline" }, { size, index })
+        }).GridItem({ color: "success", variant: "outline" }, { size, index })
       )
     );
-  };
+  }
+
+  return { ComponentSizes };
 };

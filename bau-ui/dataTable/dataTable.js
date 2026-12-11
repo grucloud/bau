@@ -68,7 +68,7 @@ export default function (context, options = {}) {
   const { table, caption, thead, tr, th, td, time, div, span, button } =
     bau.tags;
   const { svg, path } = bau.tagsNS("http://www.w3.org/2000/svg");
-  const Chip = chip(context, { size: "sm", variant: "soft" });
+  const { Chip } = chip(context, { size: "sm", variant: "soft" });
 
   const numberFormat = new Intl.NumberFormat(options.locale, {
     minimumFractionDigits: 2,
@@ -325,7 +325,7 @@ export default function (context, options = {}) {
       path({ d: "M12 19V5M5 12l7-7 7 7" })
     );
 
-  return function DataTable({
+  function DataTable({
     label,
     schema,
     rows,
@@ -595,5 +595,7 @@ export default function (context, options = {}) {
         () => (rows.val.length ? span() : div({ class: "empty" }, "No rows")),
       ],
     });
-  };
+  }
+
+  return { DataTable };
 }

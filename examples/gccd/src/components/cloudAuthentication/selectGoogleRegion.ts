@@ -5,9 +5,9 @@ export default (context: Context) => {
   const { bau } = context;
   const { option } = bau.tags;
 
-  const SelectNative = selectNative(context);
+  const { SelectNative } = selectNative(context);
 
-  return function SelectGoogleRegion(props: any) {
+  function SelectGoogleRegion(props: any) {
     //console.log("SelectGoogleRegion", props);
     const { regions } = props;
 
@@ -23,5 +23,7 @@ export default (context: Context) => {
         option({ value, selected: props.value == value }, value)
       )
     );
-  };
+  }
+
+  return { SelectGoogleRegion };
 };

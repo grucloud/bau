@@ -34,7 +34,7 @@ describe("treeView", () => {
     data.href ? a({ href: data.href }, data.name) : span(data.name);
 
   const Setup = ({ renderMenuItem = renderLink, ...props } = {}) => {
-    const TreeView = treeView(context, { renderMenuItem });
+    const { TreeView } = treeView(context, { renderMenuItem });
     const el = mount(div(TreeView({ tree, ...props }), button("Next")));
     const toggle = (name) => el.querySelector(`button[aria-label="${name}"]`);
     return { el, toggle };
@@ -119,7 +119,7 @@ describe("treeView", () => {
 
   it("an item without text: its button is named Toggle", async () => {
     const renderMenuItem = ({ item: { data } }) => span(data.icon ?? data.name);
-    const TreeView = treeView(context, { renderMenuItem });
+    const { TreeView } = treeView(context, { renderMenuItem });
     const el = mount(
       TreeView({
         tree: {
@@ -133,6 +133,6 @@ describe("treeView", () => {
     );
   });
 
-  const TreeView = treeView(context, { renderMenuItem: renderLink });
+  const { TreeView } = treeView(context, { renderMenuItem: renderLink });
   itMeetsWcag((design) => TreeView({ ...design, tree }));
 });

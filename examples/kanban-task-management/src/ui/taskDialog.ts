@@ -1,10 +1,9 @@
 // The dialog of a task: its description, its subtasks to check, and its status, to move
 // it to another column. Its menu edits or deletes it.
 
-import type { State } from "@grucloud/bau";
 import type { AppContext } from "../context";
 import type { Board, Task } from "../stores/boardStore";
-import dialog, { closeDialogOf } from "./dialog";
+import dialog from "./dialog";
 import menu from "./menu";
 
 export type TaskDialogInput = { board: Board; task: Task };
@@ -13,8 +12,10 @@ export default function taskDialog(context: AppContext) {
   const { bau, css, stores } = context;
   const { div, header, h2, p, h3, ul, li, label, input, span, select, option } = bau.tags;
   const { board: boardStore } = stores;
-  const Dialog = dialog(context);
-  const Menu = menu(context);
+  const { Dialog, open, close } = dialog(context);
+  // The task the dialog shows, set as it opens
+  const content = bau.state<TaskDialogInput | undefined>(undefined);
+  const { Menu } = menu(context);
 
   const className = css`
     display: contents;
@@ -83,8 +84,8 @@ export default function taskDialog(context: AppContext) {
           items: [
             {
               label: "Edit Task",
-              onclick: (event) => {
-                closeDialogOf(event);
+              onclick: () => {
+                close();
                 // The task as it is now, its subtasks maybe checked since
                 const current = boardStore.getBoard(board.id);
                 const found = current && boardStore.findTask(current, task.id);
@@ -94,8 +95,8 @@ export default function taskDialog(context: AppContext) {
             {
               label: "Delete Task",
               danger: true,
-              onclick: (event) => {
-                closeDialogOf(event);
+              onclick: () => {
+                close();
                 onDelete({ board, task });
               },
             },
@@ -144,15 +145,11 @@ export default function taskDialog(context: AppContext) {
     );
   };
 
-  // content: the state of the task the dialog shows. It is opened with
-  // showModal(), closed with close(): no state for that. onEdit and onDelete
-  // open the dialogs of the board page.
-  return function TaskDialog({
-    content,
+  // onEdit and onDelete open the dialogs of the board page: this one closes first
+  function TaskDialog({
     onEdit,
     onDelete,
   }: {
-    content: State<TaskDialogInput | undefined>;
     onEdit: (input: TaskDialogInput) => void;
     onDelete: (input: TaskDialogInput) => void;
   }) {
@@ -165,5 +162,12 @@ export default function taskDialog(context: AppContext) {
         render: () => (value: TaskDialogInput) => (value ? Content(value, { onEdit, onDelete }) : div()),
       }),
     );
+  }
+
+  // The dialog, and its control: open(input) shows the task
+  const openWith = (input: TaskDialogInput) => {
+    content.val = input;
+    open();
   };
+  return { TaskDialog, open: openWith, close };
 }

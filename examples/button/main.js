@@ -33,7 +33,7 @@ const app = ({ bau }) => {
 
   const onclickState = bau.state(turnRed);
 
-  return function Main() {
+  function Main() {
     return div(
       h3("Button with primitive props"),
       Button(
@@ -46,7 +46,9 @@ const app = ({ bau }) => {
       h3("Button with state props"),
       Button({ color: colorState, onclick: onclickState }, textState)
     );
-  };
+  }
+
+  return { Main };
 };
 
-document.getElementById("app").replaceChildren(app({ bau: Bau() })());
+document.getElementById("app").replaceChildren(app({ bau: Bau() }).Main());

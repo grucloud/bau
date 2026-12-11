@@ -13,7 +13,7 @@ export default function layoutApp(context: AppContext) {
   const { data } = stores;
   // The mobile navigation drawer
   const navOpen = bau.state(false);
-  const Icon = icon(context);
+  const { Icon } = icon(context);
   const {
     div,
     header,
@@ -755,7 +755,7 @@ export default function layoutApp(context: AppContext) {
   };
 
   // The layout of the app; the page of the route is in its outlet
-  return function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
+  function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
     window.document.addEventListener("keydown", onKeydown);
     refresher.start();
     return div(
@@ -789,5 +789,7 @@ export default function layoutApp(context: AppContext) {
       ),
       shortcuts,
     );
-  };
+  }
+
+  return { LayoutApp };
 }

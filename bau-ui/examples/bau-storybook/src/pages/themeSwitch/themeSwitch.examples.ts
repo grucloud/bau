@@ -37,6 +37,8 @@ export const themeSwitchSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(themeSwitchSpec);
+  const { PageExample } = pageExample(context);
+  const ThemeSwitchExamples = () => PageExample(themeSwitchSpec);
+
+  return { ThemeSwitchExamples };
 };

@@ -47,6 +47,8 @@ export const tableSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(tableSpec);
+  const { PageExample } = pageExample(context);
+  const TableExamples = () => PageExample(tableSpec);
+
+  return { TableExamples };
 };

@@ -19,5 +19,8 @@ declare module "@grucloud/bau-ui/autocomplete" {
     HTMLInputElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { AutoComplete: Component };
 }

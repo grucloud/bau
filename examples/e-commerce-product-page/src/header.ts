@@ -17,7 +17,7 @@ export const header = (
     cartState.val.reduce((acc, { quantity }) => (acc += quantity), 0)
   );
 
-  const Links = navLink(context);
+  const { NavLink: Links } = navLink(context);
   const Drawer = () =>
     dialog(
       {
@@ -165,7 +165,7 @@ export const header = (
     }
   };
 
-  return () => [
+  const Header = () => [
     Drawer(),
     header(
       { class: className },
@@ -223,4 +223,6 @@ export const header = (
       )
     ),
   ];
+
+  return { Header };
 };

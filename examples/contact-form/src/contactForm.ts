@@ -137,7 +137,7 @@ export default function (context: Context) {
   const QUERY_TYPE = "Please select a query type";
   const CONSENT = "To submit this form, please consent to being contacted";
 
-  return () =>
+  const ContactForm = () =>
     div(
       toast.Toast(
         strong("✓ Message Sent!"),
@@ -218,4 +218,6 @@ export default function (context: Context) {
         button({ type: "submit" }, "Submit"),
       ),
     );
+
+  return { ContactForm };
 }

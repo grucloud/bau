@@ -18,7 +18,7 @@ export default function (context, componentOptions = {}) {
     }
   `;
 
-  return function SelectNative(...args) {
+  function SelectNative(...args) {
     let [
       {
         size = componentOptions.size ?? "md",
@@ -44,5 +44,7 @@ export default function (context, componentOptions = {}) {
       },
       children
     );
-  };
+  }
+
+  return { SelectNative };
 }

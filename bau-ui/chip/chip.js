@@ -31,7 +31,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Chip(...args) {
+  function Chip(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -66,5 +66,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { Chip };
 }

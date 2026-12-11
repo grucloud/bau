@@ -8,11 +8,11 @@ export default function category(context: AppContext) {
   const { bau, config, stores } = context;
   const { data } = stores;
   const { a } = bau.tags;
-  const Empty = empty(context);
+  const { Empty } = empty(context);
   const { ItemList } = itemList(context);
 
   // No category: the feeds without one
-  return function PageCategory({ category = "" }: { category?: string }) {
+  function PageCategory({ category = "" }: { category?: string }) {
     const feedIds = () => data.feeds.filter((feed) => feed.category == category).map((feed) => feed.id);
     return ItemList({
       title: category || "Uncategorized",
@@ -27,5 +27,7 @@ export default function category(context: AppContext) {
           a({ class: "btn", href: `${config.base}/feeds` }, "Manage feeds"),
         ),
     });
-  };
+  }
+
+  return { PageCategory };
 }

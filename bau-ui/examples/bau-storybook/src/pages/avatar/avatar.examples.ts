@@ -38,6 +38,8 @@ export const avatarSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(avatarSpec);
+  const { PageExample } = pageExample(context);
+  const AvatarExamples = () => PageExample(avatarSpec);
+
+  return { AvatarExamples };
 };

@@ -59,7 +59,7 @@ export function todoItem({ bau, todosState, editingIdState, onSave }) {
       todosState.val[todoIndex].completed = !completed;
     };
 
-  return function TodoItem(props) {
+  function TodoItem(props) {
     const { id, title, completed } = props;
 
     const inputDom = input({
@@ -89,5 +89,7 @@ export function todoItem({ bau, todosState, editingIdState, onSave }) {
       ),
       inputDom
     );
-  };
+  }
+
+  return { TodoItem };
 }

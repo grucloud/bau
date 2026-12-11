@@ -5,7 +5,7 @@ import button from "../button";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("button", () => {
-  const Button = button(context);
+  const { Button } = button(context);
 
   it("is a button of type button, with its children", () => {
     const el = mount(Button("Save"));
@@ -41,17 +41,34 @@ describe("button", () => {
   });
 
   it("the options, overridden by the props", () => {
-    const Solid = button(context, { variant: "solid", color: "primary", size: "lg" });
+    const { Button: Solid } = button(context, {
+      variant: "solid",
+      color: "primary",
+      size: "lg",
+    });
     const el = mount(Solid({ color: "danger" }, "Delete"));
-    expect([...el.classList].slice(0, 4)).toEqual(["button", "solid", "lg", "danger"]);
+    expect([...el.classList].slice(0, 4)).toEqual([
+      "button",
+      "solid",
+      "lg",
+      "danger",
+    ]);
   });
 
   it("is accessible, with a text or an aria-label", async () => {
     await expectAccessible(mount(Button("Save")));
     await expectAccessible(mount(Button({ "aria-label": "Close" }, "×")));
     for (const variant of ["plain", "outline", "solid"])
-      for (const color of ["neutral", "primary", "success", "danger", "warning"])
-        await expectAccessible(mount(Button({ variant, color }, `${variant} ${color}`)));
+      for (const color of [
+        "neutral",
+        "primary",
+        "success",
+        "danger",
+        "warning",
+      ])
+        await expectAccessible(
+          mount(Button({ variant, color }, `${variant} ${color}`))
+        );
   });
 
   itMeetsWcag((design) => Button(design, "Button"));

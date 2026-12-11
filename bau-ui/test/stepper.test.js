@@ -13,8 +13,8 @@ import {
 
 describe("stepper", () => {
   const { div } = context.bau.tags;
-  const Stepper = stepper(context);
-  const Button = button(context);
+  const { Stepper } = stepper(context);
+  const { Button } = button(context);
   afterEach(() => history.replaceState({}, "", location.pathname));
 
   const stepperDefs = ["Account", "Profile", "Done"].map((name) => ({

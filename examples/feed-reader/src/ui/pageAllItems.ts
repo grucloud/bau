@@ -9,8 +9,8 @@ export default function allItems(context: AppContext) {
   const { bau, config, stores } = context;
   const { data } = stores;
   const { a } = bau.tags;
-  const Icon = icon(context);
-  const Empty = empty(context);
+  const { Icon } = icon(context);
+  const { Empty } = empty(context);
   const { ItemList } = itemList(context);
 
   const NoFeeds = () =>
@@ -21,7 +21,7 @@ export default function allItems(context: AppContext) {
       a({ class: "btn btn-primary", href: `${config.base}/feeds` }, Icon("plus", { size: 16 }), "Add feeds"),
     );
 
-  return function PageAllItems() {
+  function PageAllItems() {
     return ItemList({
       title: "All items",
       getItems: () => data.itemsOfFeeds(data.feeds.map((feed) => feed.id)),
@@ -37,5 +37,7 @@ export default function allItems(context: AppContext) {
             )
           : NoFeeds(),
     });
-  };
+  }
+
+  return { PageAllItems };
 }

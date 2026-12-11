@@ -9,6 +9,14 @@ export type Context = {
   states?: any;
   rest?: any;
   stores?: any;
+  // The controls of the alert stack of the app, set by the app
+  alerts?: {
+    add: (alert: {
+      id?: string;
+      Component: (props: { onRemove: () => void }) => HTMLElement;
+    }) => void;
+    remove: (alert: { id: string }) => void;
+  };
   // Set by bau-router: location, navigate
   router?: any;
 } & ReturnType<typeof BauCss>;

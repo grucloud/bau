@@ -169,9 +169,11 @@ export default function (context: Context) {
       )
     );
 
-  return function interactiveRating() {
+  function InteractiveRating() {
     return article({ class: className }, () =>
       submittedState.val ? ThankYou() : InteractiveRatingContent()
     );
-  };
+  }
+
+  return { InteractiveRating };
 }

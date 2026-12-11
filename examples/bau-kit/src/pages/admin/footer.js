@@ -24,7 +24,7 @@ export const footer = ({ tr, bau, css }) => {
     },
   });
 
-  return function Footer() {
+  function Footer() {
     return footer(
       {
         class: css`
@@ -46,5 +46,7 @@ export const footer = ({ tr, bau, css }) => {
         }
       })
     );
-  };
+  }
+
+  return { Footer };
 };

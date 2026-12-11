@@ -4,7 +4,7 @@ export default function (context, options = {}) {
   const { bau, css } = context;
   const { textarea, div } = bau.tags;
 
-  return function TextareaAutosize({
+  function TextareaAutosize({
     size = options.size ?? "md",
     color = options.color ?? "primary",
     variant = options.variant ?? "outline",
@@ -43,5 +43,7 @@ export default function (context, options = {}) {
         },
       })
     );
-  };
+  }
+
+  return { TextareaAutosize };
 }

@@ -49,7 +49,7 @@ export default function ({ tr, bau, css }) {
     },
   ];
 
-  return function Footer() {
+  function Footer() {
     return footer(
       {
         class: css`
@@ -90,5 +90,7 @@ export default function ({ tr, bau, css }) {
         span("MIT license")
       )
     );
-  };
+  }
+
+  return { Footer };
 }

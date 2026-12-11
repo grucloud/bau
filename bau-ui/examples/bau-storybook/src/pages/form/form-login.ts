@@ -9,13 +9,13 @@ export default (context: Context) => {
   const { bau, css, config } = context;
   const { section, h1, header, label, img, footer } = bau.tags;
 
-  const LoadingButton = loadingButton(context, {
+  const { LoadingButton } = loadingButton(context, {
     variant: "solid",
     color: "primary",
   });
-  const Alert = alert(context, { variant: "outline", color: "danger" });
-  const Input = input(context);
-  const Form = form(context, {
+  const { Alert } = alert(context, { variant: "outline", color: "danger" });
+  const { Input } = input(context);
+  const { Form } = form(context, {
     class: css`
       max-width: 400px;
       & > header {
@@ -33,7 +33,7 @@ export default (context: Context) => {
     onLoggedIn: (response: object) => void;
   };
 
-  return function LoginForm({ onLoggedIn = () => {} }: LoginFormProp) {
+  function Example({ onLoggedIn = () => {} }: LoginFormProp) {
     const loadingState = bau.state(false);
     const errorMessageState = bau.state("");
 
@@ -110,5 +110,7 @@ export default (context: Context) => {
         )
       )
     );
-  };
+  }
+
+  return { Example };
 };

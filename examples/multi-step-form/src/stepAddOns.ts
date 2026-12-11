@@ -65,7 +65,7 @@ export default function (context: Context) {
         )
       )
     );
-  return ({ onsubmit, onPrevious }: any) => {
+  const StepAddOns = ({ onsubmit, onPrevious }: any) => {
     return form(
       { class: className, onsubmit },
       h1("Pick add-ons"),
@@ -80,4 +80,6 @@ export default function (context: Context) {
       )
     );
   };
+
+  return { StepAddOns };
 }

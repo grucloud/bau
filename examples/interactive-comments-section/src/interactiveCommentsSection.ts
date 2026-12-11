@@ -432,10 +432,12 @@ export default function (context: Context) {
 
   const commentsState = bau.state(sortComment(data.comments));
 
-  return () => {
+  const InteractiveCommentsSection = () => {
     return form(
       { class: className },
       bau.loop(commentsState, ul({ class: "comments" }), Comment())
     );
   };
+
+  return { InteractiveCommentsSection };
 }

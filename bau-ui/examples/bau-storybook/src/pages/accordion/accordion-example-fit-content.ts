@@ -7,7 +7,7 @@ export default (context: Context) => {
 
   const accordionDefs = createAccordionDefs(context);
 
-  const Accordion = accordion(context, {
+  const { Accordion } = accordion(context, {
     color: "warning",
     class: css`
       &.accordion {
@@ -20,9 +20,11 @@ export default (context: Context) => {
     `,
   });
 
-  return () => {
+  const Example = () => {
     return Accordion({
       data: accordionDefs,
     });
   };
+
+  return { Example };
 };

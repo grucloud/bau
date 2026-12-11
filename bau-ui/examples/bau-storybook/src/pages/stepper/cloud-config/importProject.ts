@@ -11,7 +11,7 @@ import { PROJECTS } from "./projectList";
 const projectItem = (context: Context) => {
   const { bau, css } = context;
   const { li, strong, span } = bau.tags;
-  return function ImportTypeItem({ project, onclickItem }: any) {
+  function ImportTypeItem({ project, onclickItem }: any) {
     return li(
       {
         onclick: onclickItem(project),
@@ -23,15 +23,17 @@ const projectItem = (context: Context) => {
       strong(project.title),
       span(project.description)
     );
-  };
+  }
+
+  return { ImportTypeItem };
 };
 
 const importTypeItem = (context: Context) => {
   const { bau, css } = context;
   const { strong, small } = bau.tags;
-  const Button = button(context);
+  const { Button } = button(context);
 
-  return function ImportTypeItem({ item, onclickItem }: any) {
+  function ImportTypeItem({ item, onclickItem }: any) {
     return Button(
       {
         onclick: onclickItem(item),
@@ -47,24 +49,26 @@ const importTypeItem = (context: Context) => {
       strong(item.title),
       small(item.description)
     );
-  };
+  }
+
+  return { ImportTypeItem };
 };
 
 export default (context: Context) => {
   const { bau } = context;
   const { section, h1, header, p, footer } = bau.tags;
 
-  const Button = button(context);
-  const Form = form(context);
-  const ButtonPrevious = buttonPrevious(context);
-  const ButtonsFooter = buttonsFooter(context);
-  const ImportTypeItem = importTypeItem(context);
-  const ProjectItem = projectItem(context);
+  const { Button } = button(context);
+  const { Form } = form(context);
+  const { ButtonPrevious } = buttonPrevious(context);
+  const { ButtonsFooter } = buttonsFooter(context);
+  const { ImportTypeItem } = importTypeItem(context);
+  const { ImportTypeItem: ProjectItem } = projectItem(context);
 
-  const List = list(context);
-  const Modal = modal(context);
+  const { List } = list(context);
+  const { Modal, open, close } = modal(context);
 
-  return function ImportProject({
+  function ImportProject({
     providerName,
     onclickPrevious,
     onclickImportExistingInfra,
@@ -83,7 +87,7 @@ export default (context: Context) => {
                 ProjectItem({
                   project,
                   onclickItem: (project: any) => () => {
-                    modalEl.close();
+                    close();
                     onclickImportFromTemplate(project);
                   },
                 })
@@ -95,9 +99,7 @@ export default (context: Context) => {
             {
               variant: "outline",
               //color,
-              onclick: () => {
-                modalEl.close();
-              },
+              onclick: close,
             },
             "Cancel"
           )
@@ -130,13 +132,13 @@ export default (context: Context) => {
             description:
               "This option lets you create an infrastructure from a selection of ready made template.",
           },
-          onclickItem: () => () => {
-            modalEl.showModal();
-          },
+          onclickItem: () => open,
         })
       ),
       modalEl,
       ButtonsFooter(ButtonPrevious({ onclick: onclickPrevious }))
     );
-  };
+  }
+
+  return { ImportProject };
 };

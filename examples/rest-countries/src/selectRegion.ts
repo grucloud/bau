@@ -5,7 +5,7 @@ export default function (context: Context) {
   const { bau, css } = context;
   const { span, div } = bau.tags;
 
-  const Select = select(context, {
+  const { Select } = select(context, {
     color: "neutral",
     variant: "plain",
   });
@@ -39,7 +39,7 @@ export default function (context: Context) {
 
   const className = css``;
 
-  return (props: any) => {
+  const SelectRegion = (props: any) => {
     return Select({
       name: "region",
       class: className,
@@ -51,4 +51,6 @@ export default function (context: Context) {
       ...props,
     });
   };
+
+  return { SelectRegion };
 }

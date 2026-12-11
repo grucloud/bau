@@ -66,7 +66,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Checkbox({
+  function Checkbox({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -77,5 +77,7 @@ export default function (context, options = {}) {
       ...props,
       class: [className, color, variant, size, options?.class, props?.class],
     });
-  };
+  }
+
+  return { Checkbox };
 }

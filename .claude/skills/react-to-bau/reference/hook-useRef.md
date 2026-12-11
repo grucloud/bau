@@ -47,13 +47,15 @@ export default function searchBox(context) {
   // The field, by its name, from the form of the button
   const focus = (event) => event.currentTarget.form.elements.query.focus();
 
-  return function SearchBox() {
+  function SearchBox() {
     return form(
       { role: "search", onsubmit: (event) => event.preventDefault() },
       input({ name: "query", placeholder: "Search" }),
       button({ type: "button", onclick: focus }, "Focus"),
     );
-  };
+  }
+
+  return { SearchBox };
 }
 ```
 
@@ -95,7 +97,7 @@ export default function help(context) {
   const { bau } = context;
   const { div, button, dialog, form, p } = bau.tags;
 
-  return function Help() {
+  function Help() {
     // Created here, kept to open it
     const helpDialog = dialog(
       form({ method: "dialog" }, p("Press Escape or Close."), button("Close")),
@@ -104,7 +106,9 @@ export default function help(context) {
       button({ onclick: () => helpDialog.showModal() }, "Help"),
       helpDialog,
     );
-  };
+  }
+
+  return { Help };
 }
 ```
 
@@ -155,13 +159,15 @@ export default function stopwatch(context) {
   };
   const stop = () => clearInterval(interval);
 
-  return function Stopwatch() {
+  function Stopwatch() {
     return div(
       span(seconds, " s"),
       button({ onclick: start }, "Start"),
       button({ onclick: stop }, "Stop"),
     );
-  };
+  }
+
+  return { Stopwatch };
 }
 ```
 
@@ -197,9 +203,11 @@ export default function textInput(context) {
   const { bau } = context;
   const { input } = bau.tags;
 
-  return function TextInput(props) {
+  function TextInput(props) {
     return input({ ...props, class: "text-input" });
-  };
+  }
+
+  return { TextInput };
 }
 ```
 
@@ -210,16 +218,18 @@ import textInput from "./textInput";
 export default function nameForm(context) {
   const { bau } = context;
   const { div, button } = bau.tags;
-  const TextInput = textInput(context);
+  const { TextInput } = textInput(context);
 
-  return function NameForm() {
+  function NameForm() {
     // The element returned by TextInput: no forwardRef
     const nameInput = TextInput({ placeholder: "Name" });
     return div(
       nameInput,
       button({ onclick: () => nameInput.focus() }, "Focus"),
     );
-  };
+  }
+
+  return { NameForm };
 }
 ```
 

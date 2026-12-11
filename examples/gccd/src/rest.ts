@@ -4,7 +4,7 @@ import alert from "@grucloud/bau-ui/alert";
 export default function (context: Context) {
   const { bau, config, window } = context;
   const { div, small, p } = bau.tags;
-  const Alert = alert(context, {
+  const { Alert } = alert(context, {
     color: "danger",
   });
 
@@ -75,13 +75,9 @@ export default function (context: Context) {
       _errorAlert = () => Alert(error.message);
     }
     if (_errorAlert) {
-      document.dispatchEvent(
-        new CustomEvent("alert.add", {
-          detail: {
-            Component: _errorAlert,
-          },
-        })
-      );
+      context.alerts?.add({
+        Component: _errorAlert,
+      });
       throw _error;
     }
   }

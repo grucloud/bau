@@ -10,13 +10,13 @@ export default function digest(context: AppContext) {
   const { bau, css, config, stores } = context;
   const { data } = stores;
   const { div, p, a, span, section, h1, h2, header, ul } = bau.tags;
-  const Empty = empty(context);
+  const { Empty } = empty(context);
   const { listClass } = itemList(context);
   const { ItemRow } = itemParts(context);
 
   // Digest: what's new since the previous visit, per category, the newest
   // unread items first. A quick "what did I miss?" before the full list.
-  return function PageDigest() {
+  function PageDigest() {
     const lastVisit = data.prefs.lastVisit;
     // First visit: the last 24 hours
     const since = lastVisit ?? Date.now() - 24 * 3600_000;
@@ -114,5 +114,7 @@ export default function digest(context: AppContext) {
         );
       },
     );
-  };
+  }
+
+  return { PageDigest };
 }

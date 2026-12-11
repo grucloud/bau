@@ -2,7 +2,6 @@
 // in the sidebar, and in the menu of the mobile header.
 
 import type { AppContext } from "../context";
-import { closeDialogOf } from "./dialog";
 import Icon from "./icons";
 import themeToggle from "./themeToggle";
 
@@ -10,7 +9,7 @@ export default function boardNav(context: AppContext) {
   const { bau, css, config, stores, router } = context;
   const { nav, h2, ul, li, a, button, div } = bau.tags;
   const { board: boardStore } = stores;
-  const ThemeToggle = themeToggle(context);
+  const { ThemeToggle } = themeToggle(context);
 
   const className = css`
     display: flex;
@@ -73,9 +72,10 @@ export default function boardNav(context: AppContext) {
     return match ? decodeURIComponent(match[1]) : boardStore.boards.val[0]?.id;
   };
 
-  // onCreateBoard: opens the form of a new board, a dialog of the layout. In
-  // the boards menu of the mobile header, a link or this button closes it.
-  return function BoardNav({ onCreateBoard }: { onCreateBoard: () => void }) {
+  // onCreateBoard: opens the form of a new board, a dialog of the layout.
+  // onClose: in the boards menu of the mobile header, closes it, after a link
+  // or the button of a new board; none in the sidebar.
+  function BoardNav({ onCreateBoard, onClose }: { onCreateBoard: () => void; onClose?: () => void }) {
     return div(
       { class: className },
       nav(
@@ -90,7 +90,7 @@ export default function boardNav(context: AppContext) {
                   {
                     href: `${config.base}/board/${encodeURIComponent(board.id)}`,
                     "aria-current": () => (currentId() == board.id ? "page" : "false"),
-                    onclick: closeDialogOf,
+                    onclick: () => onClose?.(),
                   },
                   Icon("board", 16),
                   board.name,
@@ -102,8 +102,8 @@ export default function boardNav(context: AppContext) {
           {
             type: "button",
             class: "new-board",
-            onclick: (event: MouseEvent) => {
-              closeDialogOf(event);
+            onclick: () => {
+              onClose?.();
               onCreateBoard();
             },
           },
@@ -113,5 +113,7 @@ export default function boardNav(context: AppContext) {
       ),
       div({ class: "theme" }, ThemeToggle()),
     );
-  };
+  }
+
+  return { BoardNav };
 }

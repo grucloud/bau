@@ -39,14 +39,14 @@ export default (context: Context) => {
       )
     );
 
-  const TablePagination = tablePagination(context);
-  const Table = tableContainer(context, {
+  const { TablePagination } = tablePagination(context);
+  const { TableContainer: Table } = tableContainer(context, {
     class: css`
       max-width: 650px;
     `,
   });
 
-  return () => {
+  const TablePaginationExample = () => {
     const rowsState = bau.state(rows);
 
     const paginationState = bau.state({
@@ -77,4 +77,6 @@ export default (context: Context) => {
         })
     );
   };
+
+  return { TablePaginationExample };
 };

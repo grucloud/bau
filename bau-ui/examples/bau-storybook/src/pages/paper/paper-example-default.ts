@@ -5,9 +5,11 @@ export default (context: Context) => {
   const { bau } = context;
   const { section, div } = bau.tags;
 
-  const Paper = paper(context, { size: "md" });
+  const { Paper } = paper(context, { size: "md" });
 
-  return () => {
+  const Example = () => {
     return section(Paper(div("My content")));
   };
+
+  return { Example };
 };

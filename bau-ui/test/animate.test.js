@@ -6,7 +6,7 @@ import { context, mount, nextFrame, expectAccessible } from "./helpers";
 describe("animate", () => {
   const { bau } = context;
   const { div } = bau.tags;
-  const Animate = animate(context);
+  const { Animate } = animate(context);
 
   it("animates the child shown, then leaves it as is", async () => {
     const show = bau.state(false);
@@ -23,7 +23,7 @@ describe("animate", () => {
   });
 
   it("without animations, text children: nothing animated", async () => {
-    const Animate = animate(context);
+    const { Animate } = animate(context);
     const textState = context.bau.state("One");
     const el = mount(Animate({}, () => textState.val));
     await nextFrame();

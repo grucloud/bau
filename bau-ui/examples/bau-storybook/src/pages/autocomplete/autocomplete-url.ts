@@ -6,8 +6,8 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { form, article, footer, div, span } = bau.tags;
 
-  const Autocomplete = autocomplete(context);
-  const Button = button(context, {
+  const { AutoComplete: Autocomplete } = autocomplete(context);
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
@@ -32,7 +32,7 @@ export default (context: Context) => {
 
   const autocompleteName = "country";
 
-  return () => {
+  const Example = () => {
     const onsubmit = (event: any) => {
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
@@ -73,4 +73,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

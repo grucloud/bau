@@ -4,7 +4,7 @@ export default function (context: Context) {
   const { bau, config } = context;
   const { li, a, span, label } = bau.tags;
 
-  return function KvWorkspace({ org_id, project_id, workspace_id }: any) {
+  function KvWorkspace({ org_id, project_id, workspace_id }: any) {
     console.assert(org_id);
     console.assert(project_id);
     console.assert(workspace_id);
@@ -20,5 +20,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { KvWorkspace };
 }

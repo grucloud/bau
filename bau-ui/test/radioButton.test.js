@@ -6,7 +6,7 @@ import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("radioButton", () => {
   const { label, div } = context.bau.tags;
-  const RadioButton = radioButton(context);
+  const { RadioButton } = radioButton(context);
 
   it("the arrow keys move the choice between the radios of a name", async () => {
     const el = mount(

@@ -51,7 +51,7 @@ export default function measure(context) {
   const { div } = bau.tags;
   const width = bau.state(0);
 
-  return function Measure() {
+  function Measure() {
     return div(
       {
         style: "width: 200px",
@@ -63,7 +63,9 @@ export default function measure(context) {
       width,
       "px",
     );
-  };
+  }
+
+  return { Measure };
 }
 ```
 
@@ -109,7 +111,7 @@ export default function elementWidth(context) {
     ([entry]) => (width.val = Math.round(entry.contentRect.width)),
   );
 
-  return function ElementWidth() {
+  function ElementWidth() {
     return div(
       {
         bauMounted: ({ element }) => observer.observe(element),
@@ -119,7 +121,9 @@ export default function elementWidth(context) {
       width,
       "px",
     );
-  };
+  }
+
+  return { ElementWidth };
 }
 ```
 

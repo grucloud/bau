@@ -5,7 +5,7 @@ export default (context: Context, componentOptions?: any) => {
   const { bau } = context;
   const { div, span } = bau.tags;
 
-  const DropdownMenu = dropdownMenu(context, componentOptions);
+  const { DropdownMenu } = dropdownMenu(context, componentOptions);
 
   const items = [
     { label: "List" },
@@ -17,11 +17,13 @@ export default (context: Context, componentOptions?: any) => {
 
   const ListItem = (item: any) => div(span(item.label));
 
-  return (props: any) =>
+  const GridItem = (props: any) =>
     DropdownMenu({
       ...props,
       items,
       ListItem,
       label: "Action",
     });
+
+  return { GridItem };
 };

@@ -27,8 +27,8 @@ export default function (
 ) {
   const { bau, css } = context;
   const { article } = bau.tags;
-  const Carousel = carousel(context, {});
-  const ProductCard = productCard(context, { cartState });
+  const { Carousel } = carousel(context, {});
+  const { ProductCard } = productCard(context, { cartState });
 
   const className = css`
     display: flex;
@@ -36,11 +36,13 @@ export default function (
     justify-content: center;
   `;
 
-  return () => {
+  const ProductPage = () => {
     return article(
       { class: className },
       Carousel({ images: IMAGES }),
       ProductCard(productInfo)
     );
   };
+
+  return { ProductPage };
 }

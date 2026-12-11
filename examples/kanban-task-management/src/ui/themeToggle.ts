@@ -60,7 +60,7 @@ export default function themeToggle(context: AppContext) {
     }
   };
 
-  return function ThemeToggle() {
+  function ThemeToggle() {
     return div(
       { class: className },
       Icon("sun", 18),
@@ -73,5 +73,7 @@ export default function themeToggle(context: AppContext) {
       }),
       Icon("moon", 16),
     );
-  };
+  }
+
+  return { ThemeToggle };
 }

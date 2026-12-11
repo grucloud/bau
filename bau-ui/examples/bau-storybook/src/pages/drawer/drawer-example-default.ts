@@ -7,11 +7,11 @@ export default (context: Context) => {
   const { bau } = context;
   const { section, p } = bau.tags;
 
-  const Drawer = drawer(context);
-  const Button = button(context, { color: "neutral", variant: "outline" });
-  const NavBarMenu = navBarMenu(context);
+  const { Drawer } = drawer(context);
+  const { Button } = button(context, { color: "neutral", variant: "outline" });
+  const { NavBarMenu } = navBarMenu(context);
 
-  return () => {
+  const Example = () => {
     const openState = bau.state(false);
     return section(
       p("Click on the button to open and close the drawer."),
@@ -26,4 +26,6 @@ export default (context: Context) => {
       Drawer({ openState }, NavBarMenu())
     );
   };
+
+  return { Example };
 };

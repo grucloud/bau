@@ -27,6 +27,8 @@ export const carouselSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(carouselSpec);
+  const { PageExample } = pageExample(context);
+  const CarouselExamples = () => PageExample(carouselSpec);
+
+  return { CarouselExamples };
 };

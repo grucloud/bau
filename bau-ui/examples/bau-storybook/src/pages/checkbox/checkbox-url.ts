@@ -8,13 +8,13 @@ export default (context: Context) => {
 
   const checkboxName = "myCheckbox";
 
-  const Checkbox = checkbox(context, { color: "neutral", variant: "outline" });
-  const Button = button(context, {
+  const { Checkbox } = checkbox(context, { color: "neutral", variant: "outline" });
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const search = new URLSearchParams(window.location.search);
 
     const onChange = (event: any) => {
@@ -59,4 +59,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

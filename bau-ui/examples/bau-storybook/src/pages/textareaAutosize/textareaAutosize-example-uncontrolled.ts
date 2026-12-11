@@ -6,8 +6,8 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { form, label, span, footer, p } = bau.tags;
 
-  const TextareaAutosize = textareaAutosize(context);
-  const Button = button(context);
+  const { TextareaAutosize } = textareaAutosize(context);
+  const { Button } = button(context);
 
   const onsubmit = (event: any) => {
     event.preventDefault();
@@ -22,7 +22,7 @@ export default (context: Context) => {
     }
   `;
 
-  return () => {
+  const Example = () => {
     return form(
       { onsubmit, class: className },
       label(
@@ -38,4 +38,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

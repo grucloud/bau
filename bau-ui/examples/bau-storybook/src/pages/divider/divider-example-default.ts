@@ -5,9 +5,11 @@ export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
 
-  const Divider = divider(context);
+  const { Divider } = divider(context);
 
-  return () => {
+  const Example = () => {
     return section(Divider("OR"));
   };
+
+  return { Example };
 };

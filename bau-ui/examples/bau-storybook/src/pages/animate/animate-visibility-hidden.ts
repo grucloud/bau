@@ -4,7 +4,7 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { bau, css } = context;
   const { section, p } = bau.tags;
-  const Button = button(context);
+  const { Button } = button(context);
 
   const hideState = bau.state(false);
 
@@ -17,7 +17,7 @@ export default (context: Context) => {
     }
   `;
 
-  return () => {
+  const AnimateVisibilityHidden = () => {
     return section(
       Button(
         {
@@ -33,4 +33,6 @@ export default (context: Context) => {
       )
     );
   };
+
+  return { AnimateVisibilityHidden };
 };

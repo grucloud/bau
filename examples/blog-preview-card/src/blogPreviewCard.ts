@@ -75,7 +75,7 @@ export default function (context: Context) {
     }
   `;
 
-  return function myComponent() {
+  function BlogPreviewCard() {
     return article(
       { class: className },
       img({ src: "./assets/images/illustration-article.svg", alt: "" }),
@@ -94,5 +94,7 @@ export default function (context: Context) {
         figcaption(h3("Greg Hooper"))
       )
     );
-  };
+  }
+
+  return { BlogPreviewCard };
 }

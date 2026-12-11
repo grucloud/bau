@@ -20,5 +20,8 @@ declare module "@grucloud/bau-ui/accordion" {
     Content: AccordionItem;
   } & AccordionItemPropBase;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Accordion: Component };
 }

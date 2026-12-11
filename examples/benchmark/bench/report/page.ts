@@ -9,10 +9,10 @@ import type { Model } from "./model.ts";
 export default function page(context) {
   const { bau } = context;
   const { main, h1, div, p, a, b, span, footer } = bau.tags;
-  const Banner = banner(context);
-  const Podium = podium(context);
-  const Summary = summary(context);
-  const Measures = measures(context);
+  const { Banner } = banner(context);
+  const { Podium } = podium(context);
+  const { Summary } = summary(context);
+  const { Measures } = measures(context);
 
   const Footer = ({ chips }: Model) =>
     footer(
@@ -53,7 +53,7 @@ export default function page(context) {
       )
     );
 
-  return function Page(model: Model) {
+  function Page(model: Model) {
     return main(
       h1(model.heading),
       div(
@@ -80,5 +80,7 @@ export default function page(context) {
       Measures(model),
       Footer(model)
     );
-  };
+  }
+
+  return { Page };
 }

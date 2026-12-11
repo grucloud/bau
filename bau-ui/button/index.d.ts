@@ -11,5 +11,8 @@ declare module "@grucloud/bau-ui/button" {
     HTMLButtonElement | HTMLAnchorElement
   >;
 
-  export default function (context: any, options?: ComponentOption): Component;
+  export default function (
+    context: any,
+    options?: ComponentOption
+  ): { Button: Component };
 }

@@ -35,6 +35,8 @@ export const textViewerSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(textViewerSpec);
+  const { PageExample } = pageExample(context);
+  const TextViewerExamples = () => PageExample(textViewerSpec);
+
+  return { TextViewerExamples };
 };

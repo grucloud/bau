@@ -17,9 +17,11 @@ export default function (context: Context) {
     }
   `;
 
-  return function LogView() {
+  function LogView() {
     return div({
       class: className,
     });
-  };
+  }
+
+  return { LogView };
 }

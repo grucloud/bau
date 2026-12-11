@@ -12,14 +12,14 @@ export default (context: Context) => {
   const { bau } = context;
   const { section, h1, header, p, label, i } = bau.tags;
 
-  const Button = button(context);
-  const Input = input(context);
-  const Form = form(context);
-  const ButtonPrevious = buttonPrevious(context);
-  const ButtonsFooter = buttonsFooter(context);
-  const SelectAwsRegion = selectAwsRegion(context);
+  const { Button } = button(context);
+  const { Input } = input(context);
+  const { Form } = form(context);
+  const { ButtonPrevious } = buttonPrevious(context);
+  const { ButtonsFooter } = buttonsFooter(context);
+  const { SelectAwsRegion } = selectAwsRegion(context);
 
-  return function ConfigAws({ onclickPrevious, onclickNext }: any) {
+  function ConfigAws({ onclickPrevious, onclickNext }: any) {
     const onsubmit = (event: any) => {
       // const { infraName, accessKeyId, secretKey, region } =
       //   event.target.elements;
@@ -94,5 +94,7 @@ export default (context: Context) => {
         )
       )
     );
-  };
+  }
+
+  return { ConfigAws };
 };

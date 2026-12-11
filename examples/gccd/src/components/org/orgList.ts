@@ -7,14 +7,14 @@ import button from "@grucloud/bau-ui/button";
 export default function (context: Context) {
   const { bau, css, config } = context;
   const { h1, p, span, a, table, thead, tbody, tfoot, th, tr, td } = bau.tags;
-  const Alert = alert(context, {
+  const { Alert } = alert(context, {
     color: "primary",
   });
-  const TableSkeleton = tableSkeleton(context);
-  const TableContainer = tableContainer(context, {
+  const { TableSkeleton } = tableSkeleton(context);
+  const { TableContainer } = tableContainer(context, {
     //class: css``,
   });
-  const ButtonAdd = button(context, { color: "primary", variant: "solid" });
+  const { Button: ButtonAdd } = button(context, { color: "primary", variant: "solid" });
 
   const ListItem = ({ org_id, project_count }: any) =>
     tr(
@@ -55,7 +55,7 @@ export default function (context: Context) {
 
   const headers = ["Organisation", "Projects"];
 
-  return function OrgList({ data, isPending }: any) {
+  function OrgList({ data, isPending }: any) {
     return TableContainer(
       table(
         thead(headers.map((header) => th({ scope: "col" }, header))),
@@ -69,5 +69,7 @@ export default function (context: Context) {
         }
       )
     );
-  };
+  }
+
+  return { OrgList };
 }

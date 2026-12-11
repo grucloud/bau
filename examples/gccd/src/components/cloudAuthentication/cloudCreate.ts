@@ -11,12 +11,12 @@ export default function (context: Context) {
   const { bau, css } = context;
   const { section } = bau.tags;
   const providerPageMap = {
-    AWS: awsCreatePage(context),
-    Azure: azureCreatePage(context),
-    Google: googleCreatePage(context),
+    AWS: awsCreatePage(context).AwsCreatePage,
+    Azure: azureCreatePage(context).AzureCreatePage,
+    Google: googleCreatePage(context).GoogleCreatePage,
   };
   const nextUrl = NextUrl(context, stepperName);
-  const Stepper = stepper(context, {
+  const { Stepper } = stepper(context, {
     class: css`
       flex-direction: row;
       gap: 1rem;
@@ -36,14 +36,9 @@ export default function (context: Context) {
     `,
   });
 
-  const CloudProviderSelection = cloudProviderSelection(context);
+  const { CloudProviderSelection } = cloudProviderSelection(context);
 
-  return function CloudCreate({
-    org_id,
-    project_id,
-    workspace_id,
-    onSubmitted,
-  }: any) {
+  function CloudCreate({ org_id, project_id, workspace_id, onSubmitted }: any) {
     const stepperDefs: StepperPage[] = [
       {
         name: "provider_type",
@@ -74,5 +69,7 @@ export default function (context: Context) {
     ];
 
     return section(Stepper({ stepperDefs, stepperName }));
-  };
+  }
+
+  return { CloudCreate };
 }

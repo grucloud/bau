@@ -44,6 +44,8 @@ export const formSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(formSpec);
+  const { PageExample } = pageExample(context);
+  const FormExamples = () => PageExample(formSpec);
+
+  return { FormExamples };
 };

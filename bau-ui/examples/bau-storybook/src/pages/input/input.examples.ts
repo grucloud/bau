@@ -37,6 +37,8 @@ export const inputSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(inputSpec);
+  const { PageExample } = pageExample(context);
+  const InputExamples = () => PageExample(inputSpec);
+
+  return { InputExamples };
 };

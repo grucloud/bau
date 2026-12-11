@@ -10,7 +10,7 @@ import {
 } from "./helpers";
 
 describe("linearProgress", () => {
-  const LinearProgress = linearProgress(context);
+  const { LinearProgress } = linearProgress(context);
 
   it("a progress bar named Loading, running with a state", async () => {
     const running = context.bau.state(false);
@@ -25,7 +25,9 @@ describe("linearProgress", () => {
   });
 
   it("another name", () => {
-    const el = mount(LinearProgress({ running: true, "aria-label": "Uploading" }));
+    const el = mount(
+      LinearProgress({ running: true, "aria-label": "Uploading" })
+    );
     expect(el.getAttribute("aria-label")).toBe("Uploading");
   });
 

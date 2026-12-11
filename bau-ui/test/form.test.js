@@ -6,7 +6,7 @@ import { context, mount, expectAccessible } from "./helpers";
 
 describe("form", () => {
   const { label, input, button, h1 } = context.bau.tags;
-  const Form = form(context);
+  const { Form } = form(context);
 
   it("a form submitted with Enter in a field", async () => {
     const onsubmit = vi.fn((event) => event.preventDefault());

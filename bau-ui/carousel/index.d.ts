@@ -18,5 +18,8 @@ declare module "@grucloud/bau-ui/carousel" {
 
   type Component = import("../bau-ui").Component<CarouselProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Carousel: Component };
 }

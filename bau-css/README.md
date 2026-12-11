@@ -170,9 +170,11 @@ export default function card(context) {
     padding: 1rem;
   `;
 
-  return function Card({ title }) {
+  function Card({ title }) {
     return div({ class: className }, title);
-  };
+  }
+
+  return { Card };
 }
 ```
 
@@ -183,7 +185,7 @@ export default function title(context) {
   const { bau, css } = context;
   const { h1 } = bau.tags;
 
-  return function Title({ text }) {
+  function Title({ text }) {
     return h1(
       {
         class: css`
@@ -192,7 +194,9 @@ export default function title(context) {
       },
       text,
     );
-  };
+  }
+
+  return { Title };
 }
 ```
 

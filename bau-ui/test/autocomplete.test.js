@@ -12,7 +12,7 @@ import {
 
 describe("autocomplete", () => {
   const { span, form, button } = context.bau.tags;
-  const AutoComplete = autocomplete(context);
+  const { AutoComplete } = autocomplete(context);
   const options = [
     { code: "FR", label: "France" },
     { code: "FI", label: "Finland" },

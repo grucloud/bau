@@ -148,8 +148,10 @@ export default function (
     );
   const isDone = bau.state(false);
 
-  return ({ onPrevious, onChangePlan }: any) => {
+  const StepSummary = ({ onPrevious, onChangePlan }: any) => {
     return () =>
       isDone.val ? ThankYou() : FinishingUp({ onPrevious, onChangePlan });
   };
+
+  return { StepSummary };
 }

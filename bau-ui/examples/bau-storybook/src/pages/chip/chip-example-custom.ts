@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { section } = bau.tags;
 
-  const Chip = chip(context, {
+  const { Chip } = chip(context, {
     class: css`
       &.chip {
         font-weight: 700;
@@ -20,10 +20,12 @@ export default (context: Context) => {
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     return section(
       //
       Chip("My Custom Chip")
     );
   };
+
+  return { Example };
 };

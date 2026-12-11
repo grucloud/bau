@@ -68,6 +68,8 @@ export const sliderSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(sliderSpec);
+  const { PageExample } = pageExample(context);
+  const SliderExamples = () => PageExample(sliderSpec);
+
+  return { SliderExamples };
 };

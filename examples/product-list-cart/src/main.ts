@@ -9,12 +9,14 @@ const app = (context: Context) => {
   const { bau } = context;
   const { main } = bau.tags;
 
-  const ProductListCart = productListCart(context);
+  const { ProductListCart } = productListCart(context);
 
-  return function () {
+  function App() {
     return main(ProductListCart());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app")?.replaceChildren(App());

@@ -9,12 +9,14 @@ const app = (context: Context) => {
   const { bau } = context;
   const { main } = bau.tags;
 
-  const RecipePage = recipePage(context);
+  const { RecipePage } = recipePage(context);
 
-  return function () {
+  function App() {
     return main(RecipePage());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app")?.replaceChildren(App());

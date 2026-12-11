@@ -6,9 +6,9 @@ export default (context: Context) => {
   const { bau } = context;
   const { i } = bau.tags;
 
-  const Button = button(context);
+  const { Button } = button(context);
 
-  return function ButtonPrevious({ onclick }: any) {
+  function ButtonPrevious({ onclick }: any) {
     return Button(
       {
         onclick,
@@ -18,5 +18,7 @@ export default (context: Context) => {
       i("\u25c0"),
       "Previous"
     );
-  };
+  }
+
+  return { ButtonPrevious };
 };

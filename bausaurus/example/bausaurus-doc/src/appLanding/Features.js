@@ -106,11 +106,13 @@ export default function (context) {
       p(Content())
     );
 
-  return function Features({ title, featuresContent }) {
+  function Features({ title, featuresContent }) {
     return section(
       { class: className },
       h2(title),
       div({ class: "grid" }, featuresContent.map(Feature))
     );
-  };
+  }
+
+  return { Features };
 }

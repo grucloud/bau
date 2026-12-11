@@ -28,6 +28,8 @@ export const modalSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(modalSpec);
+  const { PageExample } = pageExample(context);
+  const ModalExamples = () => PageExample(modalSpec);
+
+  return { ModalExamples };
 };

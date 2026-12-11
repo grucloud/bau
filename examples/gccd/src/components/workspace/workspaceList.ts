@@ -5,9 +5,9 @@ import tableSkeleton from "../tableSkeleton";
 export default function (context: Context) {
   const { bau, css, config } = context;
   const { span, a, table, tbody, thead, tr, th, td, section } = bau.tags;
-  const TableSkeleton = tableSkeleton(context);
+  const { TableSkeleton } = tableSkeleton(context);
 
-  const TableContainer = tableContainer(context, {
+  const { TableContainer } = tableContainer(context, {
     class: css`
       & th {
         text-align: left;
@@ -42,7 +42,7 @@ export default function (context: Context) {
 
   const headers = ["Organisation", "Projects", "Workspaces"];
 
-  return function WorkspaceList({ data, isPending }: any) {
+  function WorkspaceList({ data, isPending }: any) {
     return section(
       TableContainer(
         table(
@@ -54,5 +54,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { WorkspaceList };
 }

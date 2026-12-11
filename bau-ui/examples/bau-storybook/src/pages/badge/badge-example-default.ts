@@ -5,9 +5,11 @@ export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
 
-  const Badge = badge(context);
+  const { Badge } = badge(context);
 
-  return () => {
+  const Example = () => {
     return section(Badge({ content: "10" }, "\u260F"));
   };
+
+  return { Example };
 };

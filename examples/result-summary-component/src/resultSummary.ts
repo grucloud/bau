@@ -159,7 +159,7 @@ export default function (context: Context) {
     }
   }, 5);
 
-  return function resultSummary() {
+  function ResultSummary() {
     return article(
       { class: className },
       section(
@@ -197,5 +197,7 @@ export default function (context: Context) {
         button("Continue")
       )
     );
-  };
+  }
+
+  return { ResultSummary };
 }

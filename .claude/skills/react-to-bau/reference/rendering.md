@@ -46,13 +46,15 @@ export default function app(context) {
     return button({ onclick: onLogin }, "Log in");
   }
 
-  return function App() {
+  function App() {
     return div(() =>
       user.val
         ? Profile({ user: user.val })
         : Login({ onLogin: () => (user.val = { name: "Ada" }) }),
     );
-  };
+  }
+
+  return { App };
 }
 ```
 
@@ -99,7 +101,7 @@ export default function todoList(context) {
     todos.val.push({ id: lastId, title: `Todo ${lastId}` });
   };
 
-  return function TodoList() {
+  function TodoList() {
     return div(
       // push, splice, sort... update only the elements concerned
       bau.loop(todos, ul(), (todo) => li(todo.title), {
@@ -107,7 +109,9 @@ export default function todoList(context) {
       }),
       button({ onclick: add }, "Add"),
     );
-  };
+  }
+
+  return { TodoList };
 }
 ```
 
@@ -142,7 +146,7 @@ export default function greeting(context) {
   const { div, input, p } = bau.tags;
   const name = bau.state("");
 
-  return function Greeting() {
+  function Greeting() {
     return div(
       // The native input event
       input({
@@ -151,7 +155,9 @@ export default function greeting(context) {
       }),
       p(() => `Hello ${name.val}`),
     );
-  };
+  }
+
+  return { Greeting };
 }
 ```
 

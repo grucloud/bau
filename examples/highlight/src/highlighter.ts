@@ -44,7 +44,7 @@ export default ({ bau }: Context) => {
     }
   }
 
-  return function Highligher({ href }: HighligherProp) {
+  function Highligher({ href }: HighligherProp) {
     fetchText(href);
     return () => {
       if (errorState.val.status) {
@@ -67,5 +67,7 @@ export default ({ bau }: Context) => {
         return content;
       }
     };
-  };
+  }
+
+  return { Highligher };
 };

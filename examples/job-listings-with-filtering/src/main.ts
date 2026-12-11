@@ -8,13 +8,15 @@ const context = createContext();
 const app = (context: Context) => {
   const { bau } = context;
   const { main, div } = bau.tags;
-  const Header = header(context);
-  const JobListing = jobListing(context);
+  const { Header } = header(context);
+  const { JobListing } = jobListing(context);
 
-  return function () {
+  function App() {
     return div(Header(), main(JobListing()));
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app")?.replaceChildren(App());

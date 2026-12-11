@@ -4,7 +4,7 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { css } = context;
 
-  const Alert = alert(context, {
+  const { Alert } = alert(context, {
     color: "warning",
     class: css`
       &.alert {
@@ -14,5 +14,7 @@ export default (context: Context) => {
     `,
   });
 
-  return () => Alert("Your coffee supply is getting low.");
+  const Example = () => Alert("Your coffee supply is getting low.");
+
+  return { Example };
 };

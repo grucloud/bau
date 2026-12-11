@@ -58,7 +58,7 @@ export default function (context, options) {
     width: fit-content;
   `;
 
-  return function TableContainer(...args) {
+  function TableContainer(...args) {
     let [props, children] = toPropsAndChildren(args);
     return div(
       {
@@ -67,5 +67,7 @@ export default function (context, options) {
       },
       children
     );
-  };
+  }
+
+  return { TableContainer };
 }

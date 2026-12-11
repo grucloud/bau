@@ -4,7 +4,7 @@ import tableContainer from "@grucloud/bau-ui/tableContainer";
 export default function (context: Context) {
   const { bau, css } = context;
   const { table, thead, tbody, th, tr, td, section, a } = bau.tags;
-  const TableContainer = tableContainer(context, {
+  const { TableContainer } = tableContainer(context, {
     class: css`
       & th {
         text-align: left;
@@ -49,7 +49,7 @@ export default function (context: Context) {
 
   const headers = ["Provider", "Region", "Action"];
 
-  return function CloudAuthenticationList(runs: any) {
+  function CloudAuthenticationList(runs: any) {
     return section(
       TableContainer(
         table(
@@ -58,5 +58,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { CloudAuthenticationList };
 }

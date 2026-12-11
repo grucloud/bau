@@ -8,10 +8,10 @@ export default (context: Context) => {
   const { label, small, a, fieldset, legend } = bau.tags;
   const { authenticatedUserQuery } = gitLabStore(context);
 
-  const Input = input(context);
-  const GitPersonalAccessCodeTest = gitPersonalAccessCodeTest(context);
+  const { Input } = input(context);
+  const { GitPersonalAccessCodeTest } = gitPersonalAccessCodeTest(context);
 
-  return function gitPersonalAccessCodeGitLab(props: any) {
+  function GitPersonalAccessCodeGitLab(props: any) {
     const { org_id, project_id, onAuthenticated } = props;
     console.assert(org_id);
     console.assert(project_id);
@@ -75,5 +75,7 @@ export default (context: Context) => {
       () =>
         GitPersonalAccessCodeTest({ onAuthenticated, authenticatedUserQuery })
     );
-  };
+  }
+
+  return { GitPersonalAccessCodeGitLab };
 };

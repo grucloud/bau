@@ -17,10 +17,10 @@ export default function (context: Context) {
   const isPerYear = bau.state(false);
   const addons = bau.state<Addon[]>([]);
 
-  const StepYourInfo = stepYourInfo(context);
-  const StepSelectPlan = stepSelectPlan(context);
-  const StepAddOns = stepAddOns(context);
-  const StepSummary = stepSummary(context, { plan, isPerYear, addons });
+  const { StepYourInfo } = stepYourInfo(context);
+  const { StepSelectPlan } = stepSelectPlan(context);
+  const { StepAddOns } = stepAddOns(context);
+  const { StepSummary } = stepSummary(context, { plan, isPerYear, addons });
 
   const className = css`
     max-width: 1000px;
@@ -206,7 +206,7 @@ export default function (context: Context) {
     },
   ];
 
-  return () => {
+  const MultiStepForm = () => {
     return article(
       { class: className },
       header(
@@ -223,4 +223,6 @@ export default function (context: Context) {
       )
     );
   };
+
+  return { MultiStepForm };
 }

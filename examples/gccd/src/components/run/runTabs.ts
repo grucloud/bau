@@ -5,11 +5,11 @@ import resourcesTree from "../resourcesTree";
 import diagramTab from "./diagramTab";
 
 export default function (context: Context) {
-  const RunDetailContent = runDetailContent(context);
-  const ResourcesTree = resourcesTree(context);
-  const DiagramTab = diagramTab(context);
+  const { RunDetailContent } = runDetailContent(context);
+  const { ResourcesTree } = resourcesTree(context);
+  const { Diagram: DiagramTab } = diagramTab(context);
 
-  return function RunTabs(props: any) {
+  function RunTabs(props: any) {
     const tabDefs: Tabs = [
       {
         name: "summary",
@@ -28,8 +28,10 @@ export default function (context: Context) {
       },
     ];
 
-    const Tabs = tabs(context, { tabDefs, variant: "plain", color: "neutral" });
+    const { Tabs } = tabs(context, { tabDefs, variant: "plain", color: "neutral" });
 
     return Tabs(props);
-  };
+  }
+
+  return { RunTabs };
 }

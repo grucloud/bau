@@ -7,7 +7,7 @@ export default function (context: Context) {
 
   const { socialAuth = [] } = config;
 
-  const Button = button(context);
+  const { Button } = button(context);
 
   const className = css`
     display: flex;
@@ -60,7 +60,7 @@ export default function (context: Context) {
       label
     );
 
-  return function SocialLogin() {
+  function SocialLogin() {
     return section(
       {
         class: className,
@@ -69,5 +69,7 @@ export default function (context: Context) {
         .filter((name: string) => socialAuthMap[name])
         .map((name: string) => SocialButton(socialAuthMap[name]))
     );
-  };
+  }
+
+  return { SocialLogin };
 }

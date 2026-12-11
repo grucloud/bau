@@ -13,7 +13,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { section, img } = bau.tags;
 
-  const Button = button(context, {
+  const { Button } = button(context, {
     class: css`
       &.button {
         opacity: 0.4;
@@ -26,7 +26,7 @@ export default (context: Context) => {
 
   const Slide = ({ src }: any) => img({ src });
 
-  const Carousel = carousel(context, {
+  const { Carousel } = carousel(context, {
     class: css`
       width: 200px;
       height: 200px;
@@ -40,10 +40,12 @@ export default (context: Context) => {
   const Previous = () => Button("\u25C0");
   const Next = () => Button("\u25B6");
 
-  return () => {
+  const Example = () => {
     return section(
       //
       Carousel({ slides, Slide, Previous, Next })
     );
   };
+
+  return { Example };
 };

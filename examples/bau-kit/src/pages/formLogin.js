@@ -15,7 +15,7 @@ export default function ({ bau, tr }) {
   const { form, div, p, button, input } = bau.tags;
   const formState = bau.state({ login: "", password: "" });
 
-  return () =>
+  const FormLogin = () =>
     form(
       p(tr("Hello Form")),
       div(
@@ -41,4 +41,6 @@ export default function ({ bau, tr }) {
         tr("Submit")
       )
     );
+
+  return { FormLogin };
 }

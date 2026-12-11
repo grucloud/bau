@@ -27,6 +27,8 @@ export const spinnerSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(spinnerSpec);
+  const { PageExample } = pageExample(context);
+  const SpinnerExamples = () => PageExample(spinnerSpec);
+
+  return { SpinnerExamples };
 };

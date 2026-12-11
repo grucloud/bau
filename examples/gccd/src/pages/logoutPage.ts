@@ -8,8 +8,8 @@ export default (context: Context) => {
   const { bau, css, config, stores } = context;
   const { section, h1, footer, header, img } = bau.tags;
 
-  const Button = button(context);
-  const Form = form(context, {
+  const { Button } = button(context);
+  const { Form } = form(context, {
     class: css`
       & > header {
         text-align: center;
@@ -22,9 +22,9 @@ export default (context: Context) => {
     `,
   });
 
-  const Paper = paper(context);
+  const { Paper } = paper(context);
 
-  return function LogoutPage() {
+  function LogoutPage() {
     const { logout, logoutMutation } = stores.auth;
     logout();
     return Paper(
@@ -50,5 +50,7 @@ export default (context: Context) => {
         )
       )
     );
-  };
+  }
+
+  return { LogoutPage };
 };

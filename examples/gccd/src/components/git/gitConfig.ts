@@ -15,23 +15,23 @@ export default function (context: Context) {
   const { patchProject } = stores.project;
   const { h2, section, fieldset, legend, footer, img } = bau.tags;
 
-  const Form = form(context);
-  const RadioButtonGroup = radioButtonGroup(context);
+  const { Form } = form(context);
+  const { RadioButtonGroup } = radioButtonGroup(context);
 
-  const ButtonPrevious = button(context, {
+  const { Button: ButtonPrevious } = button(context, {
     variant: "outline",
     color: "primary",
   });
-  const LoadingButton = loadingButton(context, {
+  const { LoadingButton } = loadingButton(context, {
     color: "primary",
     variant: "solid",
   });
 
-  const GitPersonalAccessCodeGitHub = gitPersonalAccessCodeGitHub(context);
-  const GitPersonalAccessCodeGitLab = gitPersonalAccessCodeGitLab(context);
-  const GitSetupGitHubApp = gitSetupGitHubApp(context);
-  const GitSetupGitLabOAuth = gitSetupGitLabOAuth(context);
-  const GitRepositoryBranch = gitRepositoryBranch(context);
+  const { GitPersonalAccessCodeGitHub } = gitPersonalAccessCodeGitHub(context);
+  const { GitPersonalAccessCodeGitLab } = gitPersonalAccessCodeGitLab(context);
+  const { GitSetupGitHubApp } = gitSetupGitHubApp(context);
+  const { GitSetupGitLabOAuth } = gitSetupGitLabOAuth(context);
+  const { GitRepositoryBranch } = gitRepositoryBranch(context);
 
   const onsubmit =
     ({ onSubmitted, org_id, project_id }: any) =>
@@ -170,7 +170,7 @@ export default function (context: Context) {
     return "";
   };
 
-  return function gitConfig(props: any) {
+  function GitConfig(props: any) {
     const { org_id, project_id, previousHref, edit } = props;
     console.assert(org_id);
     console.assert(project_id);
@@ -245,5 +245,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { GitConfig };
 }

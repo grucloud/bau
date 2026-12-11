@@ -25,7 +25,7 @@ export default (context: Context) => {
     // follows the reply smoothly
     anchor: { size: true, data: true, end: "smooth" },
   });
-  const Button = button(context, { variant: "outline" });
+  const { Button } = button(context, { variant: "outline" });
 
   const className = css`
     display: flex;
@@ -185,7 +185,7 @@ export default (context: Context) => {
       source && pre(code(source))
     );
 
-  return () =>
+  const Example = () =>
     section(
       { class: className },
       div(
@@ -229,4 +229,6 @@ export default (context: Context) => {
         Button({ type: "submit" }, "Send")
       )
     );
+
+  return { Example };
 };

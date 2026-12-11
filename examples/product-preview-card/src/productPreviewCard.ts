@@ -87,7 +87,7 @@ export default function (context: Context) {
     }
   `;
 
-  return function myComponent() {
+  function ProductPreviewCard() {
     return article(
       { class: className },
       picture(
@@ -115,5 +115,7 @@ export default function (context: Context) {
         button("Add to Cart")
       )
     );
-  };
+  }
+
+  return { ProductPreviewCard };
 }

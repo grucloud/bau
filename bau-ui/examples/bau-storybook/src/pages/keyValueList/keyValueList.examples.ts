@@ -34,6 +34,8 @@ export const keyValueListSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(keyValueListSpec);
+  const { PageExample } = pageExample(context);
+  const KeyValueListExamples = () => PageExample(keyValueListSpec);
+
+  return { KeyValueListExamples };
 };

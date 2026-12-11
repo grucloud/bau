@@ -42,7 +42,7 @@ export default function app(context) {
     },
   ];
 
-  return function App() {
+  function App() {
     // The router shows the page of the current path in it
     const container = div();
     BauRouter({
@@ -51,5 +51,7 @@ export default function app(context) {
       routes: () => routes,
     });
     return container;
-  };
+  }
+
+  return { App };
 }

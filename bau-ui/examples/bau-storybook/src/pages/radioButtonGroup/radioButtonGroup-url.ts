@@ -8,13 +8,13 @@ export default (context: Context) => {
 
   const radioButtonGroupName = "myRadio";
 
-  const RadioButtonGroup = radioButtonGroup(context);
-  const Button = button(context, {
+  const { RadioButtonGroup } = radioButtonGroup(context);
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const search = new URLSearchParams(window.location.search);
 
     const oninput = ({ target }: { target: HTMLInputElement }) => {
@@ -50,4 +50,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

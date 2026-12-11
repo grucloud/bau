@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/skeleton" {
 
   type Component = import("../bau-ui").Component<SkeletonProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Skeleton: Component };
 }

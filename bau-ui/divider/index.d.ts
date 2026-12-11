@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/divider" {
 
   type Component = import("../bau-ui").Component<DividerProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Divider: Component };
 }

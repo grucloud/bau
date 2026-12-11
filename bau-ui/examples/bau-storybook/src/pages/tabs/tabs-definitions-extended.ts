@@ -6,7 +6,7 @@ export default (context: Context): Tabs => {
   const { bau, css } = context;
   const { div, p } = bau.tags;
 
-  const Button = button(context);
+  const { Button } = button(context);
 
   const createRandomTab = () => ({
     name: "New Tab",

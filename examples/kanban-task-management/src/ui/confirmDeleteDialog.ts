@@ -1,6 +1,5 @@
 // The dialog asking before deleting a board or a task.
 
-import type { State } from "@grucloud/bau";
 import type { AppContext } from "../context";
 import dialog from "./dialog";
 
@@ -9,7 +8,9 @@ export type ConfirmDeleteInput = { title: string; message: string; onConfirm: ()
 export default function confirmDeleteDialog(context: AppContext) {
   const { bau } = context;
   const { h2, p, div, button, form, header, footer } = bau.tags;
-  const Dialog = dialog(context);
+  const { Dialog, open, close } = dialog(context);
+  // What the dialog asks, set as it opens
+  const content = bau.state<ConfirmDeleteInput | undefined>(undefined);
 
   // The buttons submit the form: with method "dialog", that closes the dialog
   const Content = ({ title, message, onConfirm }: ConfirmDeleteInput) =>
@@ -24,9 +25,7 @@ export default function confirmDeleteDialog(context: AppContext) {
       ),
     );
 
-  // content: the state of what the dialog shows. The dialog is opened with
-  // showModal(), closed with close(): no state for that.
-  return function ConfirmDeleteDialog({ content }: { content: State<ConfirmDeleteInput | undefined> }) {
+  function ConfirmDeleteDialog() {
     return Dialog(
       { id: "confirm-delete", "aria-label": () => content.val?.title ?? "" },
       // Rendered when content changes only: bind, with its dependency given, doesn't
@@ -36,5 +35,12 @@ export default function confirmDeleteDialog(context: AppContext) {
         render: () => (value: ConfirmDeleteInput) => (value ? Content(value) : div()),
       }),
     );
+  }
+
+  // The dialog, and its control: open(input) asks with its title and message
+  const openWith = (input: ConfirmDeleteInput) => {
+    content.val = input;
+    open();
   };
+  return { ConfirmDeleteDialog, open: openWith, close };
 }

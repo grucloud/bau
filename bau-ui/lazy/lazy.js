@@ -5,8 +5,8 @@ export default function (context, options = {}) {
   const { bau, css } = context;
   const { div } = bau.tags;
 
-  const Spinner = spinner(context, { size: "lg" });
-  const Alert = alert(context, { color: "danger" });
+  const { Spinner } = spinner(context, { size: "lg" });
+  const { Alert } = alert(context, { color: "danger" });
 
   const loadingDefault = () =>
     div(
@@ -23,8 +23,9 @@ export default function (context, options = {}) {
 
   const errorDefault = (error) => Alert(error.message);
 
-  return function Lazy({
+  function Lazy({
     getModule,
+    name,
     loading = options.loading ?? loadingDefault,
     error = options.error ?? errorDefault,
     props = {},
@@ -38,7 +39,7 @@ export default function (context, options = {}) {
     // re-render the div and create the component again.
     getModule()
       .then((module) => {
-        componentState.val = module.default(context)(props);
+        componentState.val = module.default(context)[name](props);
       })
       .catch((error) => {
         errorState.val = error.message;
@@ -53,5 +54,7 @@ export default function (context, options = {}) {
         return componentState.val ?? loading();
       }
     );
-  };
+  }
+
+  return { Lazy };
 }

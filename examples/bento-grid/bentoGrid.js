@@ -138,7 +138,7 @@ export default function (context) {
     }
   `;
 
-  return function bentoGrid() {
+  function BentoGrid() {
     return article(
       { class: className },
       section(
@@ -213,5 +213,7 @@ export default function (context) {
         })
       )
     );
-  };
+  }
+
+  return { BentoGrid };
 }

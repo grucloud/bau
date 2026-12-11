@@ -39,8 +39,9 @@ The reference files:
 
 ## What changes
 
-- **A component is made in two phases.** A factory takes the context and returns the component
-  function; the component function takes props and children and returns a DOM element. The factory
+- **A component is made in two phases.** A factory takes the context and returns an object with
+  the component function, keyed by its name, and its controls if any: `const { Card } =
+  card(context)`. The component function takes props and children and returns a DOM element. The factory
   runs once, usually in the factory of the parent: it creates the styles, the sub-components and the
   states. The component function runs for each element created, and is not called again when a state
   changes. React calls a component again on every change and compares the result; in Bau.js, only
@@ -71,7 +72,7 @@ import { createContext } from "@grucloud/bau-ui/context";
 import app from "./ui/app";
 
 const context = createContext({ config: {} });
-const App = app(context);
+const { App } = app(context);
 
 document.getElementById("app").replaceChildren(App());
 ```
@@ -178,9 +179,11 @@ export default function userCard(context: AppContext) {
   const { bau } = context;
   const { button } = bau.tags;
 
-  return function UserCard({ name, onSelect }: UserCardProps) {
+  function UserCard({ name, onSelect }: UserCardProps) {
     return button({ onclick: onSelect }, name);
-  };
+  }
+
+  return { UserCard };
 }
 ```
 

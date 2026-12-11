@@ -7,13 +7,13 @@ export default (context: Context) => {
   const { document } = window;
   const { form, article, footer } = bau.tags;
   const toogleName = "my-toogle-uncontrolled";
-  const Toggle = toggle(context, { variant: "solid", color: "primary" });
-  const Button = button(context, {
+  const { Toggle } = toggle(context, { variant: "solid", color: "primary" });
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const onsubmit = (event: any) => {
       event.preventDefault();
       const buttonEl = document.getElementsByName(toogleName)[0];
@@ -33,4 +33,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

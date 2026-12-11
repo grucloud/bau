@@ -35,7 +35,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Skeleton(...args) {
+  function Skeleton(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -52,5 +52,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { Skeleton };
 }

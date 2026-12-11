@@ -13,8 +13,8 @@ export const createRoutes = ({
 }) => {
   const store = CountryStore(context);
 
-  const Country = country(context, { store });
-  const RestCountries = restCountries(context, { store });
+  const { Country } = country(context, { store });
+  const { RestCountries } = restCountries(context, { store });
 
   return [
     {

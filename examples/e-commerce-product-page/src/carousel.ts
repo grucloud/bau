@@ -126,7 +126,7 @@ export default function (context: Context, {}: any) {
     }
   `;
 
-  return ({ images = [] }: { images: ImageInfo[] }) => {
+  function Carousel({ images = [] }: { images: ImageInfo[] }) {
     const onclickPrevious = () => {
       if (slideIndex.val <= 0) {
         slideIndex.val = images.length - 1;
@@ -161,7 +161,7 @@ export default function (context: Context, {}: any) {
       dialogEl.close();
     };
 
-    const Carousel = ({
+    const Slideshow = ({
       images,
       fullscreen = false,
     }: {
@@ -244,7 +244,7 @@ export default function (context: Context, {}: any) {
       );
 
     return [
-      Carousel({ images }),
+      Slideshow({ images }),
       dialog(
         {
           id: "dialog-carousel",
@@ -272,8 +272,10 @@ export default function (context: Context, {}: any) {
             "\u274C"
           )
         ),
-        Carousel({ images, fullscreen: true })
+        Slideshow({ images, fullscreen: true })
       ),
     ];
-  };
+  }
+
+  return { Carousel };
 }

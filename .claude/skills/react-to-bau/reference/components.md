@@ -36,9 +36,11 @@ export default function card(context) {
     padding: 1rem;
   `;
 
-  return function Card({ title }, ...children) {
+  function Card({ title }, ...children) {
     return section({ class: className }, h2(title), ...children);
-  };
+  }
+
+  return { Card };
 }
 
 // ui/app.js
@@ -47,11 +49,13 @@ import card from "./card";
 export default function app(context) {
   const { bau } = context;
   const { p } = bau.tags;
-  const Card = card(context);
+  const { Card } = card(context);
 
-  return function App() {
+  function App() {
     return Card({ title: "Hello" }, p("Body"));
-  };
+  }
+
+  return { App };
 }
 ```
 
@@ -59,7 +63,7 @@ export default function app(context) {
   props.class]`. `htmlFor` works, as `for`.
 - Two phases:
   1. **The factory**, `card(context)`, runs once: it takes the context, creates the styles, the
-     sub-components and the states, and returns the component function.
+     sub-components and the states, and returns the component function in an object, `{ Card }`.
   2. **The component function**, `Card(props, ...children)`, runs for each card: it returns a DOM
      element, rendered from its props. It is not called again when a state changes; the functions
      inside it that read a state are.
@@ -118,13 +122,15 @@ export default function signup(context) {
     return [label({ for: id }, text), input({ id, name: id })];
   }
 
-  return function Signup() {
+  function Signup() {
     return form(
       { class: className },
       Field({ id: "name", label: "Name" }),
       Field({ id: "email", label: "Email" }),
     );
-  };
+  }
+
+  return { Signup };
 }
 ```
 
@@ -175,12 +181,14 @@ export default function glossary(context) {
       description: "A build tool",
     });
 
-  return function Glossary() {
+  function Glossary() {
     return div(
       dl(() => items.val.map((item) => [dt(item.term), dd(item.description)])),
       button({ onclick: add }, "Add"),
     );
-  };
+  }
+
+  return { Glossary };
 }
 ```
 
@@ -218,7 +226,7 @@ export default function welcome(context) {
   const { div, h1, p, button } = bau.tags;
   const loggedIn = bau.state(false);
 
-  return function Welcome() {
+  function Welcome() {
     return div(
       () =>
         loggedIn.val ? [h1("Welcome"), p("Logged in")] : p("Please log in"),
@@ -226,7 +234,9 @@ export default function welcome(context) {
         loggedIn.val ? "Log out" : "Log in",
       ),
     );
-  };
+  }
+
+  return { Welcome };
 }
 ```
 
@@ -273,10 +283,12 @@ export default function card(context) {
   const { bau } = context;
   const { section, h2 } = bau.tags;
 
-  return function Card(...args) {
+  function Card(...args) {
     const [{ title, ...props }, children] = toPropsAndChildren(args);
     return section(props, title && h2(title), ...children);
-  };
+  }
+
+  return { Card };
 }
 
 // ui/app.js
@@ -285,11 +297,13 @@ import card from "./card";
 export default function app(context) {
   const { bau } = context;
   const { div, p } = bau.tags;
-  const Card = card(context);
+  const { Card } = card(context);
 
-  return function App() {
+  function App() {
     return div(Card({ title: "Hi" }, p("a"), p("b")), Card(p("a")));
-  };
+  }
+
+  return { App };
 }
 ```
 
@@ -326,9 +340,11 @@ Without it, a call without props gives `{}`: `Card({}, p("a"))`.
     const { bau } = context;
     const { section, header, footer } = bau.tags;
 
-    return function Card({ Header, Footer }, ...children) {
+    function Card({ Header, Footer }, ...children) {
       return section(header(Header()), ...children, Footer && footer(Footer()));
-    };
+    }
+
+    return { Card };
   }
 
   // ui/app.js
@@ -337,11 +353,13 @@ Without it, a call without props gives `{}`: `Card({}, p("a"))`.
   export default function app(context) {
     const { bau } = context;
     const { h2, p, button } = bau.tags;
-    const Card = card(context);
+    const { Card } = card(context);
 
-    return function App() {
+    function App() {
       return Card({ Header: () => h2("Title"), Footer: () => button("Save") }, p("Body"));
-    };
+    }
+
+    return { App };
   }
   ```
 
@@ -383,9 +401,11 @@ Without it, a call without props gives `{}`: `Card({}, p("a"))`.
     const { bau } = context;
     const { div, span, ul, li } = bau.tags;
 
-    return function List(props, ...children) {
+    function List(props, ...children) {
       return div(span(`${children.length} items`), ul(children.map((child) => li(child))));
-    };
+    }
+
+    return { List };
   }
 
   // ui/app.js
@@ -394,11 +414,13 @@ Without it, a call without props gives `{}`: `Card({}, p("a"))`.
   export default function app(context) {
     const { bau } = context;
     const { b } = bau.tags;
-    const List = list(context);
+    const { List } = list(context);
 
-    return function App() {
+    function App() {
       return List({}, "Apples", b("Pears"));
-    };
+    }
+
+    return { App };
   }
   ```
 
@@ -440,7 +462,7 @@ Without it, a call without props gives `{}`: `Card({}, p("a"))`.
     const { div, button } = bau.tags;
     const selected = bau.state("a");
 
-    return function Tabs({ tabs }) {
+    function Tabs({ tabs }) {
       return div(
         tabs.map(({ id, label }) =>
           button(
@@ -453,23 +475,27 @@ Without it, a call without props gives `{}`: `Card({}, p("a"))`.
           )
         )
       );
-    };
+    }
+
+    return { Tabs };
   }
 
   // ui/app.js
   import tabs from "./tabs";
 
   export default function app(context) {
-    const Tabs = tabs(context);
+    const { Tabs } = tabs(context);
 
-    return function App() {
+    function App() {
       return Tabs({
         tabs: [
           { id: "a", label: "A" },
           { id: "b", label: "B" },
         ],
       });
-    };
+    }
+
+    return { App };
   }
   ```
 
@@ -503,9 +529,11 @@ Without it, a call without props gives `{}`: `Card({}, p("a"))`.
     const { bau } = context;
     const { ul, li } = bau.tags;
 
-    return function UserList({ users, User }) {
+    function UserList({ users, User }) {
       return ul(users.map((user) => li(User(user))));
-    };
+    }
+
+    return { UserList };
   }
 
   // ui/app.js
@@ -519,11 +547,13 @@ Without it, a call without props gives `{}`: `Card({}, p("a"))`.
   export default function app(context) {
     const { bau } = context;
     const { b } = bau.tags;
-    const UserList = userList(context);
+    const { UserList } = userList(context);
 
-    return function App() {
+    function App() {
       return UserList({ users, User: ({ name }) => b(name) });
-    };
+    }
+
+    return { App };
   }
   ```
 
@@ -556,16 +586,18 @@ Without it, a call without props gives `{}`: `Card({}, p("a"))`.
   export default function app(context) {
     const { bau } = context;
     const { div, p, button } = bau.tags;
-    const Card = card(context);
+    const { Card } = card(context);
     const count = bau.state(0);
 
-    return function App() {
+    function App() {
       return div(
         // Only this function runs again on each click
         Card({ title: "Count" }, () => p(`count ${count.val}`)),
         button({ onclick: () => count.val++ }, "+1"),
       );
-    };
+    }
+
+    return { App };
   }
   ```
 
@@ -603,9 +635,11 @@ export default function counter(context) {
   const { span } = bau.tags;
 
   // count is a state: read where it is rendered
-  return function Counter({ count }) {
+  function Counter({ count }) {
     return span(() => `${count.val} items`);
-  };
+  }
+
+  return { Counter };
 }
 
 // ui/parent.js
@@ -614,12 +648,14 @@ import counter from "./counter";
 export default function parent(context) {
   const { bau } = context;
   const { div, button } = bau.tags;
-  const Counter = counter(context);
+  const { Counter } = counter(context);
   const count = bau.state(0);
 
-  return function Parent() {
+  function Parent() {
     return div(Counter({ count }), button({ onclick: () => count.val++ }, "Add"));
-  };
+  }
+
+  return { Parent };
 }
 ```
 

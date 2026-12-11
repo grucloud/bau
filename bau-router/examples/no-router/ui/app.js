@@ -26,10 +26,12 @@ export default function app(context) {
     "/about": () => h1("About"),
   };
 
-  return function App() {
+  function App() {
     return div(
       nav(Link({ href: "/" }, "Home"), " ", Link({ href: "/about" }, "About")),
       () => (pages[pathname.val] ?? (() => h1("Not found")))(),
     );
-  };
+  }
+
+  return { App };
 }

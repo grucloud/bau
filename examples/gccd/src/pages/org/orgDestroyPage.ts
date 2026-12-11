@@ -9,16 +9,16 @@ export default function (context: Context) {
   const { bau, stores, router } = context;
   const { h1, header, span, section, footer } = bau.tags;
 
-  const Paper = paper(context);
-  const ButtonBack = buttonBack(context);
-  const LoadingButton = loadingButton(context, {
+  const { Paper } = paper(context);
+  const { ButtonBack } = buttonBack(context);
+  const { LoadingButton } = loadingButton(context, {
     variant: "solid",
     color: "danger",
   });
-  const InputDelete = inputDelete(context);
-  const FormDestroy = formDestroy(context);
+  const { InputDelete } = inputDelete(context);
+  const { FormDestroy } = formDestroy(context);
 
-  return function OrgDestroyPage({ org_id }: any) {
+  function OrgDestroyPage({ org_id }: any) {
     const { deleteOrg } = stores.org;
 
     const onsubmit = async (event: any) => {
@@ -45,5 +45,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { OrgDestroyPage };
 }

@@ -6,9 +6,11 @@ export default function (context: Context) {
 
   const className = css``;
 
-  return function MyComponent() {
+  function MyComponent() {
     return div({
       class: className,
     });
-  };
+  }
+
+  return { MyComponent };
 }

@@ -70,7 +70,7 @@ export default function (context: Context) {
     window.document.documentElement.setAttribute("data-theme", event.target.id);
   };
 
-  return () =>
+  const ThemeSwitcher = () =>
     section(
       {
         class: className,
@@ -99,4 +99,6 @@ export default function (context: Context) {
         )
       )
     );
+
+  return { ThemeSwitcher };
 }

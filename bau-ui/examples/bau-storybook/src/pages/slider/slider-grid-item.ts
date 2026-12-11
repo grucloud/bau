@@ -9,7 +9,10 @@ export default (context: Context) => {
     sliderState.val = event?.target.value;
   };
 
-  const Slider = slider(context);
+  const { Slider } = slider(context);
 
-  return (props: any) => Slider({ "aria-label": "slider", ...props, oninput });
+  const GridItem = (props: any) =>
+    Slider({ "aria-label": "slider", ...props, oninput });
+
+  return { GridItem };
 };

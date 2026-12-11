@@ -9,5 +9,8 @@ declare module "@grucloud/bau-ui/selectNative" {
     HTMLSelectElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { SelectNative: Component };
 }

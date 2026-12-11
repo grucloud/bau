@@ -28,13 +28,13 @@ export default (context: Context) => {
   } = bau.tags;
   const { svg, use } = bau.tagsNS("http://www.w3.org/2000/svg");
 
-  const FileInput = fileInput(context);
-  const Button = button(context);
-  const Form = form(context);
-  const ButtonPrevious = buttonPrevious(context);
-  const ButtonsFooter = buttonsFooter(context);
+  const { FileInput } = fileInput(context);
+  const { Button } = button(context);
+  const { Form } = form(context);
+  const { ButtonPrevious } = buttonPrevious(context);
+  const { ButtonsFooter } = buttonsFooter(context);
 
-  return function ConfigGoogle({ onclickPrevious, onclickNext }: any) {
+  function ConfigGoogle({ onclickPrevious, onclickNext }: any) {
     const fileState = bau.state("No file selected");
     const contentState = bau.state({});
     const disabledState = bau.state(true);
@@ -202,5 +202,7 @@ export default (context: Context) => {
         )
       )
     );
-  };
+  }
+
+  return { ConfigGoogle };
 };

@@ -11,14 +11,14 @@ export default (context: Context) => {
   const { section, h1, header, p, label, i, ol, li, h3, pre, em, div } =
     bau.tags;
 
-  const Button = button(context);
-  const ButtonPrevious = buttonPrevious(context);
-  const ButtonsFooter = buttonsFooter(context);
+  const { Button } = button(context);
+  const { ButtonPrevious } = buttonPrevious(context);
+  const { ButtonsFooter } = buttonsFooter(context);
 
-  const Input = input(context);
-  const Form = form(context);
+  const { Input } = input(context);
+  const { Form } = form(context);
 
-  return function ConfigAzure({ onclickPrevious, onclickNext }: any) {
+  function ConfigAzure({ onclickPrevious, onclickNext }: any) {
     const onsubmit = (event: any) => {
       event.preventDefault();
       onclickNext();
@@ -164,5 +164,7 @@ export default (context: Context) => {
         )
       )
     );
-  };
+  }
+
+  return { ConfigAzure };
 };

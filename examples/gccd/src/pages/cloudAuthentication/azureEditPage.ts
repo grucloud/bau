@@ -13,17 +13,17 @@ export default function (context: Context) {
   const { bau, stores, router } = context;
   const { getByIdQuery, patchCloudAuthentication } = stores.cloudAuthentication;
   const { h1, p, header, footer } = bau.tags;
-  const ButtonBack = buttonBack(context);
-  const LoadingButton = loadingButton(context, {
+  const { ButtonBack } = buttonBack(context);
+  const { LoadingButton } = loadingButton(context, {
     color: "primary",
     variant: "solid",
   });
-  const Page = page(context);
-  const Form = form(context);
+  const { Page } = page(context);
+  const { Form } = form(context);
 
-  const ConfigAzureFormContent = configAzureFormContent(context);
+  const { ConfigAzureFormContent } = configAzureFormContent(context);
 
-  return function awsEditPage({
+  function AzureEditPage({
     org_id,
     project_id,
     workspace_id,
@@ -76,5 +76,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { AzureEditPage };
 }

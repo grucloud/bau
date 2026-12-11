@@ -10,11 +10,11 @@ export default (context: Context) => {
   const inputState = bau.state("");
   const disabledState = bau.derive(() => inputState.val !== "Delete");
 
-  const Form = form(context);
-  const Button = button(context, { variant: "solid", color: "danger" });
-  const Input = input(context);
+  const { Form } = form(context);
+  const { Button } = button(context, { variant: "solid", color: "danger" });
+  const { Input } = input(context);
 
-  return function SimpleForm({ onSubmitted = () => {} }: any) {
+  function Example({ onSubmitted = () => {} }: any) {
     const onsubmit = async (event: any) => {
       event.preventDefault();
       onSubmitted();
@@ -43,5 +43,7 @@ export default (context: Context) => {
       ),
       footer(Button({ type: "submit", disabled: disabledState }, "Delete"))
     );
-  };
+  }
+
+  return { Example };
 };

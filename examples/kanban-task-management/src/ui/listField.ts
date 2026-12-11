@@ -27,7 +27,7 @@ export const listFieldInputs = (form: HTMLFormElement, name: string): HTMLInputE
 export default function listField(context: AppContext) {
   const { bau, css } = context;
   const { div, input, button, ul, li, p } = bau.tags;
-  const InputWithError = fieldError(context);
+  const { InputWithError } = fieldError(context);
 
   const className = css`
     display: flex;
@@ -47,7 +47,7 @@ export default function listField(context: AppContext) {
     }
   `;
 
-  return function ListField({
+  function ListField({
     label: text,
     name,
     addLabel,
@@ -137,5 +137,7 @@ export default function listField(context: AppContext) {
         ),
       ),
     );
-  };
+  }
+
+  return { ListField };
 }

@@ -13,15 +13,15 @@ export default (context: Context) => {
   const { window, router } = context;
 
   const nextUrl = NextUrl(context, stepperName);
-  const Stepper = stepper(context);
+  const { Stepper } = stepper(context);
 
-  const OrgCreateForm = orgCreateForm(context);
-  const ProjectCreateForm = projectCreateForm(context);
-  const WorkspaceCreateForm = workspaceCreateForm(context);
-  const GitConfig = gitConfig(context);
-  const CloudCreate = cloudCreate(context);
+  const { OrgCreateForm } = orgCreateForm(context);
+  const { ProjectCreateForm } = projectCreateForm(context);
+  const { WorkspaceCreateForm } = workspaceCreateForm(context);
+  const { GitConfig } = gitConfig(context);
+  const { CloudCreate } = cloudCreate(context);
 
-  return function orgCreatePage() {
+  function OrgCreatePage() {
     const stepperDefs: StepperPage[] = [
       {
         name: "organisation",
@@ -95,5 +95,7 @@ export default (context: Context) => {
     ];
 
     return Stepper({ stepperDefs, stepperName });
-  };
+  }
+
+  return { OrgCreatePage };
 };

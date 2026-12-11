@@ -11,7 +11,7 @@ export default (context: Context) => {
   const { section } = bau.tags;
 
   const filters = dataFilter(context);
-  const DataTable = dataTable(context);
+  const { DataTable } = dataTable(context);
 
   // The columns: the header, how each value is shown and filtered
   const schema: Schema = [
@@ -80,6 +80,8 @@ export default (context: Context) => {
     filterRows({ schema, rows: invoices, filter: values.val })
   );
 
-  return () =>
+  const Example = () =>
     section(DataTable({ label: "Invoices to pay", schema, rows, filter }));
+
+  return { Example };
 };

@@ -12,7 +12,7 @@ import {
 
 describe("dropdownMenu", () => {
   const { div, span, button } = context.bau.tags;
-  const DropdownMenu = dropdownMenu(context);
+  const { DropdownMenu } = dropdownMenu(context);
   const items = [{ label: "List" }, { label: "Plan" }, { label: "Apply" }];
 
   const Setup = () => {

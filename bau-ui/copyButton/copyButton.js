@@ -14,7 +14,7 @@ export default function (context, options = {}) {
   const { bau, css, window } = context;
   const { span } = bau.tags;
   const svgTags = bau.tagsNS("http://www.w3.org/2000/svg");
-  const Button = button(context);
+  const { Button } = button(context);
 
   const className = css`
     /* An icon: square, whatever the size */
@@ -53,7 +53,7 @@ export default function (context, options = {}) {
       ICONS[status].map(([tag, attributes]) => svgTags[tag](attributes))
     );
 
-  return function CopyButton({
+  function CopyButton({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -103,5 +103,7 @@ export default function (context, options = {}) {
           ({ idle: "", copied: "Copied", failed: "Copy failed" }[status.val])
       )
     );
-  };
+  }
+
+  return { CopyButton };
 }

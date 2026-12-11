@@ -56,7 +56,7 @@ const context = createContext({ config: {} });
 // The value of the Provider, for every factory
 context.user = { name: "Ada" };
 
-const Greeting = greeting(context);
+const { Greeting } = greeting(context);
 document.getElementById("app").replaceChildren(Greeting());
 ```
 
@@ -66,9 +66,11 @@ export default function greeting(context) {
   const { bau, user } = context;
   const { p } = bau.tags;
 
-  return function Greeting() {
+  function Greeting() {
     return p("Hello ", user.name);
-  };
+  }
+
+  return { Greeting };
 }
 ```
 
@@ -122,7 +124,7 @@ const context = createContext({ config: {} });
 // The Provider: the stores, before the factories
 context.stores = { user: userStore(context) };
 
-const Toolbar = toolbar(context);
+const { Toolbar } = toolbar(context);
 document.getElementById("app").replaceChildren(Toolbar());
 ```
 
@@ -133,12 +135,14 @@ export default function toolbar(context) {
   const { div, span, button } = bau.tags;
   const { user } = stores.user;
 
-  return function Toolbar() {
+  function Toolbar() {
     return div(
       span("Hello ", () => user.val.name),
       button({ onclick: () => (user.val = { name: "Grace" }) }, "Switch user"),
     );
-  };
+  }
+
+  return { Toolbar };
 }
 ```
 
@@ -217,9 +221,11 @@ export default function button(context) {
     color: var(--fg);
   `;
 
-  return function Button(props, ...children) {
+  function Button(props, ...children) {
     return button({ ...props, class: className }, ...children);
-  };
+  }
+
+  return { Button };
 }
 ```
 
@@ -228,12 +234,14 @@ export default function button(context) {
 import button from "./button";
 
 export default function themeSwitch(context) {
-  const Button = button(context);
+  const { Button } = button(context);
 
-  return function ThemeSwitch({ theme }) {
+  function ThemeSwitch({ theme }) {
     const toggle = () => (theme.val = theme.val == "dark" ? "light" : "dark");
     return Button({ onclick: toggle }, "Toggle theme");
-  };
+  }
+
+  return { ThemeSwitch };
 }
 ```
 
@@ -245,11 +253,11 @@ import themeSwitch from "./themeSwitch";
 export default function app(context) {
   const { bau } = context;
   const { div, section } = bau.tags;
-  const Button = button(context);
-  const ThemeSwitch = themeSwitch(context);
+  const { Button } = button(context);
+  const { ThemeSwitch } = themeSwitch(context);
   const theme = bau.state("light");
 
-  return function App() {
+  function App() {
     // The attribute follows the state; the CSS variables follow the attribute
     return div(
       { "data-theme": theme },
@@ -257,7 +265,9 @@ export default function app(context) {
       // A subtree with another theme
       section({ "data-theme": "dark" }, Button({}, "Always dark")),
     );
-  };
+  }
+
+  return { App };
 }
 ```
 

@@ -7,37 +7,34 @@ export default (context: Context) => {
   const { tr, bau } = context;
   const { section } = bau.tags;
 
-  const AlertStack = alertStack(context, { deleteAfterDuration: 20e3 });
-  const Button = button(context);
-  const Alert = alert(context);
+  // The stack, and add() to show an alert in it
+  const { AlertStack, add } = alertStack(context, {
+    deleteAfterDuration: 20e3,
+  });
+  const { Button } = button(context);
+  const { Alert } = alert(context);
 
-  return () => {
+  const Example = () => {
     return section(
       AlertStack(),
       Button(
         {
           color: "success",
           variant: "outline",
-          onclick: () => {
-            document.dispatchEvent(
-              new CustomEvent("alert.add", {
-                detail: {
-                  // onRemove: a Close button, for the keyboard
-                  Component: ({ onRemove }: { onRemove: () => void }) =>
-                    Alert(
-                      {
-                        color: "success",
-                        onRemove,
-                      },
-                      tr("Infrastructure Created")
-                    ),
-                },
-              })
-            );
-          },
+          onclick: () =>
+            add({
+              // onRemove: a Close button, for the keyboard
+              Component: ({ onRemove }) =>
+                Alert(
+                  { color: "success", onRemove },
+                  tr("Infrastructure Created")
+                ),
+            }),
         },
         "Success Alert"
       )
     );
   };
+
+  return { Example };
 };

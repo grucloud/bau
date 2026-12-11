@@ -10,16 +10,16 @@ export default function (context: Context) {
   const { deleteProject } = stores.project;
   const { h1, header, span, section, footer } = bau.tags;
 
-  const Paper = paper(context);
-  const ButtonBack = buttonBack(context);
-  const LoadingButton = loadingButton(context, {
+  const { Paper } = paper(context);
+  const { ButtonBack } = buttonBack(context);
+  const { LoadingButton } = loadingButton(context, {
     variant: "solid",
     color: "danger",
   });
-  const FormDestroy = formDestroy(context);
-  const InputDelete = inputDelete(context);
+  const { FormDestroy } = formDestroy(context);
+  const { InputDelete } = inputDelete(context);
 
-  return function ProjectDestroyPage({ org_id, project_id }: any) {
+  function ProjectDestroyPage({ org_id, project_id }: any) {
     const onsubmit = async (event: any) => {
       event.preventDefault();
       const { error } = await deleteProject.run({ org_id, project_id });
@@ -44,5 +44,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { ProjectDestroyPage };
 }

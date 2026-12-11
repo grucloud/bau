@@ -12,7 +12,7 @@ describe("copyButton", () => {
 
   it("copies the text, shows it for a while", async () => {
     const writeText = clipboard(async () => {});
-    const CopyButton = copyButton(context);
+    const { CopyButton } = copyButton(context);
     const el = mount(CopyButton({ text: "hello", timeout: 300 }));
     await nextFrame();
     const btn = page.getByRole("button", { name: "Copy" });
@@ -39,7 +39,7 @@ describe("copyButton", () => {
   it("copies the text of a function, read at the click", async () => {
     const writeText = clipboard(async () => {});
     let text = "first";
-    const CopyButton = copyButton(context, { class: "mine" });
+    const { CopyButton } = copyButton(context, { class: "mine" });
     const el = mount(
       CopyButton({ text: () => text, label: "Copy the message", timeout: 10 })
     );
@@ -55,12 +55,14 @@ describe("copyButton", () => {
     clipboard(async () => {
       throw new DOMException("Denied", "NotAllowedError");
     });
-    const el = mount(copyButton(context)({ text: "hello" }));
+    const el = mount(copyButton(context).CopyButton({ text: "hello" }));
     el.click();
     await vi.waitFor(() => expect(el.dataset.status == "failed").toBe(true));
     await nextFrame();
     expect(el.querySelector("[role=status]").textContent).toBe("Copy failed");
   });
 
-  itMeetsWcag((design) => copyButton(context)({ ...design, text: "hello" }));
+  itMeetsWcag((design) =>
+    copyButton(context).CopyButton({ ...design, text: "hello" })
+  );
 });

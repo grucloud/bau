@@ -4,10 +4,10 @@ import input from "@grucloud/bau-ui/input";
 export default function (context: Context) {
   const { bau, css } = context;
   const { label } = bau.tags;
-  const Input = input(context);
+  const { Input } = input(context);
   const className = css``;
 
-  return function GitWorkingDirectory(props: any) {
+  function GitWorkingDirectory(props: any) {
     const { working_directory } = props;
     return label(
       {
@@ -20,5 +20,7 @@ export default function (context: Context) {
         defaultValue: working_directory,
       })
     );
-  };
+  }
+
+  return { GitWorkingDirectory };
 }

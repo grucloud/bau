@@ -29,7 +29,7 @@ export default function (context) {
     return { belowEl: _elemBelow, index: _index };
   };
 
-  return function ListDropDrop(props) {
+  function ListDropDrop(props) {
     const { items, renderItem } = props;
 
     const itemsState = bau.state(items);
@@ -80,5 +80,7 @@ export default function (context) {
           renderItem(item)
         )
     );
-  };
+  }
+
+  return { ListDropDrop };
 }

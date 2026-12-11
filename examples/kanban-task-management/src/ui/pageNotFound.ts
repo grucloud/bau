@@ -24,12 +24,14 @@ export default function pageNotFound(context: AppContext) {
     }
   `;
 
-  return function PageNotFound() {
+  function PageNotFound() {
     return section(
       { class: className, "aria-labelledby": "board-title" },
       h1({ id: "board-title" }, "Page not found"),
       p("This page doesn't exist."),
       a({ class: "btn btn-primary btn-lg", href: `${config.base}/` }, "Go to the boards"),
     );
-  };
+  }
+
+  return { PageNotFound };
 }

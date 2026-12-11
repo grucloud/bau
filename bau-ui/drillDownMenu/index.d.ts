@@ -22,5 +22,8 @@ declare module "@grucloud/bau-ui/drillDownMenu" {
     hashBased?: boolean;
   } & ComponentOption;
 
-  export default function (context: Object, option: Option): Component;
+  export default function (
+    context: Object,
+    option: Option
+  ): { DrillDownMenu: Component };
 }

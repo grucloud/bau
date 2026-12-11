@@ -7,7 +7,7 @@ export default (context: Context) => {
   const { svg, use } = bau.tagsNS("http://www.w3.org/2000/svg");
   const { section, div, span } = bau.tags;
 
-  const FileInput = fileInput(context);
+  const { FileInput } = fileInput(context);
 
   const FileInputLabel = ({ disabled }: any) =>
     div(
@@ -35,7 +35,7 @@ export default (context: Context) => {
       span(tr("Choose a file to upload"))
     );
 
-  return () => {
+  const Example = () => {
     const fileState = bau.state("No file selected");
 
     const onchange = (event: any) => {
@@ -57,4 +57,6 @@ export default (context: Context) => {
       div("File selected: ", fileState)
     );
   };
+
+  return { Example };
 };

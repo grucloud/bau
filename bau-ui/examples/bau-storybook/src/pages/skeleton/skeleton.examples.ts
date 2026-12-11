@@ -60,6 +60,8 @@ export const skeletonSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(skeletonSpec);
+  const { PageExample } = pageExample(context);
+  const SkeletonExamples = () => PageExample(skeletonSpec);
+
+  return { SkeletonExamples };
 };

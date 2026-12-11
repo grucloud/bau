@@ -6,9 +6,9 @@ import regionsMap from "./azureRegion.json";
 export default (context: Context) => {
   const { bau } = context;
   const { optgroup, option } = bau.tags;
-  const SelectNative = selectNative(context);
+  const { SelectNative } = selectNative(context);
 
-  return function SelectAzureRegion(props: any) {
+  function SelectAzureRegion(props: any) {
     return SelectNative(
       {
         required: "required",
@@ -26,5 +26,7 @@ export default (context: Context) => {
         )
       )
     );
-  };
+  }
+
+  return { SelectAzureRegion };
 };

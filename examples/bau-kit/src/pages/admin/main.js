@@ -1,7 +1,7 @@
 export const Main = (context) => {
   const { tr, bau, router } = context;
   const { main, h1, button } = bau.tags;
-  return () =>
+  const Main = () =>
     main(
       h1(tr("Admin Area")),
       button(
@@ -11,4 +11,6 @@ export const Main = (context) => {
         tr("Login")
       )
     );
+
+  return { Main };
 };

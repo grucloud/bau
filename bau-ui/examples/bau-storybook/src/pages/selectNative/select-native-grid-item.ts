@@ -5,7 +5,7 @@ export default (context: Context, options?: any) => {
   const { bau } = context;
   const { option } = bau.tags;
 
-  const SelectNative = selectNative(context, options);
+  const { SelectNative } = selectNative(context, options);
 
   const phoneOptions = [
     { code: "AD", label: "Andorra", phone: "376" },
@@ -17,9 +17,11 @@ export default (context: Context, options?: any) => {
     { code: "AF", label: "Afghanistan", phone: "93" },
   ];
 
-  return (props: any) =>
+  const GridItem = (props: any) =>
     SelectNative(
       { ...props, "aria-label": "select-country" },
       phoneOptions.map(({ label, phone }) => option({ value: phone }, label))
     );
+
+  return { GridItem };
 };

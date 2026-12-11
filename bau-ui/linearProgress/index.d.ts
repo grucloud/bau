@@ -8,5 +8,8 @@ declare module "@grucloud/bau-ui/linearProgress" {
 
   type Component = import("../bau-ui").Component<LinearProgressProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { LinearProgress: Component };
 }

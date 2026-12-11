@@ -29,6 +29,8 @@ export const paperSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(paperSpec);
+  const { PageExample } = pageExample(context);
+  const PaperExamples = () => PageExample(paperSpec);
+
+  return { PaperExamples };
 };

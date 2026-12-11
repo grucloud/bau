@@ -9,5 +9,8 @@ declare module "@grucloud/bau-ui/checkbox" {
     HTMLInputElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Checkbox: Component };
 }

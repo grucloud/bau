@@ -12,7 +12,7 @@ import {
 
 describe("multiSelect", () => {
   const { span, form, button } = context.bau.tags;
-  const MultiSelect = multiSelect(context);
+  const { MultiSelect } = multiSelect(context);
   const options = [{ group: "IAM" }, { group: "EC2" }, { group: "S3" }];
 
   const Setup = (props = {}) => {

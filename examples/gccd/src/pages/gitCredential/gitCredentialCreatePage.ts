@@ -13,8 +13,8 @@
 //   const pushState = (url: string) => window.history.pushState("", "", url);
 
 //   const Page = page(context);
-//   const Form = form(context);
-//   const Stepper = stepper(context, {
+//   const { Form } = form(context);
+//   const { Stepper } = stepper(context, {
 //     class: css`
 //       gap: 1rem;
 //       &.stepper {
@@ -32,7 +32,7 @@
 //   });
 //   const nextUrl = NextUrl(context, stepperName);
 
-//   const ButtonPrevious = button(context, {
+//   const { Button: ButtonPrevious } = button(context, {
 //     variant: "outline",
 //     color: "primary",
 //   });

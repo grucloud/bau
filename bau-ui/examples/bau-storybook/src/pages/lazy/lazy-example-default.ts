@@ -6,10 +6,10 @@ export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
 
-  const Lazy = lazy(context);
-  const Button = button(context);
+  const { Lazy } = lazy(context);
+  const { Button } = button(context);
 
-  return () => {
+  const Example = () => {
     const showState = bau.state(false);
 
     return section(
@@ -20,8 +20,11 @@ export default (context: Context) => {
         showState.val &&
         Lazy({
           getModule: () => import("./myComponent"),
+          name: "MyComponent",
           props: { message: "myValue" },
         })
     );
   };
+
+  return { Example };
 };

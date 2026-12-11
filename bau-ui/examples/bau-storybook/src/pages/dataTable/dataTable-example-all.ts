@@ -18,8 +18,8 @@ export default (context: Context) => {
   const { section, a, span, small } = bau.tags;
 
   const filters = dataFilter(context);
-  const DataTable = dataTable(context);
-  const Button = button(context, {
+  const { DataTable } = dataTable(context);
+  const { Button } = button(context, {
     size: "sm",
     variant: "outline",
     color: "primary",
@@ -175,7 +175,7 @@ export default (context: Context) => {
     {}
   );
 
-  return () =>
+  const Example = () =>
     section(
       DataTable({
         label: "Invoices to pay",
@@ -187,4 +187,6 @@ export default (context: Context) => {
         sort,
       })
     );
+
+  return { Example };
 };

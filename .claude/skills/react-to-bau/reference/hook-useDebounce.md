@@ -84,7 +84,7 @@ export default function search(context) {
   // In the factory: it holds a derive
   const debouncedQuery = debouncedState(context, { source: query, delay: 300 });
 
-  return function Search() {
+  function Search() {
     return div(
       input({
         type: "search",
@@ -93,7 +93,9 @@ export default function search(context) {
       }),
       p("Searching for: ", debouncedQuery),
     );
-  };
+  }
+
+  return { Search };
 }
 ```
 

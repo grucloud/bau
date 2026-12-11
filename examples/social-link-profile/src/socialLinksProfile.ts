@@ -71,7 +71,7 @@ export default function (context: Context) {
     }
   `;
 
-  return function myComponent() {
+  function SocialLinksProfile() {
     return article(
       { class: className },
       figure(
@@ -88,5 +88,7 @@ export default function (context: Context) {
       p("\"Front-end developer and avid reader.\""),
       ul(LINKS.map(({ name, href }) => li(a({ href }, name))))
     );
-  };
+  }
+
+  return { SocialLinksProfile };
 }

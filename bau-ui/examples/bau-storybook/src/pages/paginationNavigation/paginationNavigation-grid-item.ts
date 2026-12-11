@@ -2,7 +2,7 @@ import paginationNavigation from "@grucloud/bau-ui/paginationNavigation";
 import { Context } from "@grucloud/bau-ui/context";
 
 export default (context: Context) => {
-  const PaginationNavigation = paginationNavigation(context);
+  const { PaginationNavigation } = paginationNavigation(context);
 
   const data = {
     next: { name: "next page", label: "My Next Page", href: "#next" },
@@ -13,5 +13,8 @@ export default (context: Context) => {
     },
   };
 
-  return (props: any) => PaginationNavigation({ ...props, data });
+  const PaginationNavigationGridItem = (props: any) =>
+    PaginationNavigation({ ...props, data });
+
+  return { PaginationNavigationGridItem };
 };

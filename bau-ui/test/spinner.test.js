@@ -4,7 +4,7 @@ import spinner from "../spinner";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("spinner", () => {
-  const Spinner = spinner(context);
+  const { Spinner } = spinner(context);
 
   it("a progress indicator, named Loading", async () => {
     const el = mount(Spinner());
@@ -25,7 +25,7 @@ describe("spinner", () => {
   });
 
   it("with a class: its own classes kept", () => {
-    const Spinner = spinner(context);
+    const { Spinner } = spinner(context);
     const el = mount(Spinner({ class: "custom" }));
     expect(el.classList.contains("custom")).toBe(true);
     expect(el.classList.contains("spinner")).toBe(true);

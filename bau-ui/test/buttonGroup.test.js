@@ -5,8 +5,8 @@ import button from "../button";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("buttonGroup", () => {
-  const ButtonGroup = buttonGroup(context);
-  const Button = button(context);
+  const { ButtonGroup } = buttonGroup(context);
+  const { Button } = button(context);
 
   it("a group of buttons, named", async () => {
     const el = mount(

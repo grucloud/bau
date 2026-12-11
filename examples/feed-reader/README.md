@@ -44,7 +44,7 @@ The urls are clean paths under the base of the app: `/all`, `/category/Design`, 
 The routing uses [bau-router](../../bau-router):
 
 - [src/routes.ts](./src/routes.ts) is the route tree, the single source of truth of the urls. A path is a regex: bau-router joins the paths of a route and its parents, and the named groups, like `(?<feedId>[^/]+)`, become the props of the page. Each route gives the title and the component; the last one, `{ path: ".*" }`, is the page not found. The landing page has no layout; the other pages are children of a route with the layout of the app, [layoutApp](./src/ui/layoutApp.ts), which the router renders once, with the page in its `outlet`.
-- The components are loaded on demand with `@grucloud/bau-ui/lazy`, straight from [src/ui](./src/ui): the default export of a module takes the context and returns the component, which gets the named groups as props, like `PageFeedView({ feedId })`. The components given to the router are prefixed with `Page`, in `src/ui/page*.ts`.
+- The components are loaded on demand with `@grucloud/bau-ui/lazy`, straight from [src/ui](./src/ui): the default export of a module takes the context and returns the component in an object, `{ PageFeedView }`, named in the route's `Lazy({ getModule, name })`; it gets the named groups as props, like `PageFeedView({ feedId })`. The components given to the router are prefixed with `Page`, in `src/ui/page*.ts`.
 - [src/onShow.ts](./src/onShow.ts), a `show` listener of the router, sets the title, and moves the focus to the heading of the new view once it is loaded.
 - The router sets itself in the context, then calls `routes()`: the factories, like the layout's, can take `context.router`. `router.location`, a state, gives the current path for the active link of the navigation.
 - Links are template strings with the base, `${config.base}/feed/${encodeURIComponent(feed.id)}`; the keyboard shortcuts and the search box call `router.navigate(path)`. Typing a search replaces the entry of the history, with the state `keepFocus`: the focus stays in the box.
@@ -123,12 +123,14 @@ A component is created by a factory that takes the context, and takes from it wh
 export default function pageFeedView(context) {
   const { bau, stores } = context;
   const { data } = stores;
-  const Icon = icon(context);
+  const { Icon } = icon(context);
   const { ItemList } = itemList(context);
 
-  return function PageFeedView({ feedId }) {
+  function PageFeedView({ feedId }) {
     // ...
-  };
+  }
+
+  return { PageFeedView };
 }
 ```
 

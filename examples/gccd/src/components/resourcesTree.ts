@@ -25,9 +25,9 @@ export default function (context: Context) {
     }
   `;
 
-  const Checkbox = checkbox(context, { color: "neutral", variant: "outline" });
-  const TableSkeleton = tableSkeleton(context);
-  const ButtonDelete = button(context, {
+  const { Checkbox } = checkbox(context, { color: "neutral", variant: "outline" });
+  const { TableSkeleton } = tableSkeleton(context);
+  const { Button: ButtonDelete } = button(context, {
     variant: "solid",
     color: "danger",
   });
@@ -82,13 +82,13 @@ export default function (context: Context) {
     return checkboxesChecked;
   };
 
-  return function ResourcesTree({ data }: any) {
+  function ResourcesTree({ data }: any) {
     // const { org_id, project_id, workspace_id } = data.val;
     console.assert(data);
     // console.assert(org_id);
     // console.assert(project_id);
     // console.assert(workspace_id);
-    const RunLogsModal = runLogsModal(context);
+    const { RunLogsModal } = runLogsModal(context);
 
     const selectedCount = bau.state(0);
 
@@ -228,7 +228,7 @@ export default function (context: Context) {
       );
     };
 
-    const TreeView = treeView(context, { renderMenuItem, variant: "plain" });
+    const { TreeView } = treeView(context, { renderMenuItem, variant: "plain" });
 
     bau.derive(() => {
       const { stateUrl } = data.val;
@@ -256,5 +256,7 @@ export default function (context: Context) {
           : TreeView({ tree: toTree(getResources.data.val) })
       )
     );
-  };
+  }
+
+  return { ResourcesTree };
 }

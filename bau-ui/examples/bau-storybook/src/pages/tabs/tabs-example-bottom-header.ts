@@ -5,14 +5,16 @@ import createTabDefs from "./tabs-definitions";
 export default (context: Context) => {
   const { css } = context;
 
-  const Tabs = tabs(context, {
+  const { Tabs } = tabs(context, {
     tabDefs: createTabDefs(context),
     class: css`
       flex-direction: column-reverse;
     `,
   });
 
-  return () => {
+  const Example = () => {
     return Tabs({});
   };
+
+  return { Example };
 };

@@ -91,7 +91,7 @@ export default function menu(context) {
   const { bau } = context;
   const { div, button, ul, li } = bau.tags;
 
-  return function Menu() {
+  function Menu() {
     const open = bau.state(false);
     return div(
       // The props of the hook spread on the element it watches
@@ -105,7 +105,9 @@ export default function menu(context) {
       ),
       () => (open.val ? ul(li("Rename"), li("Delete")) : div()),
     );
-  };
+  }
+
+  return { Menu };
 }
 ```
 
@@ -119,13 +121,15 @@ export default function menu(context) {
   const { bau } = context;
   const { div, button, ul, li } = bau.tags;
 
-  return function Menu() {
+  function Menu() {
     const id = `menu-${++lastId}`;
     return div(
       button({ popovertarget: id }, "Options"),
       ul({ id, popover: "auto" }, li("Rename"), li("Delete")),
     );
-  };
+  }
+
+  return { Menu };
 }
 ```
 

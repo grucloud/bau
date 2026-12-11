@@ -55,14 +55,14 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Accordion({
+  function Accordion({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
     data = [],
     ...props
   } = {}) {
-    const Collapsible = collapsible(context, { size, variant, color });
+    const { Collapsible } = collapsible(context, { size, variant, color });
 
     // One section open at a time
     const openStates = data.map(() => bau.state(false));
@@ -106,5 +106,7 @@ export default function (context, options = {}) {
       },
       ul(data.map(AccordionItem))
     );
-  };
+  }
+
+  return { Accordion };
 }

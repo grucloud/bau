@@ -13,5 +13,8 @@ declare module "@grucloud/bau-ui/zoomableImage" {
     HTMLDivElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { ZoomableImage: Component };
 }

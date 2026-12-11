@@ -37,7 +37,7 @@ BauRouter({
 
 ```js
 export const createRoutes = ({ context, LayoutApp }) => {
-  const Lazy = lazy(context);
+  const { Lazy } = lazy(context);
   return [
     // The landing page, without layout: in the container
     { path: "", action: () => ({ title: () => "Home", component: PageLanding }) },
@@ -53,6 +53,7 @@ export const createRoutes = ({ context, LayoutApp }) => {
             component: () =>
               Lazy({
                 getModule: () => import("./ui/pageUser"),
+                name: "PageUser",
                 props: match.groups,
               }),
           }),
@@ -89,12 +90,14 @@ export default function layoutApp(context) {
   const { bau } = context;
   const { div, header, main } = bau.tags;
   // Created once: the layout is kept while its route stays in the path
-  return function LayoutApp({ outlet }) {
+  function LayoutApp({ outlet }) {
     return div(
       header("My app"),
       main(() => outlet.val),
     );
-  };
+  }
+
+  return { LayoutApp };
 }
 ```
 

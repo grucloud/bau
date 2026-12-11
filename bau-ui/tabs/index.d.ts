@@ -26,5 +26,5 @@ declare module "@grucloud/bau-ui/tabs" {
     tabsKey?: string;
   } & ComponentOption;
 
-  export default function (context: any, option: Option): Component;
+  export default function (context: any, option: Option): { Tabs: Component };
 }

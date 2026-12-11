@@ -16,5 +16,8 @@ declare module "@grucloud/bau-ui/copyButton" {
     HTMLButtonElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { CopyButton: Component };
 }

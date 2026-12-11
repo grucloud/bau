@@ -7,12 +7,14 @@ const context = createContext();
 const app = (context: Context) => {
   const { bau } = context;
   const { main } = bau.tags;
-  const NewsletterSignupForm = newsletterSignupForm(context);
+  const { NewsletterSignupForm } = newsletterSignupForm(context);
 
-  return function () {
+  function App() {
     return main(NewsletterSignupForm());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app")?.replaceChildren(App());

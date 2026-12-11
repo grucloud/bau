@@ -11,7 +11,7 @@ hljs.registerLanguage("javascript", javascript);
 const bau = Bau();
 const { div, h1, h2, pre, p, a } = bau.tags;
 
-const Highlighter = highlighter({ bau });
+const { Highligher: Highlighter } = highlighter({ bau });
 
 const highlightedText = `
 import Bau from "@grucloud/bau";

@@ -202,7 +202,9 @@ export default function (context: Context) {
       )
     );
 
-  return () => {
+  const NewsletterSignupForm = () => {
     return div(() => (doneState.val ? Thankyou({}) : Newsletter()));
   };
+
+  return { NewsletterSignupForm };
 }

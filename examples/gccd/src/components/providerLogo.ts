@@ -11,12 +11,14 @@ export default function (context: Context) {
     vertical-align: middle;
   `;
 
-  return function ProviderLogo({ providerName }: ProviderLogoProps) {
+  function ProviderLogo({ providerName }: ProviderLogoProps) {
     return img({
       class: className,
       height: 24,
       src: `${config.base}/${providerName}.svg`,
       alt: providerName,
     });
-  };
+  }
+
+  return { ProviderLogo };
 }

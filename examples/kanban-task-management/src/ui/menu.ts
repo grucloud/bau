@@ -68,7 +68,7 @@ export default function menu(context: AppContext) {
     (next.firstElementChild as HTMLElement | null)?.focus();
   };
 
-  return function Menu({ label, items }: { label: string; items: MenuItem[] }) {
+  function Menu({ label, items }: { label: string; items: MenuItem[] }) {
     const id = `menu-${++lastId}`;
     return div(
       { class: className },
@@ -106,5 +106,7 @@ export default function menu(context: AppContext) {
         ),
       ),
     );
-  };
+  }
+
+  return { Menu };
 }

@@ -61,7 +61,7 @@ export default function measures(context) {
       )
     );
 
-  return function Measures(model: Model) {
+  function Measures(model: Model) {
     return model.tables.map((t) => [
       h2(t.title),
       MeasureTable(t, model),
@@ -77,5 +77,7 @@ export default function measures(context) {
           ]
         : []),
     ]);
-  };
+  }
+
+  return { Measures };
 }

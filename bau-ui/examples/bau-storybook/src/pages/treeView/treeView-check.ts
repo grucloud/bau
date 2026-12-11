@@ -7,8 +7,8 @@ export default (context: Context) => {
   const { bau, css, window } = context;
   const { form, label, article, footer } = bau.tags;
 
-  const Checkbox = checkbox(context, { color: "neutral", variant: "outline" });
-  const Button = button(context, {
+  const { Checkbox } = checkbox(context, { color: "neutral", variant: "outline" });
+  const { Button } = button(context, {
     variant: "solid",
     color: "danger",
   });
@@ -116,9 +116,9 @@ export default (context: Context) => {
     );
   };
 
-  const TreeView = treeView(context, { renderMenuItem });
+  const { TreeView } = treeView(context, { renderMenuItem });
 
-  return () =>
+  const Example = () =>
     form(
       { onsubmit },
       article(TreeView({ tree })),
@@ -129,4 +129,6 @@ export default (context: Context) => {
         )
       )
     );
+
+  return { Example };
 };

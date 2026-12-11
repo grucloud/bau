@@ -7,15 +7,13 @@ import { context, mount, expectAccessible } from "./helpers";
 
 describe("popover", () => {
   const { div, p, a } = context.bau.tags;
-  const Popover = popover(context);
-  const Button = button(context);
+  const { Button } = button(context);
 
+  // A popover, its trigger toggling it, and its control
   const Setup = (onClose) => {
+    const { Popover, open, close } = popover(context);
     const triggerEl = Button(
-      {
-        onclick: () =>
-          popoverEl.open ? popoverEl.closeDialog() : popoverEl.openDialog(),
-      },
+      { onclick: () => (popoverEl.open ? close() : open()) },
       "Details"
     );
     const popoverEl = Popover({
@@ -25,7 +23,13 @@ describe("popover", () => {
       onClose,
       contentEl: div(p("More"), a({ href: "#more" }, "Read more")),
     });
-    return { el: mount(div(triggerEl, popoverEl)), triggerEl, popoverEl };
+    return {
+      el: mount(div(triggerEl, popoverEl)),
+      triggerEl,
+      popoverEl,
+      open,
+      close,
+    };
   };
 
   it("a dialog named, with its props, opened under its trigger", async () => {
@@ -60,8 +64,29 @@ describe("popover", () => {
     await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   });
 
+  it("close() closes it; rendered again, open() acts on the last one", async () => {
+    const first = Setup();
+    first.open();
+    expect(first.popoverEl.open).toBe(true);
+    first.close();
+    expect(first.popoverEl.open).toBe(false);
+    const { Popover, open, close } = popover(context);
+    const triggerEl = mount(Button("Trigger"));
+    const one = mount(
+      Popover({ "aria-label": "One", triggerEl, contentEl: p("One") })
+    );
+    const two = mount(
+      Popover({ "aria-label": "Two", triggerEl, contentEl: p("Two") })
+    );
+    open();
+    expect(one.open).toBe(false);
+    expect(two.open).toBe(true);
+    close();
+    expect(two.open).toBe(false);
+  });
+
   it("a trigger at the bottom right: the dialog above it, on its left", async () => {
-    const { triggerEl, popoverEl } = Setup();
+    const { triggerEl, popoverEl, close } = Setup();
     triggerEl.style.cssText = "position: fixed; right: 10px; bottom: 10px";
     triggerEl.click();
     const anchor = triggerEl.getBoundingClientRect();
@@ -70,11 +95,11 @@ describe("popover", () => {
     expect(Math.round(dialog.bottom)).toBeLessThanOrEqual(
       Math.round(anchor.top)
     );
-    popoverEl.closeDialog();
+    close();
   });
 
   it("a trigger near the top, at the bottom half: the dialog no taller than the space above", async () => {
-    const { triggerEl, popoverEl } = Setup();
+    const { triggerEl, popoverEl, close } = Setup();
     const tall = context.bau.tags.div({ style: "height: 2000px" }, "Tall");
     popoverEl.querySelector("p").append(tall);
     triggerEl.style.cssText = `position: fixed; left: 10px; top: ${
@@ -83,6 +108,6 @@ describe("popover", () => {
     triggerEl.click();
     const anchor = triggerEl.getBoundingClientRect();
     expect(parseFloat(popoverEl.style.height)).toBe(anchor.top);
-    popoverEl.closeDialog();
+    close();
   });
 });

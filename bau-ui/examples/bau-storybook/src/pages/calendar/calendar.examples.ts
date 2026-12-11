@@ -37,6 +37,8 @@ export const calendarSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(calendarSpec);
+  const { PageExample } = pageExample(context);
+  const CalendarExamples = () => PageExample(calendarSpec);
+
+  return { CalendarExamples };
 };

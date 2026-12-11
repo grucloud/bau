@@ -28,9 +28,11 @@ export default (context: Context) => {
     },
   ];
 
-  const Tabs = tabs(context, { tabDefs, variant: "plain", color: "neutral" });
+  const { Tabs } = tabs(context, { tabDefs, variant: "plain", color: "neutral" });
 
-  return () => {
+  const Example = () => {
     return Tabs({ tabsKey: "my-tab" });
   };
+
+  return { Example };
 };

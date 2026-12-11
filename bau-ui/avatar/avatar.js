@@ -34,7 +34,7 @@ export default function (context, options = {}) {
       display: none;
     }
   `;
-  return function Avatar({
+  function Avatar({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -52,7 +52,7 @@ export default function (context, options = {}) {
       errorState.val = true;
     };
 
-    const Skeleton = skeleton(context, {
+    const { Skeleton } = skeleton(context, {
       class: [
         css`
           position: absolute;
@@ -90,5 +90,7 @@ export default function (context, options = {}) {
         ],
       })
     );
-  };
+  }
+
+  return { Avatar };
 }

@@ -4,9 +4,9 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context, options?: any) => {
   const { bau, css } = context;
   const { label, form } = bau.tags;
-  const RadioButton = radioButton(context, options);
+  const { RadioButton } = radioButton(context, options);
 
-  return (props: any) =>
+  const GridItem = (props: any) =>
     form(
       {
         class: css`
@@ -37,4 +37,6 @@ export default (context: Context, options?: any) => {
         })
       )
     );
+
+  return { GridItem };
 };

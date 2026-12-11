@@ -53,9 +53,11 @@ export default function titleCounter(context) {
     window.document.title = `Clicked ${count.val} times`;
   });
 
-  return function TitleCounter() {
+  function TitleCounter() {
     return button({ onclick: () => count.val++ }, "Click");
-  };
+  }
+
+  return { TitleCounter };
 }
 ```
 
@@ -98,9 +100,11 @@ export default function item(context) {
   const { li } = bau.tags;
 
   // A reactive prop: no effect, no ref
-  return function Item({ label, selected }) {
+  function Item({ label, selected }) {
     return li({ class: () => (selected.val ? "selected" : "") }, label);
-  };
+  }
+
+  return { Item };
 }
 ```
 
@@ -111,15 +115,17 @@ import item from "./item";
 export default function app(context) {
   const { bau } = context;
   const { ul, button } = bau.tags;
-  const Item = item(context);
+  const { Item } = item(context);
   const selected = bau.state(false);
 
-  return function App() {
+  function App() {
     return ul(
       Item({ label: "Item", selected }),
       button({ onclick: () => (selected.val = !selected.val) }, "Select"),
     );
-  };
+  }
+
+  return { App };
 }
 ```
 
@@ -151,7 +157,7 @@ export default function clock(context) {
   const { time } = bau.tags;
   const now = bau.state(new Date());
 
-  return function Clock() {
+  function Clock() {
     let interval;
     return time(
       {
@@ -161,7 +167,9 @@ export default function clock(context) {
       },
       () => now.val.toLocaleTimeString(),
     );
-  };
+  }
+
+  return { Clock };
 }
 ```
 

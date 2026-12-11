@@ -6,7 +6,7 @@ export default function (context: Context) {
   const { bau, css, keyframes } = context;
   const { body, h1, div, small, img, a, footer, li, ul, main } = bau.tags;
 
-  return () => {
+  const LaunchCountDown = () => {
     const states = timeUnits.reduce<Record<string, { current: any; old: any }>>(
       (acc, timeUnit) => {
         acc[timeUnit] = {
@@ -273,4 +273,6 @@ export default function (context: Context) {
       Footer()
     );
   };
+
+  return { LaunchCountDown };
 }

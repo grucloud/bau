@@ -5,10 +5,12 @@ import slider from "../slider";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("slider", () => {
-  const Slider = slider(context);
+  const { Slider } = slider(context);
 
   it("a range moved with the arrow keys", async () => {
-    const el = mount(Slider({ min: 0, max: 10, value: 5, "aria-label": "Volume" }));
+    const el = mount(
+      Slider({ min: 0, max: 10, value: 5, "aria-label": "Volume" })
+    );
     expect(el.type).toBe("range");
     await userEvent.tab();
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");

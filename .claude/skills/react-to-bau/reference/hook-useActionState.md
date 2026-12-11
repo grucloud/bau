@@ -74,14 +74,16 @@ export default function nameForm(context) {
     }
   };
 
-  return function NameForm() {
+  function NameForm() {
     return form(
       { onsubmit },
       input({ name: "name" }),
       button({ disabled: pending }, "Update"),
       () => (error.val ? p({ role: "alert" }, error.val) : div()),
     );
-  };
+  }
+
+  return { NameForm };
 }
 ```
 

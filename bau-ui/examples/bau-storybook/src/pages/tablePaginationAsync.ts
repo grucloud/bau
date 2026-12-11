@@ -95,8 +95,8 @@ export default (context: Context) => {
       )
     );
 
-  const TablePagination = tablePagination(context);
-  const Table = tableContainer(context, {
+  const { TablePagination } = tablePagination(context);
+  const { TableContainer: Table } = tableContainer(context, {
     class: css`
       min-width: 650px;
     `,
@@ -104,7 +104,7 @@ export default (context: Context) => {
 
   const ErrorMessage = ({ message }: any) => div(message);
 
-  return () =>
+  const TablePaginationAsync = () =>
     Table(
       () =>
         TablePagination({
@@ -122,4 +122,6 @@ export default (context: Context) => {
         () => tbody(rowsVisibleState.val.map(Row))
       )
     );
+
+  return { TablePaginationAsync };
 };

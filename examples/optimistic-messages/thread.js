@@ -33,7 +33,7 @@ export default function thread(context) {
     }
   };
 
-  return function Thread() {
+  function Thread() {
     return div(
       h1("Messages"),
       () =>
@@ -48,5 +48,7 @@ export default function thread(context) {
         button("Send")
       )
     );
-  };
+  }
+
+  return { Thread };
 }

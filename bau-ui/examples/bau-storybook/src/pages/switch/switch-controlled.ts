@@ -6,11 +6,11 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { footer, form, label, article } = bau.tags;
 
-  const Switch = createSwitch(context, {
+  const { Switch } = createSwitch(context, {
     variant: "outline",
     color: "primary",
   });
-  const Button = button(context, {
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
@@ -23,7 +23,7 @@ export default (context: Context) => {
     }
   `;
 
-  return () => {
+  const Example = () => {
     const switchState = bau.state("on");
 
     const onchange = (event: any) => {
@@ -47,4 +47,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

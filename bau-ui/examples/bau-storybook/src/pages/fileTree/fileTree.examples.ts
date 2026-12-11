@@ -36,6 +36,8 @@ export const fileTreeSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(fileTreeSpec);
+  const { PageExample } = pageExample(context);
+  const FileTreeExamples = () => PageExample(fileTreeSpec);
+
+  return { FileTreeExamples };
 };

@@ -9,12 +9,14 @@ const app = (context: Context) => {
   const { bau } = context;
   const { main } = bau.tags;
 
-  const SocialLinksProfile = socialLinksProfile(context);
+  const { SocialLinksProfile } = socialLinksProfile(context);
 
-  return function () {
+  function App() {
     return main(SocialLinksProfile());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app")?.replaceChildren(App());

@@ -68,7 +68,7 @@ export default function cart(context) {
       products.reduce((sum, product) => sum + product.price, 0) * quantity.val,
   );
 
-  return function Cart() {
+  function Cart() {
     return div(
       input({
         type: "number",
@@ -78,7 +78,9 @@ export default function cart(context) {
       }),
       p("Total: ", total, " €"),
     );
-  };
+  }
+
+  return { Cart };
 }
 ```
 
@@ -149,7 +151,7 @@ export default function todos(context) {
     todoList.val.filter((todo) => showDone.val || !todo.done),
   );
 
-  return function Todos() {
+  function Todos() {
     return div(
       label(
         input({
@@ -161,7 +163,9 @@ export default function todos(context) {
       ),
       () => ul(visible.val.map((todo) => li(todo.title))),
     );
-  };
+  }
+
+  return { Todos };
 }
 ```
 

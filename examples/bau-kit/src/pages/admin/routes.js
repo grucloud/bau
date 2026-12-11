@@ -12,14 +12,14 @@ export const createRoutes = ({ context, LayoutDefault }) => [
         path: "",
         action: () => ({
           title: () => "Admin",
-          component: Main(context),
+          component: Main(context).Main,
         }),
       },
       {
         path: "login",
         action: () => ({
           title: () => "Admin Login",
-          component: FormLogin(context),
+          component: FormLogin(context).FormLogin,
         }),
       },
       notFoundRoute(context),

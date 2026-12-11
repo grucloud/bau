@@ -9,12 +9,14 @@ const app = (context: Context) => {
   const { bau } = context;
   const { main } = bau.tags;
 
-  const BlogPreviewCard = blogPreviewCard(context);
+  const { BlogPreviewCard } = blogPreviewCard(context);
 
-  return function () {
+  function App() {
     return main(BlogPreviewCard());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app")?.replaceChildren(App());

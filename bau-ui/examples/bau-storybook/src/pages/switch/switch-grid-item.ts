@@ -6,9 +6,9 @@ export default (context: Context, options?: any) => {
 
   const { form, label } = bau.tags;
 
-  const Switch = createSwitch(context, options);
+  const { Switch } = createSwitch(context, options);
 
-  return (props: any) =>
+  const GridItem = (props: any) =>
     form(
       {
         class: css`
@@ -39,4 +39,6 @@ export default (context: Context, options?: any) => {
         })
       )
     );
+
+  return { GridItem };
 };

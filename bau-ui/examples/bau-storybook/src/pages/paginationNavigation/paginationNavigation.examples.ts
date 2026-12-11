@@ -28,6 +28,9 @@ export const paginationNavigationSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(paginationNavigationSpec);
+  const { PageExample } = pageExample(context);
+  const PaginationNavigationExamples = () =>
+    PageExample(paginationNavigationSpec);
+
+  return { PaginationNavigationExamples };
 };

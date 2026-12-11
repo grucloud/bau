@@ -4,12 +4,10 @@ import button from "@grucloud/bau-ui/button";
 import { Context } from "@grucloud/bau-ui/context";
 
 export default (context: Context, options: any = {}) => {
-  const { bau, window } = context;
-  const { document } = window;
+  const { bau } = context;
   const { form, section, main, header, footer, p, h1 } = bau.tags;
 
-  const Button = button(context);
-  const Modal = modal(context, options);
+  const { Button } = button(context);
 
   const Content = () =>
     main(
@@ -20,55 +18,30 @@ export default (context: Context, options: any = {}) => {
   const getDialogId = (props: any) =>
     `dialog-${props.color}-${props.variant}-${options.size}`;
 
-  const MyModal = (props: any) =>
-    Modal(
-      {
-        id: getDialogId(props),
-        ...props,
-      },
-      form(
-        header(h1("Header")),
-        Content(),
-        footer(
-          Button(
-            {
-              variant: "outline",
-              color: props.color,
-              onclick: (event: any) => {
-                event.target.closest("dialog").close();
-              },
-            },
-            "Cancel"
-          ),
-          Button(
-            {
-              variant: "solid",
-              color: props.color,
-              onclick: (event: any) => {
-                event.target.closest("dialog").close();
-              },
-            },
-            "OK"
+  // A modal for each color and variant of the grid: one modal() each
+  const GridItem = (props: any) => {
+    const { Modal, open, close } = modal(context, options);
+    return section(
+      Button({ ...props, onclick: open }, "OPEN MODAL"),
+      Modal(
+        { id: getDialogId(props), ...props },
+        form(
+          header(h1("Header")),
+          Content(),
+          footer(
+            Button(
+              { variant: "outline", color: props.color, onclick: close },
+              "Cancel"
+            ),
+            Button(
+              { variant: "solid", color: props.color, onclick: close },
+              "OK"
+            )
           )
         )
       )
     );
-
-  return (props: any) => {
-    return section(
-      Button(
-        {
-          ...props,
-          onclick: () => {
-            const dialogEl = document.getElementById(
-              getDialogId(props)
-            ) as HTMLDialogElement;
-            dialogEl.showModal();
-          },
-        },
-        "OPEN MODAL"
-      ),
-      MyModal(props)
-    );
   };
+
+  return { GridItem };
 };

@@ -599,7 +599,7 @@ export default function (context: Context) {
     }
   `;
 
-  return function SignUp() {
+  function SignUp() {
     // The values typed by the user
     const values = {
       callsign: bau.state(""),
@@ -982,5 +982,7 @@ export default function (context: Context) {
       panel,
       p({ role: "status", class: "visually-hidden" }, announcement),
     );
-  };
+  }
+
+  return { SignUp };
 }

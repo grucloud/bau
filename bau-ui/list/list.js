@@ -34,7 +34,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function List(...args) {
+  function List(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -60,5 +60,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { List };
 }

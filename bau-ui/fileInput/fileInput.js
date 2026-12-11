@@ -43,7 +43,7 @@ export default function (context, options = {}) {
     `,
   };
 
-  return function FileInput(props) {
+  function FileInput(props) {
     const {
       size = options.size ?? "md",
       variant = options.variant ?? "outline",
@@ -70,5 +70,7 @@ export default function (context, options = {}) {
         input({ type: "file", disabled, ...otherProps })
       )
     );
-  };
+  }
+
+  return { FileInput };
 }

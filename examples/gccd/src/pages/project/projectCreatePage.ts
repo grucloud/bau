@@ -12,14 +12,14 @@ export default (context: Context) => {
   const { window, router } = context;
 
   const nextUrl = NextUrl(context, stepperName);
-  const Stepper = stepper(context);
+  const { Stepper } = stepper(context);
 
-  const ProjectCreateForm = projectCreateForm(context);
-  const WorkspaceCreateForm = workspaceCreateForm(context);
-  const GitConfig = gitConfig(context);
-  const CloudCreate = cloudCreate(context);
+  const { ProjectCreateForm } = projectCreateForm(context);
+  const { WorkspaceCreateForm } = workspaceCreateForm(context);
+  const { GitConfig } = gitConfig(context);
+  const { CloudCreate } = cloudCreate(context);
 
-  return function ProjectCreatePage(props: any) {
+  function ProjectCreatePage(props: any) {
     const { org_id } = props;
     console.assert(org_id);
     const stepperDefs: StepperPage[] = [
@@ -84,5 +84,7 @@ export default (context: Context) => {
     ];
 
     return Stepper({ stepperDefs, stepperName });
-  };
+  }
+
+  return { ProjectCreatePage };
 };

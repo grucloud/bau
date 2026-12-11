@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/drawer" {
 
   type Component = import("../bau-ui").Component<DrawerProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Drawer: Component };
 }

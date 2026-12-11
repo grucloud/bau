@@ -12,7 +12,7 @@ import {
 
 describe("fileInput", () => {
   const { span } = context.bau.tags;
-  const FileInput = fileInput(context);
+  const { FileInput } = fileInput(context);
   const Component = () => span("Choose a file");
 
   it("a file input in its label, reached with Tab, the label shows the focus", async () => {

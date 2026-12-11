@@ -50,7 +50,7 @@ export default function (context, options = {}) {
     );
   };
 
-  return function Carousel({
+  function Carousel({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -111,5 +111,7 @@ export default function (context, options = {}) {
       }),
       trackEl
     );
-  };
+  }
+
+  return { Carousel };
 }

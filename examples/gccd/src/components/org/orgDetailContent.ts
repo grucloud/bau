@@ -5,9 +5,9 @@ import tableSkeleton from "../tableSkeleton";
 export default function (context: Context) {
   const { bau, css } = context;
   const { h2, table, tr, td, th, section } = bau.tags;
-  const TableSkeleton = tableSkeleton(context);
+  const { TableSkeleton } = tableSkeleton(context);
 
-  const TableContainer = tableContainer(context, {
+  const { TableContainer } = tableContainer(context, {
     class: css`
       & th {
         text-align: left;
@@ -15,7 +15,7 @@ export default function (context: Context) {
     `,
   });
 
-  return function OrgDetailContent({ data, isPending }: any) {
+  function OrgDetailContent({ data, isPending }: any) {
     return section(h2("Summary"), () =>
       TableContainer(
         table(
@@ -25,5 +25,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { OrgDetailContent };
 }

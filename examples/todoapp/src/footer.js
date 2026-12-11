@@ -30,7 +30,7 @@ export function footer({ bau, todosState, nowShowingState }) {
     class: linkClass(showType),
   });
 
-  return function Footer({}) {
+  function Footer({}) {
     return footer(
       { class: "footer" },
       () =>
@@ -48,5 +48,7 @@ export function footer({ bau, todosState, nowShowingState }) {
       () =>
         completedCountState.val > 0 ? ClearButton({ onClearCompleted }) : ""
     );
-  };
+  }
+
+  return { Footer };
 }

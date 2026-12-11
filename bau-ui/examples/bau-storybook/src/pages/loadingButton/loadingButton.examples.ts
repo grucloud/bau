@@ -28,6 +28,8 @@ export const loadingButtonSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(loadingButtonSpec);
+  const { PageExample } = pageExample(context);
+  const LoadingButtonExamples = () => PageExample(loadingButtonSpec);
+
+  return { LoadingButtonExamples };
 };

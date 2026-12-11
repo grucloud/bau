@@ -16,14 +16,14 @@ export default (context: Context) => {
   const color = "primary";
   const variant = "solid";
 
-  const Toggle = toggle(context, { variant, color });
-  const ToggleGroup = toggleGroup(context, { variant, color });
-  const Button = button(context, {
+  const { Toggle } = toggle(context, { variant, color });
+  const { ToggleGroup } = toggleGroup(context, { variant, color });
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const selectedState = bau.state([""]);
 
     const onChange = ({ values }: any) => {
@@ -59,4 +59,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

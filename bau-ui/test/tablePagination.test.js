@@ -5,7 +5,7 @@ import tablePagination from "../tablePagination";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("tablePagination", () => {
-  const TablePagination = tablePagination(context);
+  const { TablePagination } = tablePagination(context);
 
   const Setup = (page) => {
     const onPageChange = vi.fn(({ page }) => () => {});

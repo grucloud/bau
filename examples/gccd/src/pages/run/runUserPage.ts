@@ -9,14 +9,16 @@ export default function (context: Context) {
   const { h1, header } = bau.tags;
   const { getAllByUserQuery } = stores.run;
 
-  const Page = page(context);
-  const Form = form(context);
+  const { Page } = page(context);
+  const { Form } = form(context);
 
-  const RunList = runList(context);
+  const { RunList } = runList(context);
 
-  return function RunUserPage({}: any) {
+  function RunUserPage({}: any) {
     getAllByUserQuery.run();
 
     return Page(Form(header(h1("All Runs")), RunList(getAllByUserQuery)));
-  };
+  }
+
+  return { RunUserPage };
 }

@@ -5,13 +5,13 @@ import button from "@grucloud/bau-ui/button";
 export default (context: Context) => {
   const { bau, css } = context;
   const { label, div, form, article, footer, fieldset, legend } = bau.tags;
-  const RadioButton = radioButton(context);
-  const ButtonSubmit = button(context, {
+  const { RadioButton } = radioButton(context);
+  const { Button: ButtonSubmit } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const checkedState = bau.state("one");
 
     const oninput = ({ target }: { target: HTMLInputElement }) =>
@@ -67,4 +67,6 @@ export default (context: Context) => {
       footer(ButtonSubmit({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

@@ -13,7 +13,7 @@ const copyTextToClipboard = async (text) => {
 export default function (context) {
   const { bau, css, tr } = context;
 
-  const Button = button(context);
+  const { Button } = button(context);
 
   const className = css`
     position: absolute;
@@ -21,7 +21,7 @@ export default function (context) {
     right: 0.5rem;
     visibility: hidden;
   `;
-  return function ButtonCopyText() {
+  function ButtonCopyText() {
     return Button(
       {
         class: className,
@@ -33,5 +33,7 @@ export default function (context) {
       },
       tr("COPY")
     );
-  };
+  }
+
+  return { ButtonCopyText };
 }

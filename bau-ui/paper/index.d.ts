@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/paper" {
 
   type Component = import("../bau-ui").Component<PaperProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Paper: Component };
 }

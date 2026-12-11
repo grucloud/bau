@@ -17,14 +17,14 @@ export default (context: Context) => {
   const color = "primary";
   const variant = "solid";
 
-  const Toggle = toggle(context, { color, variant });
-  const ToggleGroup = toggleGroup(context, { color, variant });
-  const Button = button(context, {
+  const { Toggle } = toggle(context, { color, variant });
+  const { ToggleGroup } = toggleGroup(context, { color, variant });
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const search = new URLSearchParams(window.location.search);
 
     const selectedState = bau.state([...search.getAll(toggleGroupName)]);
@@ -67,4 +67,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

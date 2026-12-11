@@ -52,7 +52,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Input(props) {
+  function Input(props) {
     const {
       // Use options to set the component size,
       variant = options.variant ?? "outline",
@@ -75,5 +75,7 @@ export default function (context, options = {}) {
         props.class,
       ],
     });
-  };
+  }
+
+  return { Input };
 }

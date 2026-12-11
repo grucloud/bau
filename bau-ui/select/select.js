@@ -6,7 +6,7 @@ import { ofColor } from "../constants.js";
 export default function (context, componentOptions = {}) {
   const { bau, css } = context;
   const { div, select, option } = bau.tags;
-  const PopupList = popupList(context);
+  const { PopupList } = popupList(context);
   const className = css`
     & select {
       width: 0;
@@ -41,7 +41,7 @@ export default function (context, componentOptions = {}) {
     }
   `;
 
-  return function Select({
+  function Select({
     size = componentOptions.size ?? "md",
     variant = componentOptions.variant ?? "outline",
     color = componentOptions.color ?? "neutral",
@@ -60,7 +60,7 @@ export default function (context, componentOptions = {}) {
     oninvalid,
     ...props
   }) {
-    const Spinner = spinner(context, { variant, color, size });
+    const { Spinner } = spinner(context, { variant, color, size });
 
     const selectedIndex = bau.state(
       defaultOption
@@ -146,5 +146,7 @@ export default function (context, componentOptions = {}) {
       buttonEl,
       popoverEl
     );
-  };
+  }
+
+  return { Select };
 }

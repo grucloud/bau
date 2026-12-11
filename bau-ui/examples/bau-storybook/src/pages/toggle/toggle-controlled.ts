@@ -6,13 +6,13 @@ export default (context: Context) => {
   const { bau } = context;
   const { form, article, footer } = bau.tags;
 
-  const Toggle = toggle(context, { variant: "solid", color: "primary" });
-  const Button = button(context, {
+  const { Toggle } = toggle(context, { variant: "solid", color: "primary" });
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const selectedState = bau.state(false);
 
     const onsubmit = (event: any) => {
@@ -35,4 +35,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

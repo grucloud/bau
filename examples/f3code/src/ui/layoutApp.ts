@@ -44,7 +44,7 @@ export default function layoutApp(context: AppContext) {
       : "false";
   };
 
-  return function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
+  function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
     return div(
       { class: className },
       nav(
@@ -61,5 +61,7 @@ export default function layoutApp(context: AppContext) {
       ),
       main(() => outlet.val)
     );
-  };
+  }
+
+  return { LayoutApp };
 }

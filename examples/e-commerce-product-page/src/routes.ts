@@ -12,7 +12,7 @@ export const createRoutes = (
 ) => {
   const { bau } = context;
   const { div } = bau.tags;
-  const ProductPage = productPage(context, { cartState });
+  const { ProductPage } = productPage(context, { cartState });
 
   return [
     {

@@ -60,7 +60,9 @@ export default (context: Context) => {
       "\u22EF"
     );
 
-  return () => {
+  const Example = () => {
     return section(PanelGroup(Panel1(), Handle(HandleIcon()), Panel2()));
   };
+
+  return { Example };
 };

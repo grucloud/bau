@@ -1,5 +1,7 @@
 export default function (context) {
   const { bau, tr } = context;
   const { div } = bau.tags;
-  return () => div(tr("NotFound"));
+  const NotFound = () => div(tr("NotFound"));
+
+  return { NotFound };
 }

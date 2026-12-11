@@ -5,7 +5,7 @@ import textareaAutosize from "../textareaAutosize";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("textareaAutosize", () => {
-  const TextareaAutosize = textareaAutosize(context);
+  const { TextareaAutosize } = textareaAutosize(context);
 
   it("a textarea that grows with its text", async () => {
     const el = mount(

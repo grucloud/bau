@@ -12,7 +12,7 @@ import {
 
 describe("input", () => {
   const { label } = context.bau.tags;
-  const Input = input(context);
+  const { Input } = input(context);
 
   it("is a text input, with its props", () => {
     const el = mount(Input({ name: "city", placeholder: "City" }));

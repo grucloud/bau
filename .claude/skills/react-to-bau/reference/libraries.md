@@ -50,7 +50,8 @@ and ARIA, and meet WCAG 2.2 AA in light and dark themes. See them in the
 | `lazy` and `Suspense`                          | `lazy`: see [async.md](async.md)                                                         |
 | Framer Motion `AnimatePresence`                | `animate`: see [Animation](#animation-framer-motion-react-spring-react-transition-group) |
 
-Each is a factory: `button(context, options)` returns `Button(props, ...children)`. The options
+Each is a factory returning an object: `const { Button } = button(context, options)`, then
+`Button(props, ...children)`; one with controls returns them too, `{ Modal, open, close }`. The options
 apply to every instance; `color` (`neutral`, `primary`, `success`, `danger`, `warning`), `variant`
 (`plain`, `outline`, `solid`) and `size` (`sm`, `md`, `lg`) can be given to either.
 
@@ -72,11 +73,13 @@ export default function Save({ onSave }) {
 import button from "@grucloud/bau-ui/button";
 
 export default function save(context) {
-  const Button = button(context, { variant: "solid", color: "primary" });
+  const { Button } = button(context, { variant: "solid", color: "primary" });
 
-  return function Save({ onSave }) {
+  function Save({ onSave }) {
     return Button({ onclick: onSave }, "Save");
-  };
+  }
+
+  return { Save };
 }
 ```
 
@@ -205,7 +208,7 @@ export default function todos({ bau, stores }) {
   const { error: addError, isPending: adding, run: addTodo } = add;
   // The view displays the write error
   const onAdd = () => addTodo("New");
-  return function Todos() {
+  function Todos() {
     return div(
       () =>
         error.val
@@ -219,7 +222,9 @@ export default function todos({ bau, stores }) {
         "Add"
       ),
     );
-  };
+  }
+
+  return { Todos };
 }
 ```
 
@@ -269,12 +274,14 @@ export default function greeting(context) {
   const { bau, tr, lang } = context;
   const { div, h1, button } = bau.tags;
 
-  return function Greeting() {
+  function Greeting() {
     return div(
       h1(() => tr("hello")),
       button({ onclick: () => (lang.val = "fr") }, "Français"),
     );
-  };
+  }
+
+  return { Greeting };
 }
 ```
 
@@ -299,11 +306,11 @@ import animate from "@grucloud/bau-ui/animate";
 
 export default function fadingPage(context) {
   const { keyframes } = context;
-  const Animate = animate(context);
+  const { Animate } = animate(context);
   const fadeIn = keyframes`from { opacity: 0; } to { opacity: 1; }`;
   const fadeOut = keyframes`from { opacity: 1; } to { opacity: 0; }`;
 
-  return function FadingPage({ page }) {
+  function FadingPage({ page }) {
     return Animate(
       {
         animationShow: () => `${fadeIn} 0.3s`,
@@ -311,7 +318,9 @@ export default function fadingPage(context) {
       },
       () => page.val,
     );
-  };
+  }
+
+  return { FadingPage };
 }
 ```
 

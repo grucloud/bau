@@ -43,7 +43,9 @@ export default (context: Context) => {
       "\u22EE"
     );
 
-  return () => {
+  const Example = () => {
     return section(PanelGroup(Panel1(), Handle(HandleIcon())));
   };
+
+  return { Example };
 };

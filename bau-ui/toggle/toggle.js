@@ -66,7 +66,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Toggle(...args) {
+  function Toggle(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -111,5 +111,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { Toggle };
 }

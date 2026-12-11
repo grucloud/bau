@@ -9,11 +9,11 @@ export default function (context: Context) {
 
   const { meQuery } = stores.auth;
 
-  const Button = button(context, { variant: "outline", color: "danger" });
-  const Input = input(context, { variant: "plain", color: "neutral" });
-  const Form = form(context);
+  const { Button } = button(context, { variant: "outline", color: "danger" });
+  const { Input } = input(context, { variant: "plain", color: "neutral" });
+  const { Form } = form(context);
 
-  return function ProfilePage({}) {
+  function ProfilePage({}) {
     return Form(
       // TODO onsubmit
       {},
@@ -38,5 +38,7 @@ export default function (context: Context) {
       ),
       footer(Button({ href: "accountDelete" }, "Danger Zone"))
     );
-  };
+  }
+
+  return { ProfilePage };
 }

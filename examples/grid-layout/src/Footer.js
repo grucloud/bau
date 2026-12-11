@@ -10,10 +10,12 @@ export default function (context) {
     border: 1px dashed lightgray;
   `;
 
-  return function Footer() {
+  function Footer() {
     return footer(
       { class: className },
       span(`Copyright © ${new Date().getFullYear()}`)
     );
-  };
+  }
+
+  return { Footer };
 }

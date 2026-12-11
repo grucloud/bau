@@ -9,15 +9,15 @@ export default function (context: Context) {
   const { svg, path } = bau.tagsNS("http://www.w3.org/2000/svg");
   // const drawerOpenState = states.drawerOpen;
   const { meQuery } = stores.auth;
-  const BreadcrumbsNav = breadcrumbsNav(context);
+  const { BreadcrumbsNav } = breadcrumbsNav(context);
 
-  const Avatar = avatar(context, {
+  const { Avatar } = avatar(context, {
     class: css`
       border-radius: 50%;
     `,
   });
 
-  const Button = button(context, {
+  const { Button } = button(context, {
     class: css`
       background: transparent;
     `,
@@ -94,7 +94,7 @@ export default function (context: Context) {
         })
     );
 
-  return function headerNav() {
+  function Header() {
     meQuery.run();
     return header(
       {
@@ -115,5 +115,7 @@ export default function (context: Context) {
       BreadcrumbsNav(),
       NavBarRight()
     );
-  };
+  }
+
+  return { Header };
 }

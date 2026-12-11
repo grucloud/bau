@@ -71,11 +71,13 @@ export default function search(context) {
     );
   };
 
-  return function Search() {
+  function Search() {
     return div(input({ value: query, oninput }), () =>
       ul(results.val.map((item) => li(item))),
     );
-  };
+  }
+
+  return { Search };
 }
 ```
 

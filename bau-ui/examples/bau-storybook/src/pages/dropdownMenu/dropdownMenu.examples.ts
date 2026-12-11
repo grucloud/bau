@@ -27,6 +27,8 @@ export const dropdownMenuSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(dropdownMenuSpec);
+  const { PageExample } = pageExample(context);
+  const DropdownMenuExamples = () => PageExample(dropdownMenuSpec);
+
+  return { DropdownMenuExamples };
 };

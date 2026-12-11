@@ -5,7 +5,7 @@ export const header = (context: Context) => {
   const { bau, css } = context;
   const { header, h1, label } = bau.tags;
 
-  const ThemeSwitch = createThemeSwitch(context);
+  const { ThemeSwitch } = createThemeSwitch(context);
 
   const className = css`
     display: flex;
@@ -35,10 +35,12 @@ export const header = (context: Context) => {
     }
   `;
 
-  return () =>
+  const Header = () =>
     header(
       { class: className },
       h1("Where in the world?"),
       label(ThemeSwitch())
     );
+
+  return { Header };
 };

@@ -9,11 +9,11 @@
 //   const { bau, stores, css, window, config } = context;
 //   const { h1, header, span, section, footer } = bau.tags;
 
-//   const Form = form(context);
-//   const Paper = paper(context);
+//   const { Form } = form(context);
+//   const { Paper } = paper(context);
 //   const ButtonBack = buttonBack(context);
 
-//   const LoadingButton = loadingButton(context, {
+//   const { LoadingButton } = loadingButton(context, {
 //     variant: "solid",
 //     color: "danger",
 //   });
@@ -28,7 +28,7 @@
 //     }
 //   `;
 
-//   const Input = input(context);
+//   const { Input } = input(context);
 
 //   return function GitCredentialDestroyPage({ org_id, git_credential_id }: any) {
 //     const {

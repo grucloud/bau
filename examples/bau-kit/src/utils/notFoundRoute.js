@@ -3,9 +3,10 @@ import { asyncView } from "../pages/asyncView";
 // The page not found: the last route, for any other path
 export const notFoundRoute = (context) => {
   const { tr } = context;
-  const NotFound = asyncView({
+  const { AsyncView: NotFound } = asyncView({
     context,
     getModule: () => import("../pages/notFound"),
+    name: "NotFound",
     Loader: () => "Loading",
   });
   return {

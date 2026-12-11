@@ -7,9 +7,9 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { div, p, em, section } = bau.tags;
 
-  const Chip = chip(context, { variant: "outline", color: "primary" });
+  const { Chip } = chip(context, { variant: "outline", color: "primary" });
 
-  const Tooltip = tooltip(context);
+  const { Tooltip } = tooltip(context);
 
   const TooltipContent = () =>
     div(p("A ", em("tooltip"), " can be any component"));
@@ -111,5 +111,7 @@ export default (context: Context) => {
         )
       )
     );
-  return () => TooltipGrid();
+  const Example = () => TooltipGrid();
+
+  return { Example };
 };

@@ -55,17 +55,19 @@ export default (context: Context) => {
       )
     );
 
-  const TableSimple = tableContainer(context, {
+  const { TableContainer: TableSimple } = tableContainer(context, {
     class: css`
       max-width: 650px;
     `,
   });
 
-  return () => {
+  const Example = () => {
     return section(
       TableSimple(
         table(caption("Basic Table"), TableHeader(), tbody(rows.map(Row)))
       )
     );
   };
+
+  return { Example };
 };

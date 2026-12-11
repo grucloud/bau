@@ -18,7 +18,9 @@ export default (context: Context, options?: any) => {
     },
   ];
 
-  const Tabs = tabs(context, { tabDefs, ...options });
+  const { Tabs } = tabs(context, { tabDefs, ...options });
 
-  return (props: any) => Tabs(props);
+  const TabsGridItem = (props: any) => Tabs(props);
+
+  return { TabsGridItem };
 };

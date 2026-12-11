@@ -6,7 +6,7 @@ export default (context: Context) => {
   const { bau } = context;
   const { span } = bau.tags;
 
-  const Select = select(context);
+  const { Select } = select(context);
 
   const options: any = [
     "eu-north-1",
@@ -30,7 +30,7 @@ export default (context: Context) => {
 
   const Option = (option: any) => span(option);
 
-  return function SelectAwsRegion(props: any) {
+  function SelectAwsRegion(props: any) {
     return Select({
       required: "required",
       title: "Select an AWS region",
@@ -45,5 +45,7 @@ export default (context: Context) => {
 
       ...props,
     });
-  };
+  }
+
+  return { SelectAwsRegion };
 };

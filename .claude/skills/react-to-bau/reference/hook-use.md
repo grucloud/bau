@@ -46,7 +46,7 @@ export default function message(context) {
   const text = bau.state(undefined);
   const error = bau.state(undefined);
 
-  return function Message({ messagePromise }) {
+  function Message({ messagePromise }) {
     text.val = undefined;
     error.val = undefined;
     messagePromise
@@ -56,7 +56,9 @@ export default function message(context) {
     return div(() =>
       error.val ? p({ role: "alert" }, error.val) : p(text.val ?? "Loading…"),
     );
-  };
+  }
+
+  return { Message };
 }
 ```
 

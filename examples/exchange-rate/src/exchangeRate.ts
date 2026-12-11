@@ -72,7 +72,7 @@ export default function (context: Context) {
       )
     );
 
-  return function ExchangeRate() {
+  function ExchangeRate() {
     fetchRates();
     return body(
       img({ src: "img/money.png", class: "money-img", alt: "money" }),
@@ -121,5 +121,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { ExchangeRate };
 }

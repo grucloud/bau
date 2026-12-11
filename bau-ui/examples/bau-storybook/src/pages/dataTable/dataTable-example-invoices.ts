@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
 
-  const DataTable = dataTable(context);
+  const { DataTable } = dataTable(context);
 
   // The columns: the header, and how each value is shown
   const schema: Schema = [
@@ -60,5 +60,8 @@ export default (context: Context) => {
     },
   ]);
 
-  return () => section(DataTable({ label: "Invoices to pay", schema, rows }));
+  const Example = () =>
+    section(DataTable({ label: "Invoices to pay", schema, rows }));
+
+  return { Example };
 };

@@ -7,12 +7,14 @@ const context = createContext();
 const app = (context: Context) => {
   const { bau } = context;
   const { main } = bau.tags;
-  const NewsHomepage = newsHomepage(context);
+  const { NewsHomepage } = newsHomepage(context);
 
-  return function () {
+  function App() {
     return main(NewsHomepage());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app")?.replaceChildren(App());

@@ -47,6 +47,8 @@ export const toggleGroupSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(toggleGroupSpec);
+  const { PageExample } = pageExample(context);
+  const ToggleGroupExamples = () => PageExample(toggleGroupSpec);
+
+  return { ToggleGroupExamples };
 };

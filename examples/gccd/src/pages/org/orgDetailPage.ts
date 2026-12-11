@@ -14,18 +14,18 @@ export default function (context: Context) {
   const { h1, h2, div, p } = bau.tags;
   const { getByIdQuery } = stores.org;
 
-  const Page = page(context);
-  const Form = form(context);
-  const ButtonAdd = button(context, {
+  const { Page } = page(context);
+  const { Form } = form(context);
+  const { Button: ButtonAdd } = button(context, {
     color: "primary",
     variant: "solid",
   });
-  const ButtonDelete = button(context, { variant: "outline", color: "danger" });
+  const { Button: ButtonDelete } = button(context, { variant: "outline", color: "danger" });
 
-  const OrgDetailContent = orgDetailContent(context);
-  const ProjectList = projectList(context);
+  const { OrgDetailContent } = orgDetailContent(context);
+  const { ProjectList } = projectList(context);
 
-  return function OrgDetailPage(props: any) {
+  function OrgDetailPage(props: any) {
     const { org_id } = props;
     getByIdQuery.run(org_id);
     getAllByOrgQuery.run({ org_id });
@@ -53,7 +53,7 @@ export default function (context: Context) {
       },
     ];
 
-    const Tabs = tabs(context, { tabDefs, variant: "plain", color: "neutral" });
+    const { Tabs } = tabs(context, { tabDefs, variant: "plain", color: "neutral" });
 
     return Page(
       h1("Organisation ", org_id),
@@ -67,5 +67,7 @@ export default function (context: Context) {
       ),
       Form(Tabs(props))
     );
-  };
+  }
+
+  return { OrgDetailPage };
 }

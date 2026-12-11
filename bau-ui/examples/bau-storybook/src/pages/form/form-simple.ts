@@ -8,11 +8,11 @@ export default (context: Context) => {
   const { bau } = context;
   const { section, h1, header, label, footer } = bau.tags;
 
-  const Form = form(context);
-  const Button = button(context, { variant: "solid", color: "primary" });
-  const Input = input(context);
+  const { Form } = form(context);
+  const { Button } = button(context, { variant: "solid", color: "primary" });
+  const { Input } = input(context);
 
-  return function SimpleForm({ onSubmitted = () => {} }: any) {
+  function Example({ onSubmitted = () => {} }: any) {
     const onsubmit = async (event: any) => {
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
@@ -36,5 +36,7 @@ export default (context: Context) => {
       ),
       footer(Button({ type: "submit" }, "Click"))
     );
-  };
+  }
+
+  return { Example };
 };

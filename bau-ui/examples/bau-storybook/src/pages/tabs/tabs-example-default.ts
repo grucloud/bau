@@ -18,11 +18,13 @@ export default (context: Context) => {
     },
   ];
 
-  const Tabs = tabs(context, {
+  const { Tabs } = tabs(context, {
     tabDefs,
   });
 
-  return () => {
+  const Example = () => {
     return Tabs({});
   };
+
+  return { Example };
 };

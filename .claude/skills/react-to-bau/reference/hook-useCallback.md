@@ -50,9 +50,11 @@ export default function addButton(context) {
   const { button } = bau.tags;
 
   // No memo: called once, when the parent creates it
-  return function AddButton({ onAdd }) {
+  function AddButton({ onAdd }) {
     return button({ onclick: onAdd }, "Add");
-  };
+  }
+
+  return { AddButton };
 }
 ```
 
@@ -63,15 +65,17 @@ import addButton from "./addButton";
 export default function counter(context) {
   const { bau } = context;
   const { div, p } = bau.tags;
-  const AddButton = addButton(context);
+  const { AddButton } = addButton(context);
   const count = bau.state(0);
 
   // A plain function, created once with the factory
   const add = () => count.val++;
 
-  return function Counter() {
+  function Counter() {
     return div(p(count), AddButton({ onAdd: add }));
-  };
+  }
+
+  return { Counter };
 }
 ```
 

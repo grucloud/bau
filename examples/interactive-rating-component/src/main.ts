@@ -9,12 +9,14 @@ const app = (context: Context) => {
   const { bau } = context;
   const { main } = bau.tags;
 
-  const InteractiveRating = interactiveRating(context);
+  const { InteractiveRating } = interactiveRating(context);
 
-  return function () {
+  function App() {
     return main(InteractiveRating());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app")?.replaceChildren(App());

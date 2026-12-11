@@ -128,6 +128,48 @@ test.describe("Bau UI storybook", () => {
     }
   });
 
+  test("a modal opens from its button and closes from its own", async ({
+    page,
+  }) => {
+    await page.goto("./components/modal");
+    // The example: its button, then its dialog, in a section
+    const dialog = page.locator("#my-dialog");
+    const example = page.locator("section", { has: dialog }).last();
+    await example.getByRole("button", { name: "OPEN MODAL" }).click();
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(/[?&]modal=my-dialog/);
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    // Each modal of the grid is its own: its button opens it, OK closes it
+    const second = page.locator("#dialog-neutral-outline-undefined");
+    await page
+      .locator("section", { has: second })
+      .last()
+      .getByRole("button", { name: "OPEN MODAL" })
+      .click();
+    const opened = page.locator("dialog[open]");
+    await expect(opened).toHaveCount(1);
+    await expect(second).toBeVisible();
+    await opened.getByRole("button", { name: "OK" }).click();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+  });
+
+  test("a popover opens under its button, Escape and the button close it", async ({
+    page,
+  }) => {
+    await page.goto("./components/popover");
+    const popover = page.locator("#my-popover-left");
+    const trigger = page
+      .locator("section", { has: popover })
+      .last()
+      .getByRole("button", { name: "Click" });
+    await trigger.click();
+    await expect(popover).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(popover).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
   for (const path of componentPaths) {
     test.describe(`component ${path}`, () => {
       test.use({ allowedErrors: allowedErrorsByComponent[path] });

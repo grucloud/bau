@@ -7,8 +7,8 @@ import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("tooltip", () => {
   const { span, div } = context.bau.tags;
-  const Tooltip = tooltip(context);
-  const Button = button(context);
+  const { Tooltip } = tooltip(context);
+  const { Button } = button(context);
 
   // Away from the mouse pointer, at the top left of the page: Chrome sends
   // mouse events to the element under it when the layout changes
@@ -23,7 +23,8 @@ describe("tooltip", () => {
     const el = wrapper.firstChild;
     const trigger = el.querySelector("button");
     const tip = el.querySelector("[role=tooltip]");
-    const visible = () => el.querySelector(".container").classList.contains("visible");
+    const visible = () =>
+      el.querySelector(".container").classList.contains("visible");
     return { el, trigger, tip, visible };
   };
 
@@ -72,10 +73,14 @@ describe("tooltip", () => {
       )
     ).firstChild;
     expect(el.getAttribute("tabindex")).toBe("0");
-    expect(el.getAttribute("aria-describedby")).toBe(el.querySelector("[role=tooltip]").id);
+    expect(el.getAttribute("aria-describedby")).toBe(
+      el.querySelector("[role=tooltip]").id
+    );
     await userEvent.tab();
     expect(document.activeElement).toBe(el);
-    expect(el.querySelector(".container").classList.contains("visible")).toBe(true);
+    expect(el.querySelector(".container").classList.contains("visible")).toBe(
+      true
+    );
   });
 
   it("past an edge of the window: on the other side, back once hidden", () => {

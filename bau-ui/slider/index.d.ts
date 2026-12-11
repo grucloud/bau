@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/slider" {
 
   type Component = import("../bau-ui").Component<SliderProps, HTMLInputElement>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Slider: Component };
 }

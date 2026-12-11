@@ -6,7 +6,7 @@ const context = createContext();
 const app = (context) => {
   const { bau, css } = context;
   const { div, h1, input, section } = bau.tags;
-  const ListDragDrop = listDragDrop(context);
+  const { ListDropDrop: ListDragDrop } = listDragDrop(context);
 
   const items = [
     { id: "1", title: "Card 1" },
@@ -28,15 +28,17 @@ const app = (context) => {
       input({ "aria-label": `${title} note`, placeholder: "A note" })
     );
 
-  return function () {
+  function App() {
     return div(
       ListDragDrop({
         items,
         renderItem: Item,
       })
     );
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app").replaceChildren(App());

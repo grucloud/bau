@@ -26,13 +26,15 @@ export default function (context, options = {}) {
   `;
 
   // The variant, color, size and class of the options: set by Input
-  const Input = input(context, options);
+  const { Input } = input(context, options);
 
-  return function InputSearch(props) {
+  function InputSearch(props) {
     return Input({
       type: "search",
       ...props,
       class: ["inputSearch", className, props.class],
     });
-  };
+  }
+
+  return { InputSearch };
 }

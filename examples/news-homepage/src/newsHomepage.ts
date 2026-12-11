@@ -432,7 +432,7 @@ export default function (context: Context) {
       )
     );
 
-  return () =>
+  const NewsHomepage = () =>
     article(
       {
         class: className,
@@ -444,4 +444,6 @@ export default function (context: Context) {
       New(),
       TopArticles()
     );
+
+  return { NewsHomepage };
 }

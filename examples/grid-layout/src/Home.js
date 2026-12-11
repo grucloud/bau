@@ -6,7 +6,9 @@ export default function (context) {
     grid-area: main;
   `;
 
-  return function Home() {
+  function Home() {
     return main({ class: className }, "Home");
-  };
+  }
+
+  return { Home };
 }

@@ -17,10 +17,10 @@ export default function search(context: AppContext) {
   const { bau, config, window, stores } = context;
   const { data } = stores;
   const { div, p, a, label, select, option, ul, li } = bau.tags;
-  const Empty = empty(context);
+  const { Empty } = empty(context);
   const { ItemList } = itemList(context);
 
-  return function PageSearch({ query = "" }: { query?: string }) {
+  function PageSearch({ query = "" }: { query?: string }) {
     // The search box shows the query of the url, unless the user is typing in it
     const searchInput = window.document.getElementById("search-input") as HTMLInputElement | null;
     if (searchInput && window.document.activeElement != searchInput) searchInput.value = query;
@@ -109,5 +109,7 @@ export default function search(context: AppContext) {
                 : "",
             ),
     });
-  };
+  }
+
+  return { PageSearch };
 }

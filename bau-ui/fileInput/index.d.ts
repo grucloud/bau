@@ -11,5 +11,8 @@ declare module "@grucloud/bau-ui/fileInput" {
     HTMLInputElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { FileInput: Component };
 }

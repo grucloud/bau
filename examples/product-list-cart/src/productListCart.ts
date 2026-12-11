@@ -659,6 +659,8 @@ export default function (context: Context) {
       )
     );
 
-  return () =>
+  const ProductListCart = () =>
     article({ class: className }, ProductList(), Cart(), DialogConfirm());
+
+  return { ProductListCart };
 }

@@ -9,7 +9,7 @@ type Match = { match: RegExpMatchArray };
 
 export const createRoutes = ({ context, LayoutApp }: { context: AppContext; LayoutApp: Layout }) => {
   const { board: boardStore } = context.stores;
-  const Lazy = lazy(context);
+  const { Lazy } = lazy(context);
 
   return [
     {
@@ -21,7 +21,8 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
           path: "",
           action: () => ({
             title: () => `${boardStore.boards.val[0]?.name ?? "Kanban"} · Kanban`,
-            component: () => Lazy({ getModule: () => import("./ui/pageBoard") }),
+            component: () => Lazy({ getModule: () => import("./ui/pageBoard"),
+            name: "PageBoard" }),
           }),
         },
         {
@@ -33,7 +34,8 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
                 const boardId = decodeURIComponent(match.groups!.boardId);
                 return {
                   title: () => `${boardStore.getBoard(boardId)?.name ?? "Board not found"} · Kanban`,
-                  component: () => Lazy({ getModule: () => import("./ui/pageBoard"), props: { boardId } }),
+                  component: () => Lazy({ getModule: () => import("./ui/pageBoard"),
+                  name: "PageBoard", props: { boardId } }),
                 };
               },
             },
@@ -44,7 +46,8 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
           path: ".*",
           action: () => ({
             title: () => "Page not found · Kanban",
-            component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
+            component: () => Lazy({ getModule: () => import("./ui/pageNotFound"),
+            name: "PageNotFound" }),
           }),
         },
       ],

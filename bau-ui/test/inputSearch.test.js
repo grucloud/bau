@@ -5,7 +5,7 @@ import inputSearch from "../inputSearch";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("inputSearch", () => {
-  const InputSearch = inputSearch(context);
+  const { InputSearch } = inputSearch(context);
 
   it("a search input, emptied with Escape", async () => {
     const el = mount(InputSearch({ "aria-label": "Search" }));

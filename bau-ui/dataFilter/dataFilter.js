@@ -70,19 +70,22 @@ export default function (context, options = {}) {
     input: inputTag,
   } = bau.tags;
   const { svg, path } = bau.tagsNS("http://www.w3.org/2000/svg");
-  const Input = input(context, { size: "sm" });
-  const IconButton = button(context, { size: "sm", variant: "plain" });
-  const ClearButton = button(context, {
+  const { Input } = input(context, { size: "sm" });
+  const { Button: IconButton } = button(context, {
+    size: "sm",
+    variant: "plain",
+  });
+  const { Button: ClearButton } = button(context, {
     size: "sm",
     variant: "outline",
     color: "neutral",
   });
-  const ApplyButton = button(context, {
+  const { Button: ApplyButton } = button(context, {
     size: "sm",
     variant: "solid",
     color: "primary",
   });
-  const Badge = chip(context, {
+  const { Chip: Badge } = chip(context, {
     size: "sm",
     variant: "soft",
     color: "primary",

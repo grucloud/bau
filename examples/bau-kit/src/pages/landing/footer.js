@@ -1,7 +1,7 @@
 export const footer = ({ tr, bau, css }) => {
   const { footer, span, a, ul, li, p } = bau.tags;
 
-  return function Footer() {
+  function Footer() {
     return footer(
       {
         class: css`
@@ -14,5 +14,7 @@ export const footer = ({ tr, bau, css }) => {
       },
       span(`version: ${__VERSION__}`)
     );
-  };
+  }
+
+  return { Footer };
 };

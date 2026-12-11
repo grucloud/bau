@@ -17,7 +17,7 @@ const loaded = (img) =>
   });
 
 describe("avatar", () => {
-  const Avatar = avatar(context);
+  const { Avatar } = avatar(context);
 
   it("an image with its alt text", async () => {
     const el = mount(Avatar({ src: pixel, alt: "Ada" }));

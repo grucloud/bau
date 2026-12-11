@@ -55,7 +55,7 @@ export default function ({ tr, bau, css }) {
         )
       );
 
-  return function ChartBundleSize({ data = [] }) {
+  function ChartBundleSize({ data = [] }) {
     return article(
       {
         class: css`
@@ -98,5 +98,7 @@ export default function ({ tr, bau, css }) {
         )
       )
     );
-  };
+  }
+
+  return { ChartBundleSize };
 }

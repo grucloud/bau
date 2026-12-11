@@ -19,7 +19,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Calendar(...args) {
+  function Calendar(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -45,5 +45,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { Calendar };
 }

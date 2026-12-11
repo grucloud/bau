@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/form" {
 
   type Component = import("../bau-ui").Component<FormProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Form: Component };
 }

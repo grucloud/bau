@@ -13,7 +13,7 @@ export default (context: Context) => {
     i % 3 == 2 ? "" : `${i + 1}. ${paragraph}`
   ).join("\n");
 
-  return () =>
+  const Example = () =>
     section(
       // Long lines wrapped: their heights measured once shown
       TextViewer({
@@ -23,4 +23,6 @@ export default (context: Context) => {
         style: "height: 20rem",
       })
     );
+
+  return { Example };
 };

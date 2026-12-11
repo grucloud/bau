@@ -282,11 +282,13 @@ export default function (context: Context) {
       )
     );
 
-  return () => {
+  const JobListing = () => {
     return form(
       { class: className },
       TagsFilter(),
       bau.loop(jobsFilteredState, ul({ class: "job-list" }), JobItem)
     );
   };
+
+  return { JobListing };
 }

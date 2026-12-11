@@ -22,9 +22,11 @@ export const navLink = (context: Context) => {
       }
     }
   `;
-  return (props: any) =>
+  const NavLink = (props: any) =>
     nav(
       { class: className, ...props },
       ul(LINKS.map(({ text, href }) => li(a({ href }, text))))
     );
+
+  return { NavLink };
 };

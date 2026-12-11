@@ -12,9 +12,8 @@ let autocompleteCount = 0;
 export default function (context, componentOptions = {}) {
   const { bau, css } = context;
   const { div, li } = bau.tags;
-  const Popover = popover(context);
-  const Button = button(context);
-  const List = list(context);
+  const { Button } = button(context);
+  const { List } = list(context);
   const className = css`
     position: relative;
     overflow: hidden;
@@ -58,7 +57,7 @@ export default function (context, componentOptions = {}) {
     }
   `;
 
-  return function AutoComplete({
+  function AutoComplete({
     size = componentOptions.size ?? "md",
     variant = componentOptions.variant ?? "outline",
     color = componentOptions.color ?? "neutral",
@@ -77,8 +76,8 @@ export default function (context, componentOptions = {}) {
     oninvalid,
     ...props
   }) {
-    const Input = input(context, { variant, color, size });
-    const Spinner = spinner(context, { variant, color, size });
+    const { Input } = input(context, { variant, color, size });
+    const { Spinner } = spinner(context, { variant, color, size });
 
     const selectedState = bau.state(defaultOption);
     const isSelected = (option) =>
@@ -90,13 +89,15 @@ export default function (context, componentOptions = {}) {
     const filteredState = bau.state(options);
     const activeState = bau.state(0);
 
+    // The popover of the options
+    const { Popover, ...popoverControl } = popover(context);
     const listboxId = `${id ?? `autocomplete-${++autocompleteCount}`}-listbox`;
     const optionId = (index) => `${listboxId}-option-${index}`;
 
     // The text cleared, all the options shown, the selected one active and
     // in view
     const open = () => {
-      popoverEl.openDialog();
+      popoverControl.open();
       openState.val = true;
       inputState.val = "";
       filteredState.val = options;
@@ -109,7 +110,7 @@ export default function (context, componentOptions = {}) {
     };
 
     const close = () => {
-      popoverEl.closeDialog();
+      popoverControl.close();
       openState.val = false;
       activeState.val = 0;
     };
@@ -256,5 +257,7 @@ export default function (context, componentOptions = {}) {
       shadowEl,
       popoverEl
     );
-  };
+  }
+
+  return { AutoComplete };
 }

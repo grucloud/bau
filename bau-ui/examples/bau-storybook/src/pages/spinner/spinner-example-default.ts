@@ -6,13 +6,13 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
-  const Button = button(context, {
+  const { Button } = button(context, {
     variant: "solid",
     color: "primary",
   });
-  const Spinner = spinner(context, { size: "lg" });
+  const { Spinner } = spinner(context, { size: "lg" });
 
-  return () => {
+  const Example = () => {
     const runningState = bau.state(true);
 
     return section(
@@ -25,4 +25,6 @@ export default (context: Context) => {
       Spinner({ visibility: runningState })
     );
   };
+
+  return { Example };
 };

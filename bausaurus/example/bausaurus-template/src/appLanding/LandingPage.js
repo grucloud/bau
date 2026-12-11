@@ -4,8 +4,8 @@ import features from "./Features";
 export default function (context) {
   const { bau, css } = context;
   const { div, span, a } = bau.tags;
-  const Hero = hero(context);
-  const Features = features(context);
+  const { Hero } = hero(context);
+  const { Features } = features(context);
 
   const className = css`
     grid-area: main;
@@ -22,7 +22,7 @@ export default function (context) {
     },
   ];
 
-  return function Main({}) {
+  function Main({}) {
     return div(
       {
         class: className,
@@ -34,5 +34,7 @@ export default function (context) {
       }),
       Features({ featuresContent })
     );
-  };
+  }
+
+  return { Main };
 }

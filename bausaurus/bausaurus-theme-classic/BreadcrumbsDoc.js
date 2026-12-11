@@ -3,9 +3,9 @@ import breadcrumbs from "@grucloud/bau-ui/breadcrumbs/breadcrumbs.js";
 export default function (context) {
   const { css } = context;
 
-  const Breadcrumbs = breadcrumbs(context);
+  const { Breadcrumbs } = breadcrumbs(context);
 
-  return function BreadcrumbsDoc({ breadcrumbs }) {
+  function BreadcrumbsDoc({ breadcrumbs }) {
     const breadcrumbsProps = {
       "data-breadcrumbs": JSON.stringify(breadcrumbs),
       class: css`
@@ -21,5 +21,7 @@ export default function (context) {
     };
 
     return Breadcrumbs(breadcrumbsProps);
-  };
+  }
+
+  return { BreadcrumbsDoc };
 }
