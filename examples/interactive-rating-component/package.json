@@ -2,7 +2,7 @@
   "name": "frontendmentor-interactive-rating-component",
   "homepage": "https://grucloud.github.io/bau/frontendmentor/interactive-rating-component/",
   "private": true,
-  "version": "0.317.0",
+  "version": "0.400.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,8 +19,8 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.317.0",
-    "@grucloud/bau-css": "^0.317.0",
-    "@grucloud/bau-ui": "^0.317.0"
+    "@grucloud/bau": "^0.400.0",
+    "@grucloud/bau-css": "^0.400.0",
+    "@grucloud/bau-ui": "^0.400.0"
   }
 }
