@@ -74,7 +74,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Tooltip(...args) {
+  function Tooltip(...args) {
     let [
       {
         titleEl,
@@ -160,5 +160,7 @@ export default function (context, options = {}) {
     }
 
     return rootEl;
-  };
+  }
+
+  return { Tooltip };
 }

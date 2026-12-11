@@ -19,7 +19,7 @@ export default (context: Context) => {
     }
   `;
 
-  const Skeleton = skeleton(context, {
+  const { Skeleton } = skeleton(context, {
     class: css`
       min-width: 6rem;
       & span {
@@ -28,7 +28,7 @@ export default (context: Context) => {
     `,
   });
 
-  const SkeletonContent = skeleton(context);
+  const { Skeleton: SkeletonContent } = skeleton(context);
   function TabsSkeleton({ columnsSize = 4 }) {
     return section(
       {
@@ -39,7 +39,9 @@ export default (context: Context) => {
     );
   }
 
-  return () => {
+  const Example = () => {
     return section(TabsSkeleton({ columnsSize: 3 }));
   };
+
+  return { Example };
 };

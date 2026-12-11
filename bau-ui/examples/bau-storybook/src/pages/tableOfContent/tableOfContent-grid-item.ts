@@ -4,7 +4,10 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
-  const TableOfContent = tableOfContent(context);
+  const { TableOfContent } = tableOfContent(context);
 
-  return (props: any) => section(TableOfContent({ ...props }));
+  const TableOfContentGridItem = (props: any) =>
+    section(TableOfContent({ ...props }));
+
+  return { TableOfContentGridItem };
 };

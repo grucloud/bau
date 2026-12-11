@@ -8,7 +8,7 @@ export default (context: Context) => {
 
   const tabDefs = createTabDefs(context);
 
-  const Tabs = tabs(context, {
+  const { Tabs } = tabs(context, {
     tabDefs,
     class: css`
       & ul {
@@ -17,7 +17,9 @@ export default (context: Context) => {
     `,
   });
 
-  return () => {
+  const Example = () => {
     return Tabs({});
   };
+
+  return { Example };
 };

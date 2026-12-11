@@ -5,9 +5,9 @@ export default (context: Context) => {
   const { bau } = context;
   const { label } = bau.tags;
 
-  const Input = input(context);
+  const { Input } = input(context);
 
-  return function GitRepositoryBranchGeneric(props: any) {
+  function GitRepositoryBranchGeneric(props: any) {
     const { repository_url, branch } = props;
 
     const GitRepository = ({}) =>
@@ -38,5 +38,7 @@ export default (context: Context) => {
       );
 
     return [GitRepository(props), GitBranch(props)];
-  };
+  }
+
+  return { GitRepositoryBranchGeneric };
 };

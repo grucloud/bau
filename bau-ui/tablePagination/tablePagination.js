@@ -6,9 +6,9 @@ import spinner from "../spinner/spinner.js";
 export default function (context, options = {}) {
   const { bau, css } = context;
   const { div } = bau.tags;
-  const ButtonGroup = buttonGroup(context);
-  const Button = button(context);
-  const Spinner = spinner(context);
+  const { ButtonGroup } = buttonGroup(context);
+  const { Button } = button(context);
+  const { Spinner } = spinner(context);
 
   const className = css`
     display: flex;
@@ -40,7 +40,7 @@ export default function (context, options = {}) {
   const isLastPage = (page, count, rowsPerPage) =>
     page >= Math.ceil(count / rowsPerPage);
 
-  return function TablePagination({
+  function TablePagination({
     size = options.size ?? "md",
     variant = options.variant ?? "outline",
     color = options.color ?? "neutral",
@@ -96,5 +96,7 @@ export default function (context, options = {}) {
         )
       )
     );
-  };
+  }
+
+  return { TablePagination };
 }

@@ -27,6 +27,8 @@ export const tableOfContentSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(tableOfContentSpec);
+  const { PageExample } = pageExample(context);
+  const TableOfContentExamples = () => PageExample(tableOfContentSpec);
+
+  return { TableOfContentExamples };
 };

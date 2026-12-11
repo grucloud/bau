@@ -31,5 +31,8 @@ declare module "@grucloud/bau-ui/stepper" {
     stepperName: string
   ): (nextStep: string, state?: any) => string;
 
-  export default function (context: any, option?: Option): Component;
+  export default function (
+    context: any,
+    option?: Option
+  ): { Stepper: Component };
 }

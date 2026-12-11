@@ -41,7 +41,7 @@ export default function todoList({ bau, stores }) {
   const { button, div, p, ul, li } = bau.tags;
   const { run, isPending, error, data, completed } = stores.todo.todos;
 
-  return function TodoList() {
+  function TodoList() {
     return div(
       button(
         {
@@ -60,7 +60,9 @@ export default function todoList({ bau, stores }) {
         return ul(data.val.map(({ title }) => li(title)));
       }
     );
-  };
+  }
+
+  return { TodoList };
 }
 ```
 
@@ -80,7 +82,7 @@ export default function todoList({ bau, stores }) {
 import todoList from "./ui/todoList.js";
 
 export default function createRoutes(context) {
-  const TodoList = todoList(context);
+  const { TodoList } = todoList(context);
   const { run } = context.stores.todo.todos;
 
   return [
@@ -111,7 +113,7 @@ import todoList from "./ui/todoList.js";
 const context = createContext({ config: {} });
 context.stores = { todo: todoStore(context) };
 
-const TodoList = todoList(context);
+const { TodoList } = todoList(context);
 context.stores.todo.todos.run(); // TodoList displays the error from the query state
 document.getElementById("app").replaceChildren(TodoList());
 ```

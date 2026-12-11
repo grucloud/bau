@@ -7,11 +7,11 @@ export default (context: Context) => {
   const { bau } = context;
   const { article, footer, label } = bau.tags;
 
-  const Input = input(context);
-  const Form = form(context);
-  const ButtonSubmit = button(context, { variant: "solid", color: "primary" });
+  const { Input } = input(context);
+  const { Form } = form(context);
+  const { Button: ButtonSubmit } = button(context, { variant: "solid", color: "primary" });
 
-  return () => {
+  const Example = () => {
     const inputState = bau.state("");
     const disableButtonState = bau.derive(() => inputState.val == "");
 
@@ -40,4 +40,6 @@ export default (context: Context) => {
       )
     );
   };
+
+  return { Example };
 };

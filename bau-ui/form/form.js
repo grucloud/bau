@@ -48,7 +48,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Form(...args) {
+  function Form(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -74,5 +74,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { Form };
 }

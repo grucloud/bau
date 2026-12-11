@@ -5,7 +5,7 @@ import paginationNavigation from "../paginationNavigation";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("paginationNavigation", () => {
-  const PaginationNavigation = paginationNavigation(context);
+  const { PaginationNavigation } = paginationNavigation(context);
   const data = {
     previous: { href: "/intro", name: "Introduction" },
     next: { href: "/install", name: "Installation" },

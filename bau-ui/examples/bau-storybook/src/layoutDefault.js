@@ -8,11 +8,11 @@ export const layoutDefault = (context) => {
   const { bau, css, states, keyframes } = context;
   const { div } = bau.tags;
 
-  const Animate = animate(context);
+  const { Animate } = animate(context);
 
-  const Header = header(context);
-  const NavBarMenu = navBarMenu(context);
-  const Footer = footer(context);
+  const { Header } = header(context);
+  const { NavBarMenu } = navBarMenu(context);
+  const { Footer } = footer(context);
 
   const fadeIn = keyframes`
     from {
@@ -26,7 +26,7 @@ export const layoutDefault = (context) => {
   const animation = (reverse = "") => `${fadeIn} ease-in-out 0.5s ${reverse}`;
 
   // The page in its outlet, set by the router
-  return function LayoutDefault({ outlet }) {
+  function LayoutDefault({ outlet }) {
     return div(
       {
         class: css`
@@ -64,5 +64,7 @@ export const layoutDefault = (context) => {
       ),
       Footer()
     );
-  };
+  }
+
+  return { LayoutDefault };
 };

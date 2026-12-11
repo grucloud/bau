@@ -28,6 +28,8 @@ export const inputSearchSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(inputSearchSpec);
+  const { PageExample } = pageExample(context);
+  const InputSearchExamples = () => PageExample(inputSearchSpec);
+
+  return { InputSearchExamples };
 };

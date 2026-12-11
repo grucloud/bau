@@ -5,7 +5,7 @@ import chip from "../chip";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("chip", () => {
-  const Chip = chip(context);
+  const { Chip } = chip(context);
 
   it("a label, not focusable", async () => {
     const el = mount(Chip("JavaScript"));

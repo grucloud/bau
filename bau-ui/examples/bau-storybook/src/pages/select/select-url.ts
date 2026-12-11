@@ -8,8 +8,8 @@ export default (context: Context) => {
 
   const selectName = "country";
 
-  const Select = select(context);
-  const ButtonSubmit = button(context, { variant: "solid", color: "primary" });
+  const { Select } = select(context);
+  const { Button: ButtonSubmit } = button(context, { variant: "solid", color: "primary" });
 
   const options = [
     { code: "AD", label: "Andorra", phone: "376" },
@@ -34,7 +34,7 @@ export default (context: Context) => {
       span(option.code)
     );
 
-  return () => {
+  const Example = () => {
     const onsubmit = (event: any) => {
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
@@ -75,4 +75,6 @@ export default (context: Context) => {
       footer(ButtonSubmit({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

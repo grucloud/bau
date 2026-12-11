@@ -20,5 +20,8 @@ declare module "@grucloud/bau-ui/radioButtonGroup" {
     HTMLInputElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { RadioButtonGroup: Component };
 }

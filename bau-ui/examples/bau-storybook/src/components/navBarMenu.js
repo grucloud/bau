@@ -5,7 +5,7 @@ export default function (context) {
   const { tr, bau, css, config, states, window } = context;
   const { div, ul, li, nav, a, span, form } = bau.tags;
 
-  const InputSearch = inputSearch(context, {
+  const { InputSearch } = inputSearch(context, {
     variant: "plain",
     color: "neutral",
     size: "sm",
@@ -198,9 +198,9 @@ export default function (context) {
 
   let isMobile = false;
 
-  const DrillDownMenu = drillDownMenu(context);
+  const { DrillDownMenu } = drillDownMenu(context);
 
-  return function NavBarMenu() {
+  function NavBarMenu() {
     return div(
       {
         bauMounted: ({ element }) => {
@@ -240,5 +240,7 @@ export default function (context) {
       },
       DrillDownMenu({ tree })
     );
-  };
+  }
+
+  return { NavBarMenu };
 }

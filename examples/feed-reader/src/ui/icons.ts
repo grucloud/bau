@@ -39,7 +39,7 @@ export type IconName = keyof typeof PATHS;
 
 export default function (context: Context) {
   const { svg, path } = context.bau.tagsNS("http://www.w3.org/2000/svg");
-  return function Icon(
+  function Icon(
     name: IconName,
     { size = 18, filled = false }: { size?: number; filled?: boolean } = {},
   ) {
@@ -59,5 +59,7 @@ export default function (context: Context) {
       },
       path({ d: PATHS[name] }),
     );
-  };
+  }
+
+  return { Icon };
 }

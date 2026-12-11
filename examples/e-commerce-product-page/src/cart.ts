@@ -95,7 +95,7 @@ export default function (
     dialogEl.close();
   };
 
-  return () => {
+  const Cart = () => {
     return dialog(
       {
         // open: true,
@@ -156,4 +156,6 @@ export default function (
       )
     );
   };
+
+  return { Cart };
 }

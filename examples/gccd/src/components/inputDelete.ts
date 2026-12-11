@@ -3,9 +3,9 @@ import input from "@grucloud/bau-ui/input";
 import { Context } from "@grucloud/bau-ui/context";
 
 export default (context: Context) => {
-  const Input = input(context);
+  const { Input } = input(context);
 
-  return function InputDelete() {
+  function InputDelete() {
     return Input({
       placeholder: "Type 'delete'",
       autocomplete: false,
@@ -13,5 +13,7 @@ export default (context: Context) => {
       pattern: "delete",
       required: true,
     });
-  };
+  }
+
+  return { InputDelete };
 };

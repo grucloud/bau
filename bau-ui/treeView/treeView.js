@@ -108,7 +108,7 @@ export default function (context, options) {
 
   const styles = createStyles({ css, createGlobalStyles });
 
-  const Collapsible = collapsible(context);
+  const { Collapsible } = collapsible(context);
 
   const Tree =
     ({ depth = 1, maxDepth, parent, color, variant, size }) =>
@@ -155,7 +155,7 @@ export default function (context, options) {
       );
     };
 
-  return function TreeView({
+  function TreeView({
     tree,
     maxDepth = Infinity,
     size = options.size ?? "md",
@@ -178,5 +178,7 @@ export default function (context, options) {
         Tree({ maxDepth, color, variant, size })(treeAddParent({})({ ...tree }))
       )
     );
-  };
+  }
+
+  return { TreeView };
 }

@@ -14,7 +14,7 @@ export default function (
   // As in the design, the quantity starts at 0: choose it, then add to cart
   const quantityState = bau.state(0);
 
-  const QuantitySelector = quantitySelector(context, { quantityState });
+  const { QuantitySelector } = quantitySelector(context, { quantityState });
 
   const addToCart = (item: any) => () => {
     if (quantityState.val <= 0) return;
@@ -112,7 +112,7 @@ export default function (
     }
   `;
 
-  return (productInfo: ProductInfo) => {
+  const ProductCard = (productInfo: ProductInfo) => {
     const { brand, name, description, price, discount, priceOld } = productInfo;
     return section(
       { class: className },
@@ -149,4 +149,6 @@ export default function (
       )
     );
   };
+
+  return { ProductCard };
 }

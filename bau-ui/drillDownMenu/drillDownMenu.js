@@ -104,10 +104,10 @@ export default function (context, options = {}) {
   } = options;
 
   const { li, nav, div, header, a } = bau.tags;
-  const Animate = animate(context);
-  const List = list(context);
+  const { Animate } = animate(context);
+  const { List } = list(context);
 
-  const Button = button(context, {
+  const { Button } = button(context, {
     class: css`
       &.button {
         justify-content: flex-start;
@@ -247,7 +247,7 @@ export default function (context, options = {}) {
     return path;
   };
 
-  return function DrillDownMenu(props) {
+  function DrillDownMenu(props) {
     const {
       size = options.size ?? "md",
       variant = options.variant ?? "plain",
@@ -364,5 +364,7 @@ export default function (context, options = {}) {
         })
       )
     );
-  };
+  }
+
+  return { DrillDownMenu };
 }

@@ -6,11 +6,11 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { footer, form, label, article } = bau.tags;
 
-  const Switch = createSwitch(context, {
+  const { Switch } = createSwitch(context, {
     variant: "outline",
     color: "primary",
   });
-  const Button = button(context, {
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
@@ -29,7 +29,7 @@ export default (context: Context) => {
     }
   `;
 
-  return () => {
+  const Example = () => {
     const onsubmit = (event: any) => {
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
@@ -48,4 +48,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

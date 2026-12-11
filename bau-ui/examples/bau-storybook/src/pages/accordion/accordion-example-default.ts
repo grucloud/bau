@@ -18,12 +18,14 @@ export default (context: Context) => {
     },
   ];
 
-  const Accordion = accordion(context, {
+  const { Accordion } = accordion(context, {
     color: "neutral",
     variant: "outline",
   });
 
-  return () => {
+  const Example = () => {
     return section(Accordion({ data: accordionDefs }));
   };
+
+  return { Example };
 };

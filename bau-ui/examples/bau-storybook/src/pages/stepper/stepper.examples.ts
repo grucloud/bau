@@ -48,6 +48,8 @@ export const stepperSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(stepperSpec);
+  const { PageExample } = pageExample(context);
+  const StepperExamples = () => PageExample(stepperSpec);
+
+  return { StepperExamples };
 };

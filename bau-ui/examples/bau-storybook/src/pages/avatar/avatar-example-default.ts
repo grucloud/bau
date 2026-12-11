@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { section } = bau.tags;
 
-  const Avatar = avatar(context, {
+  const { Avatar } = avatar(context, {
     class: css`
       > img {
         background: var(--color-gray-100);
@@ -14,7 +14,7 @@ export default (context: Context) => {
     `,
   });
 
-  return () => {
+  const Example = () => {
     return section(
       Avatar({
         src: "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=robohash&f=y",
@@ -22,4 +22,6 @@ export default (context: Context) => {
       })
     );
   };
+
+  return { Example };
 };

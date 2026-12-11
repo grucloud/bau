@@ -40,7 +40,7 @@ const pool = async <T>(tasks: (() => Promise<T>)[], limit = 4) => {
 export default function manage(context: AppContext) {
   const { bau, css, config, refresher, announce, stores } = context;
   const { data } = stores;
-  const Icon = icon(context);
+  const { Icon } = icon(context);
   const {
     section,
     header,
@@ -1014,7 +1014,7 @@ export default function manage(context: AppContext) {
       );
     });
 
-  return function PageManage() {
+  function PageManage() {
     return section(
       { class: className, "aria-labelledby": "view-title" },
       header(
@@ -1064,5 +1064,7 @@ export default function manage(context: AppContext) {
       ),
       section({ "aria-labelledby": "settings-title" }, h2({ id: "settings-title" }, "Settings"), Settings()),
     );
-  };
+  }
+
+  return { PageManage };
 }

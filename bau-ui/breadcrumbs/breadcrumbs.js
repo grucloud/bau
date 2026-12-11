@@ -4,7 +4,7 @@ export default function (context, options = {}) {
   const { bau, css, config } = context;
   const { nav, ul, li, span } = bau.tags;
   const { separator = "\u3009" } = options;
-  const Button = button(context);
+  const { Button } = button(context);
 
   const className = css`
     list-style: none;
@@ -39,7 +39,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Breadcrumbs({
+  function Breadcrumbs({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -74,5 +74,7 @@ export default function (context, options = {}) {
         )
       )
     );
-  };
+  }
+
+  return { Breadcrumbs };
 }

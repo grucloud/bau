@@ -60,7 +60,7 @@ export default function (context, options = {}) {
       }
     }
   `;
-  const Button = button(context);
+  const { Button } = button(context);
 
   const CloseIcon = ({ onclick }) =>
     Button(
@@ -72,7 +72,7 @@ export default function (context, options = {}) {
       "\u2716"
     );
 
-  return function Alert(...args) {
+  function Alert(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -104,5 +104,7 @@ export default function (context, options = {}) {
       div({ class: "content" }, children),
       onRemove && CloseIcon({ onclick: onRemove })
     );
-  };
+  }
+
+  return { Alert };
 }

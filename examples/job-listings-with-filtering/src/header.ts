@@ -9,7 +9,9 @@ export default function (context: Context) {
     background-color: var(--color-primary);
   `;
 
-  return function () {
+  function Header() {
     return header({ class: className });
-  };
+  }
+
+  return { Header };
 }

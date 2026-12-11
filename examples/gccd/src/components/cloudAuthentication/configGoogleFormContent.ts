@@ -58,7 +58,7 @@ export default (context: Context) => {
 
   const { query } = BauQuery(context);
 
-  const RadioButtonGroup = radioButtonGroup(context);
+  const { RadioButtonGroup } = radioButtonGroup(context);
 
   const getProjectQuery = query({
     queryKey: ["google-regions", "getProject"],
@@ -68,12 +68,12 @@ export default (context: Context) => {
     },
     initialData: [],
   });
-  const Spinner = spinner(context);
-  const SelectGoogleRegion = selectGoogleRegion(context);
-  const SelectGoogleZone = selectGoogleZone(context);
+  const { Spinner } = spinner(context);
+  const { SelectGoogleRegion } = selectGoogleRegion(context);
+  const { SelectGoogleZone } = selectGoogleZone(context);
 
-  const FileInput = fileInput(context);
-  const Alert = alert(context, { color: "danger" });
+  const { FileInput } = fileInput(context);
+  const { Alert } = alert(context, { color: "danger" });
   const className = css`
     align-items: flex-start;
     & ol {
@@ -139,7 +139,7 @@ export default (context: Context) => {
       span("Choose a GCP credential file to upload")
     );
 
-  return function configGoogleFormContent({
+  function ConfigGoogleFormContent({
     onConfig,
     GOOGLE_CREDENTIALS = {},
     GOOGLE_REGION,
@@ -227,7 +227,7 @@ export default (context: Context) => {
       }
     };
 
-    const Input = input(context);
+    const { Input } = input(context);
 
     const WorkloadIdentity = ({}: any) =>
       section(
@@ -433,5 +433,7 @@ export default (context: Context) => {
         })
       )
     );
-  };
+  }
+
+  return { ConfigGoogleFormContent };
 };

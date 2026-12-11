@@ -108,12 +108,14 @@ export default function app(context) {
     },
   ];
 
-  return function App() {
+  function App() {
     // The router shows the page of the current path in it
     const container = div();
     BauRouter({ context, container, routes: () => routes });
     return container;
-  };
+  }
+
+  return { App };
 }
 ```
 
@@ -224,12 +226,14 @@ export default function app(context) {
     "/about": () => h1("About"),
   };
 
-  return function App() {
+  function App() {
     return div(
       nav(Link({ href: "/" }, "Home"), " ", Link({ href: "/about" }, "About")),
       () => (pages[pathname.val] ?? (() => h1("Not found")))(),
     );
-  };
+  }
+
+  return { App };
 }
 ```
 
@@ -281,14 +285,16 @@ export default function search(context) {
   const query = bau.state("");
   const oninput = (event) => (query.val = event.target.value);
 
-  return function Search() {
+  function Search() {
     return input({ value: query, oninput });
-  };
+  }
+
+  return { Search };
 }
 ```
 
 In the [no-router example](#without-a-router-library), it is one more page:
-`const Search = search(context)` in the factory of the app, then `"/search": Search` in `pages`.
+`const { Search } = search(context)` in the factory of the app, then `"/search": Search` in `pages`.
 
 **Keep the whole page**, with everything the browser holds: the fields, a `<details>` left open, the
 scroll inside the page. React 19.2's `<Activity mode="hidden">` hides a page and keeps its state.
@@ -320,7 +326,7 @@ export default function app(context) {
   const { bau } = context;
   const { div, h1, input } = bau.tags;
 
-  return function App({ pathname }) {
+  function App({ pathname }) {
     return div(
       // Created once, hidden while another page is shown
       div(
@@ -329,7 +335,9 @@ export default function app(context) {
       ),
       () => (pathname.val == "/" ? h1("Home") : div()),
     );
-  };
+  }
+
+  return { App };
 }
 ```
 

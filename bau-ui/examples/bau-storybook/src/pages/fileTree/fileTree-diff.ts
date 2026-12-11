@@ -8,7 +8,7 @@ export default (context: Context) => {
 
   // The tree and its control: select drives it from the page
   const { FileTree, select, selectedPath } = fileTree(context);
-  const Button = button(context, { variant: "outline" });
+  const { Button } = button(context, { variant: "outline" });
 
   // The files of a diff
   const entries: FileTreeEntry[] = [
@@ -56,7 +56,7 @@ export default (context: Context) => {
     }
   `;
 
-  return () =>
+  const Example = () =>
     section(
       { class: className },
       // The file selected, by the user or with select: shown on the right,
@@ -77,4 +77,6 @@ export default (context: Context) => {
         pre(() => (selectedPath.val ? `@@ -1,3 +1,4 @@\n  …\n+ …\n  …` : ""))
       )
     );
+
+  return { Example };
 };

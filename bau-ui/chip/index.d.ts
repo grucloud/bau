@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/chip" {
 
   type Component = import("../bau-ui").Component<ChipProps, HTMLSpanElement>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Chip: Component };
 }

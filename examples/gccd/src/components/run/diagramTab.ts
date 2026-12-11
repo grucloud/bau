@@ -8,7 +8,7 @@ export default function (context: Context) {
   const { bau } = context;
   const { section, img } = bau.tags;
 
-  return function Diagram(props: any) {
+  function Diagram(props: any) {
     const { data }: any = props;
     return section(
       () =>
@@ -19,5 +19,7 @@ export default function (context: Context) {
           alt: "Resources",
         })
     );
-  };
+  }
+
+  return { Diagram };
 }

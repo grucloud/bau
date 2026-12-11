@@ -6,16 +6,18 @@ export default (context: Context) => {
   const { bau } = context;
   const { section, div } = bau.tags;
 
-  const Collapsible = collapsible(context);
-  const Button = button(context, { variant: "outline" });
+  const { Collapsible } = collapsible(context);
+  const { Button } = button(context, { variant: "outline" });
 
   const Header = () => Button("Header");
   const Content = () => div("Content");
 
-  return () => {
+  const Example = () => {
     return section(
       //
       Collapsible({ Header, Content })
     );
   };
+
+  return { Example };
 };

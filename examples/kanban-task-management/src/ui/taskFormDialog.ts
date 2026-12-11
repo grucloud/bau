@@ -1,7 +1,6 @@
 // The dialog to add a task to a board, or to edit one: its title, description,
 // subtasks and status (its column).
 
-import type { State } from "@grucloud/bau";
 import type { AppContext } from "../context";
 import type { Board, Task } from "../stores/boardStore";
 import dialog from "./dialog";
@@ -22,9 +21,11 @@ export default function taskFormDialog(context: AppContext) {
   const { bau, stores } = context;
   const { form, h2, button, div, label, select, option, header, footer } = bau.tags;
   const { board: boardStore } = stores;
-  const Dialog = dialog(context);
-  const TextField = textField(context);
-  const ListField = listField(context);
+  const { Dialog, open, close } = dialog(context);
+  // What the dialog shows, set as it opens
+  const content = bau.state<TaskFormInput | undefined>(undefined);
+  const { TextField } = textField(context);
+  const { ListField } = listField(context);
 
   // The form, made again each time the dialog opens
   const Form = ({ board, task }: TaskFormInput) => {
@@ -90,9 +91,7 @@ export default function taskFormDialog(context: AppContext) {
     );
   };
 
-  // content: the state of what the dialog shows. The dialog is opened with
-  // showModal(), closed with close(): no state for that.
-  return function TaskFormDialog({ content }: { content: State<TaskFormInput | undefined> }) {
+  function TaskFormDialog() {
     return Dialog(
       { id: "task-form", "aria-label": () => (content.val?.task ? "Edit Task" : "Add New Task") },
       // Rendered when content changes only: bind, with its dependency given, doesn't
@@ -102,5 +101,13 @@ export default function taskFormDialog(context: AppContext) {
         render: () => (value: TaskFormInput) => (value ? Form(value) : div()),
       }),
     );
+  }
+
+  // The dialog, and its control: open(input) shows it with the task, or a new one;
+  // a valid form closes it, with method "dialog"
+  const openWith = (input: TaskFormInput) => {
+    content.val = input;
+    open();
   };
+  return { TaskFormDialog, open: openWith, close };
 }

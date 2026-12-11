@@ -12,11 +12,10 @@ let count = 0;
 export default function popupList(context) {
   const { bau } = context;
   const { li } = bau.tags;
-  const Button = button(context);
-  const Popover = popover(context);
-  const List = list(context);
+  const { Button } = button(context);
+  const { List } = list(context);
 
-  return function PopupList({
+  function PopupList({
     role,
     label,
     items,
@@ -32,6 +31,8 @@ export default function popupList(context) {
     variant,
     size,
   }) {
+    // The popover of this list
+    const { Popover, ...popoverControl } = popover(context);
     const activeState = bau.state(0);
     const openState = bau.state(false);
 
@@ -40,12 +41,12 @@ export default function popupList(context) {
 
     const open = () => {
       if (activeOnOpen) activeState.val = activeOnOpen();
-      popoverEl.openDialog();
+      popoverControl.open();
       listEl.focus();
       openState.val = true;
     };
     // Closed by Escape or a click outside too: onClose
-    const close = () => popoverEl.closeDialog();
+    const close = popoverControl.close;
 
     const last = () => items.length - 1;
     const onkeydown = (event) => {
@@ -133,5 +134,7 @@ export default function popupList(context) {
     });
 
     return { buttonEl, popoverEl, onkeydown, close };
-  };
+  }
+
+  return { PopupList };
 }

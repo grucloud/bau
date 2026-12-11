@@ -69,7 +69,7 @@ const renderDocApp = async ({
   assert(breadcrumbs);
   assert(paginationNav);
 
-  const DocApp = await docApp(context);
+  const { DocApp } = await docApp(context);
   // This will fill the dom.window.document.head with the style
   const content = await DocApp({
     navBarTree,

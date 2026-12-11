@@ -15,7 +15,7 @@ BauRouter({
   container: document.getElementById("app")!,
   routes: () => {
     // Created once: its filters and rows follow the query
-    const PageInvoices = pageInvoices(context);
+    const { PageInvoices } = pageInvoices(context);
     return [
       {
         path: "",

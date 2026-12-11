@@ -4,7 +4,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { footer } = bau.tags;
 
-  return function ButtonsFooter(...children: any[]) {
+  function ButtonsFooter(...children: any[]) {
     return footer(
       {
         class: css`
@@ -14,5 +14,7 @@ export default (context: Context) => {
       },
       ...children
     );
-  };
+  }
+
+  return { ButtonsFooter };
 };

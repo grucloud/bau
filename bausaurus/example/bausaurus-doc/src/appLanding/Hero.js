@@ -3,12 +3,12 @@ import button from "@grucloud/bau-ui/button/button";
 export default function (context) {
   const { bau, css, config } = context;
   const { section, div, h1, p, span, pre, code } = bau.tags;
-  const ButtonPrimary = button(context, {
+  const { Button: ButtonPrimary } = button(context, {
     color: "primary",
     variant: "solid",
     size: "lg",
   });
-  const ButtonSecondary = button(context, {
+  const { Button: ButtonSecondary } = button(context, {
     color: "neutral",
     variant: "outline",
     size: "lg",
@@ -119,7 +119,7 @@ export default function (context) {
   const Line = (command) =>
     span(span({ class: "prompt" }, "$ "), command, "\n");
 
-  return function Hero({ name, tagLine }) {
+  function Hero({ name, tagLine }) {
     return section(
       { class: className },
       div(
@@ -152,5 +152,7 @@ export default function (context) {
         )
       )
     );
-  };
+  }
+
+  return { Hero };
 }

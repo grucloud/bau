@@ -15,7 +15,7 @@ export default (context: Context) => {
       itemHeight: 40,
     }
   );
-  const Button = button(context, { variant: "outline" });
+  const { Button } = button(context, { variant: "outline" });
 
   const items = bau.state(
     Array.from({ length: 10000 }, (_, index) => ({
@@ -24,7 +24,7 @@ export default (context: Context) => {
     }))
   );
 
-  return () =>
+  const Example = () =>
     section(
       div(
         {
@@ -61,4 +61,6 @@ export default (context: Context) => {
           : `Scrolled ${Math.round(scrollOffset.val)}px`
       )
     );
+
+  return { Example };
 };

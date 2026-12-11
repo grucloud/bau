@@ -12,7 +12,7 @@ import {
 
 describe("checkbox", () => {
   const { label } = context.bau.tags;
-  const Checkbox = checkbox(context);
+  const { Checkbox } = checkbox(context);
 
   it("is a checkbox", () => {
     const el = mount(Checkbox({ name: "agree", checked: true }));

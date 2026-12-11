@@ -76,7 +76,7 @@ export default function settings(context) {
   // In the factory: it holds a derive
   const theme = persistedState(context, { key: "theme", initial: "light" });
 
-  return function Settings() {
+  function Settings() {
     return button(
       {
         onclick: () => (theme.val = theme.val == "light" ? "dark" : "light"),
@@ -84,7 +84,9 @@ export default function settings(context) {
       "Theme: ",
       theme,
     );
-  };
+  }
+
+  return { Settings };
 }
 ```
 

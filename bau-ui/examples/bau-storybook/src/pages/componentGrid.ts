@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { div, table, tbody, tr, td, thead, th } = bau.tags;
 
-  return function ComponentGrid({ Item, name }: any) {
+  function ComponentGrid({ Item, name }: any) {
     return div(
       {
         class: css`
@@ -50,5 +50,7 @@ export default (context: Context) => {
         )
       )
     );
-  };
+  }
+
+  return { ComponentGrid };
 };

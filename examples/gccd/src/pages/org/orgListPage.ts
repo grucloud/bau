@@ -8,12 +8,12 @@ export default function (context: Context) {
   const { bau, stores, config } = context;
   const { getAllQuery } = stores.org;
   const { h1, header } = bau.tags;
-  const ButtonAdd = button(context, { color: "primary", variant: "solid" });
-  const Page = page(context);
+  const { Button: ButtonAdd } = button(context, { color: "primary", variant: "solid" });
+  const { Page } = page(context);
 
-  const OrgList = orgList(context);
+  const { OrgList } = orgList(context);
 
-  return function OrgListPage({}) {
+  function OrgListPage({}) {
     getAllQuery.run();
 
     return Page(
@@ -28,5 +28,7 @@ export default function (context: Context) {
       ),
       OrgList(getAllQuery)
     );
-  };
+  }
+
+  return { OrgListPage };
 }

@@ -7,12 +7,14 @@ const app = (context) => {
   const { bau, css } = context;
   const { div } = bau.tags;
 
-  const MyComponent = myComponent(context);
+  const { MyComponent } = myComponent(context);
 
-  return function () {
+  function App() {
     return div(MyComponent());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app").replaceChildren(App());

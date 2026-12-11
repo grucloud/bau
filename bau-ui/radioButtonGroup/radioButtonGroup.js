@@ -3,7 +3,7 @@ import radioButton from "../radioButton";
 export default function (context, options = {}) {
   const { bau, css } = context;
   const { div, label } = bau.tags;
-  const RadioButton = radioButton(context);
+  const { RadioButton } = radioButton(context);
 
   const className = css`
     display: flex;
@@ -25,7 +25,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function RadioButtonGroup({
+  function RadioButtonGroup({
     size = options.size ?? "md",
     variant = options.variant ?? "none",
     color = options.color ?? "neutral",
@@ -68,5 +68,7 @@ export default function (context, options = {}) {
         )
       )
     );
-  };
+  }
+
+  return { RadioButtonGroup };
 }

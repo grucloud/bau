@@ -6,13 +6,13 @@ export default (context: Context) => {
   const { bau } = context;
   const { form, footer, article, label } = bau.tags;
 
-  const Calendar = calendar(context);
-  const ButtonSubmit = button(context, {
+  const { Calendar } = calendar(context);
+  const { Button: ButtonSubmit } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const calendarState = bau.state("2023-08-08");
 
     const onsubmit = (event: any) => {
@@ -39,4 +39,6 @@ export default (context: Context) => {
       footer(ButtonSubmit({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

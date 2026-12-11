@@ -240,7 +240,7 @@ export default function (context) {
     }
   };
 
-  return function ipAddressTracker() {
+  function IpAddressTracker() {
     return article(
       { class: className },
       form(
@@ -308,5 +308,7 @@ export default function (context) {
         },
       })
     );
-  };
+  }
+
+  return { IpAddressTracker };
 }

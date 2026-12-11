@@ -19,9 +19,11 @@ export default (context: Context, options?: any) => {
     },
   ];
 
-  const Accordion = accordion(context, options);
+  const { Accordion } = accordion(context, options);
 
-  return (props: any) => {
+  const GridItem = (props: any) => {
     return Accordion({ ...props, data: accordionDefs });
   };
+
+  return { GridItem };
 };

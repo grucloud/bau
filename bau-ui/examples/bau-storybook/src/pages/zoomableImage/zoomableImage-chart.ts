@@ -43,10 +43,10 @@ export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
 
-  const ZoomableImage = zoomableImage(context);
+  const { ZoomableImage } = zoomableImage(context);
   const src = drawChart();
 
-  return () =>
+  const Example = () =>
     section(
       ZoomableImage({
         src,
@@ -54,4 +54,6 @@ export default (context: Context) => {
         style: "height: 24rem; max-width: 40rem",
       })
     );
+
+  return { Example };
 };

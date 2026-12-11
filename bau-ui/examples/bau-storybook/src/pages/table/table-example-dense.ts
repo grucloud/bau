@@ -55,7 +55,7 @@ export default (context: Context) => {
       )
     );
 
-  const TableDense = tableContainer(context, {
+  const { TableContainer: TableDense } = tableContainer(context, {
     class: css`
       & td,
       th {
@@ -64,11 +64,13 @@ export default (context: Context) => {
     `,
   });
 
-  return () => {
+  const Example = () => {
     return section(
       TableDense(
         table(caption("Table Dense"), TableHeader(), tbody(rows.map(Row)))
       )
     );
   };
+
+  return { Example };
 };

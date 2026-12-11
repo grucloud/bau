@@ -6,8 +6,11 @@ import { ofColor } from "../constants.js";
 export default function (context, componentOptions = {}) {
   const { bau, css } = context;
   const { div, select, option } = bau.tags;
-  const PopupList = popupList(context);
-  const Checkbox = checkbox(context, { color: "neutral", variant: "outline" });
+  const { PopupList } = popupList(context);
+  const { Checkbox } = checkbox(context, {
+    color: "neutral",
+    variant: "outline",
+  });
 
   const className = css`
     & select {
@@ -34,7 +37,7 @@ export default function (context, componentOptions = {}) {
     }
   `;
 
-  return function MultiSelect({
+  function MultiSelect({
     size = componentOptions.size ?? "md",
     variant = componentOptions.variant ?? "outline",
     color = componentOptions.color ?? "neutral",
@@ -53,7 +56,7 @@ export default function (context, componentOptions = {}) {
     oninvalid,
     ...props
   }) {
-    const Spinner = spinner(context, { variant, color, size });
+    const { Spinner } = spinner(context, { variant, color, size });
 
     const selectedState = bau.state(defaultValue);
     const isSelected = (option) =>
@@ -144,5 +147,7 @@ export default function (context, componentOptions = {}) {
       buttonEl,
       popoverEl
     );
-  };
+  }
+
+  return { MultiSelect };
 }

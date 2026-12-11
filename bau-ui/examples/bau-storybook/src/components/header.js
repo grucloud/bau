@@ -8,13 +8,13 @@ export default function (context) {
   const { svg, path } = bau.tagsNS("http://www.w3.org/2000/svg");
   const drawerOpenState = states.drawerOpen;
 
-  const Button = button(context, {
+  const { Button } = button(context, {
     class: css`
       background: transparent;
     `,
   });
 
-  const ThemeSwitch = createThemeSwitch(context);
+  const { ThemeSwitch } = createThemeSwitch(context);
 
   const BurgerIcon = () => {
     return i(
@@ -121,7 +121,7 @@ export default function (context) {
       )
     );
 
-  return function headerNav() {
+  function Header() {
     return header(
       {
         class: css`
@@ -140,5 +140,7 @@ export default function (context) {
       NavBarLeft(),
       NavBarRight()
     );
-  };
+  }
+
+  return { Header };
 }

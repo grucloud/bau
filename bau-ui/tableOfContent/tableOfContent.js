@@ -89,7 +89,7 @@ export default function (context, options = {}) {
     return root.children;
   };
 
-  return function TableOfContent({
+  function TableOfContent({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -138,5 +138,7 @@ export default function (context, options = {}) {
       },
       ul(createToc(contentEl).map(TocItem))
     );
-  };
+  }
+
+  return { TableOfContent };
 }

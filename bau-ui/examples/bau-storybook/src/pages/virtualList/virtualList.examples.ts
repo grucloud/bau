@@ -56,6 +56,8 @@ export const virtualListSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(virtualListSpec);
+  const { PageExample } = pageExample(context);
+  const VirtualListExamples = () => PageExample(virtualListSpec);
+
+  return { VirtualListExamples };
 };

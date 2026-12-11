@@ -11,9 +11,9 @@ export default (context: Context) => {
   const { bau, window, css } = context;
   const { footer, p, label, section, a, ul, li } = bau.tags;
 
-  const Input = input(context);
-  const Form = form(context);
-  const Stepper = stepper(context, {
+  const { Input } = input(context);
+  const { Form } = form(context);
+  const { Stepper } = stepper(context, {
     class: css`
       &.stepper {
         flex-direction: row;
@@ -29,16 +29,16 @@ export default (context: Context) => {
     `,
   });
   const nextUrl = NextUrl(context, stepperName);
-  const ButtonPrevious = button(context, {
+  const { Button: ButtonPrevious } = button(context, {
     variant: "outline",
     color: "primary",
   });
-  const ButtonNext = button(context, {
+  const { Button: ButtonNext } = button(context, {
     variant: "solid",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const onsubmitStep1 =
       ({ nextStep }: any) =>
       (event: any) => {
@@ -121,4 +121,6 @@ export default (context: Context) => {
     ];
     return section(Stepper({ stepperDefs, stepperName }));
   };
+
+  return { Example };
 };

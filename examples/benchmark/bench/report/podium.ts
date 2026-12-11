@@ -28,7 +28,7 @@ export default function podium(context) {
       path({ d: OUTLINES[key] })
     );
 
-  return function Podium({ podiums }: Model) {
+  function Podium({ podiums }: Model) {
     return section(
       { class: "podiums", "aria-labelledby": "podium-title" },
       h2({ id: "podium-title" }, "Podium"),
@@ -64,5 +64,7 @@ export default function podium(context) {
         )
       )
     );
-  };
+  }
+
+  return { Podium };
 }

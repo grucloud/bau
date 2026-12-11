@@ -41,19 +41,19 @@ export default function app({ bau }) {
   const toggleAll = (event) =>
     todosState.val.map((todo) => (todo.completed = !todo.completed));
 
-  const TodoItem = todoItem({
+  const { TodoItem } = todoItem({
     bau,
     todosState,
     editingIdState,
   });
 
-  const Footer = footer({
+  const { Footer } = footer({
     bau,
     todosState,
     nowShowingState,
   });
 
-  return function App() {
+  function App() {
     return div(
       div(
         header(
@@ -83,5 +83,7 @@ export default function app({ bau }) {
       ),
       Footer({})
     );
-  };
+  }
+
+  return { App };
 }

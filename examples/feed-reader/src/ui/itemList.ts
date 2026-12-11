@@ -16,7 +16,7 @@ const PAGE_SIZE = 40;
 export const itemParts = (context: AppContext) => {
   const { bau, config, announce, stores } = context;
   const { data } = stores;
-  const Icon = icon(context);
+  const { Icon } = icon(context);
   const { li, article, div, span, h3, a, p, img, time, button, mark } = bau.tags;
 
   const Monogram = (feed: Feed | undefined, size = "sm") => {
@@ -163,7 +163,7 @@ export type ItemListProps = {
 export default function itemList(context: AppContext) {
   const { bau, css, window, refresher, announce, showToast, stores } = context;
   const { data, list } = stores;
-  const Icon = icon(context);
+  const { Icon } = icon(context);
   const { section, header, div, h1, h2, ul, span, button } = bau.tags;
   const { ItemRow } = itemParts(context);
 

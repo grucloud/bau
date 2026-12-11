@@ -48,11 +48,13 @@ export default function submitButton(context) {
   const { bau } = context;
   const { button } = bau.tags;
 
-  return function SubmitButton({ pending }) {
+  function SubmitButton({ pending }) {
     return button({ disabled: pending }, () =>
       pending.val ? "Saving…" : "Save",
     );
-  };
+  }
+
+  return { SubmitButton };
 }
 ```
 
@@ -88,18 +90,20 @@ import submitButton from "./submitButton";
 export default function saveForm(context) {
   const { bau } = context;
   const { form, input } = bau.tags;
-  const SubmitButton = submitButton(context);
+  const { SubmitButton } = submitButton(context);
   const { pending, formAction } = formStatus(context);
 
   const save = ({ title }) => saveData(title.value);
 
-  return function SaveForm() {
+  function SaveForm() {
     return form(
       { onsubmit: formAction(save) },
       input({ name: "title" }),
       SubmitButton({ pending }),
     );
-  };
+  }
+
+  return { SaveForm };
 }
 ```
 

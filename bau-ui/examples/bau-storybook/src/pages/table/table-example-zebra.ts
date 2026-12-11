@@ -55,7 +55,7 @@ export default (context: Context) => {
       )
     );
 
-  const TableZebra = tableContainer(context, {
+  const { TableContainer: TableZebra } = tableContainer(context, {
     class: css`
       & thead,
       tr:nth-child(2n) {
@@ -64,11 +64,13 @@ export default (context: Context) => {
     `,
   });
 
-  return () => {
+  const Example = () => {
     return section(
       TableZebra(
         table(caption("Table Zebra"), TableHeader(), tbody(rows.map(Row)))
       )
     );
   };
+
+  return { Example };
 };

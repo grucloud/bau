@@ -10,16 +10,16 @@ export default function (context: Context) {
   const { h1, header } = bau.tags;
   const { getAllByUserQuery } = stores.project;
 
-  const Page = page(context);
-  const Form = form(context);
-  // const ButtonAddWorkspace = button(context, {
+  const { Page } = page(context);
+  const { Form } = form(context);
+  // const { Button: ButtonAddWorkspace } = button(context, {
   //   color: "primary",
   //   variant: "solid",
   // });
 
-  const ProjectList = projectList(context);
+  const { ProjectList } = projectList(context);
 
-  return function WorkspaceUserPage({}: any) {
+  function WorkspaceUserPage({}: any) {
     getAllByUserQuery.run();
 
     return Page(
@@ -36,5 +36,7 @@ export default function (context: Context) {
         ProjectList(getAllByUserQuery)
       )
     );
-  };
+  }
+
+  return { WorkspaceUserPage };
 }

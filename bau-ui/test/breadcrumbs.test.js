@@ -5,7 +5,7 @@ import breadcrumbs from "../breadcrumbs";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("breadcrumbs", () => {
-  const Breadcrumbs = breadcrumbs(context);
+  const { Breadcrumbs } = breadcrumbs(context);
   const items = [
     { href: "/", name: "Home" },
     { href: "/docs", name: "Docs" },
@@ -17,7 +17,10 @@ describe("breadcrumbs", () => {
     expect(el.tagName).toBe("NAV");
     expect(el.getAttribute("aria-label")).toBe("Breadcrumb");
     const links = el.querySelectorAll("li > a");
-    expect([...links].map((a) => a.getAttribute("href"))).toEqual(["/", "/docs"]);
+    expect([...links].map((a) => a.getAttribute("href"))).toEqual([
+      "/",
+      "/docs",
+    ]);
     const current = el.querySelector("[aria-current=page]");
     expect(current.textContent).toBe("Button");
     expect(el.querySelectorAll("[aria-current]")).toHaveLength(1);
@@ -39,7 +42,10 @@ describe("breadcrumbs", () => {
   });
 
   it("with a base path in the config", () => {
-    const Breadcrumbs = breadcrumbs({ ...context, config: { base: "/app" } });
+    const { Breadcrumbs } = breadcrumbs({
+      ...context,
+      config: { base: "/app" },
+    });
     const el = mount(Breadcrumbs({ items }));
     expect(el.querySelector("a").getAttribute("href")).toBe("/app/");
   });

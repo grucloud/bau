@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { section, li, label, span } = bau.tags;
 
-  const KeyValueList = keyValueList(context, {
+  const { KeyValueList } = keyValueList(context, {
     class: css`
       &.keyValueList {
         flex-direction: row;
@@ -14,7 +14,7 @@ export default (context: Context) => {
     `,
   });
 
-  return () => {
+  const Example = () => {
     return section(
       KeyValueList(
         li(label("My label"), span("My Value")),
@@ -22,4 +22,6 @@ export default (context: Context) => {
       )
     );
   };
+
+  return { Example };
 };

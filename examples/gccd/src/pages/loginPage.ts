@@ -13,12 +13,12 @@ export default (context: Context) => {
   const { bau, css, config, stores } = context;
   const { setResult } = stores.auth;
   const { section, h1, footer, header, label, img } = bau.tags;
-  const Divider = divider(context);
+  const { Divider } = divider(context);
 
-  const LoadingButton = loadingButton(context);
-  const Alert = alert(context, { variant: "outline", color: "danger" });
-  const Input = input(context);
-  const Form = form(context, {
+  const { LoadingButton } = loadingButton(context);
+  const { Alert } = alert(context, { variant: "outline", color: "danger" });
+  const { Input } = input(context);
+  const { Form } = form(context, {
     class: css`
       & > header {
         text-align: center;
@@ -30,11 +30,11 @@ export default (context: Context) => {
       }
     `,
   });
-  const Paper = paper(context);
+  const { Paper } = paper(context);
 
-  const SocialLogin = socialLogin(context);
+  const { SocialLogin } = socialLogin(context);
 
-  return function LoginPage() {
+  function LoginPage() {
     const loadingState = bau.state(false);
     const errorMessageState = bau.state("");
 
@@ -125,5 +125,7 @@ export default (context: Context) => {
         !config.disableUsernamePasswordAuth && LocalAuth()
       )
     );
-  };
+  }
+
+  return { LoginPage };
 };

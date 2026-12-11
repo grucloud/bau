@@ -62,7 +62,7 @@ export default function thread(context) {
   const Message = ({ role, text, source }) =>
     div({ class: ["message", role] }, p(text), source && pre(code(source)));
 
-  return function Thread({ messages, loadOlder }) {
+  function Thread({ messages, loadOlder }) {
     return VirtualList({
       class: className,
       items: messages,
@@ -71,7 +71,9 @@ export default function thread(context) {
       onStartReached: loadOlder,
       "aria-label": "Thread",
     });
-  };
+  }
+
+  return { Thread };
 }
 ```
 

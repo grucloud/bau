@@ -9,7 +9,7 @@ export default function ({ bau, css, tr }) {
     flex-direction: column;
   `;
 
-  return function NotFound() {
+  function NotFound() {
     return div(
       {
         class: className,
@@ -24,5 +24,7 @@ export default function ({ bau, css, tr }) {
       ),
       p(tr("Take me "), a({ href: location.origin }, tr("Home")))
     );
-  };
+  }
+
+  return { NotFound };
 }

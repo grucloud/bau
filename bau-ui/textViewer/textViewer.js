@@ -25,7 +25,7 @@ export default function (context, options = {}) {
   const { bau, css } = context;
   const { div, header, span } = bau.tags;
   const { VirtualList, scrollToIndex } = virtualList(context);
-  const CopyButton = copyButton(context, { size: "sm" });
+  const { CopyButton } = copyButton(context, { size: "sm" });
 
   const className = css`
     display: flex;

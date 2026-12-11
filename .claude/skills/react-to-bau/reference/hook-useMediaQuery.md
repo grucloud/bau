@@ -68,10 +68,12 @@ export default function layout(context) {
   // In the factory: one listener for all the layouts
   const isMobile = mediaQueryState(context, { query: "(max-width: 640px)" });
 
-  return function Layout(...children) {
+  function Layout(...children) {
     // The component returns an element; its content follows the query
     return div(() => (isMobile.val ? main(children) : aside(children)));
-  };
+  }
+
+  return { Layout };
 }
 ```
 

@@ -30,12 +30,14 @@ export default (context: Context) => {
     ],
   };
 
-  const DrillDownMenu = drillDownMenu(context, {
+  const { DrillDownMenu } = drillDownMenu(context, {
     base: "/components/drillDownMenu",
     hashBased: true,
   });
 
-  return () => {
+  const Example = () => {
     return section({ id: "drilldown-example" }, DrillDownMenu({ tree }));
   };
+
+  return { Example };
 };

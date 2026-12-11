@@ -8,8 +8,8 @@ import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 describe("toggleGroup", () => {
   const { bau } = context;
   const { span } = bau.tags;
-  const Toggle = toggle(context);
-  const ToggleGroup = toggleGroup(context);
+  const { Toggle } = toggle(context);
+  const { ToggleGroup } = toggleGroup(context);
   const values = ["left", "center", "right"];
 
   // selected is a function: the toggles stay, their aria-pressed follows the

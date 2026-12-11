@@ -1,28 +1,19 @@
 // A modal dialog: the Modal of bau-ui with the style of the app. The native
-// <dialog>, opened with showModal(), keeps the focus in it, closes with
-// Escape and gives the focus back to the button that opened it. A click on
-// the backdrop closes it too.
+// <dialog>, opened modal, keeps the focus in it, closes with Escape and gives
+// the focus back to the button that opened it. A click on the backdrop closes
+// it too.
 
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import modal from "@grucloud/bau-ui/modal";
-import type { State } from "@grucloud/bau";
 import type { AppContext } from "../context";
-
-// Opens a dialog with a new content. bau renders the content in a
-// microtask: showModal() comes in the next one, so that the field with the
-// autofocus attribute gets the focus, and the dialog never shows its
-// previous content.
-export const openDialog = <T>(dialog: HTMLDialogElement, content: State<T | undefined>, value: T) => {
-  content.val = value;
-  queueMicrotask(() => dialog.showModal());
-};
-
-// Closes the dialog of the element of an event, like a button in it
-export const closeDialogOf = (event: Event) => (event.currentTarget as Element).closest("dialog")?.close();
 
 // class: an extra class for the dialogs of the factory
 export type DialogOptions = { class?: string };
 
+// One dialog: dialog(context, options) returns { Dialog, open, close }, like
+// the modal of bau-ui. open() shows it once bau has rendered the states
+// changed before: its content, set just before, is in, and the field with the
+// autofocus attribute gets the focus.
 export default function dialog(context: AppContext, options: DialogOptions = {}) {
   const { bau, css } = context;
   const { div } = bau.tags;
@@ -90,12 +81,12 @@ export default function dialog(context: AppContext, options: DialogOptions = {})
     }
   `;
 
-  const Modal = modal(context, { class: [className, options.class] });
+  const { Modal, open, close } = modal(context, { class: [className, options.class] });
 
   // Used like the Modal of bau-ui: Dialog({ id, "aria-label" }, ...children)
-  // returns the <dialog>, put in the tree of a component, which opens it with
-  // showModal(). Its content is driven by states.
-  return function Dialog(...args: any[]) {
+  // returns the <dialog>, put in the tree of the component that opens it.
+  // Its content is driven by states.
+  function Dialog(...args: any[]) {
     const [props, children] = toPropsAndChildren(args);
     return Modal(
       {
@@ -103,11 +94,12 @@ export default function dialog(context: AppContext, options: DialogOptions = {})
         ...props,
         // A click on the dialog itself, not on its body, is on the backdrop
         onclick: (event: MouseEvent) => {
-          const dialog = event.currentTarget as HTMLDialogElement;
-          if (event.target == dialog) dialog.close();
+          if (event.target == event.currentTarget) close();
         },
       },
       div({ class: "dialog-body" }, children),
     );
-  };
+  }
+
+  return { Dialog, open, close };
 }

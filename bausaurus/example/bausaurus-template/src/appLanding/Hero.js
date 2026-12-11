@@ -3,7 +3,7 @@ import button from "@grucloud/bau-ui/button/button";
 export default function (context) {
   const { bau, css } = context;
   const { div, h1, h2, p } = bau.tags;
-  const Button = button(context);
+  const { Button } = button(context);
 
   const className = css`
     box-shadow: var(--shadow-s);
@@ -22,7 +22,7 @@ export default function (context) {
     }
   `;
 
-  return function Hero({ name, text, tagLine }) {
+  function Hero({ name, text, tagLine }) {
     return div(
       {
         class: className,
@@ -35,5 +35,7 @@ export default function (context) {
         "Visit Documentation"
       )
     );
-  };
+  }
+
+  return { Hero };
 }

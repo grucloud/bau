@@ -13,7 +13,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Slider(...args) {
+  function Slider(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -40,5 +40,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { Slider };
 }

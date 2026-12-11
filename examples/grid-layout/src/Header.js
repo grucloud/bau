@@ -10,7 +10,9 @@ export default function (context) {
     border: 1px dashed lightgray;
   `;
 
-  return function Header() {
+  function Header() {
     return header({ class: className }, h1("Header"));
-  };
+  }
+
+  return { Header };
 }

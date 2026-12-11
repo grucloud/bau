@@ -8,5 +8,8 @@ declare module "@grucloud/bau-ui/spinner" {
 
   type Component = import("../bau-ui").Component<SpinnerProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Spinner: Component };
 }

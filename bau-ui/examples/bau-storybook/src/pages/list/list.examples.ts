@@ -27,6 +27,8 @@ export const listSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(listSpec);
+  const { PageExample } = pageExample(context);
+  const ListExamples = () => PageExample(listSpec);
+
+  return { ListExamples };
 };

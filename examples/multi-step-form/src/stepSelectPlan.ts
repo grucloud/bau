@@ -108,7 +108,7 @@ export default function (context: Context) {
       })
     );
 
-  return ({ onsubmit, onPrevious }: any) => {
+  const StepSelectPlan = ({ onsubmit, onPrevious }: any) => {
     return form(
       { class: className, onsubmit },
       h1("Select your plan"),
@@ -124,4 +124,6 @@ export default function (context: Context) {
       )
     );
   };
+
+  return { StepSelectPlan };
 }

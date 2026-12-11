@@ -57,6 +57,8 @@ export const checkboxSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(checkboxSpec);
+  const { PageExample } = pageExample(context);
+  const CheckboxExamples = () => PageExample(checkboxSpec);
+
+  return { CheckboxExamples };
 };

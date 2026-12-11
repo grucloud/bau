@@ -55,7 +55,7 @@ export default (context: Context) => {
       )
     );
 
-  const TableCaptionBottom = tableContainer(context, {
+  const { TableContainer: TableCaptionBottom } = tableContainer(context, {
     class: css`
       & caption {
         border-top: 1px solid var(--table-border-color);
@@ -64,7 +64,7 @@ export default (context: Context) => {
     `,
   });
 
-  return () => {
+  const TableExampleCaptionBottom = () => {
     return section(
       TableCaptionBottom(
         table(
@@ -75,4 +75,6 @@ export default (context: Context) => {
       )
     );
   };
+
+  return { TableExampleCaptionBottom };
 };

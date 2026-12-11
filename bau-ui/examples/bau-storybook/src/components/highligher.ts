@@ -10,7 +10,7 @@ export default (context: Context) => {
   hljs.registerLanguage("javascript", javascript);
   hljs.registerLanguage("sh", shell);
 
-  return function HighlighContainer({ text, language = "js" }: any) {
+  function HighlighContainer({ text, language = "js" }: any) {
     const codeEl = code({ class: `hljs language-${language}` });
     codeEl.innerHTML = hljs.highlight(text, {
       language,
@@ -24,5 +24,7 @@ export default (context: Context) => {
       },
       codeEl
     );
-  };
+  }
+
+  return { HighlighContainer };
 };

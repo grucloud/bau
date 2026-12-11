@@ -9,16 +9,16 @@ export default function (context: Context) {
   const { bau, stores } = context;
   const { createWorkspace } = stores.workspace;
   const { footer } = bau.tags;
-  const Form = form(context);
-  const ButtonPrevious = button(context, {
+  const { Form } = form(context);
+  const { Button: ButtonPrevious } = button(context, {
     variant: "outline",
     color: "primary",
   });
-  const LoadingButton = loadingButton(context, {
+  const { LoadingButton } = loadingButton(context, {
     color: "primary",
     variant: "solid",
   });
-  const WorkspaceCreateContent = workspaceCreateContent(context);
+  const { WorkspaceCreateContent } = workspaceCreateContent(context);
 
   const onsubmit =
     ({ onSubmitted, org_id, project_id }: any) =>
@@ -37,7 +37,7 @@ export default function (context: Context) {
       onSubmitted({ ...payload, org_id, project_id });
     };
 
-  return function WorkspaceCreateForm({
+  function WorkspaceCreateForm({
     org_id,
     project_id,
     onSubmitted,
@@ -54,5 +54,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { WorkspaceCreateForm };
 }

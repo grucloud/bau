@@ -9,16 +9,18 @@ export default function (context: Context) {
   const { h1, header } = bau.tags;
   const { getAllByUserQuery } = stores.workspace;
 
-  const Page = page(context);
-  const Form = form(context);
+  const { Page } = page(context);
+  const { Form } = form(context);
 
-  const WorkspaceList = workspaceList(context);
+  const { WorkspaceList } = workspaceList(context);
 
-  return function WorkspaceUserPage({}: any) {
+  function WorkspaceUserPage({}: any) {
     getAllByUserQuery.run();
 
     return Page(
       Form(header(h1("Workspaces")), WorkspaceList(getAllByUserQuery))
     );
-  };
+  }
+
+  return { WorkspaceUserPage };
 }

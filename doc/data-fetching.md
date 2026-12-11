@@ -38,7 +38,7 @@ export default function todoStore(context: Context) {
 export default function todoList({ bau, stores }) {
   const { div, p, ul, li } = bau.tags;
   const { isPending, error, data } = stores.todo.todos;
-  return function TodoList() {
+  function TodoList() {
     return div(() =>
       isPending.val
         ? p("Loading…")
@@ -46,7 +46,9 @@ export default function todoList({ bau, stores }) {
           ? p({ role: "alert" }, error.val)
           : ul(data.val.map(({ title }) => li(title)))
     );
-  };
+  }
+
+  return { TodoList };
 }
 ```
 
@@ -65,7 +67,7 @@ import todoList from "./ui/todoList.js";
 const context = createContext({ config: {} });
 context.stores = { todo: todoStore(context) };
 
-const TodoList = todoList(context);
+const { TodoList } = todoList(context);
 context.stores.todo.todos.run(); // A failure is in the query's error state: TodoList displays it
 document.getElementById("app").replaceChildren(TodoList());
 ```

@@ -11,7 +11,7 @@ export default function (context: Context, options?: any) {
     }
   `;
 
-  const Skeleton = skeleton(context, {
+  const { Skeleton } = skeleton(context, {
     class: css`
       min-width: 3rem;
       & span {
@@ -21,7 +21,7 @@ export default function (context: Context, options?: any) {
     ...options,
   });
 
-  return function TableSkeleton({ rowSize = 10, columnsSize = 4 }) {
+  function TableSkeleton({ rowSize = 10, columnsSize = 4 }) {
     return tbody(
       {
         class: className,
@@ -32,5 +32,7 @@ export default function (context: Context, options?: any) {
           tr(new Array(columnsSize).fill("").map(() => td(Skeleton(span("1")))))
         )
     );
-  };
+  }
+
+  return { TableSkeleton };
 }

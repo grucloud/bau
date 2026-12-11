@@ -23,7 +23,9 @@ export default function (context) {
     count.val += 1;
   }
 
-  return function myComponent() {
+  function MyComponent() {
     return article(h1(myComputedVal), button({ onclick: onClick }, "Click"));
-  };
+  }
+
+  return { MyComponent };
 }

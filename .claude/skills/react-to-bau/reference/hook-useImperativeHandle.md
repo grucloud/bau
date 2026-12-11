@@ -77,7 +77,7 @@ const context = createContext({ config: {} });
 context.toaster = toaster(context);
 
 // The toaster next to the app: shown on every page
-const App = app(context);
+const { App } = app(context);
 document
   .getElementById("app")
   .replaceChildren(App(), context.toaster.Toaster());
@@ -90,12 +90,14 @@ export default function app(context) {
   const { showToast, hideToast } = toaster;
   const { div, button } = bau.tags;
 
-  return function App() {
+  function App() {
     return div(
       button({ onclick: () => showToast("Saved") }, "Save"),
       button({ onclick: () => hideToast() }, "Hide"),
     );
-  };
+  }
+
+  return { App };
 }
 ```
 
@@ -108,4 +110,5 @@ export default function app(context) {
   functions and states (`isAtEnd`, to render from); nothing is attached to the element. One factory
   call per instance driven.
 - A native API stays on the element: the parent keeps the `<dialog>` it created and calls
-  `showModal()`.
+  `showModal()`. bau-ui's `modal` returns its control instead: `const { Modal, open, close } =
+  modal(context)`.

@@ -5,7 +5,7 @@ export default function (context: Context) {
   const { tr, bau, css, config } = context;
   const { header, div, a, b, img } = bau.tags;
 
-  const Button = button(context);
+  const { Button } = button(context);
 
   const NavBarLeft = () =>
     div(
@@ -55,7 +55,7 @@ export default function (context: Context) {
       )
     );
 
-  return function headerNav() {
+  function HeaderUnauthenticated() {
     return header(
       {
         class: css`
@@ -75,5 +75,7 @@ export default function (context: Context) {
       NavBarLeft(),
       NavBarRight()
     );
-  };
+  }
+
+  return { HeaderUnauthenticated };
 }

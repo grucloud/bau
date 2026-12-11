@@ -6,7 +6,7 @@ export default function (context: Context) {
 
   const className = css``;
 
-  return function MyComponent({ message }: any) {
+  function MyComponent({ message }: any) {
     return div(
       {
         class: className,
@@ -14,5 +14,7 @@ export default function (context: Context) {
       div("Heavy Component"),
       div(message)
     );
-  };
+  }
+
+  return { MyComponent };
 }

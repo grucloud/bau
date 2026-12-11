@@ -9,12 +9,14 @@ const app = (context: Context) => {
   const { bau } = context;
   const { main } = bau.tags;
 
-  const Calculator = calculator(context);
+  const { Calculator } = calculator(context);
 
-  return function () {
+  function App() {
     return main(Calculator());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app")?.replaceChildren(App());

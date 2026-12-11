@@ -12,7 +12,7 @@ import {
 
 describe("select", () => {
   const { span, form, button } = context.bau.tags;
-  const Select = select(context);
+  const { Select } = select(context);
   const options = [
     { code: "AD", label: "Andorra" },
     { code: "AE", label: "Emirates" },

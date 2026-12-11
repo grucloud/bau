@@ -11,9 +11,11 @@ const statusToColor = ({ status, error }: any) => {
 };
 
 export default function (context: Context) {
-  const Chip = chip(context, { size: "sm", variant: "solid" });
+  const { Chip } = chip(context, { size: "sm", variant: "solid" });
 
-  return function RunStatus({ status, error }: any) {
+  function RunStatus({ status, error }: any) {
     return Chip({ color: statusToColor({ status, error }) }, status);
-  };
+  }
+
+  return { RunStatus };
 }

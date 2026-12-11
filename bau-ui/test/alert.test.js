@@ -5,7 +5,7 @@ import alert from "../alert";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("alert", () => {
-  const Alert = alert(context);
+  const { Alert } = alert(context);
 
   it("an alert, read by the screen readers when it appears", () => {
     const el = mount(Alert({ color: "danger" }, "Disk full"));

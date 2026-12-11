@@ -10,7 +10,7 @@ export default (context: Context, options?: any) => {
   const { bau, css } = context;
   const { span, li } = bau.tags;
 
-  const List = list(context, options);
+  const { List } = list(context, options);
 
   const ListItem = ({ code, label }: any) =>
     li(
@@ -24,11 +24,13 @@ export default (context: Context, options?: any) => {
       span(label)
     );
 
-  return (props: any) =>
+  const GridItem = (props: any) =>
     List(
       {
         ...props,
       },
       phoneCodes.map(ListItem)
     );
+
+  return { GridItem };
 };

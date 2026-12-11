@@ -7,13 +7,13 @@ export default (context: Context) => {
   const { history } = window;
   const { form, article, footer } = bau.tags;
 
-  const Toggle = toggle(context, { variant: "solid", color: "primary" });
-  const Button = button(context, {
+  const { Toggle } = toggle(context, { variant: "solid", color: "primary" });
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const toggleName = "toggle-url";
 
     const toggleValueFromUrl =
@@ -55,4 +55,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

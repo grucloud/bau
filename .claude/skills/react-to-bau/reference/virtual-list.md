@@ -34,7 +34,7 @@ export default function rows(context) {
   const { span } = bau.tags;
   const { VirtualList } = virtualList(context, { itemHeight: 40 });
 
-  return function Rows({ items }) {
+  function Rows({ items }) {
     return VirtualList({
       // A state of an array: the list follows it
       items,
@@ -42,7 +42,9 @@ export default function rows(context) {
       "aria-label": "Rows",
       style: "height: 320px",
     });
-  };
+  }
+
+  return { Rows };
 }
 ```
 
@@ -84,9 +86,9 @@ export default function logView(context) {
       itemHeight: 24,
     },
   );
-  const Button = button(context);
+  const { Button } = button(context);
 
-  return function LogView({ lines }) {
+  function LogView({ lines }) {
     return section(
       Button({ onclick: () => scrollToIndex({ index: 0 }) }, "Top"),
       VirtualList({
@@ -111,7 +113,9 @@ export default function logView(context) {
         "Latest",
       ),
     );
-  };
+  }
+
+  return { LogView };
 }
 ```
 

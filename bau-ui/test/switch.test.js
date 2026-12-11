@@ -12,7 +12,7 @@ import {
 
 describe("switch", () => {
   const { label } = context.bau.tags;
-  const Switch = switchComponent(context);
+  const { Switch } = switchComponent(context);
 
   it("is a checkbox with the switch role: read as on or off", () => {
     const el = mount(Switch({ "aria-label": "Wifi" }));

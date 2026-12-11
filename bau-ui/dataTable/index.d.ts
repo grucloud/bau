@@ -126,5 +126,5 @@ declare module "@grucloud/bau-ui/dataTable" {
   export default function (
     context: any,
     options?: DataTableOptions
-  ): (props: DataTableProps) => HTMLTableElement;
+  ): { DataTable: (props: DataTableProps) => HTMLTableElement };
 }

@@ -5,12 +5,12 @@ export default (context: Context) => {
   const { bau } = context;
   const { section } = bau.tags;
 
-  const LoadingButton = loadingButton(context, {
+  const { LoadingButton } = loadingButton(context, {
     variant: "solid",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const loadingState = bau.state(true);
 
     return section(
@@ -23,4 +23,6 @@ export default (context: Context) => {
       )
     );
   };
+
+  return { Example };
 };

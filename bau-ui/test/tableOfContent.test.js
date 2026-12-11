@@ -6,7 +6,7 @@ import { context, mount, nextFrame, expectAccessible } from "./helpers";
 
 describe("tableOfContent", () => {
   const { article, h1, h2, h3, p, div } = context.bau.tags;
-  const TableOfContent = tableOfContent(context);
+  const { TableOfContent } = tableOfContent(context);
 
   const Setup = () => {
     const contentEl = article(

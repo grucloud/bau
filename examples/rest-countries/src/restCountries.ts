@@ -7,7 +7,7 @@ export default function (context: Context, { store }: any) {
   const { bau, css } = context;
   const { article, p, form } = bau.tags;
 
-  const InputSearch = inputSearch(context, {
+  const { InputSearch } = inputSearch(context, {
     size: "lg",
     color: "neutral",
     variant: "plain",
@@ -29,8 +29,8 @@ export default function (context: Context, { store }: any) {
     return data;
   });
 
-  const SelectRegion = selectRegion(context);
-  const Countries = countries(context, { store });
+  const { SelectRegion } = selectRegion(context);
+  const { Countries } = countries(context, { store });
 
   const className = css`
     padding-inline: 3rem;
@@ -47,7 +47,7 @@ export default function (context: Context, { store }: any) {
     }
   `;
 
-  return () => {
+  const RestCountries = () => {
     return article(
       { class: className },
       form(
@@ -73,4 +73,6 @@ export default function (context: Context, { store }: any) {
       p(() => Countries({ data: filteredCountries.val }))
     );
   };
+
+  return { RestCountries };
 }

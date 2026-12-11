@@ -12,7 +12,10 @@ const mountTable = async (scroll) => {
 
 describe("dataTable", () => {
   const { bau } = context;
-  const DataTable = dataTable(context, { locale: "en-US", class: "invoices" });
+  const { DataTable } = dataTable(context, {
+    locale: "en-US",
+    class: "invoices",
+  });
 
   const schema = [
     { name: "payee", label: "Pay to", type: "string" },
@@ -181,7 +184,7 @@ describe("dataTable", () => {
   });
 
   it("the language of the browser by default", async () => {
-    const Table = dataTable(context);
+    const { DataTable: Table } = dataTable(context);
     const el = await mountTable(
       Table({
         label: "Invoices",
@@ -613,10 +616,18 @@ describe("sortRows", () => {
     expect(ids("status")).toEqual(["2", "4", "1", "3"]);
     const withUnknown = [
       ...rows,
-      { id: "5", payee: "Other", amount: 10, dueDate: "2026-12-10", status: "pending" },
+      {
+        id: "5",
+        payee: "Other",
+        amount: 10,
+        dueDate: "2026-12-10",
+        status: "pending",
+      },
     ];
     expect(
-      sortRows({ schema, rows: withUnknown, sort: "status" }).map(({ id }) => id)
+      sortRows({ schema, rows: withUnknown, sort: "status" }).map(
+        ({ id }) => id
+      )
     ).toEqual(["2", "4", "1", "3", "5"]);
   });
 
@@ -629,7 +640,7 @@ describe("sortRows", () => {
 
 describe("dataTable sorted", () => {
   const { bau } = context;
-  const DataTable = dataTable(context, { locale: "en-US" });
+  const { DataTable } = dataTable(context, { locale: "en-US" });
   const { span } = bau.tags;
   const schema = [
     {
@@ -697,7 +708,7 @@ describe("dataTable sorted", () => {
 
 describe("dataTable, the rows in view only", () => {
   const { bau } = context;
-  const DataTable = dataTable(context, { locale: "en-US" });
+  const { DataTable } = dataTable(context, { locale: "en-US" });
   const schema = [
     { name: "payee", label: "Pay to", type: "string" },
     { name: "amount", label: "Amount", type: "number" },

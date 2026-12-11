@@ -42,6 +42,8 @@ export const selectNativeSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(selectNativeSpec);
+  const { PageExample } = pageExample(context);
+  const SelectNativeExamples = () => PageExample(selectNativeSpec);
+
+  return { SelectNativeExamples };
 };

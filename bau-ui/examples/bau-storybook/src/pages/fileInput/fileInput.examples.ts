@@ -28,6 +28,8 @@ export const fileInputSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(fileInputSpec);
+  const { PageExample } = pageExample(context);
+  const FileInputExamples = () => PageExample(fileInputSpec);
+
+  return { FileInputExamples };
 };

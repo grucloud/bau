@@ -30,14 +30,14 @@ export default function (context: Context, { store }: any) {
     }
   });
 
-  const Skeleton = skeleton(context);
+  const { Skeleton } = skeleton(context);
 
-  const Alert = alert(context, {
+  const { Alert } = alert(context, {
     color: "danger",
     variant: "outline",
   });
 
-  const AlertBorders = alert(context, {
+  const { Alert: AlertBorders } = alert(context, {
     size: "sm",
     color: "danger",
     variant: "outline",
@@ -216,7 +216,7 @@ export default function (context: Context, { store }: any) {
       "BACK"
     );
 
-  return ({}) => {
+  const Country = ({}) => {
     return div(
       {
         class: css`
@@ -232,4 +232,6 @@ export default function (context: Context, { store }: any) {
       () => getByName.data.val[0] && Content(getByName.data.val[0])
     );
   };
+
+  return { Country };
 }

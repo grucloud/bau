@@ -14,5 +14,8 @@ declare module "@grucloud/bau-ui/dropdownMenu" {
     HTMLInputElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { DropdownMenu: Component };
 }

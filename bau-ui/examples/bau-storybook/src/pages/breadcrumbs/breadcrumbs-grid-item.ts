@@ -15,7 +15,10 @@ export default (context: Context, options?: any) => {
     ],
   };
 
-  const Breadcrumbs = breadcrumbs(context, options);
+  const { Breadcrumbs } = breadcrumbs(context, options);
 
-  return (props: any) => Breadcrumbs({ ...props, ...breadcrumbsProps });
+  const GridItem = (props: any) =>
+    Breadcrumbs({ ...props, ...breadcrumbsProps });
+
+  return { GridItem };
 };

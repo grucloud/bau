@@ -89,7 +89,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Switch(...args) {
+  function Switch(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -116,5 +116,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { Switch };
 }

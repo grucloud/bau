@@ -13,5 +13,8 @@ declare module "@grucloud/bau-ui/tablePagination" {
 
   type Component = import("../bau-ui").Component<TablePaginationProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { TablePagination: Component };
 }

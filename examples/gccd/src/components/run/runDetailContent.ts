@@ -10,14 +10,14 @@ import { duration } from "../../utils/duration";
 export default function (context: Context) {
   const { bau, css, config } = context;
   const { div, section, a, li, label, span } = bau.tags;
-  const KeyValueList = keyValueList(context);
+  const { KeyValueList } = keyValueList(context);
 
-  const TableSkeleton = tableSkeleton(context);
-  const RunStatus = runStatus(context);
+  const { TableSkeleton } = tableSkeleton(context);
+  const { RunStatus } = runStatus(context);
 
   const isCompleted = isIn(["completed", "error"]);
 
-  return function RunDetailContent({ data, isPending }: any) {
+  function RunDetailContent({ data, isPending }: any) {
     return section(() => {
       const {
         org_id,
@@ -120,5 +120,7 @@ export default function (context: Context) {
             )
           );
     });
-  };
+  }
+
+  return { RunDetailContent };
 }

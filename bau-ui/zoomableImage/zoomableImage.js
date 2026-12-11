@@ -52,7 +52,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function ZoomableImage({
+  function ZoomableImage({
     size = options.size ?? "md",
     variant = options.variant ?? "outline",
     color = options.color ?? "neutral",
@@ -244,5 +244,7 @@ export default function (context, options = {}) {
       )
     );
     return element;
-  };
+  }
+
+  return { ZoomableImage };
 }

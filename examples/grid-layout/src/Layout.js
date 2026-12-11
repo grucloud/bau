@@ -6,9 +6,9 @@ import footer from "./Footer";
 export default function (context) {
   const { bau, css } = context;
   const { div } = bau.tags;
-  const Header = header(context);
-  const Home = home(context);
-  const Footer = footer(context);
+  const { Header } = header(context);
+  const { Home } = home(context);
+  const { Footer } = footer(context);
 
   const className = css`
     display: grid;
@@ -23,7 +23,9 @@ export default function (context) {
     min-height: 100vh;
   `;
 
-  return function Layout() {
+  function Layout() {
     return div({ class: className }, Header(), Home(), Footer());
-  };
+  }
+
+  return { Layout };
 }

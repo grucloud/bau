@@ -72,7 +72,7 @@ export default function todos(context) {
   const remove = (id) =>
     (todos.val = todos.val.filter((todo) => todo.id != id));
 
-  return function Todos() {
+  function Todos() {
     return div(button({ onclick: () => add("New todo") }, "Add"), () =>
       ul(
         todos.val.map((todo) =>
@@ -80,7 +80,9 @@ export default function todos(context) {
         ),
       ),
     );
-  };
+  }
+
+  return { Todos };
 }
 ```
 
@@ -151,9 +153,11 @@ export default function addTodo(context) {
   const { button } = bau.tags;
   const { addTodo } = stores.todo;
 
-  return function AddTodo() {
+  function AddTodo() {
     return button({ onclick: () => addTodo("New todo") }, "Add");
-  };
+  }
+
+  return { AddTodo };
 }
 ```
 
@@ -164,9 +168,11 @@ export default function todoCount(context) {
   const { p } = bau.tags;
   const { todos } = stores.todo;
 
-  return function TodoCount() {
+  function TodoCount() {
     return p(() => todos.val.length, " todos");
-  };
+  }
+
+  return { TodoCount };
 }
 ```
 
@@ -181,8 +187,8 @@ const context = createContext({ config: {} });
 // The Provider: the store, before the factories
 context.stores = { todo: todoStore(context) };
 
-const AddTodo = addTodo(context);
-const TodoCount = todoCount(context);
+const { AddTodo } = addTodo(context);
+const { TodoCount } = todoCount(context);
 document.getElementById("app").replaceChildren(AddTodo(), TodoCount());
 ```
 

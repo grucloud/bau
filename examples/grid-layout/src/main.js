@@ -3,6 +3,6 @@ import layout from "./Layout";
 
 const context = createContext();
 
-const Layout = layout(context);
+const { Layout } = layout(context);
 
 document.getElementById("app")?.replaceChildren(Layout());

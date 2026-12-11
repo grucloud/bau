@@ -11,7 +11,7 @@ export default function ({ bau, css }) {
     color: var(--font-color-secondary);
   `;
 
-  return function Footer() {
+  function Footer() {
     return footer(
       {
         class: className,
@@ -19,5 +19,7 @@ export default function ({ bau, css }) {
       span("Released under the MIT License."),
       span(`Copyright © ${new Date().getFullYear()}`)
     );
-  };
+  }
+
+  return { Footer };
 }

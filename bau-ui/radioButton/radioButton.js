@@ -19,7 +19,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function RadioButton({
+  function RadioButton({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -38,5 +38,7 @@ export default function (context, options = {}) {
         props?.class,
       ],
     });
-  };
+  }
+
+  return { RadioButton };
 }

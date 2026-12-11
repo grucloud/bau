@@ -10,6 +10,8 @@ declare module "@grucloud/bau-ui/lazy" {
 
   export type LazyProps = {
     getModule: () => any;
+    // The key of the component in the object its factory returns
+    name: string;
     props?: any;
   } & DefaultDesignProps;
 
@@ -18,5 +20,5 @@ declare module "@grucloud/bau-ui/lazy" {
   export default function (
     context: any,
     option?: ComponentOption & LazyOptions
-  ): LazyComponent;
+  ): { Lazy: LazyComponent };
 }

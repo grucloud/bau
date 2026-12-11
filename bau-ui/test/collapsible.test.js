@@ -13,8 +13,8 @@ import {
 
 describe("collapsible", () => {
   const { div, span, a } = context.bau.tags;
-  const Collapsible = collapsible(context);
-  const Button = button(context);
+  const { Collapsible } = collapsible(context);
+  const { Button } = button(context);
   const Content = () => div(a({ href: "#inside" }, "A link inside"));
 
   it("a header with a button: the button tells and toggles the state", async () => {
@@ -70,7 +70,7 @@ describe("collapsible", () => {
   });
 
   it("a header without content, or a text header: no button to expand", async () => {
-    const Collapsible = collapsible(context);
+    const { Collapsible } = collapsible(context);
     const el = mount(Collapsible({ Header: () => "Title" }));
     const header = el.querySelector(".header");
     expect(header.getAttribute("role")).toBe(null);

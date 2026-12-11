@@ -38,6 +38,8 @@ export const breadcrumbsSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(breadcrumbsSpec);
+  const { PageExample } = pageExample(context);
+  const BreadcrumbExamples = () => PageExample(breadcrumbsSpec);
+
+  return { BreadcrumbExamples };
 };

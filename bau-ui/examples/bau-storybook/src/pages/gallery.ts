@@ -47,46 +47,46 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { section, div, h1, p, ul, li } = bau.tags;
 
-  const ComponentGrid = componentGrid(context);
+  const { ComponentGrid } = componentGrid(context);
 
-  const Button = button(context);
+  const { Button } = button(context);
 
   const components = [
     {
       name: "Accordion",
-      Item: accordionItem(context),
+      Item: accordionItem(context).GridItem,
     },
     {
       name: "Alert",
-      Item: alertItem(context),
+      Item: alertItem(context).GridItem,
     },
     {
       name: "Autocomplete",
-      Item: autocompleteItem(context),
+      Item: autocompleteItem(context).GridItem,
     },
     {
       name: "Avatar",
-      Item: avatarItem(context),
+      Item: avatarItem(context).GridItem,
     },
     {
       name: "Badge",
-      Item: badgeItem(context),
+      Item: badgeItem(context).GridItem,
     },
     {
       name: "Breadcrumbs",
-      Item: breadcrumbsItem(context),
+      Item: breadcrumbsItem(context).GridItem,
     },
     {
       name: "Button",
-      Item: buttonItem(context),
+      Item: buttonItem(context).GridItem,
     },
     {
       name: "Button Group",
-      Item: buttonGroupItem(context),
+      Item: buttonGroupItem(context).GridItem,
     },
     {
       name: "Calendar",
-      Item: calendarItem(context),
+      Item: calendarItem(context).GridItem,
     },
     // {
     //   name: "Caroursel",
@@ -94,11 +94,11 @@ export default (context: Context) => {
     // },
     {
       name: "Checkbox",
-      Item: checkboxItem(context),
+      Item: checkboxItem(context).GridItem,
     },
     {
       name: "Chip",
-      Item: chipItem(context),
+      Item: chipItem(context).GridItem,
     },
     // {
     //   name: "Collapsible",
@@ -109,32 +109,32 @@ export default (context: Context) => {
       Item: drilldownMenuItem(context, {
         base: "/components",
         hashBased: true,
-      }),
+      }).GridItem,
     },
     {
       name: "File Input",
-      Item: fileInputItem(context),
+      Item: fileInputItem(context).GridItem,
     },
     {
       name: "Input",
-      Item: inputItem(context),
+      Item: inputItem(context).GridItem,
     },
     {
       name: "Input Search",
-      Item: inputSearchItem(context),
+      Item: inputSearchItem(context).GridItem,
     },
 
     {
       name: "Linear Progress",
-      Item: linearProgressItem(context),
+      Item: linearProgressItem(context).GridItem,
     },
     {
       name: "Loading Button",
-      Item: loadingButtonItem(context),
+      Item: loadingButtonItem(context).GridItem,
     },
     {
       name: "Modal",
-      Item: modalGridItem(context),
+      Item: modalGridItem(context).GridItem,
     },
     // {
     //   name: "Paper",
@@ -146,31 +146,31 @@ export default (context: Context) => {
     // },
     {
       name: "Radio Button",
-      Item: radioButtonGridItem(context),
+      Item: radioButtonGridItem(context).GridItem,
     },
     {
       name: "Select",
-      Item: selectItem(context),
+      Item: selectItem(context).GridItem,
     },
     {
       name: "Select Native",
-      Item: selectNativeItem(context),
+      Item: selectNativeItem(context).GridItem,
     },
     {
       name: "Slider",
-      Item: sliderItem(context),
+      Item: sliderItem(context).GridItem,
     },
     {
       name: "Spinner",
-      Item: spinnerItem(context),
+      Item: spinnerItem(context).GridItem,
     },
     {
       name: "Switch",
-      Item: createSwitchItem(context),
+      Item: createSwitchItem(context).GridItem,
     },
     {
       name: "Tabs",
-      Item: tabsItem(context),
+      Item: tabsItem(context).TabsGridItem,
     },
     // {
     //   name: "TableOfContent",
@@ -178,26 +178,26 @@ export default (context: Context) => {
     // },
     {
       name: "Theme Switch",
-      Item: createThemeSwitchItem(context),
+      Item: createThemeSwitchItem(context).GridItem,
     },
     {
       name: "Toggle",
-      Item: toggleItem(context),
+      Item: toggleItem(context).GridItem,
     },
     {
       name: "Toggle Group",
-      Item: toggleGroupItem(context),
+      Item: toggleGroupItem(context).GridItem,
     },
     {
       name: "Tooltip",
-      Item: tooltipItem(context),
+      Item: tooltipItem(context).GridItem,
     },
     {
       name: "Tree View",
-      Item: treeViewItem(context),
+      Item: treeViewItem(context).GridItem,
     },
   ];
-  return () =>
+  const Gallery = () =>
     section(
       {
         class: css`
@@ -244,4 +244,6 @@ export default (context: Context) => {
         )
       )
     );
+
+  return { Gallery };
 };

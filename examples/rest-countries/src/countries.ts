@@ -9,9 +9,9 @@ export default function (context: Context, { store }: any) {
   const { a, ul, li, div, p, img, h1, figure, figcaption, strong } = bau.tags;
   const { getAll } = store;
 
-  const Skeleton = skeleton(context);
+  const { Skeleton } = skeleton(context);
 
-  const Alert = alert(context, {
+  const { Alert } = alert(context, {
     color: "danger",
     variant: "outline",
   });
@@ -97,7 +97,7 @@ export default function (context: Context, { store }: any) {
       )
     );
 
-  return ({ data }: { data: Country[] }) => {
+  const Countries = ({ data }: { data: Country[] }) => {
     return div(
       () => getAll.loading.val && CountriesSkeleton(),
       () => getAll.error.val && Alert(getAll.error.val),
@@ -107,4 +107,6 @@ export default function (context: Context, { store }: any) {
       )
     );
   };
+
+  return { Countries };
 }

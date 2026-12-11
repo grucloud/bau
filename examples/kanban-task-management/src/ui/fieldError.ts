@@ -23,7 +23,7 @@ export default function fieldError(context: AppContext) {
 
   // An input or a textarea, made by control with the given props, and its
   // error shown inside it
-  return function InputWithError({ id, control }: { id: string; control: (props: object) => Control }) {
+  function InputWithError({ id, control }: { id: string; control: (props: object) => Control }) {
     const error = bau.state("");
     return div(
       { class: "input-wrap" },
@@ -43,5 +43,7 @@ export default function fieldError(context: AppContext) {
       }),
       span({ class: "input-error", id: `${id}-error` }, error),
     );
-  };
+  }
+
+  return { InputWithError };
 }

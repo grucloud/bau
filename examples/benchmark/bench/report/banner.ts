@@ -8,7 +8,7 @@ export default function banner(context) {
   const { div, span, button } = bau.tags;
   const { Named } = icon(context);
 
-  return function Banner({ frameworks }: Model) {
+  function Banner({ frameworks }: Model) {
     return div(
       { class: "banner" },
       div({ class: "compared" }, "Compared to ", span({ class: "versus with-icon" })),
@@ -26,5 +26,7 @@ export default function banner(context) {
         )
       )
     );
-  };
+  }
+
+  return { Banner };
 }

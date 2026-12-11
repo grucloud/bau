@@ -58,6 +58,8 @@ export const tabsSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(tabsSpec);
+  const { PageExample } = pageExample(context);
+  const TabsExamples = () => PageExample(tabsSpec);
+
+  return { TabsExamples };
 };

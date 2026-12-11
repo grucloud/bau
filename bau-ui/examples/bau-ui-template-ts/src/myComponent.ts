@@ -10,9 +10,9 @@ export default function (context: Context) {
     border: 2px dotted var(--color-emphasis-200);
   `;
 
-  const Button = button(context);
+  const { Button } = button(context);
 
-  return function myComponent() {
+  function MyComponent() {
     return article(
       { class: className },
       h1("My Title"),
@@ -29,5 +29,7 @@ export default function (context: Context) {
         "Click me"
       )
     );
-  };
+  }
+
+  return { MyComponent };
 }

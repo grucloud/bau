@@ -6,8 +6,8 @@ export default (context: Context) => {
   const { bau, config } = context;
   const { form, article, footer, img } = bau.tags;
 
-  const RadioButtonGroup = radioButtonGroup(context);
-  const Button = button(context, {
+  const { RadioButtonGroup } = radioButtonGroup(context);
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
@@ -28,7 +28,7 @@ export default (context: Context) => {
       height: 28,
     });
 
-  return () => {
+  const Example = () => {
     const onsubmit = (event: any) => {
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
@@ -49,4 +49,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

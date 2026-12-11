@@ -4,9 +4,9 @@ import input from "@grucloud/bau-ui/input";
 export default function (context: Context) {
   const { bau } = context;
   const { section, label } = bau.tags;
-  const Input = input(context);
+  const { Input } = input(context);
 
-  return function OrgCreateContent({}) {
+  function OrgCreateContent({}) {
     return section(
       label(
         "Organisation",
@@ -28,5 +28,7 @@ export default function (context: Context) {
         })
       )
     );
-  };
+  }
+
+  return { OrgCreateContent };
 }

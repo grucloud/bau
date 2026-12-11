@@ -5,8 +5,8 @@ import radioButtonGroup from "@grucloud/bau-ui/radioButtonGroup";
 export default function (context: Context) {
   const { bau, css } = context;
   const { section, label, fieldset, legend } = bau.tags;
-  const Input = input(context);
-  const RadioButtonGroup = radioButtonGroup(context);
+  const { Input } = input(context);
+  const { RadioButtonGroup } = radioButtonGroup(context);
 
   const checkedGitProviderState = bau.state("list");
   const oninput = (event: any) => {
@@ -37,7 +37,7 @@ export default function (context: Context) {
       })
     );
 
-  return function RunCreateContent({}) {
+  function RunCreateContent({}) {
     return section(
       RunKind(),
       label(
@@ -51,5 +51,7 @@ export default function (context: Context) {
         })
       )
     );
-  };
+  }
+
+  return { RunCreateContent };
 }

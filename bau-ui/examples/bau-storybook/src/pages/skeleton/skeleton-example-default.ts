@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { section, div } = bau.tags;
 
-  const Skeleton = skeleton(context);
+  const { Skeleton } = skeleton(context);
   const CardSkeleton = () =>
     div(
       {
@@ -34,7 +34,9 @@ export default (context: Context) => {
       )
     );
 
-  return () => {
+  const Example = () => {
     return section(CardSkeleton());
   };
+
+  return { Example };
 };

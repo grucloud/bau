@@ -6,19 +6,19 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { label, footer, article, form } = bau.tags;
 
-  const Checkbox = checkbox(context, { color: "neutral", variant: "outline" });
+  const { Checkbox } = checkbox(context, { color: "neutral", variant: "outline" });
 
-  const Button = button(context, {
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  const ButtonSubmit = button(context, {
+  const { Button: ButtonSubmit } = button(context, {
     variant: "solid",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const onsubmit = (event: any) => {
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
@@ -60,4 +60,6 @@ export default (context: Context) => {
       footer(ButtonSubmit({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

@@ -6,7 +6,7 @@ export default function (context) {
   const { tr, bau, css } = context;
   const { div, article, h1 } = bau.tags;
 
-  return function PagesList() {
+  function PagesList() {
     return div(
       {
         class: css`
@@ -28,8 +28,10 @@ export default function (context) {
           `,
         },
         h1(tr("Pages Examples")),
-        loginExamples(context)()
+        loginExamples(context).LoginExamples()
       )
     );
-  };
+  }
+
+  return { PagesList };
 }

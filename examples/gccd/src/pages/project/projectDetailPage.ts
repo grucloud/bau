@@ -18,21 +18,21 @@ export default function (context: Context) {
   const { h1, h2, div, section } = bau.tags;
   const { getByIdQuery } = stores.project;
 
-  const Page = page(context);
-  const ButtonAddWorkspace = button(context, {
+  const { Page } = page(context);
+  const { Button: ButtonAddWorkspace } = button(context, {
     color: "primary",
     variant: "solid",
   });
-  const ButtonDelete = button(context, { variant: "outline", color: "danger" });
-  const TabsSkeleton = tabsSkeleton(context);
-  const ProjectDetailContent = projectDetailContent(context);
-  const WorkspaceList = workspaceList(context);
-  const GitConfig = gitConfig(context);
+  const { Button: ButtonDelete } = button(context, { variant: "outline", color: "danger" });
+  const { TabsSkeleton } = tabsSkeleton(context);
+  const { ProjectDetailContent } = projectDetailContent(context);
+  const { WorkspaceList } = workspaceList(context);
+  const { GitConfig } = gitConfig(context);
 
-  const KvOrg = kvOrg(context);
-  const KvProject = kvProject(context);
+  const { KvOrg } = kvOrg(context);
+  const { KvProject } = kvProject(context);
 
-  const KeyValueList = keyValueList(context, {
+  const { KeyValueList } = keyValueList(context, {
     class: css`
       &.keyValueList {
         flex-direction: row;
@@ -41,7 +41,7 @@ export default function (context: Context) {
     `,
   });
 
-  return function ProjectDetailPage(props: any) {
+  function ProjectDetailPage(props: any) {
     const { org_id, project_id } = props;
     getByIdQuery.run({ org_id, project_id });
     getAllByProject.run({ org_id, project_id });
@@ -93,7 +93,7 @@ export default function (context: Context) {
       },
     ];
 
-    const Tabs = tabs(context, { tabDefs, variant: "plain", color: "neutral" });
+    const { Tabs } = tabs(context, { tabDefs, variant: "plain", color: "neutral" });
 
     return Page(
       h1("Project Details"),
@@ -110,5 +110,7 @@ export default function (context: Context) {
           isPending ? TabsSkeleton({ columnsSize: 3 }) : Tabs(props),
       })
     );
-  };
+  }
+
+  return { ProjectDetailPage };
 }

@@ -28,7 +28,7 @@ describe("drillDownMenu", () => {
 
   const Setup = () => {
     // The context of the tests has no config
-    const DrillDownMenu = drillDownMenu(context, {
+    const { DrillDownMenu } = drillDownMenu(context, {
       base: window.location.pathname,
       hashBased: true,
     });
@@ -106,7 +106,7 @@ describe("drillDownMenu", () => {
         { data: { name: "Menu 2", href: "/menu2" } },
       ],
     };
-    const DrillDownMenu = drillDownMenu(context);
+    const { DrillDownMenu } = drillDownMenu(context);
     const pageLink = a({ href: "/sub11" }, "Go to Sub 11");
     const el = mount(div(DrillDownMenu({ tree }), pageLink));
     await nextFrame();
@@ -141,7 +141,7 @@ describe("drillDownMenu", () => {
         },
       ],
     };
-    const DrillDownMenu = drillDownMenu(context, {
+    const { DrillDownMenu } = drillDownMenu(context, {
       base: window.location.pathname,
       hashBased: true,
     });
@@ -157,7 +157,7 @@ describe("drillDownMenu", () => {
   it("calls user bauMounted and bauUnmounted callbacks", async () => {
     let mounted = 0;
     let unmounted = 0;
-    const DrillDownMenu = drillDownMenu(context);
+    const { DrillDownMenu } = drillDownMenu(context);
     const el = mount(
       DrillDownMenu({
         tree: { data: { name: "Root" }, children: [] },

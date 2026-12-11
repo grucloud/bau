@@ -63,7 +63,7 @@ export default function clock(context) {
   const { bau } = context;
   const { time } = bau.tags;
 
-  return function Clock() {
+  function Clock() {
     const now = bau.state(new Date());
     let timer;
     return time(
@@ -76,7 +76,9 @@ export default function clock(context) {
       },
       () => now.val.toLocaleTimeString(),
     );
-  };
+  }
+
+  return { Clock };
 }
 ```
 

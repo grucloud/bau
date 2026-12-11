@@ -7,5 +7,8 @@ declare module "@grucloud/bau-ui/input" {
 
   type Component = import("../bau-ui").Component<InputProps, HTMLInputElement>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Input: Component };
 }

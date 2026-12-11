@@ -5,9 +5,9 @@ export default (context: Context) => {
   const { bau } = context;
   const { section, li, label, span } = bau.tags;
 
-  const KeyValueList = keyValueList(context);
+  const { KeyValueList } = keyValueList(context);
 
-  return () => {
+  const Example = () => {
     return section(
       KeyValueList(
         li(label("My label"), span("My Value")),
@@ -15,4 +15,6 @@ export default (context: Context) => {
       )
     );
   };
+
+  return { Example };
 };

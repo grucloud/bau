@@ -18,7 +18,7 @@ export default function (context: Context) {
     initialState: any;
   };
 
-  return function UseQuery(action: any, options?: UseQueryOptions): Query {
+  function UseQuery(action: any, options?: UseQueryOptions): Query {
     const loading = bau.state(false);
     const completed = bau.state(false);
     const data = bau.state(options?.initialState ?? "");
@@ -55,5 +55,7 @@ export default function (context: Context) {
       }
     };
     return { loading, data, error, completed, run, reset };
-  };
+  }
+
+  return { UseQuery };
 }

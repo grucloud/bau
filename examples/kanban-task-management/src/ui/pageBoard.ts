@@ -4,8 +4,7 @@
 import type { AppContext } from "../context";
 import type { Board, Column, Task } from "../stores/boardStore";
 import boardFormDialog, { type BoardFormInput } from "./boardFormDialog";
-import confirmDeleteDialog, { type ConfirmDeleteInput } from "./confirmDeleteDialog";
-import { openDialog } from "./dialog";
+import confirmDeleteDialog from "./confirmDeleteDialog";
 import Icon from "./icons";
 import logo from "./logo";
 import menu from "./menu";
@@ -18,44 +17,34 @@ export default function pageBoard(context: AppContext) {
   const { bau, css, config, stores, router } = context;
   const { section, header, div, h1, h2, h3, p, ul, li, button, a, span } = bau.tags;
   const { board: boardStore } = stores;
-  const BoardFormDialog = boardFormDialog(context);
-  const TaskFormDialog = taskFormDialog(context);
-  const TaskDialog = taskDialog(context);
-  const ConfirmDeleteDialog = confirmDeleteDialog(context);
+  // The dialogs of the page, each opened with its content by its open().
+  // They are in the page, not in the header or the columns, which are
+  // rendered again when the board changes.
+  const boardForm = boardFormDialog(context);
+  const boardFormDialogEl = boardForm.BoardFormDialog();
+  const openBoardForm = (input: BoardFormInput = {}) => () => boardForm.open(input);
 
-  // The dialogs of the page, opened with openDialog(); a state drives what
-  // each one shows. They are in the page, not in the header or the columns,
-  // which are rendered again when the board changes.
-  const boardFormContent = bau.state<BoardFormInput | undefined>(undefined);
-  const boardFormDialogEl = BoardFormDialog({ content: boardFormContent });
-  const openBoardForm = (input: BoardFormInput = {}) => () =>
-    openDialog(boardFormDialogEl, boardFormContent, input);
+  const taskForm = taskFormDialog(context);
+  const taskFormDialogEl = taskForm.TaskFormDialog();
+  const openTaskForm = (input: TaskFormInput) => taskForm.open(input);
 
-  const taskFormContent = bau.state<TaskFormInput | undefined>(undefined);
-  const taskFormDialogEl = TaskFormDialog({ content: taskFormContent });
-  const openTaskForm = (input: TaskFormInput) => openDialog(taskFormDialogEl, taskFormContent, input);
+  const confirmDelete = confirmDeleteDialog(context);
+  const confirmDeleteDialogEl = confirmDelete.ConfirmDeleteDialog();
 
-  const confirmDeleteContent = bau.state<ConfirmDeleteInput | undefined>(undefined);
-  const confirmDeleteDialogEl = ConfirmDeleteDialog({ content: confirmDeleteContent });
-  const openConfirmDelete = (input: ConfirmDeleteInput) =>
-    openDialog(confirmDeleteDialogEl, confirmDeleteContent, input);
-
-  const taskDialogContent = bau.state<TaskDialogInput | undefined>(undefined);
-  const taskDialogEl = TaskDialog({
-    content: taskDialogContent,
+  const taskView = taskDialog(context);
+  const taskDialogEl = taskView.TaskDialog({
     onEdit: openTaskForm,
     onDelete: ({ board, task }) =>
-      openConfirmDelete({
+      confirmDelete.open({
         title: "Delete this task?",
         message: `Are you sure you want to delete the ‘${task.title}’ task and its subtasks? This action cannot be reversed.`,
         onConfirm: () => boardStore.deleteTask(board.id, task.id),
       }),
   });
-  const openTaskDialog = (input: TaskDialogInput) => () =>
-    openDialog(taskDialogEl, taskDialogContent, input);
+  const openTaskDialog = (input: TaskDialogInput) => () => taskView.open(input);
 
-  const Logo = logo(context);
-  const Menu = menu(context);
+  const { Logo } = logo(context);
+  const { Menu } = menu(context);
 
   const className = css`
     display: flex;
@@ -425,7 +414,7 @@ export default function pageBoard(context: AppContext) {
                   label: "Delete Board",
                   danger: true,
                   onclick: () =>
-                    openConfirmDelete({
+                    confirmDelete.open({
                       title: "Delete this board?",
                       message: `Are you sure you want to delete the ‘${board.name}’ board? This action will remove all columns and tasks and cannot be reversed.`,
                       onConfirm: () => {
@@ -440,7 +429,7 @@ export default function pageBoard(context: AppContext) {
         : [],
     );
 
-  return function PageBoard({ boardId }: { boardId?: string } = {}) {
+  function PageBoard({ boardId }: { boardId?: string } = {}) {
     // The board of the path, else the first board
     const getBoard = () => (boardId ? boardStore.getBoard(boardId) : boardStore.boards.val[0]);
     return section(
@@ -464,5 +453,7 @@ export default function pageBoard(context: AppContext) {
       taskDialogEl,
       confirmDeleteDialogEl,
     );
-  };
+  }
+
+  return { PageBoard };
 }

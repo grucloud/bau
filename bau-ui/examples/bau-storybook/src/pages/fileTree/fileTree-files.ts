@@ -22,7 +22,7 @@ export default (context: Context) => {
     "public/assets/images/logo.svg",
   ].map((path) => ({ path }));
 
-  return () =>
+  const Example = () =>
     section(
       FileTree({
         entries,
@@ -30,4 +30,6 @@ export default (context: Context) => {
         style: "height: 20rem; width: 18rem",
       })
     );
+
+  return { Example };
 };

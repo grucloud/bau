@@ -4,7 +4,7 @@ export default function (context: Context) {
   const { bau } = context;
   const { li, a, span, label } = bau.tags;
 
-  return function KvRepository({ repository_url }: any) {
+  function KvRepository({ repository_url }: any) {
     //console.assert(repository_url);
 
     return li(
@@ -19,5 +19,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { KvRepository };
 }

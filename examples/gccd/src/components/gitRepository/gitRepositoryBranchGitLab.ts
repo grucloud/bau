@@ -6,9 +6,9 @@ export default (context: Context) => {
   const { label, div } = bau.tags;
   const { listRepoQuery, listBranchesQuery } = stores.gitLab;
 
-  const Autocomplete = autocomplete(context, { variant: "outline" });
+  const { AutoComplete: Autocomplete } = autocomplete(context, { variant: "outline" });
 
-  return function GitRepositoryBranchGitLab(props: any) {
+  function GitRepositoryBranchGitLab(props: any) {
     const { username, password } = props;
     const branchState = bau.state(props.branch);
 
@@ -66,5 +66,7 @@ export default (context: Context) => {
       );
 
     return [GitRepository(props), GitBranch(props)];
-  };
+  }
+
+  return { GitRepositoryBranchGitLab };
 };

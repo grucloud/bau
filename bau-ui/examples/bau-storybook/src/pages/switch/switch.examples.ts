@@ -48,6 +48,8 @@ export const switchSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(switchSpec);
+  const { PageExample } = pageExample(context);
+  const SwitchExamples = () => PageExample(switchSpec);
+
+  return { SwitchExamples };
 };

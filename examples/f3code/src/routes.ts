@@ -36,7 +36,7 @@ export const createRoutes = ({
   const { bau, stores } = context;
   const { h1 } = bau.tags;
   const { auth } = stores;
-  const Lazy = lazy(context);
+  const { Lazy } = lazy(context);
   // The title of a page: the name of the app after its own
   const titled = (title: string) => () => `${title} · F3 Code`;
   const page = (title: string): RouteResult => ({
@@ -57,7 +57,8 @@ export const createRoutes = ({
       redirect: () => auth.status.val != "requires-auth" && "/",
       action: () => ({
         title: titled("Pair"),
-        component: () => Lazy({ getModule: () => import("./ui/pagePair") }),
+        component: () =>
+          Lazy({ getModule: () => import("./ui/pagePair"), name: "PagePair" }),
       }),
     },
     { path: "guest", action: () => page("Guest") },

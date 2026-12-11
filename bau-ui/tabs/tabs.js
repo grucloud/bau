@@ -74,7 +74,7 @@ export default function (context, options) {
     }
   `;
 
-  return function Tabs({
+  function Tabs({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -229,5 +229,7 @@ export default function (context, options) {
       false
     );
     return rootEl;
-  };
+  }
+
+  return { Tabs };
 }

@@ -9,7 +9,7 @@ export default (context: Context, options?: any) => {
 
   const fileState = bau.state("No file selected");
 
-  const FileInput = fileInput(context, options);
+  const { FileInput } = fileInput(context, options);
 
   const onchange = (event: any) => {
     const file = event.target.files[0];
@@ -46,7 +46,7 @@ export default (context: Context, options?: any) => {
       span(tr("Choose a file to upload"))
     );
 
-  return (props: any) => {
+  const GridItem = (props: any) => {
     return FileInput({
       Component: FileInputLabel,
       name: "file",
@@ -55,4 +55,6 @@ export default (context: Context, options?: any) => {
       ...props,
     });
   };
+
+  return { GridItem };
 };

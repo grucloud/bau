@@ -33,6 +33,8 @@ export const drilldownMenuSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(drilldownMenuSpec);
+  const { PageExample } = pageExample(context);
+  const DrillDownMenuExamples = () => PageExample(drilldownMenuSpec);
+
+  return { DrillDownMenuExamples };
 };

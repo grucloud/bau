@@ -12,7 +12,7 @@ import {
 
 describe("loadingButton", () => {
   const { bau } = context;
-  const LoadingButton = loadingButton(context);
+  const { LoadingButton } = loadingButton(context);
 
   it("busy while loading, the spinner hidden from the screen readers", async () => {
     const loading = bau.state(false);

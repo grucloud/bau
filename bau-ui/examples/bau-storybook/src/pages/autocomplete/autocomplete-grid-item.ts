@@ -5,7 +5,7 @@ export default (context: Context, componentsOptions?: any) => {
   const { bau, css } = context;
   const { div, span } = bau.tags;
 
-  const Autocomplete = autocomplete(context, componentsOptions);
+  const { AutoComplete: Autocomplete } = autocomplete(context, componentsOptions);
 
   const options = [
     { code: "AD", label: "Andorra", phone: "376" },
@@ -25,7 +25,7 @@ export default (context: Context, componentsOptions?: any) => {
       span(option.code)
     );
 
-  return (props: any) =>
+  const GridItem = (props: any) =>
     Autocomplete({
       ...props,
       options,
@@ -37,4 +37,6 @@ export default (context: Context, componentsOptions?: any) => {
       name: "country",
       "aria-label": "country",
     });
+
+  return { GridItem };
 };

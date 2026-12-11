@@ -9,5 +9,8 @@ declare module "@grucloud/bau-ui/toggleGroup" {
 
   type Component = import("../bau-ui").Component<ToggleGroupProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { ToggleGroup: Component };
 }

@@ -4,11 +4,11 @@ import { footer } from "./footer";
 export const layoutDefault = (context) => {
   const { bau } = context;
   const { div } = bau.tags;
-  const Header = header(context);
-  const Footer = footer(context);
+  const { Header } = header(context);
+  const { Footer } = footer(context);
 
   // The page in its outlet, set by the router
-  return function LayoutDefault({ outlet }) {
+  function LayoutDefault({ outlet }) {
     return div(
       {
         style: `
@@ -22,5 +22,7 @@ export const layoutDefault = (context) => {
       div({ style: "flex-grow: 1" }, () => outlet.val),
       Footer()
     );
-  };
+  }
+
+  return { LayoutDefault };
 };

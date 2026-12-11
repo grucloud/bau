@@ -21,7 +21,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function KeyValueList(...args) {
+  function KeyValueList(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -38,5 +38,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { KeyValueList };
 }

@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/switch" {
 
   type Component = import("../bau-ui").Component<SwitchProps, HTMLInputElement>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Switch: Component };
 }

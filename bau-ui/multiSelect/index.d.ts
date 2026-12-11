@@ -18,5 +18,8 @@ declare module "@grucloud/bau-ui/multiSelect" {
     HTMLInputElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { MultiSelect: Component };
 }

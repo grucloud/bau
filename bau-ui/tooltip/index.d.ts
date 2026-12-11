@@ -20,5 +20,8 @@ declare module "@grucloud/bau-ui/tooltip" {
 
   type Component = import("../bau-ui").Component<TooltipProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Tooltip: Component };
 }

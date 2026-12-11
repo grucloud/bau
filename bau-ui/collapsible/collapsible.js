@@ -54,7 +54,7 @@ export default function (context, options = {}) {
     }
   };
 
-  return function Collapsible({
+  function Collapsible({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -133,5 +133,7 @@ export default function (context, options = {}) {
         Content && Content()
       )
     );
-  };
+  }
+
+  return { Collapsible };
 }

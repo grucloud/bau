@@ -9,11 +9,11 @@ let lastId = 0;
 export default function textField(context: AppContext) {
   const { bau } = context;
   const { div, label, input, textarea } = bau.tags;
-  const InputWithError = fieldError(context);
+  const { InputWithError } = fieldError(context);
 
   // The other props, like name, value, placeholder or autofocus, go to the
   // input or the textarea
-  return function TextField({
+  function TextField({
     label: text,
     multiline = false,
     ...props
@@ -34,5 +34,7 @@ export default function textField(context: AppContext) {
             : input({ ...errorProps, class: "input", type: "text", ...props }),
       }),
     );
-  };
+  }
+
+  return { TextField };
 }

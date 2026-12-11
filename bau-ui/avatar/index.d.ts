@@ -12,5 +12,8 @@ declare module "@grucloud/bau-ui/avatar" {
 
   type Component = import("../bau-ui").Component<AvatarProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Avatar: Component };
 }

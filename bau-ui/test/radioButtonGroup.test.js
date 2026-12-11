@@ -5,7 +5,7 @@ import radioButtonGroup from "../radioButtonGroup";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("radioButtonGroup", () => {
-  const RadioButtonGroup = radioButtonGroup(context);
+  const { RadioButtonGroup } = radioButtonGroup(context);
   const radios = [
     { value: "one", Label: () => "One" },
     { value: "two", Label: () => "Two" },

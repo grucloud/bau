@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau } = context;
   const { section, div, span } = bau.tags;
 
-  const DropdownMenu = dropdownMenu(context);
+  const { DropdownMenu } = dropdownMenu(context);
 
   const items = [
     { label: "List" },
@@ -25,7 +25,7 @@ export default (context: Context) => {
       span(option.label)
     );
 
-  return () => {
+  const Example = () => {
     return section(
       DropdownMenu({
         items,
@@ -34,4 +34,6 @@ export default (context: Context) => {
       })
     );
   };
+
+  return { Example };
 };

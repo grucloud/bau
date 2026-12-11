@@ -1,9 +1,14 @@
 import { toPropsAndChildren } from "@grucloud/bau/bau.js";
 import { ofColor } from "../constants.js";
 
+// A modal dialog: modal(context, options) returns { Modal, open, close }.
+// Modal(props, ...children) renders the <dialog>; open() shows it, close()
+// closes it. One call of modal() is one dialog: open() and close() act on
+// the last one Modal rendered.
 export default function (context, options = {}) {
   const { bau, css, window } = context;
   const { dialog, div } = bau.tags;
+  let dialogEl;
 
   const className = css`
     margin: auto;
@@ -68,7 +73,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Modal(...args) {
+  function Modal(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -81,20 +86,20 @@ export default function (context, options = {}) {
 
     // The modal open is in the url, "?modal=" its id: the back button closes
     // it, a link opens it
-    const modalName = () => dialogEl.id || "modal";
+    const modalName = () => element.id || "modal";
     const inUrl = () =>
       new URLSearchParams(window.location.search).get("modal") == modalName();
 
     // The url changed: the modal follows
     const onUrlChange = () => {
-      if (inUrl() && !dialogEl.open) {
-        dialogEl.showModal();
-      } else if (!inUrl() && dialogEl.open) {
-        dialogEl.close();
+      if (inUrl() && !element.open) {
+        element.showModal();
+      } else if (!inUrl() && element.open) {
+        element.close();
       }
     };
 
-    const dialogEl = dialog(
+    const element = dialog(
       {
         ...props,
         bauMounted: (input) => {
@@ -122,9 +127,9 @@ export default function (context, options = {}) {
     // Opened or closed: the url follows, unless it already tells it
     const observer = new MutationObserver((events) => {
       if (!events.some(({ attributeName }) => attributeName == "open")) return;
-      if (dialogEl.open == inUrl()) return;
+      if (element.open == inUrl()) return;
       const search = new URLSearchParams(window.location.search);
-      if (dialogEl.open) {
+      if (element.open) {
         search.set("modal", modalName());
       } else {
         search.delete("modal");
@@ -137,7 +142,19 @@ export default function (context, options = {}) {
         query ? `?${query}` : window.location.pathname + window.location.hash
       );
     });
-    observer.observe(dialogEl, { attributes: true });
-    return dialogEl;
-  };
+    observer.observe(element, { attributes: true });
+    // The dialog open() and close() act on
+    dialogEl = element;
+    return element;
+  }
+
+  // Shows the dialog once bau has rendered the states changed before, in a
+  // microtask: a content set just before open() is in, its field with
+  // autofocus gets the focus, the previous content never shows.
+  const open = () => queueMicrotask(() => dialogEl.showModal());
+  // Closes it; no argument: given as an onclick, the event would be its
+  // returnValue
+  const close = () => dialogEl.close();
+
+  return { Modal, open, close };
 }

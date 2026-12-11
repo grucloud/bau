@@ -10,11 +10,11 @@ export const layoutDefault = (
 ) => {
   const { bau, css } = context;
   const { div } = bau.tags;
-  const Header = header(context, { cartState });
-  const Cart = cart(context, { cartState });
+  const { Header } = header(context, { cartState });
+  const { Cart } = cart(context, { cartState });
 
   // The page in its outlet, set by the router
-  return function LayoutDefault({ outlet }: { outlet: State<HTMLElement> }) {
+  function LayoutDefault({ outlet }: { outlet: State<HTMLElement> }) {
     return div(
       {
         class: css`
@@ -28,5 +28,7 @@ export const layoutDefault = (
       Cart(),
       div({ style: "flex-grow: 1" }, () => outlet.val)
     );
-  };
+  }
+
+  return { LayoutDefault };
 };

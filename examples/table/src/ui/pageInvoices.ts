@@ -23,7 +23,7 @@ import { stored } from "../stored";
 export default function pageInvoices(context: AppContext) {
   const { bau, css, router } = context;
   const { main, h1 } = bau.tags;
-  const DataTable = dataTable(context);
+  const { DataTable } = dataTable(context);
   const schema = createInvoiceSchema({ filters: dataFilter(context) });
   // Many invoices, generated, with ?count=500000; the sample otherwise
   const count = Number(router.location.val.search.count);
@@ -77,7 +77,7 @@ export default function pageInvoices(context: AppContext) {
     padding: 1rem;
   `;
 
-  return function PageInvoices() {
+  function PageInvoices() {
     return main(
       { class: className },
       h1("Invoices"),
@@ -91,5 +91,7 @@ export default function pageInvoices(context: AppContext) {
         sort,
       })
     );
-  };
+  }
+
+  return { PageInvoices };
 }

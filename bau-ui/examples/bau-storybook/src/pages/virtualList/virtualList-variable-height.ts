@@ -15,7 +15,7 @@ export default (context: Context) => {
     // The messages in view stay still when older ones are added above
     anchor: { size: true, data: true },
   });
-  const Button = button(context, { variant: "outline" });
+  const { Button } = button(context, { variant: "outline" });
 
   const words = "lorem ipsum dolor sit amet consectetur adipiscing elit".split(
     " "
@@ -52,7 +52,7 @@ export default (context: Context) => {
       text
     );
 
-  return () =>
+  const Example = () =>
     section(
       div(
         {
@@ -78,4 +78,6 @@ export default (context: Context) => {
         "aria-label": "Messages",
       })
     );
+
+  return { Example };
 };

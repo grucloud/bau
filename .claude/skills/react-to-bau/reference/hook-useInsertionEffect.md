@@ -55,9 +55,11 @@ export default function title(context) {
     color: tomato;
   `;
 
-  return function Title() {
+  function Title() {
     return h1({ class: className }, "Hello");
-  };
+  }
+
+  return { Title };
 }
 ```
 

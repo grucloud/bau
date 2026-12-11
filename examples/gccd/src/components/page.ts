@@ -4,7 +4,7 @@ import paper from "@grucloud/bau-ui/paper";
 
 export default function (context: Context) {
   const { css } = context;
-  const Paper = paper(context);
+  const { Paper } = paper(context);
 
   const className = css`
     padding: 1rem;
@@ -26,7 +26,7 @@ export default function (context: Context) {
     }
   `;
 
-  return function Page(...args: any[]) {
+  function Page(...args: any[]) {
     let [props, children] = toPropsAndChildren(args);
     return Paper(
       {
@@ -35,5 +35,7 @@ export default function (context: Context) {
       },
       children
     );
-  };
+  }
+
+  return { Page };
 }

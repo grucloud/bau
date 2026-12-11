@@ -45,7 +45,7 @@ export default (context: Context) => {
     revealLine({ line: Number(line.value), smooth: true });
   };
 
-  return () =>
+  const Example = () =>
     section(
       { class: className },
       form(
@@ -64,4 +64,6 @@ export default (context: Context) => {
       ),
       TextViewer({ text, title: "server.log", style: "height: 24rem" })
     );
+
+  return { Example };
 };

@@ -3,7 +3,7 @@ import useQuery from "./useQuery";
 import { Country } from "./types";
 
 export default function (context: Context) {
-  const query = useQuery(context);
+  const { UseQuery: query } = useQuery(context);
 
   const fetchData = async ({ url }: { url: string }) => {
     console.log(url);

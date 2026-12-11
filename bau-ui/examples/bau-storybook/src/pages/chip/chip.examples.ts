@@ -38,6 +38,8 @@ export const chipSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(chipSpec);
+  const { PageExample } = pageExample(context);
+  const ChipExamples = () => PageExample(chipSpec);
+
+  return { ChipExamples };
 };

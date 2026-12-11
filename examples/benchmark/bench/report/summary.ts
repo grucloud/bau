@@ -8,7 +8,7 @@ export default function summary(context) {
   const { div, span, table, thead, tbody, tr, th, td } = bau.tags;
   const { NamedVersion } = icon(context);
 
-  return function Summary({ frameworks, measures }: Model) {
+  function Summary({ frameworks, measures }: Model) {
     return div(
       { class: "table-wrap" },
       table(
@@ -42,5 +42,7 @@ export default function summary(context) {
         )
       )
     );
-  };
+  }
+
+  return { Summary };
 }

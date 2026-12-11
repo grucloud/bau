@@ -12,7 +12,7 @@ import {
 
 describe("accordion", () => {
   const { div } = context.bau.tags;
-  const Accordion = accordion(context);
+  const { Accordion } = accordion(context);
   const data = ["One", "Two", "Three"].map((name) => ({
     name,
     Header: () => name,

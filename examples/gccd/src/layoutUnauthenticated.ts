@@ -8,15 +8,11 @@ export default function layoutDefault(context: Context) {
   const { bau, css } = context;
   const { div } = bau.tags;
 
-  const Header = header(context);
-  const Footer = footer(context);
+  const { HeaderUnauthenticated: Header } = header(context);
+  const { Footer } = footer(context);
 
   // The page in its outlet, set by the router
-  return function LayoutUnauthenticated({
-    outlet,
-  }: {
-    outlet: State<HTMLElement>;
-  }) {
+  function LayoutUnauthenticated({ outlet }: { outlet: State<HTMLElement> }) {
     return div(
       {
         class: css`
@@ -45,5 +41,7 @@ export default function layoutDefault(context: Context) {
       ),
       Footer()
     );
-  };
+  }
+
+  return { LayoutUnauthenticated };
 }

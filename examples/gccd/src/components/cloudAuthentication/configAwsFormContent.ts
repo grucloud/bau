@@ -50,11 +50,11 @@ export const awsFormElementToData = (event: any) => {
 export default (context: Context) => {
   const { bau, css } = context;
   const { section, label, fieldset, legend, header, small } = bau.tags;
-  const AwsServices = awsServices(context);
-  const Input = input(context);
-  const RadioButtonGroup = radioButtonGroup(context);
+  const { AwsServices } = awsServices(context);
+  const { Input } = input(context);
+  const { RadioButtonGroup } = radioButtonGroup(context);
 
-  const SelectAwsRegion = selectAwsRegion(context);
+  const { SelectAwsRegion } = selectAwsRegion(context);
 
   const IamRoleSection = ({
     GRUCLOUD_ROLE_WEB_IDENTITY_ARN,
@@ -122,7 +122,7 @@ export default (context: Context) => {
       )
     );
 
-  return function configAwsFormContent({
+  function ConfigAwsFormContent({
     AWSAccessKeyId,
     AWSSecretKey,
     AWS_REGION,
@@ -185,5 +185,7 @@ export default (context: Context) => {
             : AccessSecretKeySection({ AWSAccessKeyId, AWSSecretKey })
       )
     );
-  };
+  }
+
+  return { ConfigAwsFormContent };
 };

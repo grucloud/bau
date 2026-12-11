@@ -10,7 +10,7 @@ export const alertStackSpec = {
   title: "Alert Stack",
   package: "alertStack",
   description:
-    "An alertStack displays alerts in a stack. To send an alert from any component, send a CustomEvent with the alert to display.",
+    "An alertStack displays alerts in a stack. alertStack(context) returns the stack and its controls: add() shows an alert, remove() takes one away.",
   sourceCodeUrl:
     "https://github.com/grucloud/bau/blob/main/bau-ui/alertStack/alertStack.js",
   importStatement: `import alertStack from "@grucloud/bau-ui/alertStack";`,
@@ -25,6 +25,8 @@ export const alertStackSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(alertStackSpec);
+  const { PageExample } = pageExample(context);
+  const AlertStackExamples = () => PageExample(alertStackSpec);
+
+  return { AlertStackExamples };
 };

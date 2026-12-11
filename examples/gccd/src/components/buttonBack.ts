@@ -5,9 +5,9 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { window } = context;
 
-  const Button = button(context);
+  const { Button } = button(context);
 
-  return function ButtonBack() {
+  function ButtonBack() {
     return Button(
       {
         onclick: () => window.history.back(),
@@ -16,5 +16,7 @@ export default (context: Context) => {
       },
       "Back"
     );
-  };
+  }
+
+  return { ButtonBack };
 };

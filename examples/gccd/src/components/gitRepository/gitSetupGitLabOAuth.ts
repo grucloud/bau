@@ -8,9 +8,9 @@ export default (context: Context) => {
   const { bau, window, stores, config } = context;
   const { div, strong, p, input, fieldset, legend } = bau.tags;
   const { authenticatedUserQuery } = stores.gitLab;
-  const Button = button(context, { variant: "solid", color: "primary" });
-  const Chip = chip(context);
-  const Spinner = spinner(context);
+  const { Button } = button(context, { variant: "solid", color: "primary" });
+  const { Chip } = chip(context);
+  const { Spinner } = spinner(context);
 
   const Authenticating = () => () =>
     authenticatedUserQuery.isPending.val
@@ -49,7 +49,7 @@ export default (context: Context) => {
       )
     );
 
-  return function GitSetupGitLabOAuth(props: any) {
+  function GitSetupGitLabOAuth(props: any) {
     const { org_id, project_id, onAuthenticated } = props;
     console.assert(org_id);
     console.assert(project_id);
@@ -81,5 +81,7 @@ export default (context: Context) => {
           : "",
       LoggedAs()
     );
-  };
+  }
+
+  return { GitSetupGitLabOAuth };
 };

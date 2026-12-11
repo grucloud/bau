@@ -19,7 +19,7 @@ export default function (context: Context) {
     stores.cloudAuthentication;
   const { h2, p, header, a, section } = bau.tags;
   const { getByIdQuery } = stores.workspace;
-  const KeyValueList = keyValueList(context, {
+  const { KeyValueList } = keyValueList(context, {
     class: css`
       &.keyValueList {
         flex-direction: row;
@@ -28,21 +28,21 @@ export default function (context: Context) {
     `,
   });
 
-  const KvOrg = kvOrg(context);
-  const KvProject = kvProject(context);
-  const KvWorkspace = kvWorkspace(context);
-  const DropdownMenu = dropdownMenu(context);
-  const Form = form(context);
-  const ButtonAdd = button(context, {
+  const { KvOrg } = kvOrg(context);
+  const { KvProject } = kvProject(context);
+  const { KvWorkspace } = kvWorkspace(context);
+  const { DropdownMenu } = dropdownMenu(context);
+  const { Form } = form(context);
+  const { Button: ButtonAdd } = button(context, {
     color: "primary",
     variant: "solid",
   });
 
-  const WorkspaceDetailContent = workspaceDetailContent(context);
-  const RunList = runList(context);
-  const CloudAuthenticationList = cloudAuthenticationList(context);
+  const { WorkspaceDetailContent } = workspaceDetailContent(context);
+  const { RunList } = runList(context);
+  const { CloudAuthenticationList } = cloudAuthenticationList(context);
 
-  return function WorkspaceDetailPage(props: any) {
+  function WorkspaceDetailPage(props: any) {
     const { org_id, project_id, workspace_id } = props;
 
     getByIdQuery.run({ org_id, project_id, workspace_id });
@@ -81,7 +81,7 @@ export default function (context: Context) {
       },
     ];
 
-    const Tabs = tabs(context, { tabDefs, variant: "plain", color: "neutral" });
+    const { Tabs } = tabs(context, { tabDefs, variant: "plain", color: "neutral" });
 
     const items = [
       {
@@ -127,5 +127,7 @@ export default function (context: Context) {
       ),
       Tabs(props)
     );
-  };
+  }
+
+  return { WorkspaceDetailPage };
 }

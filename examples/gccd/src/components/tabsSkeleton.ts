@@ -19,7 +19,7 @@ export default function (context: Context, options?: any) {
     }
   `;
 
-  const Skeleton = skeleton(context, {
+  const { Skeleton } = skeleton(context, {
     class: css`
       min-width: 6rem;
       & span {
@@ -29,9 +29,9 @@ export default function (context: Context, options?: any) {
     ...options,
   });
 
-  const SkeletonContent = skeleton(context);
+  const { Skeleton: SkeletonContent } = skeleton(context);
 
-  return function TabsSkeleton({ columnsSize = 4 }) {
+  function TabsSkeleton({ columnsSize = 4 }) {
     return section(
       {
         class: className,
@@ -39,5 +39,7 @@ export default function (context: Context, options?: any) {
       header(new Array(columnsSize).fill("").map(() => Skeleton(span("1")))),
       article(SkeletonContent(""))
     );
-  };
+  }
+
+  return { TabsSkeleton };
 }

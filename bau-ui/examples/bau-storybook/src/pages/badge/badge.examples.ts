@@ -28,6 +28,8 @@ export const badgeSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(badgeSpec);
+  const { PageExample } = pageExample(context);
+  const BadgeExamples = () => PageExample(badgeSpec);
+
+  return { BadgeExamples };
 };

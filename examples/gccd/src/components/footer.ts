@@ -56,7 +56,7 @@ export default function (context: Context) {
     },
   ];
 
-  return function Footer() {
+  function Footer() {
     return footer(
       {
         class: css`
@@ -98,5 +98,7 @@ export default function (context: Context) {
         a({ href: "https://grucloud.com" }, "GruCloud")
       )
     );
-  };
+  }
+
+  return { Footer };
 }

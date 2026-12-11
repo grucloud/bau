@@ -38,6 +38,8 @@ export const alertSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(alertSpec);
+  const { PageExample } = pageExample(context);
+  const AlertExamples = () => PageExample(alertSpec);
+
+  return { AlertExamples };
 };

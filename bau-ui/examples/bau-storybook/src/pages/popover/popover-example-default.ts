@@ -6,29 +6,24 @@ export default (context: Context) => {
   const { bau } = context;
   const { section, div, h1, p } = bau.tags;
 
-  const Button = button(context, { variant: "outline", color: "success" });
-  const Popover = popover(context);
-
-  const TriggerButton = () =>
-    Button(
-      {
-        onclick: () =>
-          popoverEl.open ? popoverEl.closeDialog() : popoverEl.openDialog(),
-      },
-      "Click"
-    );
+  const { Button } = button(context, { variant: "outline", color: "success" });
+  // The popover, and its control: open() shows it under its trigger, close() closes it
+  const { Popover, open, close } = popover(context);
 
   const Content = () => div({}, h1("My content"), p("My Content"));
 
-  const triggerEl = TriggerButton();
-
-  const popoverEl = Popover({
-    id: "my-popover-left",
-    triggerEl,
-    contentEl: Content(),
-  });
-
-  return () => {
+  const Example = () => {
+    const triggerEl = Button(
+      { onclick: () => (popoverEl.open ? close() : open()) },
+      "Click"
+    );
+    const popoverEl = Popover({
+      id: "my-popover-left",
+      triggerEl,
+      contentEl: Content(),
+    });
     return section(div(triggerEl, popoverEl));
   };
+
+  return { Example };
 };

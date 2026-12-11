@@ -6,7 +6,7 @@ export default function pagePair(context: AppContext) {
   const { bau, config, stores } = context;
   const { section, h1, p, button } = bau.tags;
 
-  return function PagePair() {
+  function PagePair() {
     return section(
       h1("Pair"),
       p("Pair this browser with your T3 Code server."),
@@ -15,5 +15,7 @@ export default function pagePair(context: AppContext) {
         "Pair"
       )
     );
-  };
+  }
+
+  return { PagePair };
 }

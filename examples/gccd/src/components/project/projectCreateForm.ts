@@ -9,16 +9,16 @@ export default function (context: Context) {
   const { bau, stores } = context;
   const { createProject } = stores.project;
   const { footer } = bau.tags;
-  const Form = form(context);
-  const ButtonPrevious = button(context, {
+  const { Form } = form(context);
+  const { Button: ButtonPrevious } = button(context, {
     variant: "outline",
     color: "primary",
   });
-  const LoadingButton = loadingButton(context, {
+  const { LoadingButton } = loadingButton(context, {
     color: "primary",
     variant: "solid",
   });
-  const ProjectCreateContent = projectCreateContent(context);
+  const { ProjectCreateContent } = projectCreateContent(context);
 
   const onsubmit =
     ({ onSubmitted, org_id }: any) =>
@@ -32,11 +32,7 @@ export default function (context: Context) {
       onSubmitted({ ...payload, org_id });
     };
 
-  return function ProjectCreateForm({
-    org_id,
-    onSubmitted,
-    previousHref,
-  }: any) {
+  function ProjectCreateForm({ org_id, onSubmitted, previousHref }: any) {
     return Form(
       { onsubmit: onsubmit({ onSubmitted, org_id }) },
       ProjectCreateContent({}),
@@ -48,5 +44,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { ProjectCreateForm };
 }

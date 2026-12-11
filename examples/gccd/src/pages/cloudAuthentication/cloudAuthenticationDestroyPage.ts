@@ -9,16 +9,16 @@ export default function (context: Context) {
   const { bau, stores, router } = context;
   const { h1, header, span, section, footer } = bau.tags;
 
-  const FormDestroy = formDestroy(context);
-  const Paper = paper(context);
-  const ButtonBack = buttonBack(context);
-  const LoadingButton = loadingButton(context, {
+  const { FormDestroy } = formDestroy(context);
+  const { Paper } = paper(context);
+  const { ButtonBack } = buttonBack(context);
+  const { LoadingButton } = loadingButton(context, {
     variant: "solid",
     color: "danger",
   });
-  const InputDelete = inputDelete(context);
+  const { InputDelete } = inputDelete(context);
 
-  return function CloudDestroyPage({
+  function CloudDestroyPage({
     org_id,
     project_id,
     workspace_id,
@@ -60,5 +60,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { CloudDestroyPage };
 }

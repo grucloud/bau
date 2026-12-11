@@ -13,12 +13,14 @@ const app = (context) => {
   const { bau, css } = context;
   const { main } = bau.tags;
 
-  const BentoGrid = bentoGrid(context);
+  const { BentoGrid } = bentoGrid(context);
 
-  return function () {
+  function App() {
     return main(BentoGrid());
-  };
+  }
+
+  return { App };
 };
 
-const App = app(context);
+const { App } = app(context);
 document.getElementById("app").replaceChildren(App());

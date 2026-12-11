@@ -39,7 +39,7 @@ BauRouter({
   routes: () => {
     // The title and the focus of each page, the first one included
     context.router.on("show", onShow(context));
-    return createRoutes({ context, LayoutApp: layoutApp(context) });
+    return createRoutes({ context, LayoutApp: layoutApp(context).LayoutApp });
   },
 });
 

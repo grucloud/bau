@@ -16,5 +16,5 @@ declare module "@grucloud/bau-ui/breadcrumbs" {
   export default function (
     context: Object,
     options?: BreadcrumbsOptions
-  ): Component;
+  ): { Breadcrumbs: Component };
 }

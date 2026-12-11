@@ -4,7 +4,7 @@ export default function (context: Context) {
   const { bau, css } = context;
   const { body, h1, div, h2, small } = bau.tags;
 
-  return function NewYearCountDown() {
+  function NewYearCountDown() {
     // The year being counted down to, recomputed on every tick so that the
     // countdown moves on to the following year at midnight on New Year's Eve
     const nextYear = bau.state(new Date().getFullYear() + 1);
@@ -111,5 +111,7 @@ export default function (context: Context) {
       h1("New Year Countdown"),
       CountDown()
     );
-  };
+  }
+
+  return { NewYearCountDown };
 }

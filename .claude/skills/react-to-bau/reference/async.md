@@ -9,7 +9,7 @@ skill](../SKILL.md).
 // React
 import { lazy, Suspense } from "react";
 
-const PageSettings = lazy(() => import("./PageSettings"));
+const { Lazy: PageSettings } = lazy(() => import("./PageSettings"));
 
 export default function Settings(props) {
   return (
@@ -25,12 +25,18 @@ export default function Settings(props) {
 import lazy from "@grucloud/bau-ui/lazy";
 
 export default function settings(context) {
-  const Lazy = lazy(context);
+  const { Lazy } = lazy(context);
 
-  return function Settings(props) {
-    // Calls pageSettings(context)(props) once loaded
-    return Lazy({ getModule: () => import("./pageSettings"), props });
-  };
+  function Settings(props) {
+    // Calls pageSettings(context).PageSettings(props) once loaded
+    return Lazy({
+      getModule: () => import("./pageSettings"),
+      name: "PageSettings",
+      props,
+    });
+  }
+
+  return { Settings };
 }
 ```
 
@@ -43,7 +49,8 @@ input.
 
 `createPortal` is mostly used to render a modal or a menu above the page. The browser does it: a
 `<dialog>` opened with `showModal()`, or an element with the `popover` attribute, are in the top
-layer. bau-ui's `modal` and `popover` are `<dialog>` elements opened with `showModal()`. A
+layer. bau-ui's `modal` returns `{ Modal, open, close }`, its `<dialog>` and the functions that
+open and close it; its `popover` is a `<dialog>` too. A
 `<dialog>` closes on Escape; a form inside it with `method: "dialog"` closes it on submit.
 
 ## React 18 and 19 APIs

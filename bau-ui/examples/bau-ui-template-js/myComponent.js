@@ -7,12 +7,14 @@ export default function (context) {
     border: 2px dotted grey;
   `;
 
-  return function myComponent() {
+  function MyComponent() {
     return article(
       { class: className },
       h1("My Title"),
       h2("My Subtitle"),
       p("My paragraph")
     );
-  };
+  }
+
+  return { MyComponent };
 }

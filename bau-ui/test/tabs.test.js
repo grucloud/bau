@@ -40,7 +40,7 @@ describe("tabs", () => {
       Content: () => div(p("Content 4")),
     },
   ];
-  const Tabs = tabs(context, { tabDefs });
+  const { Tabs } = tabs(context, { tabDefs });
 
   // The tab shown is in the url
   beforeEach(() =>
@@ -215,7 +215,7 @@ describe("tabs", () => {
 
   // Without the first tab: its button, the browser's own, is out of the
   // scope of the component
-  itMeetsWcag(tabs(context, { tabDefs: tabDefs.slice(1) }));
+  itMeetsWcag(tabs(context, { tabDefs: tabDefs.slice(1) }).Tabs);
 
   it("without props: the defaults", () => {
     expect(mount(Tabs()).isConnected).toBe(true);

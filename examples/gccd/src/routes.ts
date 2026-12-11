@@ -12,7 +12,7 @@ export const createRoutes = ({
   LayoutDefault: Layout;
 }) => {
   const { router } = context;
-  const Lazy = lazy(context);
+  const { Lazy } = lazy(context);
 
   const pages = [
     {
@@ -22,6 +22,7 @@ export const createRoutes = ({
         component: () =>
           Lazy({
             getModule: () => import("./pages/org/orgListPage"),
+            name: "OrgListPage",
           }),
       }),
     },
@@ -32,6 +33,7 @@ export const createRoutes = ({
         component: () =>
           Lazy({
             getModule: () => import("./pages/workspace/workspaceUserPage"),
+            name: "WorkspaceUserPage",
           }),
       }),
     },
@@ -42,6 +44,7 @@ export const createRoutes = ({
         component: () =>
           Lazy({
             getModule: () => import("./pages/project/projectUserPage"),
+            name: "WorkspaceUserPage",
           }),
       }),
     },
@@ -52,6 +55,7 @@ export const createRoutes = ({
         component: () =>
           Lazy({
             getModule: () => import("./pages/run/runUserPage"),
+            name: "RunUserPage",
           }),
       }),
     },
@@ -62,6 +66,7 @@ export const createRoutes = ({
         component: () =>
           Lazy({
             getModule: () => import("./pages/org/orgListPage"),
+            name: "OrgListPage",
           }),
       }),
       children: [
@@ -72,6 +77,7 @@ export const createRoutes = ({
             component: () =>
               Lazy({
                 getModule: () => import("./pages/org/orgCreatePage"),
+                name: "OrgCreatePage",
               }),
           }),
         },
@@ -82,6 +88,7 @@ export const createRoutes = ({
             component: () =>
               Lazy({
                 getModule: () => import("./pages/org/orgDetailPage"),
+                name: "OrgDetailPage",
                 props: groups,
               }),
           }),
@@ -93,6 +100,7 @@ export const createRoutes = ({
                 component: () =>
                   Lazy({
                     getModule: () => import("./pages/org/orgDestroyPage"),
+                    name: "OrgDestroyPage",
                     props: groups,
                   }),
               }),
@@ -104,6 +112,7 @@ export const createRoutes = ({
                 component: () =>
                   Lazy({
                     getModule: () => import("./pages/org/orgDetailPage"),
+                    name: "OrgDetailPage",
                     props: groups,
                   }),
               }),
@@ -116,6 +125,7 @@ export const createRoutes = ({
                       Lazy({
                         getModule: () =>
                           import("./pages/project/projectCreatePage"),
+                        name: "ProjectCreatePage",
                         props: groups,
                       }),
                   }),
@@ -128,6 +138,7 @@ export const createRoutes = ({
                       Lazy({
                         getModule: () =>
                           import("./pages/project/projectDetailPage"),
+                        name: "ProjectDetailPage",
                         props: groups,
                       }),
                   }),
@@ -140,6 +151,7 @@ export const createRoutes = ({
                           Lazy({
                             getModule: () =>
                               import("./pages/project/projectDestroyPage"),
+                            name: "ProjectDestroyPage",
                             props: groups,
                           }),
                       }),
@@ -152,6 +164,7 @@ export const createRoutes = ({
                           Lazy({
                             getModule: () =>
                               import("./pages/project/projectDetailPage"),
+                            name: "ProjectDetailPage",
                             props: groups,
                           }),
                       }),
@@ -166,6 +179,7 @@ export const createRoutes = ({
                                   import(
                                     "./pages/workspace/workspaceCreatePage"
                                   ),
+                                name: "WorkspaceCreatePage",
                                 props: groups,
                               }),
                           }),
@@ -180,6 +194,7 @@ export const createRoutes = ({
                                   import(
                                     "./pages/workspace/workspaceDetailPage"
                                   ),
+                                name: "WorkspaceDetailPage",
                                 props: groups,
                               }),
                           }),
@@ -194,6 +209,7 @@ export const createRoutes = ({
                                       import(
                                         "./pages/workspace/workspaceDestroyPage"
                                       ),
+                                    name: "ProjectDestroyPage",
                                     props: groups,
                                   }),
                               }),
@@ -208,6 +224,7 @@ export const createRoutes = ({
                                       import(
                                         "./pages/workspace/workspaceDetailPage"
                                       ),
+                                    name: "WorkspaceDetailPage",
                                     props: groups,
                                   }),
                               }),
@@ -222,6 +239,7 @@ export const createRoutes = ({
                                           import(
                                             "./pages/workspace/workspaceDetailPage"
                                           ),
+                                        name: "WorkspaceDetailPage",
                                         props: groups,
                                       }),
                                   }),
@@ -236,6 +254,7 @@ export const createRoutes = ({
                                               import(
                                                 "./pages/cloudAuthentication/awsCreatePage"
                                               ),
+                                            name: "AwsCreatePage",
                                             props: {
                                               ...groups,
                                               onSubmitted: () => {
@@ -262,6 +281,7 @@ export const createRoutes = ({
                                               import(
                                                 "./pages/cloudAuthentication/azureCreatePage"
                                               ),
+                                            name: "AzureCreatePage",
                                             props: {
                                               ...groups,
                                               onSubmitted: () => {
@@ -289,6 +309,7 @@ export const createRoutes = ({
                                               import(
                                                 "./pages/cloudAuthentication/googleCreatePage"
                                               ),
+                                            name: "GoogleCreatePage",
                                             props: {
                                               ...groups,
                                               onSubmitted: () => {
@@ -317,6 +338,7 @@ export const createRoutes = ({
                                           import(
                                             "./pages/workspace/workspaceDetailPage"
                                           ),
+                                        name: "WorkspaceDetailPage",
                                         props: groups,
                                       }),
                                   }),
@@ -331,6 +353,7 @@ export const createRoutes = ({
                                               import(
                                                 "./pages/cloudAuthentication/cloudAuthenticationDestroyPage"
                                               ),
+                                            name: "CloudDestroyPage",
                                             props: groups,
                                           }),
                                       }),
@@ -345,6 +368,7 @@ export const createRoutes = ({
                                               import(
                                                 "./pages/workspace/workspaceDetailPage"
                                               ),
+                                            name: "WorkspaceDetailPage",
                                             props: groups,
                                           }),
                                       }),
@@ -361,6 +385,7 @@ export const createRoutes = ({
                                                   import(
                                                     "./pages/cloudAuthentication/awsEditPage"
                                                   ),
+                                                name: "AwsEditPage",
                                                 props: groups,
                                               }),
                                           }),
@@ -377,6 +402,7 @@ export const createRoutes = ({
                                                   import(
                                                     "./pages/cloudAuthentication/azureEditPage"
                                                   ),
+                                                name: "AzureEditPage",
                                                 props: groups,
                                               }),
                                           }),
@@ -394,6 +420,7 @@ export const createRoutes = ({
                                                   import(
                                                     "./pages/cloudAuthentication/googleEditPage"
                                                   ),
+                                                name: "GoogleEditPage",
                                                 props: groups,
                                               }),
                                           }),
@@ -414,6 +441,7 @@ export const createRoutes = ({
                                       import(
                                         "./pages/workspace/workspaceDetailPage"
                                       ),
+                                    name: "WorkspaceDetailPage",
                                     props: groups,
                                   }),
                               }),
@@ -426,6 +454,7 @@ export const createRoutes = ({
                                       Lazy({
                                         getModule: () =>
                                           import("./pages/run/runCreatePage"),
+                                        name: "RunCreatePage",
                                         props: groups,
                                       }),
                                   }),
@@ -438,6 +467,7 @@ export const createRoutes = ({
                                       Lazy({
                                         getModule: () =>
                                           import("./pages/run/runDetailPage"),
+                                        name: "RunDetailPage",
                                         props: groups,
                                       }),
                                   }),
@@ -452,6 +482,7 @@ export const createRoutes = ({
                                               import(
                                                 "./components/run/runLogsModal"
                                               ),
+                                            name: "RunLogsModal",
                                             props: groups,
                                           }),
                                       }),
@@ -466,6 +497,7 @@ export const createRoutes = ({
                                               import(
                                                 "./pages/run/runDestroyPage"
                                               ),
+                                            name: "ProjectDestroyPage",
                                             props: groups,
                                           }),
                                       }),
@@ -493,6 +525,7 @@ export const createRoutes = ({
         component: () =>
           Lazy({
             getModule: () => import("./pages/profilePage"),
+            name: "ProfilePage",
           }),
       }),
     },
@@ -503,6 +536,7 @@ export const createRoutes = ({
         component: () =>
           Lazy({
             getModule: () => import("./pages/accountDeletePage"),
+            name: "UserDeletePage",
           }),
       }),
     },
@@ -512,7 +546,7 @@ export const createRoutes = ({
     {
       // Login and logout, in the layout without the menu
       path: "",
-      layout: layoutUnauthenticated(context),
+      layout: layoutUnauthenticated(context).LayoutUnauthenticated,
       children: [
         {
           path: "login",
@@ -522,6 +556,7 @@ export const createRoutes = ({
             component: () =>
               Lazy({
                 getModule: () => import("./pages/loginPage"),
+                name: "LoginPage",
               }),
           }),
         },
@@ -532,6 +567,7 @@ export const createRoutes = ({
             component: () =>
               Lazy({
                 getModule: () => import("./pages/logoutPage"),
+                name: "LogoutPage",
               }),
           }),
         },

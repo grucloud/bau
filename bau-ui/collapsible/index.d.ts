@@ -17,5 +17,8 @@ declare module "@grucloud/bau-ui/collapsible" {
 
   type Component = import("../bau-ui").Component<CollapsibleProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Collapsible: Component };
 }

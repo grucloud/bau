@@ -6,13 +6,13 @@ export default (context: Context) => {
   const { bau } = context;
   const { form, article, footer, p } = bau.tags;
 
-  const RadioButtonGroup = radioButtonGroup(context);
-  const Button = button(context, {
+  const { RadioButtonGroup } = radioButtonGroup(context);
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  return () => {
+  const Example = () => {
     const checkedState = bau.state("two");
 
     const oninput = ({ target }: { target: HTMLInputElement }) =>
@@ -40,4 +40,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

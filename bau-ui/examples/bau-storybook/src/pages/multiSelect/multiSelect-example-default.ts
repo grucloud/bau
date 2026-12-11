@@ -7,9 +7,9 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { div, span, form, footer } = bau.tags;
 
-  const MultiSelect = multiSelect(context);
-  const Button = button(context, { variant: "outline", color: "neutral" });
-  const Chip = chip(context, { size: "sm" });
+  const { MultiSelect } = multiSelect(context);
+  const { Button } = button(context, { variant: "outline", color: "neutral" });
+  const { Chip } = chip(context, { size: "sm" });
 
   const options = [
     { group: "EC2" },
@@ -22,7 +22,7 @@ export default (context: Context) => {
 
   const Option = (option: any) => span(option.group);
 
-  return () => {
+  const Example = () => {
     const onsubmit = (event: any) => {
       event.preventDefault();
       const { selectedOptions } = event.target.elements.myMultiSelect;
@@ -61,4 +61,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

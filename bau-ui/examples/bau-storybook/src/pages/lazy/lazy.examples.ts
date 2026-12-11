@@ -35,6 +35,8 @@ export const lazySpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(lazySpec);
+  const { PageExample } = pageExample(context);
+  const LazyExamples = () => PageExample(lazySpec);
+
+  return { LazyExamples };
 };

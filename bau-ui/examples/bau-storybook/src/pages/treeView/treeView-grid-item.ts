@@ -29,7 +29,9 @@ export default (context: Context, option?: any) => {
     },
   }: any) => (href ? a({ href }, name) : span(name));
 
-  const TreeView = treeView(context, { renderMenuItem, ...option });
+  const { TreeView } = treeView(context, { renderMenuItem, ...option });
 
-  return (props: any) => TreeView({ ...props, tree: menu });
+  const GridItem = (props: any) => TreeView({ ...props, tree: menu });
+
+  return { GridItem };
 };

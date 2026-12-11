@@ -12,9 +12,9 @@ export default function feedView(context: AppContext) {
   const { bau, stores } = context;
   const { data } = stores;
   const { div, p, a, span } = bau.tags;
-  const Icon = icon(context);
-  const Empty = empty(context);
-  const PageNotFound = notFound(context);
+  const { Icon } = icon(context);
+  const { Empty } = empty(context);
+  const { PageNotFound } = notFound(context);
   const { ItemList } = itemList(context);
 
   // Description and health of a feed
@@ -43,7 +43,7 @@ export default function feedView(context: AppContext) {
       );
     });
 
-  return function PageFeedView({ feedId }: { feedId: string }) {
+  function PageFeedView({ feedId }: { feedId: string }) {
     const feed = data.getFeed(feedId);
     if (!feed) return PageNotFound({ message: "This feed is not in your subscriptions." });
     return ItemList({
@@ -59,5 +59,7 @@ export default function feedView(context: AppContext) {
           : Empty("inbox", data.prefs.unreadOnly ? "All caught up" : "No items yet", "Nothing to read here for now.");
       },
     });
-  };
+  }
+
+  return { PageFeedView };
 }

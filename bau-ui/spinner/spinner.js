@@ -60,7 +60,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Spinner({
+  function Spinner({
     size = options.size ?? "md",
     color = options.color ?? "primary",
     variant = options.variant ?? "outline",
@@ -99,5 +99,7 @@ export default function (context, options = {}) {
         "stroke-width": "5",
       })
     );
-  };
+  }
+
+  return { Spinner };
 }

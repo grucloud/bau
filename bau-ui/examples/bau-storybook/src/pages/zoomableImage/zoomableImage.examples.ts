@@ -25,6 +25,8 @@ export const zoomableImageSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(zoomableImageSpec);
+  const { PageExample } = pageExample(context);
+  const ZoomableImageExamples = () => PageExample(zoomableImageSpec);
+
+  return { ZoomableImageExamples };
 };

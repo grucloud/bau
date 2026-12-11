@@ -4,9 +4,9 @@
 
 import type { State } from "@grucloud/bau";
 import type { AppContext } from "../context";
-import boardFormDialog, { type BoardFormInput } from "./boardFormDialog";
+import boardFormDialog from "./boardFormDialog";
 import boardNav from "./boardNav";
-import dialog, { openDialog } from "./dialog";
+import dialog from "./dialog";
 import Icon from "./icons";
 import logo from "./logo";
 
@@ -14,11 +14,12 @@ export default function layoutApp(context: AppContext) {
   const { bau, css } = context;
   const { div, aside, main, button } = bau.tags;
   // Created once: the sidebar and the boards menu share its theme switch
-  const BoardNav = boardNav(context);
+  const { BoardNav } = boardNav(context);
   // The boards menu: under the mobile header, its items edge to edge
-  const BoardsMenuDialog = dialog(context, { class: "flush" });
-  const BoardFormDialog = boardFormDialog(context);
-  const Logo = logo(context);
+  const boardsMenu = dialog(context, { class: "flush" });
+  // The form of a new board, opened from the sidebar and the boards menu
+  const newBoard = boardFormDialog(context);
+  const { Logo } = logo(context);
 
   // Hidden by the user, on a tablet or a desktop
   const sidebarHidden = bau.state(false);
@@ -113,17 +114,16 @@ export default function layoutApp(context: AppContext) {
     }
   `;
 
-  // The form of a new board, opened from the sidebar and the boards menu
-  const newBoard = bau.state<BoardFormInput | undefined>(undefined);
-  const newBoardDialogEl = BoardFormDialog({ content: newBoard });
-  const createBoard = () => openDialog(newBoardDialogEl, newBoard, {});
+  const newBoardDialogEl = newBoard.BoardFormDialog();
+  const createBoard = () => newBoard.open({});
 
-  // The boards menu of the mobile header, opened by the board page
-  const boardsMenuDialogEl = BoardsMenuDialog(
+  // The boards menu of the mobile header, opened by the board page; a link
+  // or the button of a new board closes it
+  const boardsMenuDialogEl = boardsMenu.Dialog(
     { id: "boards-menu", "aria-label": "Boards" },
-    BoardNav({ onCreateBoard: createBoard }),
+    BoardNav({ onCreateBoard: createBoard, onClose: boardsMenu.close }),
   );
-  context.openBoardsMenu = () => boardsMenuDialogEl.showModal();
+  context.openBoardsMenu = boardsMenu.open;
 
   // The button that hides the sidebar, and the one that shows it again,
   // rendered when it is shown, hidden. The one that appears gets the focus,
@@ -136,7 +136,7 @@ export default function layoutApp(context: AppContext) {
   };
 
   // The page in its outlet, set by the router
-  return function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
+  function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
     return div(
       { class: () => [className, sidebarHidden.val ? "sidebar-hidden" : ""] },
       aside(
@@ -169,5 +169,7 @@ export default function layoutApp(context: AppContext) {
       boardsMenuDialogEl,
       newBoardDialogEl,
     );
-  };
+  }
+
+  return { LayoutApp };
 }

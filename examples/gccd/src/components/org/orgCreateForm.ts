@@ -8,12 +8,12 @@ export default function (context: Context) {
   const { bau, stores } = context;
   const { createOrg } = stores.org;
   const { footer } = bau.tags;
-  const Form = form(context);
-  const LoadingButton = loadingButton(context, {
+  const { Form } = form(context);
+  const { LoadingButton } = loadingButton(context, {
     color: "primary",
     variant: "solid",
   });
-  const OrgCreateContent = orgCreateContent(context);
+  const { OrgCreateContent } = orgCreateContent(context);
 
   const onsubmitOrganisation =
     ({ onSubmitted }: any) =>
@@ -27,7 +27,7 @@ export default function (context: Context) {
       onSubmitted(payload);
     };
 
-  return function OrgCreateForm({ onSubmitted }: any) {
+  function OrgCreateForm({ onSubmitted }: any) {
     return Form(
       { onsubmit: onsubmitOrganisation({ onSubmitted }) },
       OrgCreateContent({}),
@@ -38,5 +38,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { OrgCreateForm };
 }

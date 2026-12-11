@@ -4,7 +4,7 @@ import skeleton from "../skeleton";
 import { context, mount, expectAccessible } from "./helpers";
 
 describe("skeleton", () => {
-  const Skeleton = skeleton(context);
+  const { Skeleton } = skeleton(context);
 
   it("a placeholder, empty", async () => {
     const el = mount(Skeleton({ class: "line" }));

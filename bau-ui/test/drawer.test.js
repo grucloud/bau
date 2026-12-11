@@ -8,8 +8,8 @@ import { context, mount, nextFrame, expectAccessible } from "./helpers";
 describe("drawer", () => {
   const { bau } = context;
   const { div, nav, a } = bau.tags;
-  const Drawer = drawer(context);
-  const Button = button(context);
+  const { Drawer } = drawer(context);
+  const { Button } = button(context);
 
   const App = () => {
     const openState = bau.state(false);

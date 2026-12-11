@@ -18,13 +18,13 @@ The reference apps are in the grucloud/bau monorepo: `examples/feed-reader` and 
 - **Requests live in stores, one store per REST resource.** Each request is a [query or a mutation from `@grucloud/bau-query`](../../../doc/data-fetching.md) in its resource's store; no component calls `fetch` or `BauQuery`. Start the initial loads from a route action and the later ones from event handlers, with `run()`, never from a render. See [Stores](#stores).
 - **Stores hold states, the context holds the rest.** A function or an object that acts for the whole app, like `refresher` (fetch the feeds) or the router (`context.router.navigate(path)`), is not state: put it on the context, not in `stores`. A store keeps the functions that change its own states, like `addBoard` in the board store.
 - **No element variables, no DOM manipulation** (see below). Render from states; let the browser keep the state it already has.
-- **One top-level component per file.** Its factory usually returns the component function, which returns an element. When the page must drive the component (scroll it, open it, show a toast), the factory returns an object with the view and its control: `const { VirtualList, scrollToIndex, isAtEnd } = virtualList(context)`, or only the control, like a toaster returning `{ showToast, hideToast }`. Small helpers used only by that component can stay in the same file.
+- **One top-level component per file.** Its factory returns an object with the component function, keyed by its name: `return { PageFeedView }`, used as `const { PageFeedView } = pageFeedView(context)`, renamed with `const { Button: ButtonPrimary } = button(context, options)`. This is the only way to create a component, for bau-ui and the app alike: never return the bare component function. When the page must drive the component (scroll it, open it, show a toast), the object also holds its control: `const { VirtualList, scrollToIndex, isAtEnd } = virtualList(context)`, or only the control, like a toaster returning `{ showToast, hideToast }`. Small helpers used only by that component can stay in the same file.
 
 ## The packages
 
 - `@grucloud/bau`: `bau.tags` (`div`, `a`, `button`…), `bau.state(initial)`, `bau.derive(() => …)`, `bau.bind({ deps, render })`, `bau.loop(stateArray, container, renderItem)`. Each is described, with examples, in the [bau skill](../bau/SKILL.md).
 - `@grucloud/bau-css`: `css` tagged template returning a class name, `keyframes`, `createGlobalStyles`. Nesting with `&` and nested selectors is supported.
-- `@grucloud/bau-ui`: `createContext({ config })` (from `@grucloud/bau-ui/context`) returns `{ bau, css, keyframes, createGlobalStyles, tr, window, config }`. Components are factories: `button(context, options)` returns `Button(props, ...children)`; `options.class` adds a class to every instance. `@grucloud/bau-ui/lazy` loads a page module on demand; `@grucloud/bau-ui/modal` is the dialog.
+- `@grucloud/bau-ui`: `createContext({ config })` (from `@grucloud/bau-ui/context`) returns `{ bau, css, keyframes, createGlobalStyles, tr, window, config }`. Components are factories returning an object, the component and its controls, if any: `const { Button } = button(context, options)`, then `Button(props, ...children)`; `const { Modal, open, close } = modal(context)`. `options.class` adds a class to every instance. `@grucloud/bau-ui/lazy` loads a page module on demand; `@grucloud/bau-ui/modal` is the dialog.
 - `@grucloud/bau-router`: `BauRouter({ context, base, container, routes })` shows the page of the path in its layouts, and sets itself in the context: `context.router`, with `router.location` (a state) and `router.navigate(path)`. Its API is described in the bau skill's [routing.md](../bau/reference/routing.md).
 
 ## Reactivity rules
@@ -74,23 +74,25 @@ export default function pageFeedView(context: AppContext) {
   const { bau, css, config, stores } = context;
   const { data } = stores;
   const { section, h1 } = bau.tags;
-  const Icon = icon(context);          // sub-components are created once, here
+  const { Icon } = icon(context);          // sub-components are created once, here
 
   const className = css`
     padding: 1rem;
     & h1 { font-size: 1.5rem; }
   `;
 
-  return function PageFeedView({ feedId }: { feedId: string }) {
+  function PageFeedView({ feedId }: { feedId: string }) {
     const feed = data.getFeed(feedId);
     return section({ class: className }, h1(feed.title));
-  };
+  }
+
+  return { PageFeedView };
 }
 ```
 
 A component is made in two phases:
 
-1. **The factory** takes the context and runs once, usually in the factory of its parent, like `const Icon = icon(context)` above (pages are made by `Lazy`): create styles, sub-components and local states there. It returns the component function.
+1. **The factory** takes the context and runs once, usually in the factory of its parent, like `const { Icon } = icon(context)` above (pages are made by `Lazy`, given the module and the component's name): create styles, sub-components and local states there. It returns `{ Component }`, with its controls if any.
 2. **The component function** takes props (route named groups for pages) and children, and returns a DOM element. It runs for each element created, and is not called again when a state changes: only the functions inside it that read a state (reactive children and props) run again. Reading `.val` directly in its body does not subscribe.
 
 - Local state that only this component needs: `const open = bau.state(false)` in the factory function.
@@ -147,51 +149,55 @@ return div(
   - menus: a native `popover` opened by `popovertarget` (items close it with `popovertargetaction: "hide"`), which closes on Escape and outside clicks and gives the focus back; place it with CSS anchor positioning (`anchor-name` / `position-anchor` / `position-area`);
   - dialogs: a form with `method: "dialog"` closes its dialog when submitted; call `event.preventDefault()` only when it is invalid.
 - Focus: `autofocus` on the field that must have it when a dialog or popover opens, or `bauMounted: ({ element }) => element.focus()` on an element rendered at the moment it must get the focus.
-- A parent may keep the element of a child it created to call its native API, like `dialogEl.showModal()`; a component never keeps its own. For an API of your own, return a control from the factory (see Component factory).
+- A parent may keep the element of a child it created to call its native API; a component never keeps its own. For an API of your own, return a control from the factory (see Component factory), as bau-ui's `modal` does with `{ Modal, open, close }`.
 
 ## Dialogs
 
-Use the `Modal` of bau-ui, or a `dialog(context, options)` factory that wraps it with the app's style (`modal(context, { class: [className, options.class] })`) and is used like it: `Dialog({ id, "aria-label" }, ...children)` returns the `<dialog>`. Inside, a `header` holds the title (and its actions, like a menu) and a `footer` the buttons.
+Use the `modal` of bau-ui: `modal(context, options)` returns `{ Modal, open, close }`, one dialog per call. `Modal({ id, "aria-label" }, ...children)` renders the `<dialog>`; `open()` shows it once bau has rendered the states changed before (a content set just before is in, and its `autofocus` field gets the focus); `close()` closes it. An app may wrap it with its style in a `dialog(context, options)` factory returning `{ Dialog, open, close }` (`modal(context, { class: [className, options.class] })`). Inside, a `header` holds the title (and its actions, like a menu) and a `footer` the buttons.
 
-- The dialog is declared in the tree of the component that opens it, outside any part that re-renders (not in a header or a list rebuilt when the data changes). It is opened with `showModal()` and closed with `close()`: no `bau.state` for open / closed.
-- A `bau.state` drives its content (the task to show, the board to edit), passed as `content`:
+- The dialog is declared in the tree of the component that opens it, outside any part that re-renders (not in a header or a list rebuilt when the data changes). No `bau.state` for open / closed, no `showModal()`, `requestAnimationFrame` or `closest("dialog")`: `open()` and `close()`.
+- The factory of a dialog keeps a `bau.state` of its content (the task to show, the board to edit) and returns the component with its control, `open(value)` setting the content then opening it:
 
 ```ts
 export default function taskDialog(context: AppContext) {
   const { bau } = context;
   const { div, form, header, footer, h2, button } = bau.tags;
-  const Dialog = dialog(context);
-  const Content = (input: TaskDialogInput) =>
+  const { Dialog, open, close } = dialog(context);
+  // The task the dialog shows, set as it opens
+  const content = bau.state<TaskDialogInput | undefined>(undefined);
+  const Content = (input: TaskDialogInput, { onEdit }: { onEdit: (input: TaskDialogInput) => void }) =>
     form(
       { method: "dialog", style: "display: contents" },
-      header(h2(input.task.title)),
+      header(h2(input.task.title), button({ type: "button", onclick: () => { close(); onEdit(input); } }, "Edit")),
       // ...
       footer(button({ type: "submit" }, "Close")),
     );
 
-  return function TaskDialog({ content }: { content: State<TaskDialogInput | undefined> }) {
+  function TaskDialog({ onEdit }: { onEdit: (input: TaskDialogInput) => void }) {
     return Dialog(
       { id: "task-dialog", "aria-label": () => content.val?.task.title ?? "" },
       // Re-rendered when content changes only
-      bau.bind({ deps: [content], render: () => (value: TaskDialogInput) => (value ? Content(value) : div()) }),
+      bau.bind({ deps: [content], render: () => (value: TaskDialogInput) => (value ? Content(value, { onEdit }) : div()) }),
     );
+  }
+
+  const openWith = (input: TaskDialogInput) => {
+    content.val = input;
+    open();
   };
+  return { TaskDialog, open: openWith, close };
 }
 
 // In the parent
-const taskContent = bau.state<TaskDialogInput | undefined>(undefined);
-const taskDialogEl = TaskDialog({ content: taskContent });
-
-// bau renders the content once this function returns: showModal() comes
-// after it, so that the field with autofocus gets the focus
-export const openDialog = <T>(dialog: HTMLDialogElement, content: State<T | undefined>, value: T) => {
-  content.val = value;
-  requestAnimationFrame(() => dialog.showModal());
-};
+const taskView = taskDialog(context);
+const taskDialogEl = taskView.TaskDialog({ onEdit: taskForm.open });
+// ...
+button({ onclick: () => taskView.open({ board, task }) }, task.title);
 ```
 
 - Render the content with `bau.bind({ deps: [content], render })`, not `() => content.val ? ...`: data from a store passed in `content` would subscribe the dialog to the store, which would re-render it, and lose the focus, on each change.
-- A dialog that opens another one (edit from a task view) closes itself, from the event (`event.currentTarget.closest("dialog").close()`), then the parent opens the next one through callbacks (`onEdit`, `onDelete`).
+- A dialog that opens another one (edit from a task view) closes itself with its `close()`, then the parent opens the next one through callbacks (`onEdit`, `onDelete`).
+- A component rendered both in a dialog and elsewhere (boards nav in a menu dialog and in the sidebar) takes an `onClose` callback: the dialog's `close`, none elsewhere.
 
 ## Stores
 
@@ -253,13 +259,15 @@ export default function landingPlaces({ bau, stores }) {
   const { data, error, completed, run } = stores.place.getAllPlaces;
   const retry = () => run();
 
-  return function LandingPlaces() {
+  function LandingPlaces() {
     return () => {
       if (error.val) return p({ role: "status" }, "We couldn’t load the places. ", button({ type: "button", onclick: retry }, "Try again"));
       if (!completed.val) return p({ role: "status" }, "Loading places…");
       return ul(data.val.map(({ name }) => li(name)));
     };
-  };
+  }
+
+  return { LandingPlaces };
 }
 ```
 
@@ -312,14 +320,15 @@ Paths are regexes joined with their parents; named groups are the page props. Th
 
 ```ts
 export const createRoutes = ({ context, LayoutApp }: { context: AppContext; LayoutApp: Layout }) => {
-  const Lazy = lazy(context);
+  const { Lazy } = lazy(context);
   return [
     {
       // The landing page, without the layout of the app
       path: "",
       action: () => ({
         title: () => "Home",
-        component: () => Lazy({ getModule: () => import("./ui/pageLanding") }),
+        component: () =>
+          Lazy({ getModule: () => import("./ui/pageLanding"), name: "PageLanding" }),
       }),
     },
     {
@@ -337,6 +346,7 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
                 component: () =>
                   Lazy({
                     getModule: () => import("./ui/pageFeedView"),
+                    name: "PageFeedView",
                     props: { feedId: decodeURIComponent(match.groups!.feedId) },
                   }),
               }),
@@ -348,7 +358,8 @@ export const createRoutes = ({ context, LayoutApp }: { context: AppContext; Layo
           path: ".*",
           action: () => ({
             title: () => "Not found",
-            component: () => Lazy({ getModule: () => import("./ui/pageNotFound") }),
+            component: () =>
+              Lazy({ getModule: () => import("./ui/pageNotFound"), name: "PageNotFound" }),
           }),
         },
       ],
@@ -367,12 +378,14 @@ The router creates a layout when its route comes in the path, and keeps it while
 export default function layoutApp(context: AppContext) {
   const { bau, css } = context;
   const { div, main } = bau.tags;
-  const Sidebar = sidebar(context);
+  const { Sidebar } = sidebar(context);
 
   // The page in its outlet, set by the router
-  return function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
+  function LayoutApp({ outlet }: { outlet: State<HTMLElement> }) {
     return div({ class: className }, Sidebar(), main({ id: "main" }, () => outlet.val));
-  };
+  }
+
+  return { LayoutApp };
 }
 ```
 
@@ -405,5 +418,5 @@ and cast once: `createContext({ config }) as AppContext`.
 2. Every state in `stores/` is used by at least two modules (grep for it); queries and mutations live in the store of their REST resource, and no file outside `stores/` calls `fetch` or `BauQuery`.
 3. No re-export layers, no unused files or options left behind; README updated if it lists files or the context.
 4. No component keeps its own element in a variable to use it in handlers, and no DOM manipulation: grep for `querySelector`, `append(`, `.remove()`, `insertBefore`, `classList`, `setAttribute`.
-5. One top-level component per file; its factory returns the component function, or, when the page drives it, an object with the view and its control (`{ VirtualList, scrollToIndex, isAtEnd }`, `{ showToast }`), never methods attached to the element; components take one props object; dialogs are suffixed `Dialog` and opened with `showModal()`, their content driven by a state.
+5. One top-level component per file; its factory returns an object keyed by the component's name, `{ PageFeedView }`, destructured by the caller, never the bare component function; when the page drives it, the object also holds its control (`{ VirtualList, scrollToIndex, isAtEnd }`, `{ showToast }`), never methods attached to the element; components take one props object; dialogs are suffixed `Dialog`, their factory returning `{ XDialog, open, close }` with the content in a state set by `open(value)`; no `showModal()`, `requestAnimationFrame` or `closest("dialog")` around them.
 6. Run the app's tests (Playwright e2e in the examples: `npx playwright test`).

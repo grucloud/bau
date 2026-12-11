@@ -10,10 +10,10 @@ export default function saved(context: AppContext) {
   const { bau, stores } = context;
   const { data } = stores;
   const { div, label, input, select, option } = bau.tags;
-  const Empty = empty(context);
+  const { Empty } = empty(context);
   const { ItemList } = itemList(context);
 
-  return function PageSaved() {
+  function PageSaved() {
     const filter = bau.state("");
     const sort = bau.state(data.prefs.savedSort);
     const getItems = () => {
@@ -67,5 +67,7 @@ export default function saved(context: AppContext) {
           ? Empty("search", "No saved item matches", `Nothing saved matches “${filter.val}”.`)
           : Empty("bookmark", "Nothing saved yet", "Use the bookmark button of an item, or press S, to keep it here for later."),
     });
-  };
+  }
+
+  return { PageSaved };
 }

@@ -4,7 +4,7 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { bau, keyframes } = context;
   const { section, div, input, label } = bau.tags;
-  const Animate = animate(context);
+  const { Animate } = animate(context);
 
   const fadeIn = keyframes`
     to {
@@ -19,7 +19,7 @@ export default (context: Context) => {
     two: () => div("TWO"),
   };
 
-  return () => {
+  const Example = () => {
     const checkedState = bau.state("one");
     const oninput = ({ target }: { target: HTMLInputElement }) =>
       (checkedState.val = target.id);
@@ -55,4 +55,6 @@ export default (context: Context) => {
       )
     );
   };
+
+  return { Example };
 };

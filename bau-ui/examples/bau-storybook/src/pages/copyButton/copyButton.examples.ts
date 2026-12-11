@@ -36,6 +36,8 @@ export const copyButtonSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(copyButtonSpec);
+  const { PageExample } = pageExample(context);
+  const CopyButtonExamples = () => PageExample(copyButtonSpec);
+
+  return { CopyButtonExamples };
 };

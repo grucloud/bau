@@ -4,7 +4,7 @@ import badge from "../badge";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("badge", () => {
-  const Badge = badge(context);
+  const { Badge } = badge(context);
 
   it("shows its content next to its children", async () => {
     const el = mount(Badge({ content: 4 }, "Inbox"));

@@ -5,7 +5,7 @@ export default function todoList({ bau, stores }) {
   // A failure is in the query's error state, displayed by the view
   const loadTodos = () => run();
 
-  return function TodoList() {
+  function TodoList() {
     return main(
       {
         style:
@@ -24,5 +24,7 @@ export default function todoList({ bau, stores }) {
         return ul(data.val.map(({ title }) => li(title)));
       }
     );
-  };
+  }
+
+  return { TodoList };
 }

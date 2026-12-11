@@ -101,8 +101,20 @@ describe("filterRows", () => {
         status: "paid",
       },
       { id: "6", payee: "", amount: 200, dueDate: "", status: "paid" },
-      { id: "7", payee: "Blank", amount: "", dueDate: "2026-06-01", status: "paid" },
-      { id: "8", payee: "Invalid", amount: Number.NaN, dueDate: "2026-06-01", status: "paid" },
+      {
+        id: "7",
+        payee: "Blank",
+        amount: "",
+        dueDate: "2026-06-01",
+        status: "paid",
+      },
+      {
+        id: "8",
+        payee: "Invalid",
+        amount: Number.NaN,
+        dueDate: "2026-06-01",
+        status: "paid",
+      },
     ];
     const matchIds = (filter) =>
       filterRows({ schema, rows: withMissing, filter }).map(({ id }) => id);
@@ -127,7 +139,7 @@ describe("filterRows", () => {
 describe("dataFilter", () => {
   const { bau } = context;
   const filters = dataFilter(context, { class: "invoices", locale: "en-US" });
-  const DataTable = dataTable(context, { locale: "en-US" });
+  const { DataTable } = dataTable(context, { locale: "en-US" });
 
   // The fields with their filter; the id without
   const filtered = [

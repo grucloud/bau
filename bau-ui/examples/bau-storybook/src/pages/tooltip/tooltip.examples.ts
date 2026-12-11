@@ -37,6 +37,8 @@ export const tooltipSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(tooltipSpec);
+  const { PageExample } = pageExample(context);
+  const TooltipExamples = () => PageExample(tooltipSpec);
+
+  return { TooltipExamples };
 };

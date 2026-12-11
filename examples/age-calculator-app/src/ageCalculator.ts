@@ -109,7 +109,7 @@ export default function (context: Context) {
     daysState.val = String(Math.floor(remainingSeconds / secondsInDay));
   };
 
-  return () => {
+  const AgeCalculator = () => {
     return form(
       { class: className, onsubmit },
       section(
@@ -170,4 +170,6 @@ export default function (context: Context) {
       )
     );
   };
+
+  return { AgeCalculator };
 }

@@ -57,6 +57,8 @@ export const autocompleteSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(autocompleteSpec);
+  const { PageExample } = pageExample(context);
+  const AutocompleteExamples = () => PageExample(autocompleteSpec);
+
+  return { AutocompleteExamples };
 };

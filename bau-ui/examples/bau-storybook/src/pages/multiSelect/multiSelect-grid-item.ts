@@ -5,7 +5,7 @@ export default (context: Context, componentOptions?: any) => {
   const { bau, css } = context;
   const { div, span } = bau.tags;
 
-  const MultiSelect = multiSelect(context, componentOptions);
+  const { MultiSelect } = multiSelect(context, componentOptions);
 
   const options = [
     { group: "EC2" },
@@ -29,7 +29,7 @@ export default (context: Context, componentOptions?: any) => {
       span(option.group)
     );
 
-  return (props: any) =>
+  const MultiSelectGridItem = (props: any) =>
     MultiSelect({
       ...props,
       options,
@@ -38,4 +38,6 @@ export default (context: Context, componentOptions?: any) => {
       getOptionLabel: ({ label }: any) => label,
       label: "Select services",
     });
+
+  return { MultiSelectGridItem };
 };

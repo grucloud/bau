@@ -64,6 +64,8 @@ export const radioButtonGroupSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(radioButtonGroupSpec);
+  const { PageExample } = pageExample(context);
+  const RadioButtonGroupExamples = () => PageExample(radioButtonGroupSpec);
+
+  return { RadioButtonGroupExamples };
 };

@@ -35,7 +35,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function LoadingButton(...args) {
+  function LoadingButton(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -47,8 +47,8 @@ export default function (context, options = {}) {
       children,
     ] = toPropsAndChildren(args);
 
-    const Button = button(context);
-    const Spinner = spinner(context);
+    const { Button } = button(context);
+    const { Spinner } = spinner(context);
     // A state, or a boolean
     const isLoading = () =>
       loading && typeof loading == "object" ? loading.val : loading;
@@ -78,5 +78,7 @@ export default function (context, options = {}) {
       }),
       span({ class: () => [isLoading() && "loading"] }, children)
     );
-  };
+  }
+
+  return { LoadingButton };
 }

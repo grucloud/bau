@@ -6,8 +6,8 @@ export default function (context: Context) {
   const { bau, css, config } = context;
   const { span, a, table, thead, tbody, th, tr, td, section } = bau.tags;
 
-  const TableSkeleton = tableSkeleton(context);
-  const TableContainer = tableContainer(context, {
+  const { TableSkeleton } = tableSkeleton(context);
+  const { TableContainer } = tableContainer(context, {
     class: css`
       & th {
         text-align: left;
@@ -38,7 +38,7 @@ export default function (context: Context) {
 
   const headers = ["Organisation", "Projects", "Workspaces"];
 
-  return function ProjectList({ data, isPending }: any) {
+  function ProjectList({ data, isPending }: any) {
     return section(
       TableContainer(
         table(
@@ -50,5 +50,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { ProjectList };
 }

@@ -6,12 +6,12 @@ export default (context: Context) => {
   const { bau } = context;
   const { option, form, footer } = bau.tags;
 
-  const Button = button(context, {
+  const { Button } = button(context, {
     variant: "outline",
     color: "primary",
   });
 
-  const SelectNative = selectNative(context);
+  const { SelectNative } = selectNative(context);
 
   const phoneOptions = [
     { code: "AD", label: "Andorra", phone: "376" },
@@ -23,7 +23,7 @@ export default (context: Context) => {
     { code: "AF", label: "Afghanistan", phone: "93" },
   ];
 
-  return () => {
+  const Example = () => {
     const onsubmit = (event: any) => {
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
@@ -39,4 +39,6 @@ export default (context: Context) => {
       footer(Button({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

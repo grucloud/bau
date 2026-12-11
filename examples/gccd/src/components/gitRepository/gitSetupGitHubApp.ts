@@ -8,9 +8,9 @@ export default (context: Context) => {
   const { bau, css, window, stores } = context;
   const { div, strong, a, p, input, fieldset, legend } = bau.tags;
   const { authenticatedUserQuery } = stores.gitHub;
-  const Button = button(context, { variant: "solid", color: "primary" });
-  const Chip = chip(context);
-  const Spinner = spinner(context);
+  const { Button } = button(context, { variant: "solid", color: "primary" });
+  const { Chip } = chip(context);
+  const { Spinner } = spinner(context);
 
   const githubSearchParam = () =>
     new URLSearchParams({
@@ -63,7 +63,7 @@ export default (context: Context) => {
         )
       )
     );
-  return function GitSetupGitHubApp(props: any) {
+  function GitSetupGitHubApp(props: any) {
     const { org_id, project_id, onAuthenticated } = props;
     console.assert(org_id);
     console.assert(project_id);
@@ -99,5 +99,7 @@ export default (context: Context) => {
       LoggedAs(),
       () => authenticatedUserQuery.data.val.login && Reconfigure()
     );
-  };
+  }
+
+  return { GitSetupGitHubApp };
 };

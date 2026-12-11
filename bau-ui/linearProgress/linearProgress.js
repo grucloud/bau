@@ -48,7 +48,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function LinearProgress({
+  function LinearProgress({
     size = options.size ?? "md",
     variant = options.variant ?? "plain",
     color = options.color ?? "neutral",
@@ -73,5 +73,7 @@ export default function (context, options = {}) {
           ],
       },
     });
-  };
+  }
+
+  return { LinearProgress };
 }

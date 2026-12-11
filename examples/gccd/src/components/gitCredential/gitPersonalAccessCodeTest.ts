@@ -6,9 +6,9 @@ import isEmpty from "rubico/x/isEmpty";
 export default (context: Context) => {
   const { css, bau } = context;
   const { section } = bau.tags;
-  const Alert = alert(context, { size: "sm" });
+  const { Alert } = alert(context, { size: "sm" });
 
-  const LoadingButton = loadingButton(context, {
+  const { LoadingButton } = loadingButton(context, {
     variant: "solid",
     color: "primary",
   });
@@ -34,7 +34,7 @@ export default (context: Context) => {
       );
     }
   };
-  return function GitPersonalAccessCodeTest({
+  function GitPersonalAccessCodeTest({
     onAuthenticated,
     authenticatedUserQuery,
   }: any) {
@@ -62,5 +62,7 @@ export default (context: Context) => {
       ),
       GitPersonalAccessCodeAlert(authenticatedUserQuery)
     );
-  };
+  }
+
+  return { GitPersonalAccessCodeTest };
 };

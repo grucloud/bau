@@ -10,12 +10,12 @@ export default (context: Context) => {
   const { window, router } = context;
 
   const nextUrl = NextUrl(context, stepperName);
-  const Stepper = stepper(context);
+  const { Stepper } = stepper(context);
 
-  const WorkspaceCreateForm = workspaceCreateForm(context);
-  const CloudCreate = cloudCreate(context);
+  const { WorkspaceCreateForm } = workspaceCreateForm(context);
+  const { CloudCreate } = cloudCreate(context);
 
-  return function WorkspaceCreatePage(props: any) {
+  function WorkspaceCreatePage(props: any) {
     const { org_id, project_id } = props;
     console.assert(org_id);
     console.assert(project_id);
@@ -54,5 +54,7 @@ export default (context: Context) => {
     ];
 
     return Stepper({ stepperDefs, stepperName });
-  };
+  }
+
+  return { WorkspaceCreatePage };
 };

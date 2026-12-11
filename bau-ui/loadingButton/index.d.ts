@@ -8,5 +8,8 @@ declare module "@grucloud/bau-ui/loadingButton" {
 
   type Component = import("../bau-ui").Component<LoadingButtonProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { LoadingButton: Component };
 }

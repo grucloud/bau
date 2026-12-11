@@ -6,17 +6,19 @@ import alert from "../alert";
 import { context, mount, nextFrame, expectAccessible } from "./helpers";
 
 describe("alertStack", () => {
-  const AlertStack = alertStack(context, { limit: 2 });
-  const Alert = alert(context);
-  const add = (text) =>
-    document.dispatchEvent(
-      new CustomEvent("alert.add", {
-        detail: { Component: () => Alert({ color: "success" }, text) },
-      })
-    );
+  const { Alert } = alert(context);
+  // A stack of its own in the page, its controls, and add(text) for an alert
+  // of a text
+  const mountStack = ({ options = { limit: 2 }, props } = {}) => {
+    const { AlertStack, add, remove } = alertStack(context, options);
+    const el = mount(AlertStack(props));
+    const addText = (text) =>
+      add({ Component: () => Alert({ color: "success" }, text) });
+    return { el, add, remove, addText };
+  };
 
-  it("adds alerts on alert.add, up to the limit, removed on a click", async () => {
-    const el = mount(AlertStack());
+  it("adds alerts with add(), up to the limit, removed on a click", async () => {
+    const { el, addText: add } = mountStack();
     add("One");
     add("Two");
     add("Three");
@@ -33,32 +35,32 @@ describe("alertStack", () => {
     await expectAccessible(el);
   });
 
-  it("removed after a while, or on alert.remove; unmounted, it listens no more", async () => {
-    const Stack = alertStack(context, { deleteAfterDuration: 50 });
-    const el = mount(Stack());
+  it("removed after a while, or with remove(); unmounted, its alerts are dropped", async () => {
+    const {
+      el,
+      add: addWith,
+      addText: add,
+      remove,
+    } = mountStack({ options: { deleteAfterDuration: 50 } });
     await nextFrame();
     add("Soon gone");
     await nextFrame();
     expect(el.textContent).toContain("Soon gone");
     await vi.waitFor(() => expect(el.textContent).not.toContain("Soon gone"));
     const id = "kept";
-    document.dispatchEvent(
-      new CustomEvent("alert.add", {
-        detail: { id, Component: () => Alert("Kept") },
-      })
-    );
+    addWith({ id, Component: () => Alert("Kept") });
     await nextFrame();
-    document.dispatchEvent(new CustomEvent("alert.remove", { detail: { id } }));
+    remove({ id });
     await vi.waitFor(() => expect(el.textContent).not.toContain("Kept"));
-    el.remove();
+    add("Dropped");
     await nextFrame();
-    add("Not shown");
+    el.remove();
     await nextFrame();
     expect(el.textContent).toBe("");
   });
 
   it("the default options", async () => {
-    const el = mount(alertStack(context)());
+    const { el, addText: add } = mountStack({ options: undefined });
     await nextFrame();
     add("Default");
     await nextFrame();
@@ -66,32 +68,32 @@ describe("alertStack", () => {
   });
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const addWith = (detail) =>
-    document.dispatchEvent(new CustomEvent("alert.add", { detail }));
 
   it("a polite live region, empty at first", async () => {
-    const el = mount(AlertStack());
+    const { el } = mountStack();
     expect(el.getAttribute("aria-live")).toBe("polite");
     expect(el.textContent).toBe("");
   });
 
-  it("two stacks of a factory: each shows an alert once", async () => {
+  it("rendered twice, one stack: each element shows its alert once", async () => {
+    const { AlertStack, add: addWith } = alertStack(context);
     const first = mount(AlertStack());
     const second = mount(AlertStack());
-    add("Once");
+    addWith({ Component: () => Alert("Once") });
     await nextFrame();
     expect(first.querySelectorAll("[role=alert]")).toHaveLength(1);
     expect(second.querySelectorAll("[role=alert]")).toHaveLength(1);
   });
 
   it("removed early: its timer does not remove the next alert of the same id", async () => {
-    const Stack = alertStack(context, { deleteAfterDuration: 100 });
-    const el = mount(Stack());
+    const {
+      el,
+      add: addWith,
+      remove,
+    } = mountStack({ options: { deleteAfterDuration: 100 } });
     addWith({ id: "saved", Component: () => Alert("First") });
     await wait(50);
-    document.dispatchEvent(
-      new CustomEvent("alert.remove", { detail: { id: "saved" } })
-    );
+    remove({ id: "saved" });
     addWith({ id: "saved", Component: () => Alert("Second") });
     await wait(70);
     await nextFrame();
@@ -99,8 +101,9 @@ describe("alertStack", () => {
   });
 
   it("hovered or focused, it stays; it goes once left", async () => {
-    const Stack = alertStack(context, { deleteAfterDuration: 50 });
-    const el = mount(Stack());
+    const { el, add: addWith } = mountStack({
+      options: { deleteAfterDuration: 50 },
+    });
     addWith({
       Component: ({ onRemove }) => Alert({ onRemove }, "Read me"),
     });
@@ -119,7 +122,7 @@ describe("alertStack", () => {
   });
 
   it("the keyboard dismisses it: its Close button, or Escape", async () => {
-    const el = mount(AlertStack());
+    const { el, add: addWith } = mountStack();
     addWith({
       Component: ({ onRemove }) => Alert({ onRemove }, "Closed"),
     });
@@ -137,13 +140,11 @@ describe("alertStack", () => {
   });
 
   it("leaving: animated, out of reach meanwhile, then removed", async () => {
-    const el = mount(AlertStack());
+    const { el, add: addWith, remove } = mountStack();
     addWith({ id: "bye", Component: () => Alert("Bye") });
     await nextFrame();
     const item = el.firstElementChild.firstElementChild;
-    document.dispatchEvent(
-      new CustomEvent("alert.remove", { detail: { id: "bye" } })
-    );
+    remove({ id: "bye" });
     await nextFrame();
     expect(item.isConnected).toBe(true);
     expect(item.inert).toBe(true);
@@ -154,12 +155,10 @@ describe("alertStack", () => {
   });
 
   it("added again while leaving: the new one stays", async () => {
-    const el = mount(AlertStack());
+    const { el, add: addWith, remove } = mountStack();
     addWith({ id: "saved", Component: () => Alert("Old") });
     await nextFrame();
-    document.dispatchEvent(
-      new CustomEvent("alert.remove", { detail: { id: "saved" } })
-    );
+    remove({ id: "saved" });
     addWith({ id: "saved", Component: () => Alert("New") });
     await wait(1100);
     expect(el.textContent).toContain("New");
@@ -167,7 +166,11 @@ describe("alertStack", () => {
   });
 
   it("without an animation: removed at once", async () => {
-    const el = mount(AlertStack({ class: "no-animation" }));
+    const {
+      el,
+      add: addWith,
+      remove,
+    } = mountStack({ props: { class: "no-animation" } });
     const style = document.head.appendChild(
       Object.assign(document.createElement("style"), {
         textContent: ".no-animation * { animation: none !important; }",
@@ -176,9 +179,7 @@ describe("alertStack", () => {
     try {
       addWith({ id: "still", Component: () => Alert("Still") });
       await nextFrame();
-      document.dispatchEvent(
-        new CustomEvent("alert.remove", { detail: { id: "still" } })
-      );
+      remove({ id: "still" });
       await nextFrame();
       await nextFrame();
       expect(el.textContent).not.toContain("Still");
@@ -188,7 +189,7 @@ describe("alertStack", () => {
   });
 
   it("the limit counts the alerts shown, not the ones leaving", async () => {
-    const el = mount(AlertStack());
+    const { el, addText: add } = mountStack();
     add("One");
     add("Two");
     await nextFrame();
@@ -204,11 +205,9 @@ describe("alertStack", () => {
   });
 
   it("added and removed, or replaced, before it is drawn", async () => {
-    const el = mount(AlertStack());
+    const { el, add: addWith, remove } = mountStack();
     addWith({ id: "gone", Component: () => Alert("Gone") });
-    document.dispatchEvent(
-      new CustomEvent("alert.remove", { detail: { id: "gone" } })
-    );
+    remove({ id: "gone" });
     addWith({ id: "twice", Component: () => Alert("First") });
     addWith({ id: "twice", Component: () => Alert("Second") });
     await nextFrame();
@@ -217,13 +216,11 @@ describe("alertStack", () => {
     expect(el.textContent).toContain("Second");
   });
 
-  it("an id not shown: alert.remove does nothing", async () => {
-    const el = mount(AlertStack());
+  it("an id not shown: remove() does nothing", async () => {
+    const { el, addText: add, remove } = mountStack();
     add("Kept");
     await nextFrame();
-    document.dispatchEvent(
-      new CustomEvent("alert.remove", { detail: { id: "unknown" } })
-    );
+    remove({ id: "unknown" });
     await nextFrame();
     expect(el.textContent).toContain("Kept");
   });

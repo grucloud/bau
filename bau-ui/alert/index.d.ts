@@ -11,5 +11,5 @@ declare module "@grucloud/bau-ui/alert" {
   export default function (
     context: Object,
     option?: ComponentOption
-  ): Component;
+  ): { Alert: Component };
 }

@@ -16,5 +16,8 @@ declare module "@grucloud/bau-ui/toggle" {
     HTMLButtonElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Toggle: Component };
 }

@@ -5,7 +5,7 @@ export default (context: Context, componentOptions?: any) => {
   const { bau, css } = context;
   const { div, span } = bau.tags;
 
-  const Select = select(context, componentOptions);
+  const { Select } = select(context, componentOptions);
 
   const options = [
     { code: "AD", label: "Andorra", phone: "376" },
@@ -29,7 +29,7 @@ export default (context: Context, componentOptions?: any) => {
       span(option.code)
     );
 
-  return (props: any) =>
+  const GridItem = (props: any) =>
     Select({
       ...props,
       options,
@@ -38,4 +38,6 @@ export default (context: Context, componentOptions?: any) => {
       getOptionLabel: ({ label }: any) => label,
       label: "Select a country...",
     });
+
+  return { GridItem };
 };

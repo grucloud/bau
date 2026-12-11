@@ -101,7 +101,7 @@ export default function thread(context) {
     }
   };
 
-  return function Thread() {
+  function Thread() {
     return div(
       () =>
         ul(
@@ -111,7 +111,9 @@ export default function thread(context) {
       () => (error.val ? p({ class: "error" }, error.val) : div()),
       form({ onsubmit }, input({ name: "message" }), button("Send")),
     );
-  };
+  }
+
+  return { Thread };
 }
 ```
 

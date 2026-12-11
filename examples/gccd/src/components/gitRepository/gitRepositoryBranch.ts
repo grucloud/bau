@@ -7,12 +7,12 @@ import gitWorkingDirectory from "./gitWorkingDirectory";
 export default (context: Context) => {
   const { bau, css } = context;
   const { fieldset, legend } = bau.tags;
-  const GitRepositoryBranchGitHub = gitRepositoryBranchGitHub(context);
-  const GitRepositoryBranchGitLab = gitRepositoryBranchGitLab(context);
-  const GitRepositoryBranchGeneric = gitRepositoryBranchGeneric(context);
-  const GitWorkingDirectory = gitWorkingDirectory(context);
+  const { GitRepositoryBranchGitHub } = gitRepositoryBranchGitHub(context);
+  const { GitRepositoryBranchGitLab } = gitRepositoryBranchGitLab(context);
+  const { GitRepositoryBranchGeneric } = gitRepositoryBranchGeneric(context);
+  const { GitWorkingDirectory } = gitWorkingDirectory(context);
 
-  function GitRepositoryBranch(props: any) {
+  function GitProviderBranch(props: any) {
     const { git_provider_type } = props;
     switch (git_provider_type) {
       case "GitHub":
@@ -26,7 +26,7 @@ export default (context: Context) => {
     }
   }
 
-  return function (props: any) {
+  function GitRepositoryBranch(props: any) {
     return fieldset(
       {
         class: css`
@@ -35,8 +35,10 @@ export default (context: Context) => {
         `,
       },
       legend("Repository & Branch"),
-      GitRepositoryBranch(props),
+      GitProviderBranch(props),
       GitWorkingDirectory(props)
     );
-  };
+  }
+
+  return { GitRepositoryBranch };
 };

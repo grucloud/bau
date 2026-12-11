@@ -48,7 +48,7 @@ export default function (context, options) {
     }
   `;
 
-  return function Drawer(...args) {
+  function Drawer(...args) {
     let [{ color, variant = "outline", size, openState, ...props }, children] =
       toPropsAndChildren(args);
     // The element focused when the drawer opened, focused again when it
@@ -114,5 +114,7 @@ export default function (context, options) {
         children
       )
     );
-  };
+  }
+
+  return { Drawer };
 }

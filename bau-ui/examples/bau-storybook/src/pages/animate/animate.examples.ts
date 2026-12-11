@@ -44,6 +44,8 @@ export const animateSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(animateSpec);
+  const { PageExample } = pageExample(context);
+  const AnimateExamples = () => PageExample(animateSpec);
+
+  return { AnimateExamples };
 };

@@ -4,7 +4,7 @@ import divider from "../divider";
 import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("divider", () => {
-  const Divider = divider(context);
+  const { Divider } = divider(context);
 
   it("a separator", async () => {
     const el = mount(Divider());

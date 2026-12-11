@@ -6,5 +6,8 @@ declare module "@grucloud/bau-ui/paginationNavigation" {
 
   type Component = import("../bau-ui").Component<PaginationNavigationProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { PaginationNavigation: Component };
 }

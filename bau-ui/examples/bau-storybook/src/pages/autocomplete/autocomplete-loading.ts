@@ -6,9 +6,9 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { form, article, footer, div, span } = bau.tags;
 
-  const Button = button(context, { variant: "outline" });
-  const ButtonSubmit = button(context, { variant: "solid", color: "primary" });
-  const Autocomplete = autocomplete(context);
+  const { Button } = button(context, { variant: "outline" });
+  const { Button: ButtonSubmit } = button(context, { variant: "solid", color: "primary" });
+  const { AutoComplete: Autocomplete } = autocomplete(context);
 
   const Option = (option: any) =>
     div(
@@ -23,7 +23,7 @@ export default (context: Context) => {
       span(option.name.common)
     );
 
-  return () => {
+  const Example = () => {
     const dataState = bau.state([]);
     const loadingState = bau.state(false);
     const errorMessageState = bau.state("");
@@ -85,4 +85,6 @@ export default (context: Context) => {
       footer(ButtonSubmit({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

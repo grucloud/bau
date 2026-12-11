@@ -37,7 +37,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function ButtonGroup(...args) {
+  function ButtonGroup(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -64,5 +64,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { ButtonGroup };
 }

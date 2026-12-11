@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { section, table, tbody, tr, td } = bau.tags;
 
-  const Skeleton = skeleton(context, {
+  const { Skeleton } = skeleton(context, {
     class: css`
       height: 2rem;
       width: 10rem;
@@ -39,7 +39,9 @@ export default (context: Context) => {
       )
     );
 
-  return () => {
+  const Example = () => {
     return section(TableSkeleton());
   };
+
+  return { Example };
 };

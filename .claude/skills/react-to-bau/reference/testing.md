@@ -86,7 +86,7 @@ import counter from "../src/ui/counter.js";
 import { render } from "./helpers.js";
 
 const context = createContext();
-const Counter = counter(context);
+const { Counter } = counter(context);
 
 it("increments", async () => {
   render(Counter());
@@ -121,7 +121,8 @@ it("shows the user", async () => {
   vi.spyOn(window, "fetch").mockResolvedValue(
     new Response(JSON.stringify({ name: "Ada" })),
   );
-  render(user(context)({ id: 1 }));
+  const { User } = user(context);
+  render(User({ id: 1 }));
   await expect
     .element(page.getByRole("heading", { name: "Ada" }))
     .toBeVisible();

@@ -6,10 +6,10 @@ export default (context: Context) => {
   const { bau } = context;
   const { form, article, label, br, footer } = bau.tags;
 
-  const Slider = slider(context);
-  const ButtonSubmit = button(context, { variant: "solid", color: "primary" });
+  const { Slider } = slider(context);
+  const { Button: ButtonSubmit } = button(context, { variant: "solid", color: "primary" });
 
-  return () => {
+  const Example = () => {
     const onsubmit = (event: any) => {
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
@@ -33,4 +33,6 @@ export default (context: Context) => {
       footer(ButtonSubmit({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

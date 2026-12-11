@@ -13,9 +13,9 @@ export default (context: Context) => {
 
   hljs.registerLanguage("javascript", javascript);
 
-  const TableOfContent = tableOfContent(context);
+  const { TableOfContent } = tableOfContent(context);
 
-  const Paper = paper(context, {
+  const { Paper } = paper(context, {
     class: css`
       &.paper {
         border: 3px dashed rgba(255, 255, 255, 0.1);
@@ -23,8 +23,8 @@ export default (context: Context) => {
     `,
   });
 
-  const ComponentGrid = componentGrid(context);
-  const ComponentSizes = componentSizes(context);
+  const { ComponentGrid } = componentGrid(context);
+  const { ComponentSizes } = componentSizes(context);
 
   const HighlighContainer = ({ text }: any) =>
     pre(
@@ -43,7 +43,7 @@ export default (context: Context) => {
       })
     );
 
-  return function PageExample(spec: any) {
+  function PageExample(spec: any) {
     const contentEl = article(
       {
         class: css`
@@ -58,7 +58,7 @@ export default (context: Context) => {
           h2("Variant/Color"),
           Paper(
             ComponentGrid({
-              Item: spec.gridItem(context),
+              Item: spec.gridItem(context).GridItem,
             })
           ),
         ],
@@ -87,7 +87,7 @@ export default (context: Context) => {
         section(
           h3(example.title),
           p(example.description),
-          Paper(example.createComponent(context)({})),
+          Paper(example.createComponent(context).Example({})),
           HighlighContainer({ text: example.code })
         )
       )
@@ -112,5 +112,7 @@ export default (context: Context) => {
       contentEl,
       TableOfContent({ contentEl })
     );
-  };
+  }
+
+  return { PageExample };
 };

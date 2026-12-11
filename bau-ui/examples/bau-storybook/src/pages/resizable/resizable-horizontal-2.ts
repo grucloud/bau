@@ -43,7 +43,9 @@ export default (context: Context) => {
       div("Panel2")
     );
 
-  return () => {
+  const Example = () => {
     return section(PanelGroup(Panel1(), Handle(), Panel2()));
   };
+
+  return { Example };
 };

@@ -6,8 +6,8 @@ export default (context: Context) => {
   const { bau } = context;
   const { section, a, span, small } = bau.tags;
 
-  const DataTable = dataTable(context);
-  const Button = button(context, {
+  const { DataTable } = dataTable(context);
+  const { Button } = button(context, {
     size: "sm",
     variant: "outline",
     color: "primary",
@@ -82,5 +82,8 @@ export default (context: Context) => {
     },
   ];
 
-  return () => section(DataTable({ label: "Invoices to pay", schema, rows }));
+  const Example = () =>
+    section(DataTable({ label: "Invoices to pay", schema, rows }));
+
+  return { Example };
 };

@@ -6,7 +6,7 @@ import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("selectNative", () => {
   const { option, label } = context.bau.tags;
-  const SelectNative = selectNative(context);
+  const { SelectNative } = selectNative(context);
 
   // The arrow keys open the list of a closed select on macOS: a letter
   // selects the first option starting with it everywhere
@@ -14,7 +14,11 @@ describe("selectNative", () => {
     const el = mount(
       label(
         "Car ",
-        SelectNative({ name: "car" }, option({ value: "audi" }, "Audi"), option({ value: "volvo" }, "Volvo"))
+        SelectNative(
+          { name: "car" },
+          option({ value: "audi" }, "Audi"),
+          option({ value: "volvo" }, "Volvo")
+        )
       )
     );
     const select = el.querySelector("select");

@@ -17,17 +17,17 @@ export default function (context: Context) {
   const contentState = bau.state({});
   const disabledState = bau.state(true);
 
-  const ButtonBack = buttonBack(context);
-  const LoadingButton = loadingButton(context, {
+  const { ButtonBack } = buttonBack(context);
+  const { LoadingButton } = loadingButton(context, {
     color: "primary",
     variant: "solid",
   });
-  const Page = page(context);
-  const Form = form(context);
+  const { Page } = page(context);
+  const { Form } = form(context);
 
-  const ConfigGoogleFormContent = configGoogleFormContent(context);
+  const { ConfigGoogleFormContent } = configGoogleFormContent(context);
 
-  return function googleCreatePage({
+  function GoogleCreatePage({
     org_id,
     project_id,
     workspace_id,
@@ -76,5 +76,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { GoogleCreatePage };
 }

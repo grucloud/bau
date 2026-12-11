@@ -26,8 +26,8 @@ BauRouter({
   routes: () => {
     return createRoutes({
       context,
-      LayoutApp: layoutApp(context),
-      LayoutSettings: layoutSettings(context),
+      LayoutApp: layoutApp(context).LayoutApp,
+      LayoutSettings: layoutSettings(context).LayoutSettings,
     });
   },
 });

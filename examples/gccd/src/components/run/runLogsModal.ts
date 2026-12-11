@@ -22,10 +22,9 @@ function keepAlive(webSocket: any) {
 export default function (context: Context) {
   const { bau, config, css, window, router } = context;
   const { form, h1, header, footer, pre, article } = bau.tags;
-  const Button = button(context, { color: "neutral" });
-  const Modal = modal(context, { size: "lg" });
-  const Spinner = spinner(context, { size: "lg" });
-  const KeyValueList = keyValueList(context, {
+  const { Button } = button(context, { color: "neutral" });
+  const { Spinner } = spinner(context, { size: "lg" });
+  const { KeyValueList } = keyValueList(context, {
     class: css`
       &.keyValueList {
         flex-direction: row;
@@ -34,11 +33,11 @@ export default function (context: Context) {
     `,
   });
 
-  const KvOrg = kvOrg(context);
-  const KvProject = kvProject(context);
-  const KvWorkspace = kvWorkspace(context);
-  const KvRepository = kvRepository(context);
-  const KvRun = kvRun(context);
+  const { KvOrg } = kvOrg(context);
+  const { KvProject } = kvProject(context);
+  const { KvWorkspace } = kvWorkspace(context);
+  const { KvRepository } = kvRepository(context);
+  const { KvRun } = kvRun(context);
 
   const className = css`
     > form {
@@ -46,18 +45,15 @@ export default function (context: Context) {
     }
   `;
 
-  const logViewEl = logView(context)();
+  const logViewEl = logView(context).LogView();
 
-  return function RunLogsModal({
-    org_id,
-    project_id,
-    workspace_id,
-    run_id,
-  }: any) {
+  function RunLogsModal({ org_id, project_id, workspace_id, run_id }: any) {
     console.assert(org_id);
     console.assert(project_id);
     console.assert(workspace_id);
     console.assert(run_id);
+    // The dialog of this run, and its control
+    const { Modal, close } = modal(context, { size: "lg" });
 
     const search = new URLSearchParams(window.location.search);
     const container_id = search.get("container_id");
@@ -155,8 +151,8 @@ export default function (context: Context) {
           Button(
             {
               variant: "solid",
-              onclick: (event: any) => {
-                event.target.closest("dialog").close();
+              onclick: () => {
+                close();
                 router.navigate(
                   `/org/${org_id}/projects/${project_id}/workspaces/${workspace_id}/runs/${run_id}`
                 );
@@ -167,5 +163,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { RunLogsModal };
 }

@@ -22,14 +22,14 @@ export default function (
 
   createStyles(context);
 
-  const Header = header(context);
-  const NavBar = navBar(context);
-  const BreadcrumbsDoc = breadcrumbsDoc(context);
-  const MainContent = mainContent(context);
-  const PaginationNav = createPaginationNav(context);
-  const Toc = toc(context);
+  const { Header } = header(context);
+  const { NavBar } = navBar(context);
+  const { BreadcrumbsDoc } = breadcrumbsDoc(context);
+  const { MainContent } = mainContent(context);
+  const { PaginationNavigation: PaginationNav } = createPaginationNav(context);
+  const { Toc } = toc(context);
 
-  const Footer = footer(context);
+  const { Footer } = footer(context);
 
   const className = css`
     display: grid;
@@ -44,7 +44,7 @@ export default function (
     min-height: 100vh;
   `;
 
-  return function DocApp({
+  function DocApp({
     navBarTree = {},
     contentHtml,
     breadcrumbs,
@@ -103,7 +103,9 @@ export default function (
       () => paginationNavElState.val,
       Footer()
     );
-  };
+  }
+
+  return { DocApp };
 }
 
 export const createDocAppProp = async ({ context }) => {

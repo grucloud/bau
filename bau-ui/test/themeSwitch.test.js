@@ -18,7 +18,7 @@ describe("themeSwitch", () => {
 
   it("a checkbox named, switched with Space, the theme follows", async () => {
     localStorage.setItem("theme", "light");
-    const ThemeSwitch = themeSwitch(context);
+    const { ThemeSwitch } = themeSwitch(context);
     const el = mount(ThemeSwitch());
     expect(el.type).toBe("checkbox");
     expect(el.getAttribute("role")).toBe("switch");
@@ -47,7 +47,7 @@ describe("themeSwitch", () => {
     ["no-preference", "light"],
   ])("the system prefers %s: the theme is %s", (scheme, theme) => {
     prefers(scheme);
-    const el = mount(themeSwitch(context)());
+    const el = mount(themeSwitch(context).ThemeSwitch());
     expect(document.documentElement.dataset.theme).toBe(theme);
     expect(el.checked).toBe(theme == "dark");
   });
@@ -59,12 +59,12 @@ describe("themeSwitch", () => {
     };
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(denied);
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(denied);
-    const el = mount(themeSwitch(context)());
+    const el = mount(themeSwitch(context).ThemeSwitch());
     expect(document.documentElement.dataset.theme).toBe("dark");
     // Switched, without storage
     el.click();
     expect(document.documentElement.dataset.theme).toBe("light");
   });
 
-  itMeetsWcag(themeSwitch(context));
+  itMeetsWcag(themeSwitch(context).ThemeSwitch);
 });

@@ -5,7 +5,7 @@ import { context, mount, expectAccessible } from "./helpers";
 
 describe("tableContainer", () => {
   const { table, thead, tbody, tr, th, td, caption } = context.bau.tags;
-  const TableContainer = tableContainer(context);
+  const { TableContainer } = tableContainer(context);
 
   it("wraps a table, with its caption and headers", async () => {
     const el = mount(

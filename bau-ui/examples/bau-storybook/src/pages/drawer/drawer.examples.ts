@@ -27,6 +27,8 @@ export const drawerSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(drawerSpec);
+  const { PageExample } = pageExample(context);
+  const DrawerExamples = () => PageExample(drawerSpec);
+
+  return { DrawerExamples };
 };

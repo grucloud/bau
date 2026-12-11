@@ -5,5 +5,8 @@ declare module "@grucloud/bau-ui/tableContainer" {
 
   type Component = import("../bau-ui").Component<TableProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { TableContainer: Component };
 }

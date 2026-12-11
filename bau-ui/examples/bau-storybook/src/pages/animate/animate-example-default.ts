@@ -5,8 +5,8 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context) => {
   const { bau, keyframes } = context;
   const { section, div } = bau.tags;
-  const Animate = animate(context);
-  const Button = button(context);
+  const { Animate } = animate(context);
+  const { Button } = button(context);
 
   const hideRight = keyframes`
     to {
@@ -15,7 +15,7 @@ export default (context: Context) => {
     }
   `;
 
-  return () => {
+  const Example = () => {
     const showState = bau.state(true);
 
     return section(
@@ -36,4 +36,6 @@ export default (context: Context) => {
       )
     );
   };
+
+  return { Example };
 };

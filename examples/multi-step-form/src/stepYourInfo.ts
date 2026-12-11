@@ -12,7 +12,7 @@ export default function (context: Context) {
     }
   `;
 
-  return ({ onsubmit }: any) => {
+  const StepYourInfo = ({ onsubmit }: any) => {
     return form(
       { class: className, onsubmit },
       h1("Personal Info"),
@@ -49,4 +49,6 @@ export default function (context: Context) {
       footer(button({ type: "submit" }, "Next"))
     );
   };
+
+  return { StepYourInfo };
 }

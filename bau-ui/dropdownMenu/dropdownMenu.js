@@ -3,9 +3,9 @@ import popupList from "../utils/popupList.js";
 export default function (context, componentOptions = {}) {
   const { bau } = context;
   const { div } = bau.tags;
-  const PopupList = popupList(context);
+  const { PopupList } = popupList(context);
 
-  return function DropdownMenu({
+  function DropdownMenu({
     size = componentOptions.size ?? "md",
     variant = componentOptions.variant ?? "outline",
     color = componentOptions.color ?? "neutral",
@@ -44,5 +44,7 @@ export default function (context, componentOptions = {}) {
       buttonEl,
       popoverEl
     );
-  };
+  }
+
+  return { DropdownMenu };
 }

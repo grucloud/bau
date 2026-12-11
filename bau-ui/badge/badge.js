@@ -24,7 +24,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Badge(...args) {
+  function Badge(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -43,5 +43,7 @@ export default function (context, options = {}) {
       span({ class: [color, variant, size] }, content),
       children
     );
-  };
+  }
+
+  return { Badge };
 }

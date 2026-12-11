@@ -47,6 +47,8 @@ export const accordionSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(accordionSpec);
+  const { PageExample } = pageExample(context);
+  const AccordionExamples = () => PageExample(accordionSpec);
+
+  return { AccordionExamples };
 };

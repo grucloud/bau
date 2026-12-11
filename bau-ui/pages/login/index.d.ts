@@ -5,5 +5,5 @@ declare module "@grucloud/bau-ui/pages/login" {
 
   type Component = import("../../bau-ui").Component<LoginProps>;
 
-  export default function (context: any): Component;
+  export default function (context: any): { Login: Component };
 }

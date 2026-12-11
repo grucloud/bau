@@ -20,7 +20,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Divider(...args) {
+  function Divider(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -38,5 +38,7 @@ export default function (context, options = {}) {
       },
       div({ class: "content" }, children)
     );
-  };
+  }
+
+  return { Divider };
 }

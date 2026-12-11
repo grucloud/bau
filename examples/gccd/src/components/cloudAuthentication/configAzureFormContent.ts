@@ -51,10 +51,10 @@ export default (context: Context) => {
     header,
   } = bau.tags;
 
-  const Input = input(context);
-  const RadioButtonGroup = radioButtonGroup(context);
+  const { Input } = input(context);
+  const { RadioButtonGroup } = radioButtonGroup(context);
 
-  const SelectAzureRegion = selectAzureRegion(context);
+  const { SelectAzureRegion } = selectAzureRegion(context);
 
   const className = css`
     & ol {
@@ -84,7 +84,7 @@ export default (context: Context) => {
     }
   `;
 
-  return function configAzureFormContent({
+  function ConfigAzureFormContent({
     AZURE_SUBSCRIPTION_ID,
     AZURE_TENANT_ID,
     AZURE_CLIENT_ID,
@@ -254,5 +254,7 @@ export default (context: Context) => {
         )
       )
     );
-  };
+  }
+
+  return { ConfigAzureFormContent };
 };

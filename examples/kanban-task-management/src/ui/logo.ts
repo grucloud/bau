@@ -41,11 +41,13 @@ export default function logo(context: AppContext) {
 
   const Mark = () => span({ class: "mark", "aria-hidden": "true" }, bau.tags.i(), bau.tags.i(), bau.tags.i());
 
-  return function Logo({ markOnly = false }: { markOnly?: boolean } = {}) {
+  function Logo({ markOnly = false }: { markOnly?: boolean } = {}) {
     return a(
       { class: className, href: `${config.base}/`, "aria-label": markOnly ? "Kanban, home" : undefined },
       Mark(),
       markOnly ? "" : "kanban",
     );
-  };
+  }
+
+  return { Logo };
 }

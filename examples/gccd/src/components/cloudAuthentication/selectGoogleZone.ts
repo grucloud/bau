@@ -4,9 +4,9 @@ import selectNative from "@grucloud/bau-ui/selectNative";
 export default (context: Context) => {
   const { bau } = context;
   const { option } = bau.tags;
-  const SelectNative = selectNative(context);
+  const { SelectNative } = selectNative(context);
 
-  return function SelectGoogleZone(props: any) {
+  function SelectGoogleZone(props: any) {
     const { zones = [] } = props;
     return SelectNative(
       {
@@ -20,5 +20,7 @@ export default (context: Context) => {
         option({ value, selected: props.value == value }, value)
       )
     );
-  };
+  }
+
+  return { SelectGoogleZone };
 };

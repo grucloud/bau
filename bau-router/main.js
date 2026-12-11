@@ -12,12 +12,16 @@ const context = {
 // Simple example with a default page and a secondary page:
 const MyDefaultPage = ({ bau }) => {
   const { h1, div } = bau.tags;
-  return () => div(h1("My Default Page"));
+  const MyDefaultPage = () => div(h1("My Default Page"));
+
+  return { MyDefaultPage };
 };
 
 const MyPage2 = ({ bau }) => {
   const { h1, div } = bau.tags;
-  return () => div(h1("MyPage2"));
+  const MyPage2 = () => div(h1("MyPage2"));
+
+  return { MyPage2 };
 };
 
 // Your pages reside in a layout: the page in its outlet
@@ -36,9 +40,11 @@ const layoutDefault = (context) => {
     );
   const Footer = () => footer(h1("My Footer"));
 
-  return function LayoutDefault({ outlet }) {
+  function LayoutDefault({ outlet }) {
     return main(Header(), () => outlet.val, Footer());
-  };
+  }
+
+  return { LayoutDefault };
 };
 
 // The routes, in the layout: a route without action holds layouts only.
@@ -46,15 +52,15 @@ const layoutDefault = (context) => {
 const createRoutes = (context) => [
   {
     path: "",
-    layout: layoutDefault(context),
+    layout: layoutDefault(context).LayoutDefault,
     children: [
       {
         path: "",
-        action: () => ({ title: () => "MyDefaultPage", component: MyDefaultPage(context) }),
+        action: () => ({ title: () => "MyDefaultPage", component: MyDefaultPage(context).MyDefaultPage }),
       },
       {
         path: "page2",
-        action: () => ({ title: () => "MyPage2", component: MyPage2(context) }),
+        action: () => ({ title: () => "MyPage2", component: MyPage2(context).MyPage2 }),
       },
       // The page when no route is found: any other path
       { path: ".*", action: () => pageNotFound(context) },

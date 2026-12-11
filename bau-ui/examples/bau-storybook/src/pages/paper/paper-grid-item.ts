@@ -4,13 +4,15 @@ import { Context } from "@grucloud/bau-ui/context";
 export default (context: Context, options?: any) => {
   const { bau } = context;
   const { div } = bau.tags;
-  const Paper = paper(context, options);
+  const { Paper } = paper(context, options);
 
-  return (props: any) =>
+  const GridItem = (props: any) =>
     Paper(
       {
         ...props,
       },
       div(`Paper ${options.size ?? ""}`)
     );
+
+  return { GridItem };
 };

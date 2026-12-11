@@ -8,7 +8,7 @@ export default (context: Context) => {
 
   const tabDefs = createTabDefs(context);
 
-  const Tabs = tabs(context, {
+  const { Tabs } = tabs(context, {
     tabDefs,
     class: css`
       flex-direction: row;
@@ -22,7 +22,9 @@ export default (context: Context) => {
     `,
   });
 
-  return () => {
+  const TabsExampleVerticalHeader = () => {
     return Tabs({});
   };
+
+  return { TabsExampleVerticalHeader };
 };

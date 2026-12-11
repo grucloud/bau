@@ -172,7 +172,7 @@ export default function (context: Context) {
     }
   };
 
-  const ThemeSwitcher = themeSwitcher(context);
+  const { ThemeSwitcher } = themeSwitcher(context);
 
   const getKeyName = (symbol: string[]) => symbol[1] ?? symbol[0];
 
@@ -211,7 +211,7 @@ export default function (context: Context) {
   const fsOperandCurrent = bau.derive(() => doFontSize(operandCurrent, 22));
   const fsResult = bau.derive(() => doFontSize(result, 18));
 
-  return () => {
+  const Calculator = () => {
     return article(
       {
         class: className,
@@ -255,4 +255,6 @@ export default function (context: Context) {
       )
     );
   };
+
+  return { Calculator };
 }

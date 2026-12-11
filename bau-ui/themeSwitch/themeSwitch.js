@@ -82,7 +82,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function ThemeSwitch(...args) {
+  function ThemeSwitch(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -122,5 +122,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { ThemeSwitch };
 }

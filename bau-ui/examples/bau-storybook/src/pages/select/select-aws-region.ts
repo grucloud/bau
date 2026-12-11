@@ -6,8 +6,8 @@ export default (context: Context) => {
   const { bau } = context;
   const { form, article, footer, span } = bau.tags;
 
-  const Select = select(context);
-  const ButtonSubmit = button(context, { variant: "solid", color: "primary" });
+  const { Select } = select(context);
+  const { Button: ButtonSubmit } = button(context, { variant: "solid", color: "primary" });
 
   const options: any = [
     "eu-north-1",
@@ -31,7 +31,7 @@ export default (context: Context) => {
 
   const Option = (option: any) => span({}, option);
 
-  return () => {
+  const Example = () => {
     const onsubmit = (event: any) => {
       event.preventDefault();
       const payload = Object.fromEntries(new FormData(event.currentTarget));
@@ -57,4 +57,6 @@ export default (context: Context) => {
       footer(ButtonSubmit({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

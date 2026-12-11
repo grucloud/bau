@@ -5,9 +5,9 @@ export default (context: Context, options?: any) => {
   const { bau, css } = context;
   const { label } = bau.tags;
 
-  const Checkbox = checkbox(context, options);
+  const { Checkbox } = checkbox(context, options);
 
-  return (props: any) =>
+  const GridItem = (props: any) =>
     label(
       {
         class: css`
@@ -27,4 +27,6 @@ export default (context: Context, options?: any) => {
         ...props,
       })
     );
+
+  return { GridItem };
 };

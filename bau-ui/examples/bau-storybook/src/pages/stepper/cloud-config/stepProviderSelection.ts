@@ -5,9 +5,9 @@ export default (context: Context) => {
   const { bau, css, config } = context;
   const { section, div, h1 } = bau.tags;
   const { svg, use } = bau.tagsNS("http://www.w3.org/2000/svg");
-  const Button = button(context, { variant: "outline", color: "primary" });
+  const { Button } = button(context, { variant: "outline", color: "primary" });
 
-  return function ProviderSelection({ onclickProvider }: any) {
+  function ProviderSelection({ onclickProvider }: any) {
     return section(
       h1("Provider selection"),
       div(
@@ -64,5 +64,7 @@ export default (context: Context) => {
         )
       )
     );
-  };
+  }
+
+  return { ProviderSelection };
 };

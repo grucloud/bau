@@ -72,11 +72,13 @@ export default function saveButton(context) {
     }
   };
 
-  return function SaveButton() {
+  function SaveButton() {
     return button({ disabled: pending, onclick: save }, () =>
       pending.val ? "Saving…" : "Save",
     );
-  };
+  }
+
+  return { SaveButton };
 }
 ```
 

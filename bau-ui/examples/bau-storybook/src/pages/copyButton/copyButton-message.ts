@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { article, p, footer, time } = bau.tags;
 
-  const CopyButton = copyButton(context, { size: "sm" });
+  const { CopyButton } = copyButton(context, { size: "sm" });
 
   const className = css`
     max-width: 28rem;
@@ -35,7 +35,7 @@ export default (context: Context) => {
   const message =
     "The list keeps the end in view while messages are appended, unless the user scrolled up.";
 
-  return () =>
+  const Example = () =>
     article(
       { class: className },
       p(message),
@@ -44,4 +44,6 @@ export default (context: Context) => {
         CopyButton({ text: message, label: "Copy the message" })
       )
     );
+
+  return { Example };
 };

@@ -93,7 +93,7 @@ export default function (context: Context) {
     }
   `;
 
-  return function myComponent() {
+  function RecipePage() {
     return article(
       { class: className },
       img({
@@ -158,5 +158,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { RecipePage };
 }

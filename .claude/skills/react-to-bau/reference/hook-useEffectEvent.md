@@ -66,14 +66,16 @@ export default function shop(context) {
   };
   const next = () => (page.val == "home" ? "cart" : "home");
 
-  return function Shop() {
+  function Shop() {
     return div(
       // The first visit, when the page is shown
       { bauMounted: () => logVisit(page.val, items.val) },
       button({ onclick: () => goTo(next()) }, "Go to ", next),
       button({ onclick: () => items.val++ }, "Add an item (", items, ")"),
     );
-  };
+  }
+
+  return { Shop };
 }
 ```
 

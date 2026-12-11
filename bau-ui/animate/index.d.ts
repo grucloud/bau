@@ -6,5 +6,5 @@ declare module "@grucloud/bau-ui/animate" {
 
   type Component = import("../bau-ui").ComponentOneChild<AnimateProps>;
 
-  export default function (context: any): Component;
+  export default function (context: any): { Animate: Component };
 }

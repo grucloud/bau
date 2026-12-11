@@ -7,7 +7,7 @@ import icon from "./icons";
 
 export default function landing(context: AppContext) {
   const { bau, css, config } = context;
-  const Icon = icon(context);
+  const { Icon } = icon(context);
   const { div, header, main, footer, section, h1, h2, h3, p, a, span, ul, li } = bau.tags;
 
   const className = css`
@@ -267,7 +267,7 @@ export default function landing(context: AppContext) {
     { source: "Smashing Magazine · yesterday", title: "A practical guide to colorblind-friendly design", read: true },
   ];
 
-  return function PageLanding() {
+  function PageLanding() {
     return div(
       { class: className },
       header(
@@ -333,5 +333,7 @@ export default function landing(context: AppContext) {
         ".",
       ),
     );
-  };
+  }
+
+  return { PageLanding };
 }

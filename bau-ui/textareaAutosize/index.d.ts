@@ -9,5 +9,8 @@ declare module "@grucloud/bau-ui/textareaAutosize" {
     HTMLTextAreaElement
   >;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { TextareaAutosize: Component };
 }

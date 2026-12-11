@@ -13,17 +13,17 @@ export default function (context: Context) {
   const { bau, stores } = context;
   const { createCloudAuthentication } = stores.cloudAuthentication;
   const { h1, header, footer } = bau.tags;
-  const ButtonBack = buttonBack(context);
-  const LoadingButton = loadingButton(context, {
+  const { ButtonBack } = buttonBack(context);
+  const { LoadingButton } = loadingButton(context, {
     color: "primary",
     variant: "solid",
   });
-  const Page = page(context);
-  const Form = form(context);
+  const { Page } = page(context);
+  const { Form } = form(context);
 
-  const ConfigAzureFormContent = configAzureFormContent(context);
+  const { ConfigAzureFormContent } = configAzureFormContent(context);
 
-  return function azureCreatePage({
+  function AzureCreatePage({
     org_id,
     project_id,
     workspace_id,
@@ -63,5 +63,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { AzureCreatePage };
 }

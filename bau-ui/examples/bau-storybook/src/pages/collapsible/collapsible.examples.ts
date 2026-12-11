@@ -29,6 +29,8 @@ export const collapsibleSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(collapsibleSpec);
+  const { PageExample } = pageExample(context);
+  const CollapsibleExamples = () => PageExample(collapsibleSpec);
+
+  return { CollapsibleExamples };
 };

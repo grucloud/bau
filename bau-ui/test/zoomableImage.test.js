@@ -19,7 +19,7 @@ describe("zoomableImage", () => {
     return canvas.toDataURL();
   };
   const big = imageOf(800, 400);
-  const ZoomableImage = zoomableImage(context);
+  const { ZoomableImage } = zoomableImage(context);
 
   // A frame of 402 x 202 px with its border: 400 x 200 inside
   const Setup = async ({
@@ -212,7 +212,10 @@ describe("zoomableImage", () => {
 
   it("does nothing before the image is loaded", async () => {
     const el = mount(
-      zoomableImage(context, { class: "mine" })({ src: big, alt: "Chart" })
+      zoomableImage(context, { class: "mine" }).ZoomableImage({
+        src: big,
+        alt: "Chart",
+      })
     );
     expect(el.classList.contains("mine")).toBe(true);
     el.click();

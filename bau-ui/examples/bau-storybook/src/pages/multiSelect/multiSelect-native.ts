@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { select, option, form } = bau.tags;
 
-  const Button = button(context, { variant: "outline", color: "neutral" });
+  const { Button } = button(context, { variant: "outline", color: "neutral" });
 
   const options = [
     { group: "Cabrinha" },
@@ -23,7 +23,7 @@ export default (context: Context) => {
     alert(JSON.stringify(values));
   };
 
-  return () => {
+  const Example = () => {
     return form(
       {
         onsubmit,
@@ -43,4 +43,6 @@ export default (context: Context) => {
       Button({ type: "submit" }, "Submit")
     );
   };
+
+  return { Example };
 };

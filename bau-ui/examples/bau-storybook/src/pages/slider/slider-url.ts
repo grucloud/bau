@@ -6,12 +6,12 @@ export default (context: Context) => {
   const { bau } = context;
   const { form, article, label, br, footer } = bau.tags;
 
-  const Slider = slider(context);
-  const ButtonSubmit = button(context, { variant: "solid", color: "primary" });
+  const { Slider } = slider(context);
+  const { Button: ButtonSubmit } = button(context, { variant: "solid", color: "primary" });
 
   const sliderName = "my-slider";
 
-  return () => {
+  const Example = () => {
     const defaultValue = new URLSearchParams(window.location.search).get(
       sliderName
     );
@@ -52,4 +52,6 @@ export default (context: Context) => {
       footer(ButtonSubmit({ type: "submit" }, "Submit"))
     );
   };
+
+  return { Example };
 };

@@ -49,9 +49,11 @@ export default function card(context) {
     }
   `;
 
-  return function Card({ title }, ...children) {
+  function Card({ title }, ...children) {
     return article({ class: className }, h2(title), ...children);
-  };
+  }
+
+  return { Card };
 }
 ```
 
@@ -131,9 +133,9 @@ A component that takes a `class` prop adds it to its own, in an array. The calle
 an array too: nested arrays are flattened.
 
 ```js
-return function Card({ class: classProp, title }, ...children) {
+function Card({ class: classProp, title }, ...children) {
   return article({ class: [className, classProp] }, h2(title), ...children);
-};
+}
 
 Card({ class: ["featured", isNew && "new"], title: "News" });
 // <article class="bau123 featured"> when isNew is false
@@ -164,7 +166,7 @@ export default function todoItem(context) {
     }
   `;
 
-  return function TodoItem({ todo, done, urgent }) {
+  function TodoItem({ todo, done, urgent }) {
     return li(
       {
         class: () => [className, done.val && "done", urgent.val && "urgent"],
@@ -172,7 +174,9 @@ export default function todoItem(context) {
       },
       todo,
     );
-  };
+  }
+
+  return { TodoItem };
 }
 ```
 
@@ -226,8 +230,8 @@ A style object is not supported: give a string.
 
 ## Custom CSS for bau-ui components
 
-A bau-ui component is a factory too: `button(context, options)` returns `Button(props,
-...children)`. Its style comes from its options, the theme variables, and the classes added.
+A bau-ui component is a factory too: `button(context, options)` returns `{ Button }`, and
+`Button(props, ...children)` renders it. Its style comes from its options, the theme variables, and the classes added.
 
 ### The options
 
@@ -238,7 +242,7 @@ an instance override them:
 ```js
 import button from "@grucloud/bau-ui/button";
 
-const Button = button(context, { variant: "solid", color: "primary" });
+const { Button } = button(context, { variant: "solid", color: "primary" });
 
 Button({ onclick: save }, "Save");
 Button({ color: "danger", onclick: remove }, "Delete");
@@ -251,7 +255,7 @@ bau-ui reads CSS variables, declared on `:root`: `--global-radius`, `--font-fami
 children; the order of the rules does not matter:
 
 ```js
-const Button = button(context, {
+const { Button } = button(context, {
   class: css`
     --global-radius: 2rem;
   `,
@@ -270,7 +274,7 @@ export default function toolbar(context) {
   const { div } = bau.tags;
 
   // Every button of the toolbar
-  const Button = button(context, {
+  const { Button } = button(context, {
     variant: "outline",
     class: css`
       && {
@@ -289,13 +293,15 @@ export default function toolbar(context) {
     }
   `;
 
-  return function Toolbar() {
+  function Toolbar() {
     return div(
       Button("Copy"),
       // This one only
       Button({ class: wideClass }, "Paste"),
     );
-  };
+  }
+
+  return { Toolbar };
 }
 ```
 
@@ -332,5 +338,5 @@ export default function dialog(context, options = {}) {
 }
 ```
 
-`dialog(context)` is used like `modal(context)`, and `dialog(context, { class: "flush" })` adds a
-class of its caller.
+`dialog(context)` is used like `modal(context)`, returning `{ Modal, open, close }`, and
+`dialog(context, { class: "flush" })` adds a class of its caller.

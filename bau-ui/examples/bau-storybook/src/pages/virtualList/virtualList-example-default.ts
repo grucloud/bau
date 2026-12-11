@@ -30,6 +30,8 @@ export default (context: Context) => {
       span(`#${id}`)
     );
 
-  return () =>
+  const Example = () =>
     section(VirtualList({ items, Item, "aria-label": "10,000 items" }));
+
+  return { Example };
 };

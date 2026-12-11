@@ -21,7 +21,7 @@ export const loadContent = async ({ nextPage, context, pageNotFound }) => {
     const jsFile = jsAssetFileFromHref({ context, nextPage });
     return import(/* @vite-ignore */ jsFile);
   } catch (error) {
-    const PageNotFound = pageNotFound(context);
+    const { NotFound: PageNotFound } = pageNotFound(context);
     return { contentHtml: PageNotFound().outerHTML, toc: "{}" };
   }
 };

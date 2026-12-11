@@ -31,7 +31,7 @@ export default function (context, options = {}) {
     }
   `;
 
-  return function Paper(...args) {
+  function Paper(...args) {
     let [
       {
         size = options.size ?? "md",
@@ -48,5 +48,7 @@ export default function (context, options = {}) {
       },
       children
     );
-  };
+  }
+
+  return { Paper };
 }

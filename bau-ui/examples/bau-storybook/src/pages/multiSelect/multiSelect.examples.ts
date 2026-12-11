@@ -38,6 +38,8 @@ export const multiSelectSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(multiSelectSpec);
+  const { PageExample } = pageExample(context);
+  const MultiSelectExamples = () => PageExample(multiSelectSpec);
+
+  return { MultiSelectExamples };
 };

@@ -67,6 +67,8 @@ export const selectSpec = {
 };
 
 export default (context: Context) => {
-  const PageExample = pageExample(context);
-  return () => PageExample(selectSpec);
+  const { PageExample } = pageExample(context);
+  const SelectExamples = () => PageExample(selectSpec);
+
+  return { SelectExamples };
 };

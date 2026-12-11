@@ -1,4 +1,6 @@
 export const header = ({ tr, bau }) => {
   const { header, h1 } = bau.tags;
-  return () => header(h1(tr("Admin")));
+  const Header = () => header(h1(tr("Admin")));
+
+  return { Header };
 };

@@ -8,7 +8,7 @@ const context = createContext({ window, config: { base: "/" } });
 
 const loadDocs = async () => {
   try {
-    const DocApp = await App(context);
+    const { DocApp } = await App(context);
     const props = await createDocAppProp({
       context,
     });

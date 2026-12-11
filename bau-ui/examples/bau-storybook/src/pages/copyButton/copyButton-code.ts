@@ -5,7 +5,7 @@ export default (context: Context) => {
   const { bau, css } = context;
   const { div, pre, code } = bau.tags;
 
-  const CopyButton = copyButton(context, { variant: "outline" });
+  const { CopyButton } = copyButton(context, { variant: "outline" });
 
   const className = css`
     position: relative;
@@ -26,11 +26,13 @@ export default (context: Context) => {
 
   const source = `npm install @grucloud/bau-ui`;
 
-  return () =>
+  const Example = () =>
     div(
       { class: className },
       pre(code(source)),
       // The text read at the click: a function
       CopyButton({ text: () => source, label: "Copy the code" })
     );
+
+  return { Example };
 };

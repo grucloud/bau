@@ -11,12 +11,14 @@ export default function ({ bau, css }) {
     color: var(--font-color-secondary);
   `;
 
-  return function Footer() {
+  function Footer() {
     return footer(
       {
         class: className,
       },
       span(`Copyright © ${new Date().getFullYear()}`)
     );
-  };
+  }
+
+  return { Footer };
 }

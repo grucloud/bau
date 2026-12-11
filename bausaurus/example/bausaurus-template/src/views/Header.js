@@ -51,7 +51,7 @@ export default function (context) {
       })
     );
 
-  return function Header() {
+  function Header() {
     return header(
       {
         class: css`
@@ -69,5 +69,7 @@ export default function (context) {
       NavBarLeft(),
       NavBarRight()
     );
-  };
+  }
+
+  return { Header };
 }

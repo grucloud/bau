@@ -30,33 +30,33 @@ export default (context: Context) => {
     h1,
   } = bau.tags;
 
-  const Chip = chip(context, {
+  const { Chip } = chip(context, {
     size: "sm",
     color: "primary",
     variant: "solid",
   });
 
-  const ButtonDelete = button(context, {
+  const { Button: ButtonDelete } = button(context, {
     size: "sm",
     color: "primary",
     variant: "solid",
   });
 
-  const Button = button(context, {
+  const { Button } = button(context, {
     color: "primary",
     variant: "solid",
   });
 
-  const Input = input(context);
-  const Checkbox = checkbox(context, {
+  const { Input } = input(context);
+  const { Checkbox } = checkbox(context, {
     size: "sm",
     color: "neutral",
     variant: "outline",
   });
 
-  const Modal = modal(context, { size: "lg" });
-
-  return function AwsServices(props: any) {
+  function AwsServices(props: any) {
+    // The dialog of this component, and its control
+    const { Modal, open, close } = modal(context, { size: "lg" });
     const { SERVICES } = props;
     const selectedGroupState = bau.state(SERVICES ?? DefaultServices);
     const searchInputState = bau.state("");
@@ -168,14 +168,14 @@ export default (context: Context) => {
           Button(
             {
               variant: "outline",
-              onclick: () => modalEl.close(),
+              onclick: close,
             },
             "Cancel"
           ),
           Button(
             {
               variant: "solid",
-              onclick: () => modalEl.close(),
+              onclick: close,
             },
             "Save"
           )
@@ -222,9 +222,7 @@ export default (context: Context) => {
               {
                 variant: "solid",
                 color: "primary",
-                onclick: () => {
-                  modalEl.showModal();
-                },
+                onclick: open,
               },
               "ADD SERVICES"
             )
@@ -234,5 +232,7 @@ export default (context: Context) => {
         )
       )
     );
-  };
+  }
+
+  return { AwsServices };
 };

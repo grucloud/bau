@@ -26,8 +26,12 @@ const context = createContext({
 
 initialScreenFadeOut();
 
-const AlertStack = alertStack(context, { deleteAfterDuration: 20e3 });
+// The alerts of the app: any module shows one with context.alerts.add()
+const { AlertStack, add, remove } = alertStack(context, {
+  deleteAfterDuration: 20e3,
+});
 document.getElementById("alert-stack")?.append(AlertStack());
+context.alerts = { add, remove };
 
 context.rest = rest(context);
 
@@ -52,5 +56,8 @@ BauRouter({
   base: config.base,
   container: document.getElementById("app")!,
   routes: () =>
-    createRoutes({ context, LayoutDefault: layoutDefault(context) }),
+    createRoutes({
+      context,
+      LayoutDefault: layoutDefault(context).LayoutDefault,
+    }),
 });

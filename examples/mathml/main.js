@@ -8,7 +8,7 @@ const app = ({ bau }) => {
   const { math, mi, mn, mo, mrow, msup } = bau.tagsNS(
     "http://www.w3.org/1998/Math/MathML"
   );
-  return function App() {
+  function App() {
     return section(
       h1("Euler"),
       math(
@@ -28,7 +28,9 @@ const app = ({ bau }) => {
         mo({ stretchy: false }, ")")
       )
     );
-  };
+  }
+
+  return { App };
 };
 
-document.getElementById("app").replaceChildren(app({ bau })());
+document.getElementById("app").replaceChildren(app({ bau }).App());

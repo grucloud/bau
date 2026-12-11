@@ -15,5 +15,8 @@ declare module "@grucloud/bau-ui/select" {
 
   type Component = import("../bau-ui").Component<SelectProps>;
 
-  export default function (context: any, option?: ComponentOption): Component;
+  export default function (
+    context: any,
+    option?: ComponentOption
+  ): { Select: Component };
 }

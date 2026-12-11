@@ -6,7 +6,7 @@ import { context, mount, expectAccessible, itMeetsWcag } from "./helpers";
 
 describe("toggle", () => {
   const { span } = context.bau.tags;
-  const Toggle = toggle(context);
+  const { Toggle } = toggle(context);
 
   it("a toggle button, not pressed at first", () => {
     const el = mount(Toggle("Bold"));
@@ -33,8 +33,12 @@ describe("toggle", () => {
   });
 
   it("selected: aria-pressed follows it", () => {
-    expect(mount(Toggle({ selected: true }, "B")).getAttribute("aria-pressed")).toBe("true");
-    expect(mount(Toggle({ selected: false }, "I")).getAttribute("aria-pressed")).toBe("false");
+    expect(
+      mount(Toggle({ selected: true }, "B")).getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(
+      mount(Toggle({ selected: false }, "I")).getAttribute("aria-pressed")
+    ).toBe("false");
   });
 
   it("is accessible", async () => {

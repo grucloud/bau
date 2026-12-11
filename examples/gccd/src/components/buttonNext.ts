@@ -3,9 +3,9 @@ import button from "@grucloud/bau-ui/button";
 import { Context } from "@grucloud/bau-ui/context";
 
 export default (context: Context) => {
-  const Button = button(context);
+  const { Button } = button(context);
 
-  return function ButtonNext(props: any) {
+  function ButtonNext(props: any) {
     return Button(
       {
         variant: "solid",
@@ -14,5 +14,7 @@ export default (context: Context) => {
       },
       "Next"
     );
-  };
+  }
+
+  return { ButtonNext };
 };

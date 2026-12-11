@@ -107,7 +107,7 @@ export default function (context: Context) {
     }
   `;
 
-  return function faqAccordion() {
+  function FaqAccordion() {
     return article(
       { class: className },
       h1(img({ src: "./assets/images/icon-star.svg", alt: "" }), "FAQs"),
@@ -120,5 +120,7 @@ export default function (context: Context) {
         )
       )
     );
-  };
+  }
+
+  return { FaqAccordion };
 }

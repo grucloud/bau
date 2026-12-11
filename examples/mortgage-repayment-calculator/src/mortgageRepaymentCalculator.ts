@@ -156,7 +156,7 @@ export default function (context: Context) {
     }
   };
 
-  return function MortgageRepaymentCalculator() {
+  function MortgageRepaymentCalculator() {
     return article(
       { class: className },
       section(
@@ -291,5 +291,7 @@ export default function (context: Context) {
             )
       )
     );
-  };
+  }
+
+  return { MortgageRepaymentCalculator };
 }
