@@ -13,7 +13,7 @@
     "test:e2e:install": "playwright install chromium",
     "test:e2e": "pnpm -r --workspace-concurrency=1 --no-bail run test:e2e",
     "test:coverage": "pnpm --workspace-concurrency=1 --filter @grucloud/bau --filter @grucloud/bau-css --filter @grucloud/bau-router --filter @grucloud/bau-ui --filter @grucloud/bau-query run test:coverage",
-    "test:changed": "sh scripts/test-changed.sh",
+    "test:changed": "node scripts/test-changed.js",
     "test:all": "pnpm test:coverage && pnpm -r --filter '!@grucloud/bau' --filter '!@grucloud/bau-css' --filter '!@grucloud/bau-router' --filter '!@grucloud/bau-ui' --filter '!@grucloud/bau-query' run test && pnpm build && pnpm test:e2e",
     "release:minor": "lerna version minor --yes --force-publish -m \"%s\""
   },
@@ -24,7 +24,8 @@
     "@playwright/test": "1.65.1",
     "gh-pages": "6.1.1",
     "lerna": "10.1.3",
-    "prettier": "2.8.8"
+    "prettier": "2.8.8",
+    "rubico": "2.24.0"
   },
   "dependencies": {},
   "repository": {

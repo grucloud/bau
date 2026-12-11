@@ -199,6 +199,9 @@ importers:
       prettier:
         specifier: 2.8.8
         version: 2.8.8
+      rubico:
+        specifier: 2.24.0
+        version: 2.24.0
 
   bau:
     devDependencies:
@@ -8296,6 +8299,9 @@ packages:
 
   rubico@2.0.1:
     resolution: {integrity: sha512-wxu2C4BgKPqa8X3R3BD8LozevkAry//+jh2l1oyakjN9i01KkaeJaKJAN11BTPLTc6GkPEBSHPGIPEApMd4xxA==}
+
+  rubico@2.24.0:
+    resolution: {integrity: sha512-/fkOPXjJqzU3yOy3daBYAZfoTLCIoqlPmFM4KHMLkdaQ/n2c32f5/+h6RATlcajazj4BNavw6WzxsLXLYKrp4g==}
 
   rubico@2.3.1:
     resolution: {integrity: sha512-adGWelblZuM00FSD7QRfN6aNJ3zrqWnOUjWowNoaQfRdY0PFTRKZCqFZ/A3j8zogSYI9ILARCf+go9zq9u+lWw==}
@@ -16475,6 +16481,8 @@ snapshots:
   rrweb-cssom@0.6.0: {}
 
   rubico@2.0.1: {}
+
+  rubico@2.24.0: {}
 
   rubico@2.3.1: {}
 
