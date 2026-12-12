@@ -1,104 +1,161 @@
 import { Context } from "@grucloud/bau-ui/context";
 import highligher from "../components/highligher";
-// @ts-ignore
-import codeEx from "../../../bau-ui-template-js/myComponent";
 
 export default function (context: Context) {
   const { bau, css } = context;
-  const { article, h1, p, code, a, ul, li } = bau.tags;
+  const { article, h1, h2, p, code, a, ul, li } = bau.tags;
 
-  const { HighlighContainer: Highligher } = highligher(context);
+  const { HighlighContainer: Code } = highligher(context);
+
+  const Shell = (text: string) => Code({ text, language: "sh" });
+  const Js = (text: string) => Code({ text });
+
+  const constantsUrl =
+    "https://github.com/grucloud/bau/blob/main/bau-ui/constants.d.ts";
+
   function GettingStarted() {
     return article(
       {
         class: css`
           background-color: var(--background-color);
+          max-width: 48rem;
+          /* A grid item: as narrow as the screen, the long lines of code
+             scrolling in their block */
+          min-width: 0;
+          & pre {
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow-x: auto;
+          }
+          & h2 {
+            margin-top: 2rem;
+          }
         `,
       },
       h1("Getting Started"),
-      p("Grab the source code template for Javascript or Typescript"),
-      Highligher({
-        text: `npx degit grucloud/bau/bau-ui/examples/bau-ui-template-js my-bau-project`,
-      }),
-      p("Install the dependencies with the package manager of your choice:"),
-      Highligher({
-        text: `cd my-bau-project
-npm install`,
-      }),
       p(
-        "This template project is built with Vite. To start a development server:"
+        "Bau UI is a library of over 50 components for the web, built with ",
+        a({ href: "https://github.com/grucloud/bau" }, "Bau"),
+        ". It works with JavaScript and TypeScript, and needs no framework."
       ),
-      Highligher({
-        text: `npm run dev`,
-      }),
-      p("The application starting point is at ", code("src/main.ts")),
-      p(
-        "let's see how to add a ",
-        a({ href: "components/button" }, "button component"),
-        " , first of all,  import the button:"
+
+      h2("Start a new project"),
+      p("Copy the template, in JavaScript:"),
+      Shell(
+        "npx degit grucloud/bau/bau-ui/examples/bau-ui-template-js my-bau-project"
       ),
-      Highligher({
-        text: `import button from "@grucloud/bau-ui/button";`,
-      }),
+      p("or in TypeScript:"),
+      Shell(
+        "npx degit grucloud/bau/bau-ui/examples/bau-ui-template-ts my-bau-project"
+      ),
       p(
-        "Then, create an instance of this ",
+        "Install the dependencies with the package manager of your choice, then start the Vite development server:"
+      ),
+      Shell(`cd my-bau-project
+npm install
+npm run dev`),
+      p(
+        "The application starts in ",
+        code("main.js"),
+        " (",
+        code("src/main.ts"),
+        " in TypeScript), which renders ",
+        code("MyComponent"),
+        ", the component of ",
+        code("myComponent.js"),
+        ": a title and a button."
+      ),
+
+      h2("Add Bau UI to a project"),
+      Shell("npm install @grucloud/bau-ui"),
+      p(
+        "Create one context for the application: it holds Bau, the CSS functions and the global style, with the light and dark themes."
+      ),
+      Js(`import { createContext } from "@grucloud/bau-ui/context";
+
+const context = createContext();`),
+
+      h2("Use a component"),
+      p(
+        "Each component has a factory: a function taking the context, called once, returning an object with the component. Import the factory of the ",
         a({ href: "components/button" }, "button"),
-        " by passing the context object:"
+        ", and take the component from the object it returns:"
       ),
-      Highligher({
-        text: `const { Button } = button(context);`,
-      }),
-      p("Last step is to place the button into the tree of component:"),
-      Highligher({
-        text: `Button(
-{
+      Js(`import button from "@grucloud/bau-ui/button";
+
+const { Button } = button(context);`),
+      p(
+        "The component is a function: it takes the props, then the children, and returns a DOM element."
+      ),
+      Js(`document.getElementById("app").replaceChildren(
+  Button(
+    {
+      color: "primary",
+      variant: "outline",
+      size: "lg",
+      onclick: () => alert("clicked"),
+    },
+    "Click me"
+  )
+);`),
+
+      h2("Variant, color and size"),
+      p(
+        "Most components take a ",
+        a({ href: constantsUrl }, code("variant")),
+        " (plain, outline, solid), a ",
+        a({ href: constantsUrl }, code("color")),
+        " (neutral, primary, success, danger, warning) and a ",
+        a({ href: constantsUrl }, code("size")),
+        " (sm, md, lg) as props. Given to the factory, they apply to every element it creates; rename the component to tell the variants apart:"
+      ),
+      Js(`const { Button: ButtonPrimary } = button(context, {
+  variant: "solid",
   color: "primary",
-  variant: "outline",
-  size:"lg",
-  onclick: () => {
-    alert("clicked");
-  },
-},
-"Click me"
-)`,
-      }),
+});
+
+ButtonPrimary({ type: "submit" }, "Save");`),
       p(
-        "Most components accepts the ",
-        a(
-          {
-            href: "https://github.com/grucloud/bau/blob/main/bau-ui/constants.d.ts#L1",
-            target: "_blank",
-          },
-          "variant"
-        ),
-        ", ",
-        a(
-          {
-            href: "https://github.com/grucloud/bau/blob/main/bau-ui/constants.d.ts#L3",
-            target: "_blank",
-          },
-          "color"
-        ),
-        ",  and ",
-        a(
-          {
-            href: "https://github.com/grucloud/bau/blob/main/bau-ui/constants.d.ts#L2",
-            target: "_blank",
-          },
-          "size"
-        ),
-        ", property."
+        "The ",
+        a({ href: "components" }, "component gallery"),
+        " shows every component in its variants and colors."
       ),
+
+      h2("Components with controls"),
       p(
-        "Further reading:",
-        ul(
-          li(a({ href: "components" }, "Visit the component gallery")),
-          li(
-            a(
-              { href: "https://github.com/grucloud/bau", target: "_blank" },
-              "Learn more about bau"
-            )
-          )
+        "Some components are driven from the code: their factory returns their controls with them. The ",
+        a({ href: "components/modal" }, "modal"),
+        " returns ",
+        code("open"),
+        " and ",
+        code("close"),
+        ":"
+      ),
+      Js(`import modal from "@grucloud/bau-ui/modal";
+
+const { Modal, open, close } = modal(context);
+
+document.body.append(
+  Modal({ "aria-label": "Hello" }, "Hello", Button({ onclick: close }, "Close")),
+  Button({ onclick: open }, "Open the dialog")
+);`),
+
+      h2("Next steps"),
+      ul(
+        li(
+          a({ href: "components" }, "The component gallery"),
+          ": every component, with its examples and their code."
+        ),
+        li(
+          a({ href: "https://github.com/grucloud/bau" }, "Bau"),
+          ": states, reactive functions and the other features the components are built with."
+        ),
+        li(
+          a(
+            { href: "https://github.com/grucloud/bau/tree/main/bau-ui" },
+            "The source code"
+          ),
+          " of Bau UI."
         )
       )
     );

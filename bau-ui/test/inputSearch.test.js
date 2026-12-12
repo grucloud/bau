@@ -18,6 +18,17 @@ describe("inputSearch", () => {
     await expectAccessible(el);
   });
 
+  it("the text starts after the icon, in every size", () => {
+    for (const size of ["sm", "md", "lg"]) {
+      const el = mount(InputSearch({ size, "aria-label": size }));
+      const style = getComputedStyle(el);
+      const iconEnd =
+        parseFloat(style.backgroundPositionX) +
+        parseFloat(style.backgroundSize);
+      expect(parseFloat(style.paddingLeft), size).toBeGreaterThan(iconEnd);
+    }
+  });
+
   // The icon is an svg in a data url
   const iconLoads = (el) =>
     new Promise((resolve) => {

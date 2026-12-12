@@ -27,7 +27,6 @@ export default (context: Context) => {
         label(
           "Branch",
           Input({
-            autofocus: true,
             placeholder: "Branch",
             name: "branch",
             required: true,

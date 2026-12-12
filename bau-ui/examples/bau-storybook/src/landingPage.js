@@ -1,5 +1,4 @@
 import button from "@grucloud/bau-ui/button/button";
-import chip from "@grucloud/bau-ui/chip";
 
 import hero from "./components/Hero";
 import features from "./components/features";
@@ -11,7 +10,6 @@ export default function (context) {
   const { Hero } = hero(context);
   const { Features } = features(context);
   const { Button } = button(context);
-  const { Chip } = chip(context);
 
   const { ChartBundleSize } = chart(context);
 
@@ -30,23 +28,29 @@ export default function (context) {
           class: css`
             display: flex;
             flex-wrap: wrap;
-            justify-content: space-evenly;
+            justify-content: center;
             align-items: center;
-
-            gap: 1rem;
+            gap: 0.5rem;
           `,
         },
         children
       )
     );
 
-  const className = css``;
+  // One column, the same padding and gap for every section
+  const className = css`
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 0 1rem;
+    max-width: 72rem;
+  `;
 
   const bundleSizes = [
-    { libName: "Bau UI ", size: 11 },
+    { libName: "Bau UI", size: 11 },
     { libName: "Shadcn/React", size: 88 },
     { libName: "Svelte UI", size: 105 },
-    { libName: "Quasar/Vue ", size: 124 },
+    { libName: "Quasar/Vue", size: 124 },
     {
       libName: "Material UI React",
       size: 133,
@@ -59,9 +63,7 @@ export default function (context) {
     {
       title: "UI components for the web",
       Content: () => [
-        p(
-          "Over 50 components such as button, input, tabs, autocomplete etc ..."
-        ),
+        p("Over 50 components, such as button, input, tabs and autocomplete."),
         Button(
           {
             href: `${config.base}/components`,
@@ -104,9 +106,17 @@ export default function (context) {
         p(
           "Built with ",
           a({ href: "https://github.com/grucloud/bau" }, "Bau"),
-          ", a 2kB alternative to React, Vue, Angular, and Svelte."
+          ", about 5 kB minified and gzipped, an alternative to React, Vue, Angular and Svelte."
         ),
-        p("Typescript support for a better developer experience."),
+        p(
+          "Compare them in the ",
+          a(
+            { href: "https://grucloud.github.io/bau/benchmark/" },
+            "benchmark results"
+          ),
+          "."
+        ),
+        p("TypeScript support for a better developer experience."),
       ],
     },
     // {
@@ -128,8 +138,7 @@ export default function (context) {
         class: css`
           display: flex;
           flex-wrap: wrap;
-          margin: 2rem;
-          gap: 2rem;
+          gap: 1rem;
           justify-content: center;
         `,
       },

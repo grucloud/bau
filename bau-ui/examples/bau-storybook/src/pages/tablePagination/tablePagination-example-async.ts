@@ -104,7 +104,7 @@ export default (context: Context) => {
 
   const ErrorMessage = ({ message }: any) => div(message);
 
-  const TablePaginationAsync = () =>
+  const Example = () =>
     Table(
       () =>
         TablePagination({
@@ -123,5 +123,5 @@ export default (context: Context) => {
       )
     );
 
-  return { TablePaginationAsync };
+  return { Example };
 };

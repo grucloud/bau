@@ -211,6 +211,13 @@ export default function globalStyle(
       outline: 2px solid var(--color-focus);
       outline-offset: 2px;
     }
+    /* Text fields: the ring on their border, inside their box, so a
+       parent with overflow and no padding does not clip it */
+    input:not([type="checkbox"], [type="radio"], [type="range"]):focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline-offset: -1px;
+    }
     html:has(dialog[open]) {
       overflow: hidden;
     }

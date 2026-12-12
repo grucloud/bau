@@ -1,21 +1,20 @@
-import button from "@grucloud/bau-ui/button/button";
-
 export default function (context) {
-  const { bau, css, config } = context;
+  const { bau, css } = context;
   const { div, h1, h2, p } = bau.tags;
-  const { Button } = button(context);
 
   const className = css`
-    padding: 0 1rem 1rem 1rem;
     & h1 {
-      font-size: 56px;
+      font-size: clamp(2.5rem, 8vw, 3.5rem);
+      margin: 0.5rem 0;
     }
     & h2 {
-      font-size: 48px;
+      font-size: clamp(1.75rem, 6vw, 3rem);
+      margin: 0.5rem 0;
     }
     & p {
-      font-size: 24px;
+      font-size: clamp(1.125rem, 3vw, 1.5rem);
       color: var(--color-emphasis-900);
+      margin: 0.5rem 0;
     }
   `;
 

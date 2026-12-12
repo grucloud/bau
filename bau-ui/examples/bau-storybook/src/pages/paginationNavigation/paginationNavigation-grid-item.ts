@@ -13,8 +13,7 @@ export default (context: Context) => {
     },
   };
 
-  const PaginationNavigationGridItem = (props: any) =>
-    PaginationNavigation({ ...props, data });
+  const GridItem = (props: any) => PaginationNavigation({ ...props, data });
 
-  return { PaginationNavigationGridItem };
+  return { GridItem };
 };

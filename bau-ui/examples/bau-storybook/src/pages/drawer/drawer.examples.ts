@@ -9,7 +9,7 @@ import drawerDefault from "./drawer-example-default.ts";
 import codeExampleDefault from "./drawer-example-default.ts?raw";
 
 export const drawerSpec = {
-  title: "DrilldownMenu",
+  title: "Drawer",
   package: "drawer",
   description: "The drawer show and hide a menu.",
   sourceCodeUrl:

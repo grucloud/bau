@@ -7,17 +7,13 @@ export default function ({ tr, bau, css }) {
       div(
         {
           class: css`
-            display: flex;
-            margin: 0.3rem;
+            display: contents;
           `,
         },
         dt(
           {
             class: css`
-              display: flex;
-              flex-basis: 14rem;
-              justify-content: flex-end;
-              font-size: larger;
+              text-align: right;
               font-weight: 600;
               color: var(--color-emphasis-600);
             `,
@@ -29,8 +25,7 @@ export default function ({ tr, bau, css }) {
             class: css`
               display: flex;
               align-items: center;
-              width: 100%;
-              margin: 0 1rem;
+              margin: 0;
             `,
           },
           div(
@@ -61,6 +56,7 @@ export default function ({ tr, bau, css }) {
         class: css`
           box-shadow: var(--shadow-m);
           border: 1px solid var(--color-emphasis-200);
+          border-radius: 0.5rem;
           padding: 1rem;
         `,
       },
@@ -68,7 +64,7 @@ export default function ({ tr, bau, css }) {
         {
           class: css`
             text-align: center;
-            font-size: 1.5rem;
+            font-size: clamp(1.125rem, 4vw, 1.5rem);
             font-weight: 500;
           `,
         },
@@ -77,8 +73,10 @@ export default function ({ tr, bau, css }) {
       dl(
         {
           class: css`
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: minmax(6rem, max-content) 1fr;
+            align-items: center;
+            gap: 0.5rem 1rem;
           `,
         },
         data.map(Row({}))
@@ -87,6 +85,7 @@ export default function ({ tr, bau, css }) {
         {
           class: css`
             text-align: center;
+            margin-top: 1rem;
           `,
         },
         "The bundle size corresponds to a simple application with a dozen components. ",

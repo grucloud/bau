@@ -1,5 +1,5 @@
 export default function ({ tr, bau, css }) {
-  const { section, footer, span, a, ul, li, p, div, h1 } = bau.tags;
+  const { section, footer, span, a, ul, li, div, h2 } = bau.tags;
 
   const FooterLinks = ({ links, title }) =>
     section(
@@ -9,7 +9,7 @@ export default function ({ tr, bau, css }) {
             list-style: none;
             padding-left: 0;
           }
-          & h1 {
+          & h2 {
             font-size: medium;
             color: var(--color-content-secondary);
           }
@@ -22,7 +22,7 @@ export default function ({ tr, bau, css }) {
           }
         `,
       },
-      h1(title),
+      h2(title),
       ul(links.map(({ href, name }) => li(a({ href }, name))))
     );
 
@@ -33,7 +33,7 @@ export default function ({ tr, bau, css }) {
   const linksBau = [
     {
       href: "https://github.com/grucloud/bau/tree/main",
-      name: "bau: a 2Kb alternative to React/Vue/Svelte",
+      name: "bau: a 5 kB alternative to React/Vue/Svelte",
     },
     {
       href: "https://github.com/grucloud/bau/tree/main/bau-css",
@@ -69,9 +69,10 @@ export default function ({ tr, bau, css }) {
         {
           class: css`
             display: flex;
+            flex-wrap: wrap;
             justify-content: center;
             align-items: flex-start;
-            gap: 10rem;
+            gap: 1rem 10rem;
           `,
         },
         FooterLinks({ title: "Bau UI", links: linksBauUi }),
