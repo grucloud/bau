@@ -2,7 +2,7 @@
   "name": "bau-query-example",
   "description": "Load a todo list with Bau Query",
   "private": true,
-  "version": "0.400.0",
+  "version": "0.401.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,8 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.400.0",
-    "@grucloud/bau-query": "^0.400.0"
+    "@grucloud/bau": "^0.401.0",
+    "@grucloud/bau-query": "^0.401.0"
   },
   "devDependencies": {
     "vite": "^8.4.1"

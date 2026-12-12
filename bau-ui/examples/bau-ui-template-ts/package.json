@@ -1,7 +1,7 @@
 {
   "name": "bau-ui-template-ts",
   "private": true,
-  "version": "0.400.0",
+  "version": "0.401.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,6 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@grucloud/bau-ui": "^0.400.0"
+    "@grucloud/bau-ui": "^0.401.0"
   }
 }
