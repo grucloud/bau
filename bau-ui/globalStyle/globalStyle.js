@@ -21,7 +21,6 @@ const SHADES_DARK = [
 ];
 
 const darkVar = (color) => `var(--color-${color})`;
-const lightestVar = (color) => `var(--color-${color}-lightest)`;
 
 const variantToCss = () =>
   ColorPaletteDefault.map(
@@ -31,8 +30,10 @@ const variantToCss = () =>
   border: 1px solid var(--color-border);
   color: var(--font-color-base)
 }
+/* A tint of the color on the background, light whatever the color: its lightest
+   shade, a multiple of its lightness, stays dark for a dark color such as neutral */
 .soft.${color} {
-  background-color: ${lightestVar(color)};
+  background-color: color-mix(in srgb, var(--color-${color}) 15%, var(--background-color));
 }
 .solid.${color} {
   background-color: ${darkVar(color)};
