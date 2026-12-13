@@ -120,6 +120,31 @@ describe("an element inserted later", () => {
     assert.equal(frames, 1);
   });
 
+  // The bindings of a state are compacted in place: a binding dropped before
+  // one kept moves the kept one up. Not left to the order the other tests
+  // happen to leave, which made the coverage flaky.
+  it("a binding kept after a dropped one moves up", async () => {
+    // Its own bau: no clean up of the other tests pending
+    const bau = Bau();
+    const { p } = bau.tags;
+    const count = bau.state(0);
+    const removed = mount(p(() => `removed ${count.val}`));
+    const kept = mount(p(() => `kept ${count.val}`));
+    // An update: its clean up finds both in the document
+    count.val = 1;
+    await cleanedUp();
+    assert.equal(count.bindings.length, 2);
+    // The first binding's element removed: the next clean up drops it
+    removed.remove();
+    count.val = 2;
+    await cleanedUp();
+    assert.equal(count.bindings.length, 1);
+    // The binding kept, first now, still updates its element
+    count.val = 3;
+    await nextFrame();
+    assert.equal(kept.textContent, "kept 3");
+  });
+
   it("is mounted and focused", async () => {
     const page = bau.state();
     const main = div(() => page.val ?? "");
