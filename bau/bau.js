@@ -757,7 +757,7 @@ export default function Bau(input) {
     let binding;
     let val;
     if (kind == 1) {
-      val = v.val;
+      val = v.rawVal;
       binding = new Binding(element, k, isProp, undefined, v);
       subscribe(binding, v);
     } else if (kind == 2) {
