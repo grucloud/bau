@@ -1,0 +1,40 @@
+{
+  "name": "@grucloud/bau-i18n",
+  "description": "Translate a Bau.js app: the language of the browser or the one the user selects, its translation loaded on demand",
+  "version": "0.403.0",
+  "type": "module",
+  "module": "./bau-i18n.js",
+  "exports": {
+    ".": {
+      "types": "./bau-i18n.d.ts",
+      "default": "./bau-i18n.js"
+    }
+  },
+  "license": "BSD",
+  "files": [
+    "bau-i18n.js",
+    "bau-i18n.d.ts"
+  ],
+  "types": "bau-i18n.d.ts",
+  "keywords": [
+    "Bau",
+    "i18n",
+    "translation"
+  ],
+  "author": "Frederic Heem",
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grucloud/bau.git",
+    "directory": "bau-i18n"
+  }
+}

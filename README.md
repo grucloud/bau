@@ -75,6 +75,7 @@ The guide is written as a [skill for AI coding agents](./.claude/skills/bau/SKIL
 | [bau](./bau)                                           | The core library                                                                                   |
 | [bau-css](./bau-css)                                   | CSS in JS in about 35 lines of code: `css`, `keyframes` and `createGlobalStyles`                   |
 | [bau-query](./bau-query)                               | Cancellable async queries with reactive data, error, and loading states                            |
+| [bau-i18n](./bau-i18n)                                 | Translations: the language of the browser or the one the user selects, loaded on demand            |
 | [bau-ui](https://grucloud.github.io/bau/bau-ui)        | 50+ themable components: Button, Input, Tabs, Tree View, Modal, Lazy...                            |
 | [bau-router](./bau-router)                             | A router: nested routes as regular expressions, link interception, under 1 kB minified and gzipped |
 | [bausaurus](https://grucloud.github.io/bau/bausaurus/) | A static site generator for documentation written in Markdown                                      |

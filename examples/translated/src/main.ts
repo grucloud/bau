@@ -1,6 +1,6 @@
+import BauI18n, { type Messages } from "@grucloud/bau-i18n";
 import { createContext } from "@grucloud/bau-ui/context";
 import type { AppContext } from "./context";
-import i18n from "./i18n";
 import app from "./ui/app";
 
 const config = {
@@ -14,8 +14,20 @@ const config = {
 };
 const context = createContext({ config }) as AppContext;
 
+// The translation files, each a chunk of its own, fetched when its language is shown
+const translations = import.meta.glob<Messages>("./locales/*.json", {
+  import: "default",
+});
+const { loadLanguage, selectLanguage } = BauI18n(context, {
+  languages: config.languages,
+  storageKey: config.languageStorageKey,
+  load: (language) => translations[`./locales/${language}.json`](),
+});
+context.selectLanguage = selectLanguage;
+
 // Shown once its translation is loaded, in place of the loader of index.html: no English flash
 // before it
-await i18n(context).loadLanguage();
+await loadLanguage();
+document.title = context.tr(config.title);
 const { App } = app(context);
 document.getElementById("app")!.replaceChildren(App());

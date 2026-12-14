@@ -1,6 +1,6 @@
 # Translated App
 
-An app shown in English, Portuguese or Italian, translated with the `tr` function of the [bau-ui](../../bau-ui) context. It starts in the language of the browser; a language the user selects overrides it, and is kept for the next visits.
+An app shown in English, Portuguese or Italian, translated with [bau-i18n](../../bau-i18n) and the `tr` function of the [bau-ui](../../bau-ui) context. It starts in the language of the browser; a language the user selects overrides it, and is kept for the next visits.
 
 ## Workflow
 
@@ -48,11 +48,16 @@ The cost: a reload when the language changes, rare, the loader showing again; wh
 
 ### tr, on the context
 
-`createContext()` of bau-ui gives a `tr` returning the text unchanged. `loadLanguage()` of [src/i18n.ts](./src/i18n.ts) replaces it with one returning the text in the language of the page, once its translation is loaded:
+`createContext()` of bau-ui gives a `tr` returning the text unchanged. [src/main.ts](./src/main.ts) creates the i18n of the app with [bau-i18n](../../bau-i18n), from the config, and loads the language: `loadLanguage()` replaces `tr` with one returning the text in the language of the page, once its translation is loaded.
 
 ```ts
-context.language = language;
-context.tr = (text) => messages[text] ?? text;
+const { loadLanguage, selectLanguage } = BauI18n(context, {
+  languages: config.languages,
+  storageKey: config.languageStorageKey,
+  load: (language) => translations[`./locales/${language}.json`](),
+});
+context.selectLanguage = selectLanguage;
+await loadLanguage();
 ```
 
 A component takes `tr` from the context, like `bau` and `css`:
@@ -66,10 +71,10 @@ The language of the document, `<html lang>`, and the title of the page are set w
 
 ### The language
 
-[src/i18n.ts](./src/i18n.ts) chooses the language and loads its translation:
+`loadLanguage()` chooses the language and loads its translation:
 
 - **At the start:** the language selected on a previous visit, or the first language of the browser the app has, `navigator.languages`, by its primary subtag: `pt-BR` and `pt-PT` show Portuguese. English otherwise. The app is shown once its translation is loaded, without an English flash before it.
-- **Selected by the user:** [src/ui/languageSelect.ts](./src/ui/languageSelect.ts) lists each language named in itself, "English", "Português" and "Italiano", so a reader finds theirs whatever the language shown. The choice is kept in `localStorage`, under the key of the config of the context, `config.languageStorageKey`, set in [src/main.ts](./src/main.ts): `bau-example-translated:language`, unique to this app. Then the page loads again.
+- **Selected by the user:** [src/ui/languageSelect.ts](./src/ui/languageSelect.ts) lists each language named in itself, "English", "Português" and "Italiano", so a reader finds theirs whatever the language shown, and calls `context.selectLanguage`. The choice is kept in `localStorage`, under the key of the config of the context, `config.languageStorageKey`, set in [src/main.ts](./src/main.ts): `bau-example-translated:language`, unique to this app. Then the page loads again.
 
 ### The loader
 

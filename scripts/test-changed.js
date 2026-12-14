@@ -1,6 +1,6 @@
 // The tests of what changed since a base, origin/main by default, as on CI:
 // - the coverage of the libraries changed, or depending on one changed:
-//   bau, bau-css, bau-router, bau-ui and bau-query, one at a time;
+//   bau, bau-css, bau-router, bau-ui, bau-query and bau-i18n, one at a time;
 // - the unit tests of the other packages affected;
 // - the build;
 // - the e2e tests of the packages affected, one at a time.
@@ -40,6 +40,7 @@ const libraries = new Set([
   "@grucloud/bau-router",
   "@grucloud/bau-ui",
   "@grucloud/bau-query",
+  "@grucloud/bau-i18n",
 ]);
 // The files outside any package: a change runs all the tests
 const rootFiles = [

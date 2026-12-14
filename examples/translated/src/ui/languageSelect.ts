@@ -1,11 +1,9 @@
 import type { AppContext } from "../context";
-import i18n from "../i18n";
 
 // Selects the language of the app among those it has, each named in itself: the page loads again in it
 export default function languageSelect(context: AppContext) {
-  const { bau, css, config, tr, language } = context;
+  const { bau, css, config, tr, language, selectLanguage } = context;
   const { label, option, select, span } = bau.tags;
-  const { selectLanguage } = i18n(context);
 
   const className = css`
     display: inline-flex;
