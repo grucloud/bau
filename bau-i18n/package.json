@@ -16,6 +16,9 @@
     "bau-i18n.d.ts"
   ],
   "types": "bau-i18n.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "Bau",
     "i18n",
