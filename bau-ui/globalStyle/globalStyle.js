@@ -205,6 +205,8 @@ export default function globalStyle(
       color-scheme: var(--color-scheme);
       color: var(--color-content);
       font: var(--font-size-base) / var(--line-height-base) var(--font-family);
+    }
+    body {
       background-color: var(--background-color);
     }
     /* One focus ring for the keyboard, around the element */
