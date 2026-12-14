@@ -60,7 +60,13 @@ src/
   routes.ts           the route tree in its layouts, lazy-loads the pages
   stores/             one file per shared store, one per REST resource: dataStore.ts, placeStore.ts…
   ui/                 components; router pages are page*.ts, layouts layout*.ts, dialogs *Dialog.ts
+  utils/              plain functions shared by several modules: months.ts, origins.ts…
 ```
+
+Code lives with its only user: a helper in the file that uses it, a component in the folder of its page. Once several modules use it, it moves out, so no module imports from another's folder:
+
+- **A plain function** (no tags, no state, no context), like date arithmetic or a label from a value, goes in `utils/`, a file per topic: `utils/months.ts` with `addDays`, `daysOf`; `utils/origins.ts` with `originLabel`, `originOfLink`. Never a component.
+- **A component** used by the pages of several folders, like the apps of several entries (`pages/admin`, `pages/host`), goes in `components/`: `components/statusChip.ts`. A component used by one folder stays there, even when it was written for another: move it to its user's folder.
 
 Pages live with the other components in `ui/` (or `components/`), not in a separate folder. The component given to the router is prefixed with `Page`: file `ui/pageReader.ts`, function `PageReader`. Layouts: `ui/layoutApp.ts` exporting `layoutApp`. A component that returns a dialog is suffixed with `Dialog`: `ui/taskDialog.ts`, `TaskDialog`.
 

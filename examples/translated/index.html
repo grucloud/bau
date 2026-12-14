@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Translated App</title>
+    <style>
+      /* As bau-ui resets it, before its styles load: the loader fills the window, no scrollbar */
+      body {
+        margin: 0;
+      }
+      /* Shown while the app and its translation load: the app replaces it once ready */
+      .app-loading {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 1.5rem;
+        min-height: 100vh;
+        font: bold 1.5rem system-ui, sans-serif;
+        /* Seen only when the load takes a while: no flash on a fast one */
+        animation: app-loading-in 0.2s 0.3s both;
+      }
+      .app-loading::after {
+        content: "";
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 0.25rem solid color-mix(in srgb, currentColor 20%, transparent);
+        border-top-color: currentColor;
+        border-radius: 50%;
+        animation: app-loading-spin 0.8s linear infinite;
+      }
+      @keyframes app-loading-in {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes app-loading-spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .app-loading::after {
+          animation-duration: 2.4s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Before the language is known: the name of the app, a spinner below it -->
+      <div class="app-loading" role="status" aria-label="Loading">Translated App</div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
