@@ -2,7 +2,7 @@
 // selectLanguage.
 
 import type { Context } from "@grucloud/bau-ui/context";
-import type { Language } from "@grucloud/bau-i18n";
+import type { Language, Tr } from "@grucloud/bau-i18n";
 
 export type Config = {
   // The languages of the app: English, the language of its texts, then those with a translation
@@ -14,9 +14,11 @@ export type Config = {
   languageStorageKey: string;
 };
 
-// The context of bau-ui types config as any
-export type AppContext = Omit<Context, "config"> & {
+// The context of bau-ui types config as any, and tr for a text only
+export type AppContext = Omit<Context, "config" | "tr"> & {
   config: Config;
+  // A text in the language of the page: tr("Welcome"), or a template with values, tr`Shown in ${name}.`
+  tr: Tr;
   // The language of the page, its code, fixed until it is loaded again
   language: string;
   // Keeps a language for the next visits, and loads the page again in it

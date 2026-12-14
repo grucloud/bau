@@ -1,5 +1,28 @@
 // The language of an app: chosen once, as the page loads, and kept until it loads again. Selecting
 // another one reloads the page: the texts never change on a page, tr returns a string.
+
+// The key of a template, its values numbered in their place: tr`Back to ${name}` is "Back to {0}"
+const keyOf = (strings) =>
+  strings.reduce((key, string, index) => `${key}{${index - 1}}${string}`);
+
+// A translated template cut into its texts and the numbers of its values, in their place, which
+// a translation may move: "{1} de {0}" is [1, " de ", 0]. A brace not around a number stays.
+const partsOf = (template) => {
+  const [first, ...pieces] = template.split("{");
+  const parts = first ? [first] : [];
+  for (const piece of pieces) {
+    const end = piece.indexOf("}");
+    const index = piece.slice(0, end);
+    if (end > 0 && String(Number(index)) === index) {
+      parts.push(Number(index));
+      if (end + 1 < piece.length) parts.push(piece.slice(end + 1));
+    } else {
+      parts.push(`{${piece}`);
+    }
+  }
+  return parts;
+};
+
 export default function BauI18n(context, options) {
   const { languages, storageKey, load } = options ?? {};
   if (!Array.isArray(languages) || languages.length == 0) {
@@ -39,8 +62,25 @@ export default function BauI18n(context, options) {
   // The app in a language: its code and tr in the context, the document in it
   const applyLanguage = ({ language, messages }) => {
     context.language = language;
-    // A text of the app in the language shown; a text without a translation stays as it is
-    context.tr = (text) => messages[text] ?? text;
+    // The translation of each template, by its strings: the same at each call of a tagged template
+    const templates = new WeakMap();
+    const templateOf = (strings) => {
+      let parts = templates.get(strings);
+      if (!parts) {
+        const key = keyOf(strings);
+        parts = partsOf(messages[key] ?? key);
+        templates.set(strings, parts);
+      }
+      return parts;
+    };
+    // A text of the app in the language shown: tr("Welcome"), or a template with values,
+    // tr`Back to ${name}`; a text without a translation stays as it is
+    context.tr = (text, ...values) =>
+      typeof text == "string"
+        ? messages[text] ?? text
+        : templateOf(text)
+            .map((part) => (typeof part == "number" ? values[part] : part))
+            .join("");
     // For screen readers and spell checkers
     window.document.documentElement.lang = language;
   };

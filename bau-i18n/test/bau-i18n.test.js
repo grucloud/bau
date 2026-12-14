@@ -8,7 +8,12 @@ const languages = [
   { code: "it", name: "Italiano" },
 ];
 const translations = {
-  pt: { Welcome: "Bem-vindo" },
+  pt: {
+    Welcome: "Bem-vindo",
+    "Back to {0}": "Voltar para {0}",
+    "Photo {0} of {1}": "Foto {0} de {1}",
+    "{0} of {1} photos": "{1} fotos: {0}",
+  },
   it: { Welcome: "Benvenuto" },
 };
 
@@ -114,4 +119,34 @@ test("a language selected is kept, and the page loads again in it", () => {
   selectLanguage("pt");
   expect(context.window.localStorage.getItem(storageKey)).toBe("pt");
   expect(context.window.location.reload).toHaveBeenCalledTimes(1);
+});
+
+test("a template is translated by its key, its values numbered in their place", async () => {
+  const { context, loadLanguage } = setup({ browser: ["pt-BR"] });
+  await loadLanguage();
+  const name = "Tadispo";
+  expect(context.tr`Back to ${name}`).toBe("Voltar para Tadispo");
+  expect(context.tr`Photo ${1} of ${3}`).toBe("Foto 1 de 3");
+  // A translation may move the values
+  expect(context.tr`${2} of ${5} photos`).toBe("5 fotos: 2");
+  // Without a translation, the template filled as it is
+  expect(context.tr`Hello ${name}`).toBe("Hello Tadispo");
+  expect(context.tr`${name}`).toBe("Tadispo");
+});
+
+test("a template keeps its values and its braces as they are", async () => {
+  const { context, loadLanguage } = setup();
+  await loadLanguage();
+  // Values that look like placeholders or replacement patterns are not read
+  expect(context.tr`Back to ${"{1}"} and ${"$&"}`).toBe("Back to {1} and $&");
+  // Braces of the text that are not around a number stay
+  expect(context.tr`{x} {} { ${1} }`).toBe("{x} {} { 1 }");
+});
+
+test("the same template, called again, gives its new values", async () => {
+  const { context, loadLanguage } = setup({ browser: ["pt"] });
+  await loadLanguage();
+  const back = (name) => context.tr`Back to ${name}`;
+  expect(back("A")).toBe("Voltar para A");
+  expect(back("B")).toBe("Voltar para B");
 });

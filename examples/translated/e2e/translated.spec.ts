@@ -25,6 +25,9 @@ test.describe("in the language of the browser", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByRole("banner")).toContainText("Translated App");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome");
+    await expect(page.getByRole("main")).toContainText(
+      "This page is in English."
+    );
     await expect(page.getByRole("contentinfo")).toHaveText("Made with Bau.js");
     await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue(
       "en"
@@ -43,6 +46,9 @@ test.describe("in the language of the browser", () => {
       await expect(page.locator("html")).toHaveAttribute("lang", "pt");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         "Bem-vindo"
+      );
+      await expect(page.getByRole("main")).toContainText(
+        "Esta página está em Português."
       );
       await expect(page.getByRole("contentinfo")).toHaveText(
         "Feito com Bau.js"
@@ -63,6 +69,9 @@ test.describe("in the language of the browser", () => {
       await expect(page.locator("html")).toHaveAttribute("lang", "it");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         "Benvenuto"
+      );
+      await expect(page.getByRole("main")).toContainText(
+        "Questa pagina è in Italiano."
       );
       await expect(page.getByRole("contentinfo")).toHaveText(
         "Realizzato con Bau.js"

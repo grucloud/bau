@@ -13,11 +13,21 @@ export type I18nOptions = {
   load: (code: string) => Promise<Messages>;
 };
 
+/**
+ * A text of the app in the language shown: tr("Welcome"); or a template with values,
+ * tr`Back to ${name}`, translated by its key "Back to {0}", its values numbered in their place.
+ * A text without a translation stays as it is.
+ */
+export type Tr = {
+  (text: string): string;
+  (strings: TemplateStringsArray, ...values: unknown[]): string;
+};
+
 /** What BauI18n reads, the window, and sets once the language is loaded: language and tr. */
 export type I18nContext = {
   window: Window;
   language?: string;
-  tr?: (text: string) => string;
+  tr?: Tr;
 };
 
 export type I18n = {

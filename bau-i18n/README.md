@@ -63,6 +63,20 @@ export default function appMain({ bau, tr }) {
 }
 ```
 
+A text with values is a template tagged with `tr`. Its key is the text, each value numbered in its place, `{0}`, `{1}`: a translation may move them.
+
+```js
+tr`Back to ${name}`; // "Back to {0}"
+tr`Photo ${index} of ${count}`; // "Photo {0} of {1}"
+```
+
+```json
+{
+  "Back to {0}": "Voltar para {0}",
+  "Photo {0} of {1}": "Foto {0} de {1}"
+}
+```
+
 A language select calls `context.selectLanguage(code)` when it changes.
 
 ## API
@@ -87,7 +101,7 @@ Chooses the language to show:
 Then loads its translation, and sets:
 
 - `context.language`: its code;
-- `context.tr(text)`: the text in that language; a text without a translation stays as it is;
+- `context.tr`: the text in that language, `tr("Welcome")`, or a template with its values, `` tr`Back to ${name}` ``, translated by its key `"Back to {0}"`; a text without a translation stays as it is;
 - `document.documentElement.lang`, for screen readers and spell checkers.
 
 When the translation can't be loaded, the app is in the source language. It never rejects.

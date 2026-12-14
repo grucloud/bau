@@ -67,6 +67,16 @@ h1(tr("Welcome"));
 input({ placeholder: tr("Search") });
 ```
 
+A text with values is a template, tagged with `tr`: its key is the text with each value numbered in its place, `{0}`, `{1}`, so a translation may move them.
+
+```ts
+p(tr`This page is in ${name}.`);
+```
+
+```json
+{ "This page is in {0}.": "Esta página está em {0}." }
+```
+
 The language of the document, `<html lang>`, and the title of the page are set with it.
 
 ### The language

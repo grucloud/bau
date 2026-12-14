@@ -1,9 +1,12 @@
 import type { AppContext } from "../context";
 
-// The content of the page: each text is a function, tr("..."), to follow the language
+// The content of the page, each text in the language of the page: tr("..."), or tr`...${value}...`
+// for a text with values
 export default function appMain(context: AppContext) {
-  const { bau, css, tr } = context;
+  const { bau, config, css, language, tr } = context;
   const { h1, main, p } = bau.tags;
+  // The language of the page, named in itself
+  const { name } = config.languages.find(({ code }) => code == language)!;
 
   const className = css`
     max-width: 40rem;
@@ -29,7 +32,9 @@ export default function appMain(context: AppContext) {
         tr(
           "Each text of the app is written in English, then translated with the tr function of the context."
         )
-      )
+      ),
+      // Translated by its key, "This page is in {0}.", its value in its place
+      p(tr`This page is in ${name}.`)
     );
   }
 
