@@ -7,6 +7,8 @@ packages:
   - "bau-css/**"
   - "bau-query"
   - "bau-query/**"
+  - "bau-i18n"
+  - "bau-i18n/**"
   - "bau-router"
   - "bau-router/**"
   - "bau-ui"
