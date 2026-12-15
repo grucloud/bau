@@ -2,7 +2,7 @@
 
 [bau-router](../../../../bau-router) maps the path of the url to a page, shown in its layouts. Its
 location is a bau state, read by the views like any other. For the structure of a whole app, its
-`main.ts` and `routes.ts`, see the [bau-app skill](../../bau-app/SKILL.md).
+`main.ts` and `routes.ts`, see [app.md](app.md).
 
 ## The router
 

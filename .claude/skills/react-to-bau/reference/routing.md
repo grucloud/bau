@@ -135,7 +135,7 @@ export default function app(context) {
 - `<Navigate to>` and `loader` redirects are a `redirect` on the route; `useBlocker` is
   `router.block({ when })`; `revalidate()` is `router.refresh()`.
 - In an app, the routes are in `routes.js`, the pages loaded with `Lazy`: see the
-  [bau-app skill](../../bau-app/SKILL.md). The whole API, with examples: the bau skill's
+  [bau skill](../../bau/reference/app.md). The whole API, with examples: the bau skill's
   [routing.md](../../bau/reference/routing.md). The active link:
   `"aria-current": () => (router.location.val.pathname == path ? "page" : "false")`.
 
