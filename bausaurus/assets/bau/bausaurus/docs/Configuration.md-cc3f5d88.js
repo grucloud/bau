@@ -1,6 +1,11 @@
 // docs/Configuration.md
 var frontmatter = { "title": "Configuration" };
-var toc = { "children": [] };
+var toc = { "children": [{
+	"value": "Sitemap",
+	"id": "sitemap",
+	"level": 2,
+	"children": []
+}] };
 var breadcrumbs = [{
 	"name": "Configuration",
 	"href": "docs/Configuration"
@@ -36,6 +41,7 @@ export default ({ rootDir }) => {
       favicon: &quot;/my-logo.svg&quot;,
       base: &quot;/docs/&quot;,
       outDir: &quot;dist/docs&quot;,
+      hostname: &quot;https://www.example.com&quot;,
     },
   };
 };
@@ -58,8 +64,13 @@ export default ({ rootDir }) => {
       <span class="hljs-attr">favicon</span>: <span class="hljs-string">"/my-logo.svg"</span>,
       <span class="hljs-attr">base</span>: <span class="hljs-string">"/docs/"</span>,
       <span class="hljs-attr">outDir</span>: <span class="hljs-string">"dist/docs"</span>,
+      <span class="hljs-attr">hostname</span>: <span class="hljs-string">"https://www.example.com"</span>,
     },
   };
 };
-</code></pre>`;
+</code></pre>
+<h2 id="sitemap">Sitemap</h2>
+<p>Set <code>site.hostname</code> to the origin of your website, such as <code>https://www.example.com</code>, and <code>bausaurus build</code> writes a <code>sitemap.xml</code> next to the main <code>index.html</code>. It lists the landing page and all the pages written in markdown, for the search engines.</p>
+<p>When the website is not at the root of the domain, keep the path in <code>viteConfig.base</code>, not in <code>hostname</code>.</p>
+<p>Without a <code>hostname</code>, there is no sitemap.</p>`;
 export { breadcrumbs, contentHtml, frontmatter, paginationNav, toc };

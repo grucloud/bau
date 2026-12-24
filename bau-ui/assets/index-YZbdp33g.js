@@ -327,7 +327,7 @@ var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=
             justify-content: center;
             align-items: center;
             gap: 1rem;
-          `},a(`v0.406.0`),a(`MIT license`)))}return{Footer:m}}function Y(e,t={}){let{bau:n,css:r}=e,{ul:i}=n.tags,a=r`
+          `},a(`v0.407.0`),a(`MIT license`)))}return{Footer:m}}function Y(e,t={}){let{bau:n,css:r}=e,{ul:i}=n.tags,a=r`
     display: flex;
     flex-direction: column;
     list-style: none;
