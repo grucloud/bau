@@ -108,4 +108,28 @@ test.describe("Documentation", () => {
     await expect(heading(page)).toHaveText("Markdown");
     await expect(page).toHaveTitle(/Bausaurus/);
   });
+
+  test.describe("with a broken link", () => {
+    test.use({ allowedErrors: /Missing|Failed to load resource/ });
+
+    test("shows that the page is not found, then opens another one", async ({ page }) => {
+      await page.goto("./docs/Installation");
+      await expect(heading(page)).toHaveText("Installation");
+      await page.evaluate(() => {
+        const link = document.createElement("a");
+        link.href = "/bau/bausaurus/docs/Missing";
+        link.textContent = "Broken link";
+        document.getElementById("main-content")?.prepend(link);
+      });
+      await page.getByRole("link", { name: "Broken link" }).click();
+      await expect(page).toHaveURL(/\/docs\/Missing$/);
+      await expect(page.locator("#main-content")).toContainText(/not found/i);
+
+      // Close the error of Vite, over the page in development
+      await page.locator("vite-error-overlay").waitFor();
+      await page.keyboard.press("Escape");
+      await sideNav(page).getByRole("link", { name: "Commands", exact: true }).click();
+      await expect(heading(page)).toHaveText("Commands");
+    });
+  });
 });

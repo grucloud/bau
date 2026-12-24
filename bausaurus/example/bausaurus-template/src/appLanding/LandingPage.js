@@ -1,40 +1,46 @@
+import { assign, get, pipe } from "riocuru";
+
 import hero from "./Hero";
 import features from "./Features";
 
-export default function (context) {
-  const { bau, css } = context;
-  const { div, span, a } = bau.tags;
-  const { Hero } = hero(context);
-  const { Features } = features(context);
+const featuresContent = [
+  {
+    title: "ABC",
+    Content: () => "Awesome Project",
+  },
+  {
+    title: "DEF",
+    Content: () => "BlAzInG FaSt",
+  },
+];
 
-  const className = css`
-    grid-area: main;
-  `;
-
-  const featuresContent = [
-    {
-      title: "ABC",
-      Content: () => "Awesome Project",
+export default pipe(
+  assign({
+    Hero: pipe(hero, get("Hero")),
+    Features: pipe(features, get("Features")),
+    className: ({ css }) => css`
+      grid-area: main;
+    `,
+  }),
+  ({
+    bau: {
+      tags: { div },
     },
-    {
-      title: "DEF",
-      Content: () => "BlAzInG FaSt",
-    },
-  ];
-
-  function Main({}) {
-    return div(
-      {
-        class: className,
-      },
-      Hero({
-        name: "Super Duper Project",
-        text: "Bla Bla Bla",
-        tagLine: "The sharpest knife in the drawer",
-      }),
-      Features({ featuresContent })
-    );
-  }
-
-  return { Main };
-}
+    className,
+    Hero,
+    Features,
+  }) => ({
+    Main: () =>
+      div(
+        {
+          class: className,
+        },
+        Hero({
+          name: "Super Duper Project",
+          text: "Bla Bla Bla",
+          tagLine: "The sharpest knife in the drawer",
+        }),
+        Features({ featuresContent })
+      ),
+  })
+);

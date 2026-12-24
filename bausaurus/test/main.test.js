@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
 import { promisify } from "node:util";
+import { forEach, isIn, map, not, pipe, size, tap } from "riocuru";
 
 const command = path.resolve(import.meta.dirname, "../src/server/bausaurus.js");
 
@@ -16,57 +17,78 @@ const templateDir = path.resolve(
 // Enough pages to find a "-" in one of their hashes, when they may have one
 const PAGE_COUNT = 60;
 
+const site = { rootDir: undefined };
+
+const inSite = (name) => path.join(site.rootDir, name);
+
+const readText = (name) => fs.readFile(inSite(name), "utf-8");
+
+const makeTempDir = (prefix) => fs.mkdtemp(prefix);
+
+const realPath = (directory) => fs.realpath(directory);
+
+const createSiteDir = pipe(
+  () => path.join(os.tmpdir(), "bausaurus-"),
+  makeTempDir,
+  realPath,
+  tap((rootDir) => {
+    site.rootDir = rootDir;
+  })
+);
+
+const isSource = pipe(
+  (...[source]) => path.basename(source),
+  not(isIn(["node_modules", "dist"]))
+);
+
+const copyTemplate = () =>
+  fs.cp(templateDir, site.rootDir, { recursive: true, filter: isSource });
+
+const linkNodeModules = () =>
+  fs.symlink(path.join(templateDir, "node_modules"), inSite("node_modules"));
+
+const writePage = (index) =>
+  fs.writeFile(
+    inSite(`docs/Page${index}.md`),
+    `---\ntitle: Page ${index}\n---\n\n# Page ${index}\n`
+  );
+
+const writePages = pipe(
+  () => Array.from({ length: PAGE_COUNT }, (...[, index]) => index),
+  map((index) => writePage(index))
+);
+
+const build = () =>
+  promisify(execFile)(process.execPath, [command, "build"], {
+    cwd: site.rootDir,
+  });
+
 describe("bausaurus build", () => {
-  let rootDir;
-
   // A copy of the template, with more pages
-  before(async () => {
-    rootDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "bausaurus-"))
-    );
-    await fs.cp(templateDir, rootDir, {
-      recursive: true,
-      filter: (source) =>
-        !["node_modules", "dist"].includes(path.basename(source)),
-    });
-    await fs.symlink(
-      path.join(templateDir, "node_modules"),
-      path.join(rootDir, "node_modules")
-    );
-    await Promise.all(
-      Array.from({ length: PAGE_COUNT }, (_, index) =>
-        fs.writeFile(
-          path.join(rootDir, `docs/Page${index}.md`),
-          `---\ntitle: Page ${index}\n---\n\n# Page ${index}\n`
-        )
+  before(pipe(createSiteDir, copyTemplate, linkNodeModules, writePages, build));
+
+  after(() => fs.rm(site.rootDir, { recursive: true, force: true }));
+
+  it("writes the html of every page", () =>
+    pipe(
+      "dist/docs/Page7.html",
+      readText,
+      tap((html) => {
+        assert.match(html, /<title>Page 7/);
+      })
+    ));
+
+  it("gives the hash of every page to the router", () =>
+    pipe(
+      "dist/docs/hashmap.json",
+      readText,
+      JSON.parse,
+      tap((hashMap) => {
+        assert.equal(size(hashMap), PAGE_COUNT + 1);
+      }),
+      // The url of the router, see bausaurus-core/router.js
+      forEach((hash, pathname) =>
+        fs.access(inSite(`dist/assets${pathname}.md-${hash}.js`))
       )
-    );
-    await promisify(execFile)(process.execPath, [command, "build"], {
-      cwd: rootDir,
-    });
-  });
-
-  after(() => fs.rm(rootDir, { recursive: true, force: true }));
-
-  it("writes the html of every page", async () => {
-    const html = await fs.readFile(
-      path.join(rootDir, "dist/docs/Page7.html"),
-      "utf-8"
-    );
-    assert.match(html, /<title>Page 7/);
-  });
-
-  it("gives the hash of every page to the router", async () => {
-    const hashMap = JSON.parse(
-      await fs.readFile(path.join(rootDir, "dist/docs/hashmap.json"), "utf-8")
-    );
-    const pages = Object.entries(hashMap);
-    assert.equal(pages.length, PAGE_COUNT + 1);
-    // The url of the router, see bausaurus-core/router.js
-    await Promise.all(
-      pages.map(([pathname, hash]) =>
-        fs.access(path.join(rootDir, `dist/assets${pathname}.md-${hash}.js`))
-      )
-    );
-  });
+    ));
 });

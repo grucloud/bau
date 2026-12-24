@@ -1,10 +1,17 @@
-export const inBrowser = () => typeof document !== "undefined";
+import { all, append, callProp, identity, pipe, when } from "riocuru";
+
+export const inBrowser = () => Boolean(globalThis.document);
 export const isProd = () => __BAUSAURUS_SITE_DATA__.prod;
 
-export const pathFromLocation = (pathname) => {
-  let path = pathname.endsWith("/") ? `${pathname}index` : pathname;
-  return path.replace(window.location.origin, "");
-};
+const removeOrigin = pipe(
+  all({ href: identity, origin: () => window.location.origin }),
+  ({ href, origin }) => href.replace(origin, "")
+);
 
-const getAppId = () => document.getElementById("app");
-export const mountApp = (el) => getAppId()?.replaceChildren(el);
+export const pathFromLocation = pipe(
+  when(callProp("endsWith", "/"), append("index")),
+  removeOrigin
+);
+
+const getApp = () => document.getElementById("app");
+export const mountApp = (el) => getApp()?.replaceChildren(el);

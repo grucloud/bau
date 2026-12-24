@@ -1,23 +1,35 @@
 import slugify from "@sindresorhus/slugify";
-import { visit } from "unist-util-visit";
 import { toString } from "mdast-util-to-string";
+import { filterOut, get, isEmpty, isIn, pipe, when } from "riocuru";
+import { visit } from "unist-util-visit";
 
-export default function plugin() {
-  return async (root) => {
-    visit(root, "heading", (headingNode) => {
-      const data = headingNode.data ?? (headingNode.data = {});
-      const properties = data.hProperties ?? (data.hProperties = {});
+const getTextNodes = pipe(
+  get("children"),
+  filterOut(pipe(get("type"), isIn(["html", "jsx"])))
+);
 
-      const headingTextNodes = headingNode.children.filter(
-        ({ type }) => !["html", "jsx"].includes(type)
-      );
-      const heading = toString(
-        headingTextNodes.length > 0 ? headingTextNodes : headingNode
-      );
-      const id = slugify(heading);
+// toString has a second argument, the options
+const nodesToString = (...[nodes]) => toString(nodes);
 
-      data.id = id;
-      properties.id = id;
-    });
-  };
-}
+const headingToId = (heading) =>
+  pipe(
+    heading,
+    getTextNodes,
+    when(isEmpty, () => heading),
+    nodesToString,
+    slugify
+  );
+
+const setId = ({ data, id }) => ({
+  ...data,
+  hProperties: { ...data?.hProperties, id },
+  id,
+});
+
+const plugin = () => (root) => {
+  visit(root, "heading", (heading) => {
+    heading.data = setId({ data: heading.data, id: headingToId(heading) });
+  });
+};
+
+export default plugin;

@@ -1,11 +1,6 @@
 import tableOfContent from "@grucloud/bau-ui/tableOfContent/tableOfContent.js";
+import { pick, pipe } from "riocuru";
 
-export default function (context) {
-  const { TableOfContent } = tableOfContent(context);
-
-  function Toc({ contentEl }) {
-    return TableOfContent({ contentEl });
-  }
-
-  return { Toc };
-}
+export default pipe(tableOfContent, ({ TableOfContent }) => ({
+  Toc: pipe(pick("contentEl"), TableOfContent),
+}));

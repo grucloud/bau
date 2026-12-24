@@ -1,9 +1,13 @@
 import Bau from "@grucloud/bau/bau.js";
 import BauCss from "@grucloud/bau-css/bau-css.js";
+import { identity } from "riocuru";
 
-export default function createContext({ window, config }) {
-  const { document } = window;
-  const bau = Bau({ window });
-  const bauCss = BauCss({ window });
-  return { bau, ...bauCss, window, config, tr: (x) => x };
-}
+const createContext = ({ window, config }) => ({
+  bau: Bau({ window }),
+  ...BauCss({ window }),
+  window,
+  config,
+  tr: identity,
+});
+
+export default createContext;

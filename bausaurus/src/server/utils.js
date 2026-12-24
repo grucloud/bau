@@ -1,8 +1,24 @@
-import assert from "assert";
-import rubico from "rubico";
-import rubicox from "rubico/x/index.js";
-import fs from "fs/promises";
-import Path from "path";
+import assert from "node:assert";
+import fs from "node:fs/promises";
+import Path from "node:path";
+import {
+  and,
+  callProp,
+  eq,
+  filter,
+  filterOut,
+  flatMap,
+  get,
+  isIn,
+  map,
+  or,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
+
+import { joinPath, makeDirectory, resolvePath } from "./files.js";
 
 // TODO should read from .gitignore
 export const ExcludeFiles = [
@@ -16,100 +32,66 @@ export const ExcludeFiles = [
   ".vscode",
 ];
 
-const { pipe, tap, get, eq, flatMap, switchCase, filter, or, and, reduce } =
-  rubico;
-const { callProp, filterOut, isIn, unless } = rubicox;
-
-export const isMarkdownPageChunk = and([
+export const isMarkdownPageChunk = and(
   eq(get("type"), "chunk"),
   get("isEntry"),
-  pipe([get("facadeModuleId", ""), callProp("endsWith", ".md")]),
-]);
+  pipe(get("facadeModuleId", ""), callProp("endsWith", ".md"))
+);
 
-const removeFirstSlash = callProp("slice", 1);
+const isMarkdownFile = pipe(get("name"), callProp("endsWith", ".md"));
 
-export const findMarkdownInputs =
-  () =>
-  ({ site: { rootDir, srcDir, base } }) =>
-    pipe([
-      tap((params) => {
-        assert(rootDir);
-        assert(srcDir);
-        assert(base);
-      }),
-      () => Path.resolve(rootDir, srcDir),
-      walkDirectory({
-        onFile: pipe([
-          // dirent.path is dirent.parentPath since Node 20.12, and gone in Node 24
-          ({ dirent }) =>
-            Path.resolve(dirent.parentPath ?? dirent.path, dirent.name),
-          (path) =>
-            pipe([
-              () => path,
-              callProp(
-                "replace",
-                `${Path.resolve(rootDir, srcDir)}/`,
-                removeFirstSlash(base)
-              ),
-              (key) => ({ key, path }),
-            ])(),
-        ]),
-      }),
-      reduce((acc, { key, path }) => ({ ...acc, [key]: path }), {}),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+const readDirectory = (directory) =>
+  fs.readdir(directory, { withFileTypes: true });
 
-export const walkDirectory =
-  ({ includePattern = ".md", onFile, pathsNested = [] }) =>
-  (directory) =>
-    pipe([
-      () => Path.resolve(directory),
-      (thePath) => fs.readdir(thePath, { withFileTypes: true }),
-      filterOut(pipe([get("name"), isIn(ExcludeFiles)])),
-      filter(
-        or([
-          callProp("isDirectory"),
-          pipe([get("name"), callProp("endsWith", includePattern)]),
-        ])
+const listMarkdownFiles = (directory) =>
+  pipe(
+    directory,
+    readDirectory,
+    filterOut(pipe(get("name"), isIn(ExcludeFiles))),
+    filter(or(callProp("isDirectory"), isMarkdownFile)),
+    flatMap(
+      switchCase(
+        callProp("isDirectory"),
+        pipe(({ name }) => Path.resolve(directory, name), listMarkdownFiles),
+        ({ name }) => [Path.resolve(directory, name)]
+      )
+    )
+  );
+
+// The inputs of Vite: the path of each page by its name, such as docs/Install.md
+export const findMarkdownInputs = ({ site: { rootDir, srcDir, base } }) =>
+  pipe(
+    [rootDir, srcDir],
+    tap(() => {
+      assert(rootDir);
+      assert(srcDir);
+      assert(base);
+    }),
+    resolvePath,
+    (directory) =>
+      pipe(
+        directory,
+        listMarkdownFiles,
+        map((path) => [path.replace(`${directory}/`, base.slice(1)), path])
       ),
-      flatMap(
-        pipe([
-          switchCase([
-            callProp("isDirectory"),
-            ({ name }) =>
-              pipe([
-                () => Path.resolve(directory, name),
-                walkDirectory({
-                  includePattern,
-                  onFile,
-                  pathsNested: [...pathsNested, name],
-                }),
-              ])(),
-            pipe([
-              (dirent) => ({ dirent, pathsNested }),
-              onFile,
-              (result) => [result],
-            ]),
-          ]),
-        ])
-      ),
-    ])();
+    Object.fromEntries
+  );
 
 export const createOutputDir = tap(
-  pipe([
+  pipe(
     get("site"),
     tap(({ rootDir, outDir }) => {
       assert(rootDir);
       assert(outDir);
     }),
-    ({ rootDir, outDir }) => Path.join(rootDir, outDir),
-    (path) => fs.mkdir(path, { recursive: true }),
-  ])
+    ({ rootDir, outDir }) => [rootDir, outDir],
+    joinPath,
+    makeDirectory
+  )
 );
+
 export const filenameToHref = (site) =>
-  pipe([
+  pipe(
     tap((filename) => {
       assert(filename);
       assert(site.rootDir);
@@ -117,13 +99,11 @@ export const filenameToHref = (site) =>
     }),
     unless(
       callProp("startsWith", site.base), // Dev mode
-      pipe([
-        callProp("replace", Path.resolve(site.rootDir, site.srcDir), ""),
-        (name) => Path.join(site.baseDoc, name),
-      ])
+      (filename) =>
+        Path.join(
+          site.baseDoc,
+          filename.replace(Path.resolve(site.rootDir, site.srcDir), "")
+        )
     ),
-    callProp("replace", ".md", ""),
-    tap((filename) => {
-      assert(true);
-    }),
-  ]);
+    callProp("replace", ".md", "")
+  );

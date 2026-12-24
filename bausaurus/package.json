@@ -15,6 +15,7 @@
     "Static Site Generation"
   ],
   "scripts": {
+    "lint": "eslint .",
     "test": "node --test"
   },
   "dependencies": {
@@ -22,7 +23,6 @@
     "@rollup/plugin-virtual": "3.0.1",
     "@sindresorhus/slugify": "2.2.1",
     "commander": "11.0.0",
-    "fs-extra": "11.1.1",
     "gray-matter": "4.0.3",
     "hast-util-from-html": "^1.0.2",
     "highlight.js": "11.8.0",
@@ -34,7 +34,7 @@
     "remark-gfm": "3.0.1",
     "remark-parse": "10.0.2",
     "remark-stringify": "10.0.3",
-    "rubico": "2.0.1",
+    "riocuru": "^0.10.2",
     "unified": "10.1.2",
     "unist-util-visit": "4.1.2",
     "vite": "^8.4.1"
@@ -43,5 +43,9 @@
     "type": "git",
     "url": "git+https://github.com/grucloud/bau.git",
     "directory": "bausaurus"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "eslint-plugin-riocuru": "0.56.0"
   }
 }

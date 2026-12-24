@@ -1,19 +1,19 @@
-import assert from "assert";
-import rubico from "rubico";
-import rubicox from "rubico/x/index.js";
-import path from "path";
-
-const { pipe, tap, assign, get, set } = rubico;
-const { callProp, defaultsDeep } = rubicox;
+import assert from "node:assert";
+import path from "node:path";
+import { assign, callProp, defaultsDeep, get, pipe, set, tap } from "riocuru";
 
 import { buildNavBarTree } from "./navBarTree.js";
 
+const importConfig = (rootDir) =>
+  import(path.resolve(rootDir, "bausaurus.config.js"));
+
 export const createBausaurusConfig = ({ rootDir }) =>
-  pipe([
-    tap((params) => {
+  pipe(
+    rootDir,
+    tap(() => {
       assert(rootDir);
     }),
-    () => import(path.resolve(rootDir, "bausaurus.config.js")),
+    importConfig,
     callProp("default", { rootDir }),
     defaultsDeep({
       rootDir,
@@ -24,8 +24,5 @@ export const createBausaurusConfig = ({ rootDir }) =>
       "site.base",
       ({ viteConfig, site }) => `${viteConfig.base}${site.baseDoc}`
     ),
-    assign({ navBarTree: pipe([get("site"), buildNavBarTree]) }),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    assign({ navBarTree: pipe(get("site"), buildNavBarTree) })
+  );

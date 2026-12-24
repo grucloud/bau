@@ -1,11 +1,17 @@
 import jsdom from "jsdom";
+import { pipe, tap } from "riocuru";
 
-export default function createJSDOM() {
-  const { JSDOM } = jsdom;
+const { JSDOM, VirtualConsole } = jsdom;
+
+const createJSDOM = pipe(
+  () => new VirtualConsole(),
   // See https://github.com/jsdom/jsdom/issues/2230
-  const virtualConsole = new jsdom.VirtualConsole();
-  virtualConsole.on("error", (error) => {
-    console.log(error);
-  });
-  return new JSDOM(``, { virtualConsole, pretendToBeVisual: true });
-}
+  tap((virtualConsole) => {
+    virtualConsole.on("error", (error) => {
+      console.log(error);
+    });
+  }),
+  (virtualConsole) => new JSDOM(``, { virtualConsole, pretendToBeVisual: true })
+);
+
+export default createJSDOM;

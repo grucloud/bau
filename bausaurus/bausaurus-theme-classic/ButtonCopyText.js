@@ -1,39 +1,35 @@
 import button from "@grucloud/bau-ui/button/button.js";
+import { assign, get, pipe, tryCatch } from "riocuru";
 
-const copyTextToClipboard = async (text) => {
-  try {
-    //console.log("copy: ", text);
-    await navigator.clipboard.writeText(text);
-    //console.log("copy done");
-  } catch (err) {
-    console.error("Failed to copy: ", err);
+const copyTextToClipboard = tryCatch(
+  (text) => navigator.clipboard.writeText(text),
+  (error) => {
+    console.error("Failed to copy: ", error);
   }
-};
+);
 
-export default function (context) {
-  const { bau, css, tr } = context;
-
-  const { Button } = button(context);
-
-  const className = css`
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    visibility: hidden;
-  `;
-  function ButtonCopyText() {
-    return Button(
-      {
-        class: className,
-        size: "sm",
-        onclick: async (event) => {
-          const code = event.target.parentElement.dataset.code;
-          await copyTextToClipboard(code);
+export default pipe(
+  assign({
+    Button: pipe(button, get("Button")),
+    className: ({ css }) => css`
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      visibility: hidden;
+    `,
+  }),
+  ({ tr, Button, className }) => ({
+    ButtonCopyText: () =>
+      Button(
+        {
+          class: className,
+          size: "sm",
+          onclick: pipe(
+            get("target.parentElement.dataset.code"),
+            copyTextToClipboard
+          ),
         },
-      },
-      tr("COPY")
-    );
-  }
-
-  return { ButtonCopyText };
-}
+        tr("COPY")
+      ),
+  })
+);

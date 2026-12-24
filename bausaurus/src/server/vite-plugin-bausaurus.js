@@ -1,118 +1,126 @@
-import assert from "assert";
-import rubico from "rubico";
-import rubicox from "rubico/x/index.js";
-import Path from "path";
-import createJSDOM from "./jsdom.js";
+import assert from "node:assert";
+import Path from "node:path";
 import createContext from "@grucloud/bausaurus-core/context.js";
+import {
+  all,
+  and,
+  assign,
+  callProp,
+  eq,
+  filter,
+  forEach,
+  get,
+  identity,
+  pipe,
+  switchCase,
+  tap,
+  values,
+  when,
+} from "riocuru";
+
+import createJSDOM from "./jsdom.js";
 import { isMarkdownPageChunk } from "./utils.js";
 import { hashRE } from "./constants.js";
+import { readText } from "./files.js";
 import { processMarkdownContent } from "./markdown.js";
 import { pagesHashMapToString } from "./pagesHashMap.js";
 import { navBarTreeToBreadcrumbs } from "./breadcrumbs.js";
 import { navBarTreeToPaginationNav } from "./paginationNav.js";
 import { writeNavBarTree } from "./navBarTree.js";
-import fs from "fs/promises";
 
-const { pipe, tap, eq, switchCase } = rubico;
-const { when, identity, callProp } = rubicox;
+const escape = callProp("replace", /\\|`|\$/g, "\\$&");
 
-const escape = (content) => content.replace(/\\|`|\$/g, "\\$&");
-
-const contentToEsModule =
-  ({ toBreadcrumbs, toPaginationNav }) =>
-  ({ contentHtml, toc, frontmatter }) =>
-    `
+const contentToEsModule = ({
+  contentHtml,
+  toc,
+  frontmatter,
+  breadcrumbs,
+  paginationNav,
+}) =>
+  `
 export const frontmatter = ${JSON.stringify(frontmatter)}
 export const toc = ${JSON.stringify(toc)}
-export const breadcrumbs =  ${JSON.stringify(toBreadcrumbs())}
-export const paginationNav =  ${JSON.stringify(toPaginationNav())}
+export const breadcrumbs =  ${JSON.stringify(breadcrumbs)}
+export const paginationNav =  ${JSON.stringify(paginationNav)}
 export const contentHtml = \`${escape(contentHtml)}\`
 `;
 
 const dom = createJSDOM();
 
+const savePageHash = (pageToHashMap) =>
+  pipe(
+    all({ chunk: identity, match: ({ fileName }) => fileName.match(hashRE) }),
+    tap(({ chunk, match }) => {
+      assert(match, `no hash in ${chunk.fileName}`);
+      pageToHashMap.set(chunk.name, match[1]);
+    })
+  );
+
 const generateBundle =
   ({ pageToHashMap }) =>
-  (_options, bundle) => {
+  (...[, bundle]) => {
     assert(pageToHashMap);
-    for (const name in bundle) {
-      const chunk = bundle[name];
-      if (isMarkdownPageChunk(chunk)) {
-        const match = chunk.fileName.match(hashRE);
-        assert(match, `no hash in ${chunk.fileName}`);
-        const hash = match[1];
-        pageToHashMap.set(chunk.name, hash);
-      }
-    }
+    pipe(
+      bundle,
+      values,
+      filter(isMarkdownPageChunk),
+      forEach(savePageHash(pageToHashMap))
+    );
   };
 
-const load =
-  ({ viteConfig, site, navBarTree, pageToHashMap }) =>
+const loadMarkdown =
+  ({ viteConfig, site, navBarTree }) =>
   (id) =>
-    pipe([
-      () => id,
-      tap((id) => {
-        assert(viteConfig);
-        assert(id);
-        assert(site);
-        assert(navBarTree);
-        assert(pageToHashMap);
-        //console.log("load", id);
+    pipe(
+      id,
+      // Only in dev
+      when(callProp("startsWith", site.base), (url) =>
+        Path.resolve(site.rootDir, site.srcDir, url.replace(site.base, ""))
+      ),
+      readText,
+      (code) => ({ code, filename: id }),
+      processMarkdownContent({
+        dom,
+        context: createContext({
+          window: dom.window,
+          config: { base: viteConfig.base },
+        }),
       }),
-      switchCase([
-        eq(identity, "/src/navBarTree.js"),
-        pipe([() => ({ navBarTree }), writeNavBarTree]),
-        eq(identity, "/docs/hashmap.json"),
-        pipe([() => pageToHashMap, pagesHashMapToString]),
-        pipe([callProp("endsWith", ".md")]),
-        pipe([
-          // Only in dev
-          when(
-            callProp("startsWith", site.base),
-            pipe([
-              callProp("replace", site.base, ""),
-              (filename) => Path.resolve(site.rootDir, site.srcDir, filename),
-            ])
-          ),
-          (filename) => fs.readFile(filename, "utf-8"),
-          (code) => ({ code, filename: id }),
-          processMarkdownContent({
-            dom,
-            context: createContext({
-              window: dom.window,
-              config: { base: viteConfig.base },
-            }),
-          }),
-          contentToEsModule({
-            toBreadcrumbs: () =>
-              navBarTreeToBreadcrumbs({ site, filename: id, navBarTree }),
-            toPaginationNav: () =>
-              navBarTreeToPaginationNav({ site, filename: id, navBarTree }),
-          }),
-          tap((params) => {
-            assert(true);
-          }),
-        ]),
-        () => undefined,
-      ]),
-    ])();
+      assign({ site: () => site, navBarTree: () => navBarTree }),
+      assign({
+        breadcrumbs: navBarTreeToBreadcrumbs,
+        paginationNav: navBarTreeToPaginationNav,
+      }),
+      contentToEsModule
+    );
 
-const cleanUrl = (url) => url.replace(/#.*$/s, "").replace(/\?.*$/s, "");
+const load = (config) =>
+  pipe(
+    tap((id) => {
+      assert(config.viteConfig);
+      assert(id);
+      assert(config.site);
+      assert(config.navBarTree);
+      assert(config.pageToHashMap);
+    }),
+    switchCase(
+      eq("/src/navBarTree.js"),
+      () => writeNavBarTree(config),
+      eq("/docs/hashmap.json"),
+      () => pagesHashMapToString(config.pageToHashMap),
+      callProp("endsWith", ".md"),
+      loadMarkdown(config),
+      undefined
+    )
+  );
 
-const configureServer = (config) => (server) => {
-  // serve our /docs/index.html
-  const { site } = config;
-  assert(site.base);
-  return () => {
-    server.middlewares.use(async (req, res, next) => {
-      const url = req.url && cleanUrl(req.url);
-      if (req?.originalUrl?.startsWith(site.base) && url?.endsWith(".html")) {
-        res.statusCode = 200;
-        res.setHeader("Content-Type", "text/html");
-        let html = `<!DOCTYPE html>
+// Without the hash and the query
+const cleanUrl = (url) => url?.replace(/[#?].*$/s, "");
+
+const toDevHtml = ({ title }) => `<!DOCTYPE html>
 <html>
   <head>
-    <title>${site.title}</title>
+    <title>${title}</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
   </head>
@@ -124,22 +132,52 @@ const configureServer = (config) => (server) => {
   </script>
   </body>
 </html>`;
-        html = await server.transformIndexHtml(url, html, req.originalUrl);
-        res.end(html);
-        return;
-      }
-      next();
-    });
-  };
-};
 
-export default async function pluginBausaurus(config) {
-  return [
-    {
-      name: "vite-plugin-bausaurus",
-      load: load(config),
-      generateBundle: generateBundle(config),
-      configureServer: configureServer(config),
-    },
-  ];
-}
+const isDocPage = ({ base }) =>
+  and(
+    ({ req }) => req.originalUrl?.startsWith(base),
+    pipe(get("req.url", ""), cleanUrl, callProp("endsWith", ".html"))
+  );
+
+const sendDocPage =
+  ({ site, server }) =>
+  ({ req, res }) =>
+    pipe(
+      site,
+      toDevHtml,
+      (html) =>
+        server.transformIndexHtml(cleanUrl(req.url), html, req.originalUrl),
+      (html) => {
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "text/html");
+        res.end(html);
+      }
+    );
+
+const createMiddleware = ({ site, server }) =>
+  pipe(
+    (...[req, res, next]) => ({ req, res, next }),
+    switchCase(isDocPage(site), sendDocPage({ site, server }), ({ next }) =>
+      next()
+    )
+  );
+
+const configureServer =
+  ({ site }) =>
+  (server) =>
+  // serve our /docs/index.html
+  () => {
+    assert(site.base);
+    server.middlewares.use(createMiddleware({ site, server }));
+  };
+
+const pluginBausaurus = (config) => [
+  {
+    name: "vite-plugin-bausaurus",
+    load: load(config),
+    generateBundle: generateBundle(config),
+    configureServer: configureServer(config),
+  },
+];
+
+export default pluginBausaurus;

@@ -1,55 +1,42 @@
-import assert from "assert";
-import rubico from "rubico";
-import rubicox from "rubico/x/index.js";
-
-import { unified } from "unified";
-import remarkParse from "remark-parse";
-import remarkGfm from "remark-gfm";
+import assert from "node:assert";
 import { fromHtml } from "hast-util-from-html";
-
-import rehypeStringify from "rehype-stringify";
 import { toHast } from "mdast-util-to-hast";
+import rehypeStringify from "rehype-stringify";
+import remarkGfm from "remark-gfm";
+import remarkParse from "remark-parse";
+import { get, pipe, prepend, tap, when } from "riocuru";
+import { unified } from "unified";
 
 import remarkHeading from "./remarkHeading.js";
 import { highlighter } from "./highlighter.js";
 
-const { pipe, tap, get } = rubico;
-const { when, prepend } = rubicox;
-
-const pluginInspec = () => {
-  return async (root) => {
-    const handlers = {
-      html(h, node) {
-        return fromHtml(node.value, { fragment: true });
-      },
-    };
-    return toHast(root, { handlers, allowDangerousHTML: true });
-  };
+const handlers = {
+  html: (...[, node]) => fromHtml(node.value, { fragment: true }),
 };
 
+const pluginInspec = () => (root) =>
+  toHast(root, { handlers, allowDangerousHTML: true });
+
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkGfm)
+  .use(remarkHeading)
+  .use(pluginInspec)
+  .use(rehypeStringify, { allowDangerousHTML: true })
+  .freeze();
+
+const processMarkdown = (content) => processor.process(content);
+
 export const md2Html =
-  ({ dom, context }) =>
+  ({ dom }) =>
   ({ contentMd = "", frontmatter }) =>
-    pipe([
-      tap((tree) => {
+    pipe(
+      contentMd,
+      tap(() => {
         assert(frontmatter);
       }),
-      () => contentMd,
       when(() => frontmatter.title, prepend(`# ${frontmatter.title}\n`)),
-      (content) =>
-        unified()
-          .use(remarkParse)
-          .use(remarkGfm)
-          .use(remarkHeading)
-          .use(pluginInspec)
-          .use(rehypeStringify, { allowDangerousHTML: true })
-          .process(content),
-      tap((params) => {
-        assert(true);
-      }),
+      processMarkdown,
       get("value"),
-      highlighter({ dom, context }),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      highlighter({ dom })
+    );

@@ -1,129 +1,171 @@
-import { isProd } from "@grucloud/bausaurus-core/utils.js";
 import { createRouter, loadContent } from "@grucloud/bausaurus-core/router.js";
 import { createStyles } from "@grucloud/bausaurus-core/style.js";
+import { isProd } from "@grucloud/bausaurus-core/utils.js";
+import { all, assign, get, pipe, switchCase, tap, when } from "riocuru";
 
-export default function (
-  context,
-  {
-    header,
-    navBar,
-    breadcrumbsDoc,
-    mainContent,
-    toc,
-    createPaginationNav,
-    footer,
-    pageNotFound,
-  }
-) {
-  const { bau, css, window } = context;
-  const { div } = bau.tags;
+// The components are created in this order, which is the one of their css
+const createComponents = ({
+  header,
+  navBar,
+  breadcrumbsDoc,
+  mainContent,
+  createPaginationNav,
+  toc,
+  footer,
+}) =>
+  assign({
+    Header: pipe(header, get("Header")),
+    NavBar: pipe(navBar, get("NavBar")),
+    BreadcrumbsDoc: pipe(breadcrumbsDoc, get("BreadcrumbsDoc")),
+    MainContent: pipe(mainContent, get("MainContent")),
+    PaginationNav: pipe(createPaginationNav, get("PaginationNavigation")),
+    Toc: pipe(toc, get("Toc")),
+    Footer: pipe(footer, get("Footer")),
+    className: ({ css }) => css`
+      display: grid;
+      grid-template-columns: minmax(15%, 250px) minmax(50%, 70%) minmax(
+          20%,
+          30%
+        );
+      grid-template-rows: auto auto 1fr auto auto;
+      grid-template-areas:
+        "header header header"
+        "navbar breadcrumbs toc"
+        "navbar main toc"
+        "navbar paginationnav toc"
+        "footer footer toc";
+      min-height: 100vh;
+    `,
+  });
 
-  const pathnameState = bau.state(window.location.pathname);
+const createStates =
+  ({ bau }) =>
+  ({ contentHtml, breadcrumbs, paginationNav = {} }) => ({
+    contentHtmlState: bau.state(contentHtml),
+    breadcrumbsState: bau.state(breadcrumbs),
+    paginationNavState: bau.state(paginationNav),
+  });
 
-  createStyles(context);
+const setFrontmatter = ({ document }) =>
+  pipe(
+    tap(
+      when(get("title"), ({ title }) => {
+        document.title = title;
+      })
+    ),
+    tap(
+      when(get("description"), ({ description }) => {
+        document.description = description;
+      })
+    )
+  );
 
-  const { Header } = header(context);
-  const { NavBar } = navBar(context);
-  const { BreadcrumbsDoc } = breadcrumbsDoc(context);
-  const { MainContent } = mainContent(context);
-  const { PaginationNavigation: PaginationNav } = createPaginationNav(context);
-  const { Toc } = toc(context);
+const loadPage = ({ context, pageNotFound, states }) =>
+  pipe(
+    ({ nextPage }) => ({ nextPage, context, pageNotFound }),
+    loadContent,
+    tap(pipe(get("frontmatter", {}), setFrontmatter(context.window))),
+    tap(({ contentHtml, breadcrumbs, paginationNav }) => {
+      states.contentHtmlState.val = contentHtml;
+      states.breadcrumbsState.val = breadcrumbs;
+      states.paginationNavState.val = paginationNav;
+    })
+  );
 
-  const { Footer } = footer(context);
+const createOnLocationChange = ({ context, pathnameState, ...param }) =>
+  pipe(
+    tap(() => {
+      pathnameState.val = context.window.location.pathname;
+    }),
+    loadPage({ context, ...param })
+  );
 
-  const className = css`
-    display: grid;
-    grid-template-columns: minmax(15%, 250px) minmax(50%, 70%) minmax(20%, 30%);
-    grid-template-rows: auto auto 1fr auto auto;
-    grid-template-areas:
-      "header header header"
-      "navbar breadcrumbs toc"
-      "navbar main toc"
-      "navbar paginationnav toc"
-      "footer footer toc";
-    min-height: 100vh;
-  `;
-
-  function DocApp({
-    navBarTree = {},
-    contentHtml,
-    breadcrumbs,
-    paginationNav = {},
-  }) {
-    const contentHtmlState = bau.state(contentHtml);
-    const mainElState = bau.derive(() =>
-      MainContent({ contentHtml: contentHtmlState.val })
-    );
-
-    const tocElState = bau.derive(() => Toc({ contentEl: mainElState.val }));
-
-    const navBarEl = NavBar({
-      tree: navBarTree,
-      pathnameState,
-    });
-
-    const breadcrumbsState = bau.state(breadcrumbs);
-    const breadcrumbsElState = bau.derive(() =>
-      BreadcrumbsDoc({ breadcrumbs: breadcrumbsState.val })
-    );
-
-    const paginationNavState = bau.state(paginationNav);
-    const paginationNavElState = bau.derive(() =>
-      PaginationNav({ data: paginationNavState.val })
-    );
-
-    const onLocationChange = async ({ nextPage }) => {
-      pathnameState.val = window.location.pathname;
-      const { contentHtml, frontmatter, breadcrumbs, paginationNav } =
-        await loadContent({
-          nextPage,
-          context,
-          pageNotFound,
+const docApp =
+  ({ context, components, pathnameState, pageNotFound }) =>
+  ({ navBarTree = {}, ...content }) =>
+    pipe(
+      content,
+      createStates(context),
+      (states) => ({ ...components, ...states, states }),
+      assign({
+        mainElState: ({ bau, MainContent, contentHtmlState }) =>
+          bau.derive(() => MainContent({ contentHtml: contentHtmlState.val })),
+      }),
+      assign({
+        tocElState: ({ bau, Toc, mainElState }) =>
+          bau.derive(() => Toc({ contentEl: mainElState.val })),
+        navBarEl: ({ NavBar }) => NavBar({ tree: navBarTree, pathnameState }),
+        breadcrumbsElState: ({ bau, BreadcrumbsDoc, breadcrumbsState }) =>
+          bau.derive(() =>
+            BreadcrumbsDoc({ breadcrumbs: breadcrumbsState.val })
+          ),
+        paginationNavElState: ({ bau, PaginationNav, paginationNavState }) =>
+          bau.derive(() => PaginationNav({ data: paginationNavState.val })),
+      }),
+      tap(({ states }) => {
+        createRouter(context, {
+          onLocationChange: createOnLocationChange({
+            context,
+            pageNotFound,
+            pathnameState,
+            states,
+          }),
         });
-      if (frontmatter) {
-        frontmatter.title && (window.document.title = frontmatter.title);
-        frontmatter.description &&
-          (window.document.description = frontmatter.description);
-      }
-      contentHtmlState.val = contentHtml;
-      breadcrumbsState.val = breadcrumbs;
-      paginationNavState.val = paginationNav;
-    };
-
-    createRouter(context, { onLocationChange });
-    return div(
-      {
-        class: className,
-      },
-      Header(),
-      navBarTree && navBarEl,
-      () => breadcrumbsElState.val,
-      () => tocElState.val,
-      () => mainElState.val,
-      () => paginationNavElState.val,
-      Footer()
+      }),
+      ({
+        bau: {
+          tags: { div },
+        },
+        className,
+        Header,
+        Footer,
+        navBarEl,
+        breadcrumbsElState,
+        tocElState,
+        mainElState,
+        paginationNavElState,
+      }) =>
+        div(
+          { class: className },
+          Header(),
+          navBarEl,
+          () => breadcrumbsElState.val,
+          () => tocElState.val,
+          () => mainElState.val,
+          () => paginationNavElState.val,
+          Footer()
+        )
     );
-  }
 
-  return { DocApp };
-}
-
-export const createDocAppProp = async ({ context }) => {
-  if (isProd()) {
-    // Prod
-    const mainEl = document.getElementById("main-content");
-    const breadcrumbsEl = document.querySelector("ul[data-breadcrumbs]");
-    const paginationNavEl = document.querySelector("nav[data-paginationnav]");
-    return {
-      contentHtml: mainEl.innerHTML,
-      breadcrumbs: JSON.parse(breadcrumbsEl.dataset.breadcrumbs),
-      paginationNav: JSON.parse(paginationNavEl.dataset.paginationnav),
-    };
-  } else {
-    // Dev
-    return loadContent({
-      nextPage: location.pathname,
+export default (...[context, { pageNotFound, ...views }]) =>
+  pipe(context, tap(createStyles), createComponents(views), (components) => ({
+    DocApp: docApp({
       context,
-    });
-  }
-};
+      components,
+      pathnameState: context.bau.state(context.window.location.pathname),
+      pageNotFound,
+    }),
+  }));
+
+// The content is already in the page
+const readDocAppProp = pipe(
+  () => document,
+  all({
+    contentHtml: (document) =>
+      document.getElementById("main-content").innerHTML,
+    breadcrumbs: (document) =>
+      JSON.parse(
+        document.querySelector("ul[data-breadcrumbs]").dataset.breadcrumbs
+      ),
+    paginationNav: (document) =>
+      JSON.parse(
+        document.querySelector("nav[data-paginationnav]").dataset.paginationnav
+      ),
+  })
+);
+
+export const createDocAppProp = switchCase(
+  isProd,
+  readDocAppProp,
+  pipe(({ context }) => ({ nextPage: location.pathname, context }), loadContent)
+);

@@ -1,9 +1,7 @@
 import globalStyle from "@grucloud/bau-ui/globalStyle/globalStyle.js";
+import { pipe, tap } from "riocuru";
 
-export const createStyles = (context) => {
-  const { createGlobalStyles } = context;
-  globalStyle(context);
-
+const createDocStyles = ({ createGlobalStyles }) => {
   createGlobalStyles`
     :root {
       --header-height: 3rem;
@@ -75,3 +73,5 @@ export const createStyles = (context) => {
     }
   `;
 };
+
+export const createStyles = pipe(tap(globalStyle), createDocStyles);
