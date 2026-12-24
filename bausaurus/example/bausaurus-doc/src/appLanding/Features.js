@@ -17,28 +17,26 @@ const iconPaths = {
   bau: ["M12 3 20 7.5v9L12 21l-8-4.5v-9z", "M4 7.5 12 12l8-4.5", "M12 12v9"],
 };
 
-// The tags are not the result of a stage: they have a function for any name,
-// "then" included, and would be taken for a promise.
-const createIconFrom = ({ svg, path }) => ({
-  Icon: (name) =>
-    svg(
-      {
-        width: 22,
-        height: 22,
-        viewBox: "0 0 24 24",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": 1.8,
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-        "aria-hidden": "true",
-      },
-      iconPaths[name].map((d) => path({ d }))
-    ),
-});
-
-const createIcon = ({ bau }) =>
-  createIconFrom(bau.tagsNS("http://www.w3.org/2000/svg"));
+const createIcon = pipe(
+  ({ bau }) => bau.tagsNS("http://www.w3.org/2000/svg"),
+  ({ svg, path }) => ({
+    Icon: (name) =>
+      svg(
+        {
+          width: 22,
+          height: 22,
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": 1.8,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "aria-hidden": "true",
+        },
+        iconPaths[name].map((d) => path({ d }))
+      ),
+  })
+);
 
 const createFeature = ({
   bau: {

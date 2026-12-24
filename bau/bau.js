@@ -817,6 +817,9 @@ export default function Bau(input) {
     let tagFns = {};
     return new Proxy(tagFns, {
       get: (cache, name) =>
+        // Not a tag: with a "then" function, the tags would be taken for a
+        // promise, by await or by a pipe
+        name != "then" &&
         (cache[name] ??= (() => {
           let protoEl = namespace
             ? document.createElementNS(namespace, name)
