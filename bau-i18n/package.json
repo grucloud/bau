@@ -1,7 +1,7 @@
 {
   "name": "@grucloud/bau-i18n",
   "description": "Translate a Bau.js app: the language of the browser or the one the user selects, its translation loaded on demand",
-  "version": "0.404.0",
+  "version": "0.405.0",
   "type": "module",
   "module": "./bau-i18n.js",
   "exports": {
