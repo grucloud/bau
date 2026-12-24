@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
 import { promisify } from "node:util";
-import { forEach, isIn, map, not, pipe, size, tap } from "riocuru";
+import { callProp, forEach, isIn, map, not, pipe, size, tap } from "riocuru";
 
 const command = path.resolve(import.meta.dirname, "../src/server/bausaurus.js");
 
@@ -16,6 +16,8 @@ const templateDir = path.resolve(
 
 // Enough pages to find a "-" in one of their hashes, when they may have one
 const PAGE_COUNT = 60;
+
+const HOSTNAME = "https://www.example.com";
 
 const site = { rootDir: undefined };
 
@@ -58,6 +60,13 @@ const writePages = pipe(
   map((index) => writePage(index))
 );
 
+const setHostname = pipe(
+  () => "bausaurus.config.js",
+  readText,
+  callProp("replace", "site: {", `site: { hostname: "${HOSTNAME}",`),
+  (config) => fs.writeFile(inSite("bausaurus.config.js"), config)
+);
+
 const build = () =>
   promisify(execFile)(process.execPath, [command, "build"], {
     cwd: site.rootDir,
@@ -65,7 +74,16 @@ const build = () =>
 
 describe("bausaurus build", () => {
   // A copy of the template, with more pages
-  before(pipe(createSiteDir, copyTemplate, linkNodeModules, writePages, build));
+  before(
+    pipe(
+      createSiteDir,
+      copyTemplate,
+      linkNodeModules,
+      writePages,
+      setHostname,
+      build
+    )
+  );
 
   after(() => fs.rm(site.rootDir, { recursive: true, force: true }));
 
@@ -75,6 +93,19 @@ describe("bausaurus build", () => {
       readText,
       tap((html) => {
         assert.match(html, /<title>Page 7/);
+      })
+    ));
+
+  it("lists the pages in the sitemap", () =>
+    pipe(
+      "dist/sitemap.xml",
+      readText,
+      tap((sitemap) => {
+        // The landing page and docs/index.md
+        assert.equal(sitemap.match(/<loc>/g).length, PAGE_COUNT + 2);
+        assert.match(sitemap, /<loc>https:\/\/www\.example\.com\/<\/loc>/);
+        assert.match(sitemap, /<loc>[^<]*\.com\/docs\/<\/loc>/);
+        assert.match(sitemap, /<loc>[^<]*\.com\/docs\/Page7<\/loc>/);
       })
     ));
 

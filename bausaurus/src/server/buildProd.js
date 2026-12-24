@@ -5,6 +5,7 @@ import { createBausaurusConfig } from "./bausaurusConfig.js";
 import createViteConfig from "./vite.config.js";
 import { renderPages } from "./renderPage.js";
 import { writePagesHashMap } from "./pagesHashMap.js";
+import { writeSitemap } from "./sitemap.js";
 import { createOutputDir } from "./utils.js";
 
 const buildSite = (bausaurusConfig) =>
@@ -14,7 +15,8 @@ const buildSite = (bausaurusConfig) =>
     build,
     get("output"),
     renderPages(bausaurusConfig),
-    tap(() => writePagesHashMap(bausaurusConfig))
+    tap(() => writePagesHashMap(bausaurusConfig)),
+    tap(() => writeSitemap(bausaurusConfig))
   );
 
 export const buildProd = pipe(

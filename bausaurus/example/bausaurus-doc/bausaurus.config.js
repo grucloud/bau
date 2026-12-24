@@ -12,6 +12,7 @@ export default ({ rootDir }) => ({
   },
   site: {
     rootDir,
+    hostname: "https://grucloud.github.io",
     favicon: "/grucloud.svg",
     baseDoc: "docs/",
     outDir: "../../../dist/bausaurus/docs",
