@@ -1,53 +1,41 @@
-import assert from "assert";
-import rubico from "rubico";
+import assert from "node:assert";
+import { eq, get, pipe, reduce, switchCase, tap } from "riocuru";
 
 import { filenameToHref } from "./utils.js";
 
-const { pipe, tap, get } = rubico;
+const findInChild = ({ child, index, children, hrefToMatch }) =>
+  pipe(
+    child,
+    switchCase(
+      eq(get("data.href"), hrefToMatch),
+      () => ({
+        previous: children[index - 1]?.data,
+        next: children[index + 1]?.data,
+      }),
+      findPagination(hrefToMatch)
+    )
+  );
 
-const walkTree =
-  ({ nodes = [], hrefToMatch }) =>
-  (node) =>
-    pipe([
-      tap((params) => {
-        assert(hrefToMatch);
-        assert(nodes);
-      }),
-      () => node,
-      get("children", []),
-      (children) => {
-        for (let index = 0; index < children.length; index++) {
-          if (children[index].data?.href === hrefToMatch) {
-            const result = {};
-            index > 0 && (result.previous = children[index - 1].data);
-            index < children.length - 1 &&
-              (result.next = children[index + 1].data);
-            return result;
-          } else if (children[index].children) {
-            const result = walkTree({
-              nodes: [...nodes, children[index]],
-              hrefToMatch,
-            })(children[index]);
-            if (result) return result;
-          }
-        }
-      },
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+// The pages before and after the page, null when it is not in the tree
+const findPagination = (hrefToMatch) =>
+  pipe(
+    get("children", []),
+    reduce(
+      (found, child, index, children) =>
+        found ?? findInChild({ child, index, children, hrefToMatch }),
+      null
+    )
+  );
 
 export const navBarTreeToPaginationNav = ({ navBarTree, site, filename }) =>
-  pipe([
-    tap((params) => {
+  pipe(
+    filename,
+    tap(() => {
       assert(navBarTree);
       assert(site);
       assert(filename);
     }),
-    () => filename,
     filenameToHref(site),
-    (hrefToMatch) => walkTree({ hrefToMatch })(navBarTree),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    (hrefToMatch) => pipe(navBarTree, findPagination(hrefToMatch)),
+    (pagination) => pagination ?? undefined
+  );

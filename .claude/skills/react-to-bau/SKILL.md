@@ -1,6 +1,6 @@
 ---
 name: react-to-bau
-description: "Migrate a React app to Bau.js: the plan, each React API and hook with its Bau.js way and complete examples, the pitfalls, running React and Bau.js together. Use with the bau-app skill for the app structure."
+description: "Migrate a React app to Bau.js: the plan, each React API and hook with its Bau.js way and complete examples, the pitfalls, running React and Bau.js together. Use with the bau skill for the app structure."
 ---
 
 # Migrating a React app to Bau.js
@@ -10,7 +10,7 @@ description: "Migrate a React app to Bau.js: the plan, each React API and hook w
 1. Read this file: what changes, the plan, the table of APIs, the pitfalls.
 2. For each React API found in the component to migrate, read its reference file below, and
    follow its Bau.js example.
-3. Structure the app as the [bau-app skill](../bau-app/SKILL.md) says: context, factories,
+3. Structure the app as the [bau skill](../bau/SKILL.md) says: context, factories,
    stores, routes.
 4. Check each component with the checklist at the end.
 

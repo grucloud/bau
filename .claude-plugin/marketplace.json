@@ -8,14 +8,13 @@
   "plugins": [
     {
       "name": "bau",
-      "description": "Write and structure Bau.js web apps: the bau skill (tags, state, derive, bind, loop, routing), the bau-app skill (context, stores, lazy routes, dialogs), and react-to-bau for migrations.",
+      "description": "Write and structure Bau.js web apps: the bau skill (tags, state, derive, bind, loop, routing, and the app: context, stores, lazy routes, dialogs), and react-to-bau for migrations.",
       "source": "./",
       "strict": false,
       "homepage": "https://github.com/grucloud/bau",
       "license": "MIT",
       "skills": [
         "./.claude/skills/bau",
-        "./.claude/skills/bau-app",
         "./.claude/skills/react-to-bau"
       ]
     }

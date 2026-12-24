@@ -1,8 +1,14 @@
-export default function (context) {
-  const { tr, bau, css, config } = context;
-  const { header, div, a, img } = bau.tags;
+import { assign, get, pipe } from "riocuru";
 
-  const NavBarLeft = () =>
+const navBarLeft = ({
+  bau: {
+    tags: { div, a, img },
+  },
+  css,
+  tr,
+  config,
+}) => ({
+  NavBarLeft: () =>
     div(
       {
         class: css`
@@ -30,9 +36,17 @@ export default function (context) {
       }),
       a({ class: "title", href: config.base }, tr("Bausaurus")),
       a({ href: `${config.base}docs/` }, tr("Docs"))
-    );
+    ),
+});
 
-  const NavBarRight = () =>
+const navBarRight = ({
+  bau: {
+    tags: { a, img },
+  },
+  css,
+  config,
+}) => ({
+  NavBarRight: () =>
     a(
       {
         target: "_blank",
@@ -52,27 +66,39 @@ export default function (context) {
         width: 30,
         height: 30,
       })
-    );
+    ),
+});
 
-  function Header() {
-    return header(
-      {
-        class: css`
-          z-index: 2;
-          position: sticky;
-          top: 0;
-          grid-area: header;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          box-shadow: var(--shadow-s);
-          background-color: var(--background-color);
-        `,
-      },
-      NavBarLeft(),
-      NavBarRight()
-    );
-  }
-
-  return { Header };
-}
+export default pipe(
+  assign({
+    NavBarLeft: pipe(navBarLeft, get("NavBarLeft")),
+    NavBarRight: pipe(navBarRight, get("NavBarRight")),
+  }),
+  ({
+    bau: {
+      tags: { header },
+    },
+    css,
+    NavBarLeft,
+    NavBarRight,
+  }) => ({
+    Header: () =>
+      header(
+        {
+          class: css`
+            z-index: 2;
+            position: sticky;
+            top: 0;
+            grid-area: header;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-s);
+            background-color: var(--background-color);
+          `,
+        },
+        NavBarLeft(),
+        NavBarRight()
+      ),
+  })
+);

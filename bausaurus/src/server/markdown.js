@@ -1,34 +1,29 @@
-import assert from "assert";
-import rubico from "rubico";
-
+import assert from "node:assert";
 import matter from "gray-matter";
+import { all, assign, get, pipe, tap } from "riocuru";
+
 import { md2Toc } from "./md2Toc.js";
 import { md2Html } from "./md2Html.js";
-
-const { pipe, tap, assign } = rubico;
 
 export const processMarkdownContent =
   ({ dom, context }) =>
   ({ filename, code }) =>
-    pipe([
+    pipe(
+      code,
       tap(() => {
         assert(dom);
         assert(context);
         assert(code);
         assert(filename);
       }),
-      () => code,
       matter,
-      ({ content, data }) => ({
-        filename,
-        contentMd: content,
-        frontmatter: data,
+      all({
+        filename: () => filename,
+        contentMd: get("content"),
+        frontmatter: get("data"),
       }),
       assign({
         contentHtml: md2Html({ dom, context }),
         toc: md2Toc,
-      }),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+      })
+    );

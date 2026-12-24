@@ -174,4 +174,4 @@ Every component can follow this pattern. For React developers, it replaces
 [useContext](https://react.dev/reference/react/useContext).
 
 To make these components reactive, see [reactivity.md](reactivity.md). For the structure of a
-whole app, with stores, routes and dialogs, see the [bau-app skill](../../bau-app/SKILL.md).
+whole app, with stores, routes and dialogs, see [app.md](app.md), [stores.md](stores.md) and [dialogs.md](dialogs.md).

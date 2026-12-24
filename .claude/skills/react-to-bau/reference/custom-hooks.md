@@ -18,7 +18,7 @@ that change them. It is not run again: call it once, where its states must live.
 - **In the component function**: one state per instance. No `bau.derive` there; read the states in
   reactive functions of the DOM instead.
 - **In a store**, on `context.stores`: shared by several components, see the
-  [bau-app skill](../../bau-app/SKILL.md).
+  [bau skill](../../bau/reference/stores.md).
 
 What a `useEffect` cleanup did is done by `bauUnmounted`, on the element that needs it. A hook
 living as long as the app needs no cleanup.

@@ -20,7 +20,8 @@
   "dependencies": {
     "@grucloud/bau": "^0.404.0",
     "@grucloud/bau-css": "^0.404.0",
-    "@grucloud/bau-ui": "^0.404.0"
+    "@grucloud/bau-ui": "^0.404.0",
+    "riocuru": "^0.10.2"
   },
   "repository": {
     "type": "git",

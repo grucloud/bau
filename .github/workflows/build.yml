@@ -31,6 +31,10 @@ jobs:
       - name: build
         run: ${{ matrix.build_cmd }}
 
+      - name: bausaurus lint
+        working-directory: bausaurus
+        run: npm run lint
+
       - name: coverage
         working-directory: bau
         run: npm run test:coverage

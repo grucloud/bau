@@ -1,77 +1,86 @@
-import assert from "assert";
-import rubico from "rubico";
-import rubicox from "rubico/x/index.js";
-
-import { visit } from "unist-util-visit";
-import { unified } from "unified";
-import remarkParse from "remark-parse";
 import slugify from "@sindresorhus/slugify";
 import { toString } from "mdast-util-to-string";
-
-const { pipe, map, get, switchCase, eq } = rubico;
-const { callProp, prepend, append } = rubicox;
+import remarkParse from "remark-parse";
+import {
+  all,
+  and,
+  append,
+  callProp,
+  eq,
+  filter,
+  get,
+  gte,
+  identity,
+  last,
+  lt,
+  map,
+  pipe,
+  prepend,
+  reduce,
+  switchCase,
+  tap,
+} from "riocuru";
+import { unified } from "unified";
+import { visit } from "unist-util-visit";
 
 const wrapWithTag = (tagName) =>
-  pipe([prepend(`<${tagName}>`), append(`</${tagName}>`)]);
+  pipe(prepend(`<${tagName}>`), append(`</${tagName}>`));
 
-const toHtml = pipe([
+const toHtml = pipe(
   get("children"),
   map(
-    switchCase([
+    switchCase(
       eq(get("type"), "inlineCode"),
-      pipe([get("value"), wrapWithTag("code")]),
-      get("value"),
-    ])
+      pipe(get("value"), wrapWithTag("code")),
+      get("value")
+    )
   ),
-  callProp("join", " "),
-]);
+  callProp("join", " ")
+);
 
-export const md2Toc = ({ contentMd }) =>
-  pipe([
-    () => unified().use(remarkParse).parse(contentMd),
-    (tree) => {
-      let headings = [];
-      visit(tree, "heading", (child) => {
-        const value = toHtml(child);
-        // depth:1 headings are titles and not included in the TOC
-        if (!value || child.depth < 2) {
-          return;
-        }
+const findHeadings = pipe(
+  (tree) => ({ tree, headings: [] }),
+  tap(({ tree, headings }) => {
+    visit(tree, "heading", (heading) => {
+      headings.push(heading);
+    });
+  }),
+  get("headings")
+);
 
-        headings.push({
-          value,
-          id: slugify(toString(child)),
-          level: child.depth,
-        });
-      });
-      return headings;
-    },
-    (headings) => {
-      let levelCurrent = 2;
-      let newNode = {};
-      let nodeCurrent = { children: [] };
-      let parentNode = nodeCurrent;
-      const tree = parentNode;
-      let parents = [parentNode];
-      headings.forEach((heading) => {
-        newNode = { ...heading, children: [] };
-        if (levelCurrent == heading.level) {
-          nodeCurrent = newNode;
-          parentNode.children.push(nodeCurrent);
-        } else if (levelCurrent < heading.level) {
-          parents.push(parentNode);
-          parentNode = nodeCurrent;
-          nodeCurrent.children.push(newNode);
-          nodeCurrent = newNode;
-        } else if (levelCurrent > heading.level) {
-          parentNode = parents[heading.level - 1];
-          parents = parents.slice(0, heading.level - 1);
-          parentNode.children.push(newNode);
-          nodeCurrent = newNode;
-        }
-        levelCurrent = heading.level;
-      });
+// path: the last heading and the ones above it, from the root of the tree.
+// A heading goes below the last one of a lower level: levels may be skipped.
+const addHeading = ({ path, heading }) =>
+  pipe(
+    path,
+    filter(lt(get("level"), heading.level)),
+    all({ parents: identity, node: () => ({ ...heading, children: [] }) }),
+    tap(({ parents, node }) => {
+      last(parents).children.push(node);
+    }),
+    ({ parents, node }) => [...parents, node]
+  );
 
-      return tree;
-    },
-  ])();
+const toTree = pipe(
+  reduce(
+    (path, heading) => addHeading({ path, heading }),
+    () => [{ level: 1, children: [] }]
+  ),
+  ([{ children }]) => ({ children })
+);
+
+export const md2Toc = pipe(
+  get("contentMd"),
+  (contentMd) => unified().use(remarkParse).parse(contentMd),
+  findHeadings,
+  map(
+    all({
+      value: toHtml,
+      id: pipe((heading) => toString(heading), slugify),
+      level: get("depth"),
+    })
+  ),
+  // The headings of level 1 are titles and not included in the TOC
+  filter(and(get("value"), gte(get("level"), 2))),
+  toTree
+);

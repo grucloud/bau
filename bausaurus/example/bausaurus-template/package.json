@@ -14,7 +14,7 @@
     "@grucloud/bau-ui": "^0.404.0",
     "@grucloud/bausaurus-core": "^0.404.0",
     "@grucloud/bausaurus-theme-classic": "^0.404.0",
-    "rubico": "2.0.1"
+    "riocuru": "^0.10.2"
   },
   "devDependencies": {
     "@grucloud/bausaurus": "^0.404.0"

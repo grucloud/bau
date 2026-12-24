@@ -1,13 +1,21 @@
-import assert from "assert";
-import fs from "fs-extra";
-import Path from "path";
-import rubico from "rubico";
-import rubicox from "rubico/x/index.js";
+import assert from "node:assert";
 import createContext from "@grucloud/bausaurus-core/context.js";
+import {
+  all,
+  and,
+  append,
+  assign,
+  callProp,
+  eq,
+  filter,
+  get,
+  map,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
-const { pipe, eq, get, tap, filter, and, all, map, assign } = rubico;
-const { callProp, when } = rubicox;
-
+import { joinPath, makeParentDirectory, readText, writeText } from "./files.js";
 import { processMarkdownContent } from "./markdown.js";
 import createJSDOM from "./jsdom.js";
 import { navBarTreeToBreadcrumbs } from "./breadcrumbs.js";
@@ -20,221 +28,184 @@ import {
 import { isMarkdownPageChunk } from "./utils.js";
 
 export const isOutput = (name) =>
-  and([eq(get("type"), "chunk"), eq(get("name"), name)]);
+  and(eq(get("type"), "chunk"), eq(get("name"), name));
 
-export const isOutputCss = and([
+export const isOutputCss = and(
   eq(get("type"), "asset"),
-  pipe([get("name", ""), callProp("endsWith", ".css")]),
-]);
+  pipe(get("name", ""), callProp("endsWith", ".css"))
+);
 
 export const renderPages = (config) => (output) =>
-  pipe([
-    tap((params) => {
+  pipe(
+    output,
+    tap(() => {
       assert(config);
       assert(output);
     }),
-    () => output,
     all({
       config: () => config,
-      output: () => output,
       appChunks: filter(isOutput("docAppEntry")),
       cssChunks: filter(isOutputCss),
     }),
     (renderParam) =>
-      pipe([
-        () => output,
-        filter(isMarkdownPageChunk),
-        map(pipe([renderPage(renderParam)])),
-      ])(),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+      pipe(output, filter(isMarkdownPageChunk), map(renderPage(renderParam)))
+  );
 
-const renderDocApp = async ({
-  dom,
-  context,
-  docApp,
-  navBarTree,
-  breadcrumbs,
-  contentHtml,
-  toc,
-  paginationNav = {},
-}) => {
-  assert(dom);
-  assert(docApp);
-  assert(navBarTree);
-  assert(contentHtml);
-  assert(toc);
-  assert(breadcrumbs);
-  assert(paginationNav);
+// This will fill the head of the document with the style
+const renderDocApp = ({ context, config, page }) =>
+  pipe(
+    context,
+    config.docApp,
+    ({ DocApp }) =>
+      DocApp({
+        navBarTree: config.navBarTree,
+        contentHtml: page.contentHtml,
+        toc: page.toc,
+        breadcrumbs: page.breadcrumbs,
+        paginationNav: page.paginationNav,
+      }),
+    get("outerHTML")
+  );
 
-  const { DocApp } = await docApp(context);
-  // This will fill the dom.window.document.head with the style
-  const content = await DocApp({
-    navBarTree,
-    contentHtml,
-    toc,
-    breadcrumbs,
-    paginationNav,
-  }).outerHTML;
-  const cssContent = extractCSS({ document: dom.window.document });
-  const cssFilename = inferCssFileName({ cssContent });
-  return {
-    body: content,
-    cssContent,
-    cssFilename,
-  };
-};
+const toStylesheet = ({ fileName }) =>
+  `<link rel="stylesheet" href="/${fileName}">`;
 
-const toHtml = ({
-  viteConfig,
-  siteData,
-  title,
-  description,
-  content,
-  appChunks,
-  cssChunks,
-  metadataScript,
-}) => `
-<!DOCTYPE html>
-<html lang="${siteData.lang}">
+const toScript =
+  ({ base }) =>
+  ({ fileName }) =>
+    `<script type="module" src="${base}${fileName}"></script>`;
+
+const toKeywords = switchCase(
+  get("keywords"),
+  ({ keywords }) => `<meta name="keywords" content="${keywords.join(",")}" />`,
+  ""
+);
+
+const toFavicon = switchCase(
+  get("favicon"),
+  ({ favicon }) => `<link rel="icon" href="${favicon}">`,
+  ""
+);
+
+const joinTags = (toTag) => pipe(map(toTag), callProp("join", "\n"));
+
+const createTags = ({ config: { site, viteConfig }, appChunks, cssChunks }) =>
+  all({
+    keywords: () => toKeywords(site),
+    favicon: () => toFavicon(site),
+    stylesheets: () => pipe(cssChunks, joinTags(toStylesheet)),
+    scripts: () => pipe(appChunks, joinTags(toScript(viteConfig))),
+  });
+
+const toHtml = ({ site, head, tags, cssFilename, body }) => `<!DOCTYPE html>
+<html lang="${site.lang}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="generator" content="Bausaurus">
-    <title>${title}</title>
-    <meta name="og:title" content="${title}" />
-    <meta name="description" content="${description}">
-    <meta name="og:description" content="${description}">
-  ${
-    siteData.keywords &&
-    `  <meta name="keywords" content="${siteData.keywords.join(",")}" />`
-  }
+    <title>${head.title}</title>
+    <meta name="og:title" content="${head.title}" />
+    <meta name="description" content="${head.description}">
+    <meta name="og:description" content="${head.description}">
+    ${tags.keywords}
     <meta name="twitter:card" content="summary_large_image" />
-    ${siteData.favicon ? `<link rel="icon" href="${siteData.favicon}">` : ""}
-    ${cssChunks
-      .map((cssChunk) => `<link rel="stylesheet" href="/${cssChunk.fileName}">`)
-      .join("\n")}
-    <link rel="stylesheet" href="${siteData.base}${content.cssFilename}">
-    ${appChunks
-      .map(
-        (appChunk) =>
-          `<script type="module" src="${viteConfig.base}${appChunk.fileName}"></script>`
-      )
-      .join("\n")}
+    ${tags.favicon}
+    ${tags.stylesheets}
+    <link rel="stylesheet" href="${site.base}${cssFilename}">
+    ${tags.scripts}
   </head>
   <body>
-    <div id="app">${content.body}</div>
-    <script>${metadataScript}</script>
+    <div id="app">${body}</div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
   </body>
 </html>`;
 
-const assignFrontMatterData = ({ frontmatter }) =>
-  pipe([
-    when(
-      () => frontmatter.title,
-      assign({ title: ({ title }) => `${frontmatter.title} | ${title}` })
-    ),
-    when(
-      () => frontmatter.description,
-      assign({ description: () => frontmatter.description })
-    ),
-  ]);
+// The title and the description of the page, from its frontmatter
+const createHead = (site) =>
+  pipe(
+    get("page.frontmatter"),
+    all({
+      title: switchCase(
+        get("title"),
+        ({ title }) => `${title} | ${site.title}`,
+        () => site.title
+      ),
+      description: switchCase(
+        get("description"),
+        get("description"),
+        () => site.description
+      ),
+    })
+  );
+
+const createPageContext = ({ dom, config: { viteConfig } }) =>
+  createContext({ window: dom.window, config: { base: viteConfig.base } });
+
+const readPage = ({ dom, context, config, filename }) =>
+  pipe(
+    filename,
+    readText,
+    (code) => ({ filename, code }),
+    processMarkdownContent({ dom, context }),
+    assign({
+      site: () => config.site,
+      navBarTree: () => config.navBarTree,
+    }),
+    assign({
+      breadcrumbs: navBarTreeToBreadcrumbs,
+      paginationNav: navBarTreeToPaginationNav,
+    }),
+    tap(({ contentHtml, toc, breadcrumbs }) => {
+      assert(contentHtml);
+      assert(toc);
+      assert(breadcrumbs);
+    })
+  );
+
+// "docs/Install.md" to "Install.html"
+const toHtmlFileName = pipe(
+  all({ name: get("name"), prefix: ({ base }) => base.slice(1) }),
+  ({ name, prefix }) => name.replace(prefix, ""),
+  callProp("replace", ".md", ""),
+  append(".html")
+);
+
+const writeHtml = ({ config: { rootDir, site }, name, html }) =>
+  pipe(
+    site,
+    all({ base: get("base"), name: () => name }),
+    toHtmlFileName,
+    (fileName) => [rootDir, site.outDir, fileName],
+    joinPath,
+    tap(makeParentDirectory),
+    writeText(html)
+  );
 
 export const renderPage =
-  ({ config, output, appChunks, cssChunks, assets }) =>
-  async (chunk) => {
-    assert(config);
-    assert(output);
-    assert(chunk);
-    assert(chunk.facadeModuleId);
-    const { site, viteConfig } = config;
-    assert(site);
-    assert(site.srcDir);
-    assert(site.outDir);
-    assert(site.base);
-
-    const dom = createJSDOM();
-    // TODO
-    const context = createContext({
-      window: dom.window,
-      config: { base: viteConfig.base },
-    });
-    const pageMd = chunk.name.replace(site.base.slice(1), "");
-    const page = pageMd.replace(".md", "");
-    assert(page);
-    const siteData = config.site;
-    // Use use data from frontmatter
-    const title = siteData.title;
-    const description = siteData.description;
-    let metadataScript = `__BAUSAURUS_SITE_DATA__ = {prod:true}`;
-
-    return pipe([
-      () => fs.readFile(chunk.facadeModuleId, "utf-8"),
-      (code) => ({
-        filename: chunk.facadeModuleId,
-        code,
+  ({ config, appChunks, cssChunks }) =>
+  ({ name, facadeModuleId }) =>
+    pipe(
+      { config, name, filename: facadeModuleId },
+      tap(() => {
+        assert(config.docApp);
+        assert(config.navBarTree);
+        assert(config.site.srcDir);
+        assert(config.site.outDir);
+        assert(config.site.base);
+        assert(facadeModuleId);
       }),
-      processMarkdownContent({ dom, context }),
-      ({ contentHtml, toc, frontmatter }) =>
-        pipe([
-          () => ({
-            dom,
-            context,
-            docApp: config.docApp,
-            navBarTree: config.navBarTree,
-            contentHtml,
-            toc,
-            breadcrumbs: navBarTreeToBreadcrumbs({
-              navBarTree: config.navBarTree,
-              site: config.site,
-              filename: chunk.facadeModuleId,
-            }),
-            paginationNav: navBarTreeToPaginationNav({
-              navBarTree: config.navBarTree,
-              site: config.site,
-              filename: chunk.facadeModuleId,
-            }),
-          }),
-          renderDocApp,
-          (content) =>
-            pipe([
-              () => ({
-                viteConfig,
-                siteData,
-                title,
-                description,
-                content,
-                cssChunks,
-                appChunks,
-                metadataScript,
-              }),
-              assignFrontMatterData({ frontmatter }),
-              toHtml,
-              callProp("trim"),
-              (html) =>
-                pipe([
-                  () =>
-                    Path.join(
-                      config.rootDir,
-                      config.site.outDir,
-                      `${page}.html`
-                    ),
-                  tap((htmlFileName) =>
-                    fs.ensureDir(Path.dirname(htmlFileName))
-                  ),
-                  tap((htmlFileName) => fs.writeFile(htmlFileName, html)),
-                ])(),
-              tap(() =>
-                writeExtractedCss({
-                  viteConfig: config.viteConfig,
-                  site: config.site,
-                  cssContent: content.cssContent,
-                  cssFilename: content.cssFilename,
-                })
-              ),
-            ])(),
-        ])(),
-    ])();
-  };
+      assign({ dom: createJSDOM }),
+      assign({ context: createPageContext }),
+      assign({ page: readPage }),
+      assign({ body: renderDocApp }),
+      assign({ cssContent: pipe(get("dom.window"), extractCSS) }),
+      assign({
+        site: () => config.site,
+        cssFilename: inferCssFileName,
+        head: createHead(config.site),
+        tags: createTags({ config, appChunks, cssChunks }),
+      }),
+      assign({ html: toHtml }),
+      tap(writeHtml),
+      tap(writeExtractedCss)
+    );

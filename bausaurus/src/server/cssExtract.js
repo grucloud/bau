@@ -1,42 +1,42 @@
-import assert from "assert";
-import fs from "fs-extra";
-import Path from "path";
-import os from "os";
-import rubico from "rubico";
-import rubicox from "rubico/x/index.js";
-import { createHash } from "crypto";
+import assert from "node:assert";
+import { createHash } from "node:crypto";
+import os from "node:os";
+import { callProp, get, pipe, pluck, tap } from "riocuru";
 
-const { pipe, get, tap, map } = rubico;
-const { callProp } = rubicox;
+import { resolvePath, writeText } from "./files.js";
 
-export const extractCSS = pipe([
-  tap(({ document }) => {
+export const extractCSS = pipe(
+  get("document"),
+  tap((document) => {
     assert(document);
   }),
-  ({ document }) => [...document.getElementsByTagName("style")],
-  map(pipe([get("innerHTML")])),
-  callProp("join", os.EOL),
-]);
+  callProp("getElementsByTagName", "style"),
+  Array.from,
+  pluck("innerHTML"),
+  callProp("join", os.EOL)
+);
 
-export const inferCssFileName = pipe([
-  tap(({ cssContent }) => {
+const sha256 = (content) => createHash("sha256").update(content).digest("hex");
+
+export const inferCssFileName = pipe(
+  get("cssContent"),
+  tap((cssContent) => {
     assert(cssContent);
   }),
-  ({ cssContent }) =>
-    createHash("sha256").update(cssContent).digest("hex").substring(0, 10),
-  (hash) => `bau-css.${hash}.css`,
-]);
+  sha256,
+  callProp("substring", 0, 10),
+  (hash) => `bau-css.${hash}.css`
+);
 
 export const writeExtractedCss = ({ site, cssContent, cssFilename }) =>
-  pipe([
+  pipe(
+    site,
     tap(() => {
       assert(cssContent);
       assert(site.rootDir);
       assert(site.outDir);
     }),
-    () => Path.resolve(site.rootDir, site.outDir, cssFilename),
-    tap((path) => {
-      assert(path);
-    }),
-    (path) => fs.writeFile(path, cssContent),
-  ])();
+    ({ rootDir, outDir }) => [rootDir, outDir, cssFilename],
+    resolvePath,
+    writeText(cssContent)
+  );

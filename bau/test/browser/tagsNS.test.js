@@ -52,4 +52,12 @@ describe("tagsNS", () => {
     assert.equal(htmlLink.getAttribute("href"), "/home");
     assert.equal(svgLink.firstChild.getAttribute("href"), "#icon");
   });
+
+  it("is not taken for a promise", async () => {
+    const svgTags = bau.tagsNS("http://www.w3.org/2000/svg");
+    assert.isNotFunction(svgTags.then);
+    assert.isNotFunction(bau.tags.then);
+    assert.strictEqual(await svgTags, svgTags);
+    assert.strictEqual(await bau.tags, bau.tags);
+  });
 });
