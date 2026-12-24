@@ -198,6 +198,49 @@ describe("markdown", () => {
     );
   });
 
+  it("gives the tree", () => {
+    assert.deepEqual(parseMarkdown()("1. [x] a\n\n![b](/c)"), {
+      type: "root",
+      children: [
+        {
+          type: "list",
+          start: 1,
+          isLoose: false,
+          children: [
+            {
+              type: "listItem",
+              isChecked: true,
+              children: [
+                { type: "paragraph", children: [{ type: "text", value: "a" }] },
+              ],
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          children: [{ type: "image", url: "/c", alt: "b" }],
+        },
+      ],
+    });
+  });
+
+  it("writes the id of a heading", () => {
+    assert.equal(
+      toHtml()({
+        type: "root",
+        children: [
+          {
+            type: "heading",
+            depth: 2,
+            id: 'a"b',
+            children: [{ type: "text", value: "c" }],
+          },
+        ],
+      }),
+      '<h2 id="a&quot;b">c</h2>'
+    );
+  });
+
   it("finds the headings and their text", () => {
     assert.deepEqual(
       pipe(

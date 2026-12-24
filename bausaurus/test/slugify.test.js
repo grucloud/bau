@@ -11,6 +11,14 @@ const slugs = {
   "I don't": "i-dont",
   "Crème brûlée & Straße": "creme-brulee-and-strasse",
   Привет: "privet",
+  HTML5Parser: "html-5-parser",
+  "a_b.c/d": "a-b-c-d",
+  "Step 1️⃣": "step-1",
+  "2.0.1 (beta)": "2-0-1-beta",
+  ÄÖÜ: "ae-oe-ue",
+  Ελλάδα: "ellada",
+  "你好 a": "a",
+  "it's the user's": "its-the-users",
   "!": "",
 };
 
