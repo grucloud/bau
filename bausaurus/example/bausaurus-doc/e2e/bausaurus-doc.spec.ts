@@ -109,6 +109,33 @@ test.describe("Documentation", () => {
     await expect(page).toHaveTitle(/Bausaurus/);
   });
 
+  test("the content has bullets and spacing, the footer the width of the page", async ({ page }) => {
+    await page.goto("./docs/");
+    const content = page.locator("#main-content");
+    await expect(content.locator("ul").first()).toHaveCSS("list-style-type", "disc");
+    await expect(content.locator("p").first()).toHaveCSS("margin-bottom", "16px");
+    const footer = await page.locator("footer").boundingBox();
+    expect(footer).toMatchObject({ x: 0, width: page.viewportSize()?.width });
+  });
+
+  test.describe("on mobile", () => {
+    test.use({ viewport: { width: 375, height: 667 } });
+
+    test("has a single column, with the navigation under the content", async ({ page }) => {
+      await page.goto("./docs/Installation");
+      await expect(heading(page)).toHaveText("Installation");
+      await expect(page.locator(".tableOfContent")).toBeHidden();
+      const content = await page.locator("#main-content").boundingBox();
+      expect(content).toMatchObject({ x: 0, width: 375 });
+      const navigation = await sideNav(page).boundingBox();
+      expect(navigation?.y).toBeGreaterThan(content?.y ?? Infinity);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(0);
+    });
+  });
+
   test.describe("with a broken link", () => {
     test.use({ allowedErrors: /Missing|Failed to load resource/ });
 

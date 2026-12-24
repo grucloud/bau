@@ -33,8 +33,34 @@ const createComponents = ({
         "navbar breadcrumbs toc"
         "navbar main toc"
         "navbar paginationnav toc"
-        "footer footer toc";
+        "footer footer footer";
       min-height: 100vh;
+      & > .tableOfContent a {
+        overflow-wrap: anywhere;
+      }
+      /* On a phone: one column, with the navigation under the content */
+      @media (max-width: 800px) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas:
+          "header"
+          "breadcrumbs"
+          "main"
+          "paginationnav"
+          "navbar"
+          "footer";
+        & > .tableOfContent {
+          display: none;
+        }
+        & > nav > ul {
+          flex-wrap: wrap;
+        }
+        & > article,
+        & > nav {
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+      }
     `,
   });
 
