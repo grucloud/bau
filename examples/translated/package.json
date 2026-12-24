@@ -1,7 +1,7 @@
 {
   "name": "bau-translated-example",
   "private": true,
-  "version": "0.405.0",
+  "version": "0.406.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,10 +11,10 @@
     "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
-    "@grucloud/bau": "^0.405.0",
-    "@grucloud/bau-css": "^0.405.0",
-    "@grucloud/bau-i18n": "^0.405.0",
-    "@grucloud/bau-ui": "^0.405.0"
+    "@grucloud/bau": "^0.406.0",
+    "@grucloud/bau-css": "^0.406.0",
+    "@grucloud/bau-i18n": "^0.406.0",
+    "@grucloud/bau-ui": "^0.406.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
