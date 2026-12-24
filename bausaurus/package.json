@@ -1,6 +1,6 @@
 {
   "name": "@grucloud/bausaurus",
-  "version": "0.406.0",
+  "version": "0.407.0",
   "description": "Static Site Generation (SSG) built with Bau",
   "homepage": "https://grucloud.github.io/bau/bausaurus",
   "type": "module",
@@ -21,7 +21,7 @@
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='src/libs/**' --test-coverage-exclude='**/test/**'"
   },
   "dependencies": {
-    "@grucloud/bausaurus-core": "^0.406.0",
+    "@grucloud/bausaurus-core": "^0.407.0",
     "@grucloud/commander": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
     "@rollup/plugin-virtual": "3.0.1",
