@@ -38,6 +38,8 @@ export default defineConfig((config) =>
             docAppEntry: "./src/appDoc/docAppEntry.js",
             navBarTree: "./src/appDoc/navBarTree.js",
           },
+          // hashRE and the router expect a hash without "-", which the default has
+          output: { hashCharacters: "hex" },
         },
       },
       plugins: [

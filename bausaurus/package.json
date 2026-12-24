@@ -14,7 +14,9 @@
     "SSG",
     "Static Site Generation"
   ],
-  "scripts": {},
+  "scripts": {
+    "test": "node --test"
+  },
   "dependencies": {
     "@grucloud/bausaurus-core": "^0.404.0",
     "@rollup/plugin-virtual": "3.0.1",

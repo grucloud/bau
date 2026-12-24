@@ -39,8 +39,8 @@ const generateBundle =
       const chunk = bundle[name];
       if (isMarkdownPageChunk(chunk)) {
         const match = chunk.fileName.match(hashRE);
+        assert(match, `no hash in ${chunk.fileName}`);
         const hash = match[1];
-        assert(hash);
         pageToHashMap.set(chunk.name, hash);
       }
     }
