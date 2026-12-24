@@ -18,8 +18,8 @@ import {
   tap,
 } from "riocuru";
 
-import { findNodes, parseMarkdown, toText } from "../libs/markdown/markdown.js";
-import { slugify } from "../libs/slugify/slugify.js";
+import { findNodes, parseMarkdown } from "../libs/markdown/markdown.js";
+import { headingToId } from "./headingId.js";
 
 const wrapWithTag = (tagName) =>
   pipe(prepend(`<${tagName}>`), append(`</${tagName}>`));
@@ -65,7 +65,7 @@ export const md2Toc = pipe(
   map(
     all({
       value: toHtml,
-      id: pipe(get("children"), toText, slugify),
+      id: headingToId,
       level: get("depth"),
     })
   ),
