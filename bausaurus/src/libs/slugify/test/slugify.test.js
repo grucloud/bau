@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { forEach, pipe } from "riocuru";
 
-import { slugify } from "../src/libs/slugify/slugify.js";
+import { slugify } from "../slugify.js";
 
 const slugs = {
   "Getting started!": "getting-started",

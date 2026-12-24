@@ -8,7 +8,8 @@
     "bausaurus": "./src/server/bausaurus.js"
   },
   "files": [
-    "./src/*"
+    "./src/*",
+    "!src/libs/*/test"
   ],
   "keywords": [
     "SSG",
@@ -17,7 +18,7 @@
   "scripts": {
     "lint": "eslint .",
     "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='src/libs/**'"
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='src/libs/**' --test-coverage-exclude='**/test/**'"
   },
   "dependencies": {
     "@grucloud/bausaurus-core": "^0.405.0",

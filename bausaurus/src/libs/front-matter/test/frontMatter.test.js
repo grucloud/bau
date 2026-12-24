@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { frontMatter } from "../src/libs/front-matter/frontMatter.js";
+import { frontMatter } from "../frontMatter.js";
 
 describe("frontMatter", () => {
   it("reads the data in YAML", () => {

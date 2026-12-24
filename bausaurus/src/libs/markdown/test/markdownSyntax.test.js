@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { pipe } from "riocuru";
 
-import { parseMarkdown, toHtml } from "../src/libs/markdown/markdown.js";
+import { parseMarkdown, toHtml } from "../markdown.js";
 
 // The details of the syntax. The html is the one of remark-parse 10.0.2 with
 // remark-gfm 3.0.1, which the library replaces.

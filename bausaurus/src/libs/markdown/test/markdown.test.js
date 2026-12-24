@@ -2,12 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { callProp, forEach, get, map, pipe } from "riocuru";
 
-import {
-  findNodes,
-  parseMarkdown,
-  toHtml,
-  toText,
-} from "../src/libs/markdown/markdown.js";
+import { findNodes, parseMarkdown, toHtml, toText } from "../markdown.js";
 
 const toPage = pipe(parseMarkdown(), toHtml());
 
