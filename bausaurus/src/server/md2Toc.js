@@ -5,14 +5,14 @@ import {
   all,
   and,
   append,
-  assign,
   callProp,
   eq,
   filter,
   get,
-  gt,
   gte,
   identity,
+  last,
+  lt,
   map,
   pipe,
   prepend,
@@ -48,46 +48,25 @@ const findHeadings = pipe(
   get("headings")
 );
 
-// Where the node goes: after the current one, below it, or in a node above
-const findParent = switchCase(
-  gt(get("node.level"), get("nodeCurrent.level")),
-  assign({
-    parents: ({ parents, parentNode }) => [...parents, parentNode],
-    parentNode: get("nodeCurrent"),
-  }),
-  gt(get("nodeCurrent.level"), get("node.level")),
-  assign({
-    parentNode: ({ parents, node }) => parents[node.level - 1],
-    parents: ({ parents, node }) => parents.slice(0, node.level - 1),
-  }),
-  identity
-);
-
-const addHeading = ({ state, heading }) =>
+// path: the last heading and the ones above it, from the root of the tree.
+// A heading goes below the last one of a lower level: levels may be skipped.
+const addHeading = ({ path, heading }) =>
   pipe(
-    state,
-    assign({ node: () => ({ ...heading, children: [] }) }),
-    findParent,
-    tap(({ parentNode, node }) => {
-      parentNode.children.push(node);
+    path,
+    filter(lt(get("level"), heading.level)),
+    all({ parents: identity, node: () => ({ ...heading, children: [] }) }),
+    tap(({ parents, node }) => {
+      last(parents).children.push(node);
     }),
-    assign({ nodeCurrent: get("node") })
+    ({ parents, node }) => [...parents, node]
   );
 
-// The root is also the first current node, of the level of the first headings
-const createState = pipe(
-  () => ({ children: [] }),
-  (tree) => ({
-    tree,
-    parents: [tree],
-    parentNode: tree,
-    nodeCurrent: { level: 2, children: tree.children },
-  })
-);
-
 const toTree = pipe(
-  reduce((state, heading) => addHeading({ state, heading }), createState),
-  get("tree")
+  reduce(
+    (path, heading) => addHeading({ path, heading }),
+    () => [{ level: 1, children: [] }]
+  ),
+  ([{ children }]) => ({ children })
 );
 
 export const md2Toc = pipe(
