@@ -1,31 +1,29 @@
 import assert from "node:assert";
-import { fromHtml } from "hast-util-from-html";
-import { toHast } from "mdast-util-to-hast";
-import rehypeStringify from "rehype-stringify";
-import remarkGfm from "remark-gfm";
-import remarkParse from "remark-parse";
-import { get, pipe, prepend, tap, when } from "riocuru";
-import { unified } from "unified";
+import { forEach, get, pipe, prepend, tap, when } from "riocuru";
 
-import remarkHeading from "./remarkHeading.js";
+import { findNodes, parseMarkdown, toHtml } from "../libs/markdown/markdown.js";
+import { headingToId } from "./headingId.js";
 import { highlighter } from "./highlighter.js";
 
-const handlers = {
-  html: (...[, node]) => fromHtml(node.value, { fragment: true }),
-};
+const setHeadingIds = pipe(
+  findNodes("heading"),
+  forEach((heading) => {
+    heading.id = headingToId(heading);
+  })
+);
 
-const pluginInspec = () => (root) =>
-  toHast(root, { handlers, allowDangerousHTML: true });
-
-const processor = unified()
-  .use(remarkParse)
-  .use(remarkGfm)
-  .use(remarkHeading)
-  .use(pluginInspec)
-  .use(rehypeStringify, { allowDangerousHTML: true })
-  .freeze();
-
-const processMarkdown = (content) => processor.process(content);
+// Closes the tags left open, like a browser
+const normalizeHtml =
+  ({ dom }) =>
+  (html) =>
+    pipe(
+      "template",
+      (name) => dom.window.document.createElement(name),
+      tap((template) => {
+        template.innerHTML = html;
+      }),
+      get("innerHTML")
+    );
 
 export const md2Html =
   ({ dom }) =>
@@ -36,7 +34,8 @@ export const md2Html =
         assert(frontmatter);
       }),
       when(() => frontmatter.title, prepend(`# ${frontmatter.title}\n`)),
-      processMarkdown,
-      get("value"),
+      parseMarkdown(),
+      tap(setHeadingIds),
+      toHtml({ writeHtml: normalizeHtml({ dom }) }),
       highlighter({ dom })
     );

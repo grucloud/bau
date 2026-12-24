@@ -1,7 +1,7 @@
 import assert from "node:assert";
-import matter from "gray-matter";
 import { all, assign, get, pipe, tap } from "riocuru";
 
+import { frontMatter } from "../libs/front-matter/frontMatter.js";
 import { md2Toc } from "./md2Toc.js";
 import { md2Html } from "./md2Html.js";
 
@@ -16,7 +16,7 @@ export const processMarkdownContent =
         assert(code);
         assert(filename);
       }),
-      matter,
+      frontMatter,
       all({
         filename: () => filename,
         contentMd: get("content"),

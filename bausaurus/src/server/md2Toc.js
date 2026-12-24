@@ -1,6 +1,3 @@
-import slugify from "@sindresorhus/slugify";
-import { toString } from "mdast-util-to-string";
-import remarkParse from "remark-parse";
 import {
   all,
   and,
@@ -20,8 +17,9 @@ import {
   switchCase,
   tap,
 } from "riocuru";
-import { unified } from "unified";
-import { visit } from "unist-util-visit";
+
+import { findNodes, parseMarkdown } from "../libs/markdown/markdown.js";
+import { headingToId } from "./headingId.js";
 
 const wrapWithTag = (tagName) =>
   pipe(prepend(`<${tagName}>`), append(`</${tagName}>`));
@@ -36,16 +34,6 @@ const toHtml = pipe(
     )
   ),
   callProp("join", " ")
-);
-
-const findHeadings = pipe(
-  (tree) => ({ tree, headings: [] }),
-  tap(({ tree, headings }) => {
-    visit(tree, "heading", (heading) => {
-      headings.push(heading);
-    });
-  }),
-  get("headings")
 );
 
 // path: the last heading and the ones above it, from the root of the tree.
@@ -71,12 +59,13 @@ const toTree = pipe(
 
 export const md2Toc = pipe(
   get("contentMd"),
-  (contentMd) => unified().use(remarkParse).parse(contentMd),
-  findHeadings,
+  // The titles are without the links of GitHub
+  parseMarkdown({ gfm: false }),
+  findNodes("heading"),
   map(
     all({
       value: toHtml,
-      id: pipe((heading) => toString(heading), slugify),
+      id: headingToId,
       level: get("depth"),
     })
   ),

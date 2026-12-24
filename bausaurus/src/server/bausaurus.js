@@ -1,42 +1,40 @@
 #!/usr/bin/env node
+import { run } from "@grucloud/commander";
+import { get, pipe } from "riocuru";
+
+import pkg from "../../package.json" with { type: "json" };
 import { buildDev } from "./buildDev.js";
 import { buildProd } from "./buildProd.js";
 import { startPreview } from "./startPreview.js";
 
-import { Command } from "commander";
-const program = new Command();
+const program = {
+  name: "bausaurus",
+  version: pkg.version,
+  options: [
+    {
+      flags: "--root-dir <directory>",
+      description:
+        "The root directory, where your bausaurus.config.js is located",
+      default: process.cwd(),
+    },
+  ],
+  commands: [
+    {
+      name: "dev",
+      description: "Start a development environment",
+      run: pipe(get("programOptions"), buildDev),
+    },
+    {
+      name: "build",
+      description: "Build the static website from the markdown files",
+      run: pipe(get("programOptions"), buildProd),
+    },
+    {
+      name: "preview",
+      description: "Preview the production build",
+      run: pipe(get("programOptions"), startPreview),
+    },
+  ],
+};
 
-import pkg from "../../package.json" with { type: "json" };
-
-const optionRootDir = [
-  "--root-dir",
-  "The root directory, where your bausaurus.config.js is loacated",
-  process.cwd(),
-];
-
-program
-  .name("Bausaurus")
-  .description(pkg.description)
-  .version(pkg.version)
-  .option(...optionRootDir);
-
-program
-  .command("dev")
-  .description("Start a development environment")
-  .action(({}) => {
-    buildDev({ ...program.opts() });
-  });
-
-program
-  .command("build")
-  .description("Build the static website from the markdown files")
-  .action(({}) => {
-    buildProd({ ...program.opts() });
-  });
-program
-  .command("preview")
-  .description("Preview the production build")
-  .action(({}) => {
-    startPreview({ ...program.opts() });
-  });
-program.parse();
+run(program)(process.argv);

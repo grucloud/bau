@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import fs from "node:fs/promises";
 import Path from "node:path";
-import matter from "gray-matter";
 import {
   all,
   assign,
@@ -20,6 +19,7 @@ import {
   tryCatch,
   unless,
 } from "riocuru";
+import { frontMatter } from "../libs/front-matter/frontMatter.js";
 import { readText, resolveIn, resolvePath } from "./files.js";
 import { ExcludeFiles } from "./utils.js";
 
@@ -102,7 +102,12 @@ const markdownToNode =
     pipe(
       name,
       all({
-        frontmatter: pipe(resolveIn(directory), readText, matter, get("data")),
+        frontmatter: pipe(
+          resolveIn(directory),
+          readText,
+          frontMatter,
+          get("data")
+        ),
         fileName: callProp("replace", ".md", ""),
       }),
       ({ frontmatter, fileName }) => ({

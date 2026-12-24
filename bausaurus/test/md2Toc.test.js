@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { callProp, get, map, objOf, pipe } from "riocuru";
 
+import createJSDOM from "../src/server/jsdom.js";
+import { md2Html } from "../src/server/md2Html.js";
 import { md2Toc } from "../src/server/md2Toc.js";
 
 // The value of each heading, with the ones below it
@@ -16,6 +18,8 @@ const outlineOf = pipe(
   md2Toc,
   toOutline
 );
+
+const HEADING_WITH_HTML = '## <a name="b"></a>Use <b>bau</b>';
 
 describe("md2Toc", () => {
   it("nests the headings, without the title", () => {
@@ -51,6 +55,23 @@ describe("md2Toc", () => {
         },
       ],
     });
+  });
+
+  it("gives the id of a heading with html", () => {
+    assert.equal(
+      pipe({ contentMd: HEADING_WITH_HTML }, md2Toc, get("children[0].id")),
+      "use-bau"
+    );
+  });
+
+  it("gives the same id as the page", () => {
+    assert.match(
+      pipe(
+        { contentMd: HEADING_WITH_HTML, frontmatter: {} },
+        md2Html({ dom: createJSDOM() })
+      ),
+      /<h2 id="use-bau">/
+    );
   });
 
   it("is empty without heading", () => {

@@ -49,3 +49,5 @@ minimumReleaseAgeExclude:
   - "@sveltejs/vite-plugin-svelte@7.3.3"
   - eslint-plugin-riocuru@0.56.0
   - riocuru@0.10.0 || 0.10.2
+  - "@grucloud/commander@13.2.5"
+  - "@grucloud/yaml@13.2.5"
