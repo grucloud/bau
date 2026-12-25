@@ -37,6 +37,6 @@
   },
   "devDependencies": {
     "eslint": "10.17.0",
-    "eslint-plugin-riocuru": "0.56.0"
+    "eslint-plugin-riocuru": "0.58.0"
   }
 }

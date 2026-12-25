@@ -11,6 +11,7 @@ import {
   gte,
   identity,
   isEmpty,
+  isIn,
   not,
   pick,
   pipe,
@@ -312,7 +313,8 @@ const readClosing = pipe(
 
 // ---- The rest
 
-const isInMarkers = ({ run, markers }) => markers.includes(first(run));
+const isInMarkers = ({ run, markers }) =>
+  pipe(run, first, isIn(markers));
 
 const isTooLong = ({ run }) => /^~{3}/.test(run);
 

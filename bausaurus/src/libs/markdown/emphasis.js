@@ -7,6 +7,7 @@ import {
   first,
   get,
   identity,
+  isIn,
   last,
   map,
   not,
@@ -36,7 +37,7 @@ const isNextTo = ({ inner, outer }) =>
       )
     ),
     and(not(isTilde), get(inner), ({ [inner]: char, markers }) =>
-      markers.includes(char)
+      pipe(char, isIn(markers))
     )
   );
 

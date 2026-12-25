@@ -553,8 +553,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(jiti@1.21.7)(supports-color@7.2.0)
       eslint-plugin-riocuru:
-        specifier: 0.56.0
-        version: 0.56.0(eslint@10.17.0(jiti@1.21.7)(supports-color@7.2.0))
+        specifier: 0.58.0
+        version: 0.58.0(eslint@10.17.0(jiti@1.21.7)(supports-color@7.2.0))
 
   bausaurus/bausaurus-core:
     dependencies:
@@ -6242,8 +6242,8 @@ packages:
     peerDependencies:
       eslint: ^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7
 
-  eslint-plugin-riocuru@0.56.0:
-    resolution: {integrity: sha512-FhE2P5lFC350Irnh4en8kTFTuLqUYuS4ICzcXzoWyv9bXa+JCwLUK9ihUL4PG/JD/Ko8LXFhcm/p0cnfcmKzVg==}
+  eslint-plugin-riocuru@0.58.0:
+    resolution: {integrity: sha512-hcAhmbth55U4Er6/I0HDVCDkFXiqamslMoge1XEoq4JOuaOWwSc3ZuyPZRnaOyqndkOA8SNk9gyAAxzovJJFjA==}
     engines: {node: '>=26'}
     peerDependencies:
       eslint: '>=8.0.0'
@@ -13832,7 +13832,7 @@ snapshots:
       string.prototype.matchall: 4.1.0
       string.prototype.repeat: 1.0.0
 
-  eslint-plugin-riocuru@0.56.0(eslint@10.17.0(jiti@1.21.7)(supports-color@7.2.0)):
+  eslint-plugin-riocuru@0.58.0(eslint@10.17.0(jiti@1.21.7)(supports-color@7.2.0)):
     dependencies:
       eslint: 10.17.0(jiti@1.21.7)(supports-color@7.2.0)
       riocuru: 0.10.0
